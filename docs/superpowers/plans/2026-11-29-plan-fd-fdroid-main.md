@@ -11,8 +11,11 @@
 
 JitPack is not a way round it: sherpa-onnx's `jitpack.yml` only downloads the release AAR (no source build), and
 the JitPack builds of v1.13.8 and v1.13.0 failed with no AAR published. The JitPack decision below is withdrawn;
-the vendored AAR stays. Revisit if Kiwix gets libkiwix building inside fdroidserver. Meanwhile Granger goes to
-IzzyOnDroid (takes our GitHub-release APKs).
+the vendored AAR stays. Revisit if Kiwix gets libkiwix building inside fdroidserver. IzzyOnDroid, checked the same day, is
+also out: its AI policy (https://izzyondroid.org/docs/general/AppInclusionPolicy/) says "Vibe-coded apps will be
+rejected" and opposes apps "fully or in part created by generative AI tools", and LLM-integrated apps are
+rejected; and its new-app checklist says "We cannot currently accept APK files over 30 MB" (our arm64 APK is
+152 MB, 127 MB of it native libs). Our own repo at opengranger.org/fdroid stays the F-Droid route.
 
 Original plan follows.
 
