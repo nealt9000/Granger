@@ -53,8 +53,9 @@ checked 2026-11-29), the version we vendor.
    `installUrl`/`sameAs`), the README, and the AlternativeTo listing. Decide whether our own repo stays (it ships
    builds faster than F-Droid's queue) and say on /test which to use, since the two are signed with different keys.
 
-## Open questions for Neal
+## Decisions (Neal, 2026-11-29)
 
-- Switch Play builds to the JitPack sherpa-onnx too, or keep the vendored trimmed AAR for Play only?
-- Reproducible builds (F-Droid ships our upload-key signature, matching our own repo) or F-Droid's own key?
-  F-Droid's key is simpler. Neither matches Play, which Google signs, so moving from Play still means uninstalling.
+- sherpa-onnx comes from JitPack for every build, Play included: one dependency, no checked-in binary to
+  re-trim on each update.
+- F-Droid signs with its own key (the default; no reproducible-build upkeep). Users moving between Play,
+  our repo and f-droid.org uninstall first, as they already must between Play and our repo.
