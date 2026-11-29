@@ -1,5 +1,21 @@
 # Plan FD: Granger in the main F-Droid repository
 
+**PARKED 2026-11-29 (Neal).** Checking Task 1 showed the job is four native stacks built from source, not one:
+
+| Library | How it comes in | F-Droid problem |
+| --- | --- | --- |
+| libkiwix / libzim (+ Xapian, ICU) | `org.kiwix:libkiwix` 2.6.0, Maven Central | prebuilt `.so`; Kiwix Android itself left f-droid.org (page 404, recipe last built 2.4) and ships from its own repo |
+| sherpa-onnx + onnxruntime | vendored AAR in `core/speech/libs` | prebuilt `.so` |
+| PdfiumAndroid | `com.github.marain87`, JitPack (via readium-adapter-pdfium) | prebuilt `libpdfium.cr.so` |
+| litertlm | Google Maven, `core:ai` | prebuilt `.so`; easy to drop in an fdroid flavor while Ask is off |
+
+JitPack is not a way round it: sherpa-onnx's `jitpack.yml` only downloads the release AAR (no source build), and
+the JitPack builds of v1.13.8 and v1.13.0 failed with no AAR published. The JitPack decision below is withdrawn;
+the vendored AAR stays. Revisit if Kiwix gets libkiwix building inside fdroidserver. Meanwhile Granger goes to
+IzzyOnDroid (takes our GitHub-release APKs).
+
+Original plan follows.
+
 2026-11-29. Goal: Granger listed on f-droid.org, built by F-Droid from source. Why: f-droid.org is a strong
 inbound link for opengranger.org, and the F-Droid audience is Granger's audience. Our own repo
 (opengranger.org/fdroid/repo) keeps running alongside; it serves the Play-signed-key builds to testers today.
@@ -55,7 +71,7 @@ checked 2026-11-29), the version we vendor.
 
 ## Decisions (Neal, 2026-11-29)
 
-- sherpa-onnx comes from JitPack for every build, Play included: one dependency, no checked-in binary to
-  re-trim on each update.
+- ~~sherpa-onnx comes from JitPack for every build~~ Withdrawn 2026-11-29: JitPack serves the same prebuilt AAR
+  and its v1.13.8 build failed. The vendored AAR stays.
 - F-Droid signs with its own key (the default; no reproducible-build upkeep). Users moving between Play,
   our repo and f-droid.org uninstall first, as they already must between Play and our repo.
