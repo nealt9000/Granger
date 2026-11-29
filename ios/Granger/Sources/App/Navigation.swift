@@ -204,3 +204,51 @@ extension Route {
         return .packReader(pack: packId, path: path, fragment: fragment)
     }
 }
+
+/// A trail's step (Android's TrailStep): Explore's start, a subject, or one of its rooms (Plan I8 F6).
+enum TrailPlace: Hashable {
+    case explore
+    case subject(String)
+    case room(subject: String, facet: String?)
+
+    /// The route the step goes back to; nil for Explore's own start.
+    var route: Route? {
+        switch self {
+        case .explore: nil
+        case let .subject(id): .subject(id: id)
+        case let .room(subject, facet): .room(subject: subject, facet: facet)
+        }
+    }
+
+    /// A topic's trail (Android's TopicPage and BroadSpread): Explore › subject › room.
+    static func steps(_ place: TopicPlace, lang: String) -> [(String, TrailPlace)] { steps(subject: place.subject, room: place.room, lang: lang) }
+
+    /// A broad topic's trail (Android's BroadSpread).
+    static func steps(_ place: BroadPlace, lang: String) -> [(String, TrailPlace)] { steps(subject: place.subject, room: place.room, lang: lang) }
+
+    private static func steps(subject id: String, room: Facet?, lang: String) -> [(String, TrailPlace)] {
+        let subject = ScreenText.strings[Subject.companion.of(id: id)?.labelKey ?? ""] ?? id
+        return [(L("Explore"), .explore), (subject, .subject(id))]
+            + (room.map { [($0.name(language: lang), .room(subject: id, facet: $0.id))] } ?? [])
+    }
+
+    /// Where a stack goes for this step: back to it when it's on [path] (Android's popBackStack), else it's pushed.
+    /// Explore's start is the Explore tab's root, which the caller shows.
+    static func path(_ path: [Route], to place: TrailPlace) -> [Route] {
+        guard let route = place.route else { return [] }
+        if let i = path.lastIndex(of: route) { return Array(path[...i]) }
+        return path + [route]
+    }
+}
+
+private struct OpenTrailKey: EnvironmentKey {
+    static let defaultValue: (TrailPlace) -> Void = { _ in }
+}
+
+extension EnvironmentValues {
+    /// Goes to a trail's step from the current tab's stack.
+    var openTrail: (TrailPlace) -> Void {
+        get { self[OpenTrailKey.self] }
+        set { self[OpenTrailKey.self] = newValue }
+    }
+}

@@ -7,6 +7,8 @@ struct SettingsScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.core) private var core
     @Environment(LibraryModel.self) private var library
+    /// The app language row is read again on coming back from the system Settings (Plan I8 F12).
+    @Environment(\.scenePhase) private var scenePhase
     @State private var clearedSearches = false
     @State private var savedBytes: Int64 = 0
     @State private var confirmClear = false
@@ -47,7 +49,11 @@ struct SettingsScreen: View {
                 NavigationLink {
                     LanguageSettingsScreen()
                 } label: {
-                    LabeledContent("Language", value: AppLanguage.name(AppLanguage.code))
+                    VStack(alignment: .leading, spacing: 2) {
+                        LabeledContent("Language", value: AppLanguage.name(AppLanguage.chosen))
+                        // iOS's choice differs from the words on screen until Granger starts again (Plan I8 F12).
+                        if scenePhase == .active, AppLanguage.restartNeeded { RestartLine() }
+                    }
                 }
                 .accessibilityIdentifier("settings-language")
             }

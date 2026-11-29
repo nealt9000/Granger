@@ -254,6 +254,14 @@ struct PlateItem: Identifiable {
     let picture: String?
     var whole = false
     var sub: String? = nil
+    /// The article the plate opens, when it's one: its mark goes in the corner (Android's PlateView, Plan I8 F1).
+    var article: PlateArticle? = nil
+}
+
+/// An article plate's source: its pack (Wikipedia online's by language) and path.
+struct PlateArticle: Hashable {
+    let packId: String
+    let path: String
 }
 
 /// A picture plate: the picture filling it (a drawing or emblem shown whole on white), the number in its corner.
@@ -263,6 +271,10 @@ struct PlateTile: View {
     var showTitle = false
     var titleSize: CGFloat = 16
     @Environment(\.palette) private var palette
+    @Environment(\.core) private var core
+    @Environment(LibraryModel.self) private var library
+    /// The article's mark (Android's AvailabilityMark on a plate): a dot for on this phone, a ring for saved for now.
+    @State private var mark: Mark = .none
 
     var body: some View {
         Color.clear
@@ -298,8 +310,26 @@ struct PlateTile: View {
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
             }
+            .overlay(alignment: .topTrailing) {
+                if plate.article != nil { MarkDot(mark: mark).padding(6) }
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(plate.sub.map { "\(plate.title), \($0)" } ?? plate.title)
+            .accessibilityValue(PlateTile.markWords(mark))
+            .task(id: plate.article.map { "\($0.packId):\($0.path):\(library.version)" }) {
+                guard let core, let a = plate.article else { return }
+                mark = (try? await core.library.hitMark(packId: a.packId, path: a.path)) ?? .none
+            }
+    }
+
+    /// The mark as VoiceOver reads it beside the plate's title, as MarkDot says it.
+    static func markWords(_ mark: Mark) -> String {
+        switch mark {
+        case .onPhone: L("On this phone")
+        case .onPhoneShorter: L("On this phone (shorter)")
+        case .saved: L("Saved for now")
+        default: ""
+        }
     }
 }
 

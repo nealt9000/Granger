@@ -107,8 +107,18 @@ struct ArticleWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url else { return decisionHandler(.cancel) }
-            // The first load, and anything not a tap, goes through.
-            guard action.navigationType == .linkActivated else { return decisionHandler(.allow) }
+            // The first load, and anything not a tap, goes through; but a pack's PDF or EPUB a page's script opens (a
+            // Project Gutenberg pack's book list) opens in Granger's reader, as Android's shouldOverrideUrlLoading
+            // catches every load (Plan I8 F7), never as bytes in the page.
+            guard action.navigationType == .linkActivated else {
+                if action.targetFrame?.isMainFrame != false, case let .article(pack, path, _) = LinkAction.of(url, currentPack: parent.pack, currentPath: parent.path),
+                   ReaderScreen.isDocument(path) {
+                    decisionHandler(.cancel)
+                    parent.onOpenArticle(pack, path, nil)
+                    return
+                }
+                return decisionHandler(.allow)
+            }
             switch LinkAction.of(url, currentPack: parent.pack, currentPath: parent.path) {
             case .load:
                 decisionHandler(.allow)

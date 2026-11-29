@@ -20,7 +20,7 @@ struct BroadSpreadView: View {
             + broad.figures.prefix(2).enumerated().map { i, f in PlateItem(id: "b\(i + 1)", title: f.caption, picture: f.picture, whole: f.picture.hasSuffix(".w.jpg")) }
         VStack(alignment: .leading, spacing: 0) {
             if let place = broad.place {
-                TrailLine(steps: [L("Explore"), Words.of(Subject.companion.of(id: place.subject)?.labelKey ?? "")] + (place.room.map { [$0.name(language: lang)] } ?? []), here: header.title)
+                TrailLine(steps: TrailPlace.steps(place, lang: lang), here: header.title)
                     .padding(.horizontal, 16).padding(.bottom, 8)
             }
             OpeningPlates(plates: plates, numbered: plates.count > 1)
@@ -73,7 +73,7 @@ struct BroadSpreadView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 3), spacing: 2) {
                         ForEach(shown, id: \.path) { a in
                             NavigationLink(value: route(a)) {
-                                PlateTile(plate: PlateItem(id: a.path, title: a.title, picture: a.picture, whole: a.picture?.hasSuffix(".w.jpg") == true), showTitle: true, titleSize: 13)
+                                PlateTile(plate: PlateItem(id: a.path, title: a.title, picture: a.picture, whole: a.picture?.hasSuffix(".w.jpg") == true, article: PlateArticle(packId: a.packId, path: a.path)), showTitle: true, titleSize: 13)
                                     .frame(height: 110)
                             }
                             .buttonStyle(.plain)
@@ -120,7 +120,7 @@ struct BroadSpreadView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 3), spacing: 2) {
                 ForEach(broad.people, id: \.article.path) { p in
                     NavigationLink(value: route(p.article)) {
-                        PlateTile(plate: PlateItem(id: p.article.path, title: p.article.title, picture: p.article.picture, sub: p.mark.map { YearWords.app.of(m: $0) }), showTitle: true, titleSize: 13)
+                        PlateTile(plate: PlateItem(id: p.article.path, title: p.article.title, picture: p.article.picture, sub: p.mark.map { YearWords.app.of(m: $0) }, article: PlateArticle(packId: p.article.packId, path: p.article.path)), showTitle: true, titleSize: 13)
                             .frame(height: 130)
                     }
                     .buttonStyle(.plain)

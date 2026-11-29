@@ -25,7 +25,7 @@ struct SubjectScreen: View {
     @ViewBuilder private func content(_ ui: SubjectUi) -> some View {
         let name = Words.subject(ui.subject)
         let cards = ui.facets
-        TrailLine(steps: [L("Explore")], here: name).padding(.horizontal, 16).padding(.bottom, 8)
+        TrailLine(steps: [(L("Explore"), .explore)], here: name).padding(.horizontal, 16).padding(.bottom, 8)
         if !ui.opening.isEmpty {
             OpeningPlates(plates: ui.opening.enumerated().map { i, a in PlateItem(id: "o\(i)", title: a.title, picture: a.picture, whole: a.whole) })
         } else if ui.openingPending {
@@ -145,7 +145,7 @@ struct RoomScreen: View {
 
     @ViewBuilder private func content(_ ui: SubjectUi) -> some View {
         let subjectName = Words.subject(ui.subject)
-        TrailLine(steps: [L("Explore"), subjectName], here: title).padding(.horizontal, 16).padding(.bottom, 8)
+        TrailLine(steps: [(L("Explore"), .explore), (subjectName, .subject(ui.subject.id))], here: title).padding(.horizontal, 16).padding(.bottom, 8)
         VStack(alignment: .leading, spacing: 10) {
             let eyebrow = ui.facet == nil ? L("The whole subject") : (ui.count < 50 ? L("A small room in \(subjectName)") : L("A room in \(subjectName)"))
             SpreadHead(eyebrow: eyebrow, title: title, standfirst: standfirst(ui), large: true)
@@ -206,10 +206,11 @@ struct RoomScreen: View {
             HStack(spacing: 2) {
                 ForEach(row, id: \.path) { a in
                     NavigationLink(value: route(a)) {
-                        PlateTile(plate: PlateItem(id: a.path, title: a.title, picture: a.picture, whole: a.whole, sub: a.mark.map { YearWords.app.of(m: $0) }), showTitle: true, titleSize: 15)
+                        PlateTile(plate: PlateItem(id: a.path, title: a.title, picture: a.picture, whole: a.whole, sub: a.mark.map { YearWords.app.of(m: $0) }, article: PlateArticle(packId: a.packId, path: a.path)), showTitle: true, titleSize: 15)
                             .frame(height: 140)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("room-plate-\(a.path)")
                 }
                 ForEach(0..<(3 - row.count), id: \.self) { _ in Color.clear.frame(height: 140) }
             }
@@ -301,17 +302,78 @@ struct RoomScreen: View {
     }
 }
 
-/// The trail over a page: Explore › subject › here.
+/// The trail over a page: Explore › subject › here (Android's Trail). Every step behind is a way back, as on Android
+/// (Plan I8 F6): Explore opens Explore at its start, a subject or room goes back to it on this tab's stack, or opens it.
 struct TrailLine: View {
-    let steps: [String]
+    let steps: [(String, TrailPlace)]
     let here: String
     @Environment(\.palette) private var palette
+    @Environment(\.openTrail) private var openTrail
 
     var body: some View {
-        trailText(steps: steps, here: here, palette: palette)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("You are here: \((steps + [here]).joined(separator: ", "))")
+        TrailFlow(spacing: 0, lineSpacing: 2) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { i, step in
+                Button { openTrail(step.1) } label: {
+                    Text(step.0).font(.subheadline).foregroundStyle(palette.primary)
+                        .frame(minHeight: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("trail-step-\(i)")
+                Text("  ›  ").font(.subheadline).foregroundStyle(palette.outline).frame(minHeight: 32).accessibilityHidden(true)
+            }
+            Text(here).font(.subheadline).foregroundStyle(palette.onBackground)
+                .frame(minHeight: 32)
+                .accessibilityLabel(L("You are here: \(here)"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Lays its views out in a row, wrapping onto the next line when the row is full (a trail at a large text size).
+struct TrailFlow: Layout {
+    var spacing: CGFloat = 0
+    var lineSpacing: CGFloat = 0
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
+        let width = rows.map(\.width).max() ?? 0
+        let height = rows.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(rows.count - 1, 0))
+        return CGSize(width: proposal.width.map { min($0, width) } ?? width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in arrange(width: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+            for (i, size) in zip(row.indices, row.sizes) {
+                subviews[i].place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + lineSpacing
+        }
+    }
+
+    private struct Row { var indices: [Int] = []; var sizes: [CGSize] = []; var width: CGFloat = 0; var height: CGFloat = 0 }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
+        var rows: [Row] = []
+        var row = Row()
+        for (i, view) in subviews.enumerated() {
+            var size = view.sizeThatFits(.unspecified)
+            // Wider than a whole line: it takes the line's width and wraps within it.
+            if size.width > width { size = view.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
+            if !row.indices.isEmpty && row.width + spacing + size.width > width {
+                rows.append(row)
+                row = Row()
+            }
+            row.width += (row.indices.isEmpty ? 0 : spacing) + size.width
+            row.height = max(row.height, size.height)
+            row.indices.append(i)
+            row.sizes.append(size)
+        }
+        if !row.indices.isEmpty { rows.append(row) }
+        return rows
     }
 }
 
@@ -380,16 +442,4 @@ struct DoLabel: View {
             .overlay(RoundedRectangle(cornerRadius: 2).stroke(palette.outline))
             .foregroundStyle(palette.onSurface)
     }
-}
-
-/// A trail as one run of text, so it wraps between words at any text size: steps in the accent, then where you are.
-func trailText(steps: [String], here: String, palette: Palette) -> Text {
-    var out = Text("")
-    for step in steps {
-        let name: Text = Text(step).foregroundColor(palette.primary)
-        let sep: Text = Text("  ›  ").foregroundColor(palette.outline)
-        out = out + name + sep
-    }
-    let last: Text = Text(here).foregroundColor(palette.onBackground)
-    return (out + last).font(.subheadline)
 }

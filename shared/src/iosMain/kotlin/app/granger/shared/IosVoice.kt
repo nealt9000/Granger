@@ -148,19 +148,41 @@ internal fun floats(data: NSData): FloatArray {
 
 /**
  * The phone's own voices: AVSpeechSynthesizer writes a sentence's audio into buffers ([AVSpeechSynthesizer.writeUtterance])
- * and they go through the same engine and output as a Granger voice. English voices only, best quality first, novelty
- * voices left out, as Android lists its engine's offline English voices.
+ * and they go through the same engine and output as a Granger voice. English voices only, as Android lists its engine's
+ * offline English voices; novelty voices (Albert, Bad News, Bells…) and the person's own Personal Voice left out (Plan I8
+ * F4a: the novelty filter tested the Personal Voice bit, so Albert was offered and read first). The phone's default voice
+ * for English leads, the one iOS reads with in Spoken Content; then best quality first, as Android sorts.
  */
 object IosSystemSpeech {
     const val ENGINE = "com.apple.speech"
 
-    fun voices(titles: VoiceTitles): List<Voice> =
-        AVSpeechSynthesisVoice.speechVoices().filterIsInstance<AVSpeechSynthesisVoice>()
-            .filter { it.language.startsWith("en") && (it.voiceTraits and NOVELTY) == 0uL }
-            .sortedWith(compareByDescending<AVSpeechSynthesisVoice> { it.quality }.thenBy { it.name })
-            .map { Voice(VoiceId.System(ENGINE, it.identifier), titles.system(it.name, it.language), it.language) }
+    fun voices(titles: VoiceTitles): List<Voice> {
+        val all = AVSpeechSynthesisVoice.speechVoices().filterIsInstance<AVSpeechSynthesisVoice>()
+        val listed = order(all.map { Listed(it.identifier, it.name, it.language, it.quality.toLong(), it.voiceTraits.toLong()) }, defaultId())
+        val byId = all.associateBy { it.identifier }
+        return listed.mapNotNull { l -> byId[l.id]?.let { Voice(VoiceId.System(ENGINE, it.identifier), titles.system(it.name, it.language), it.language) } }
+    }
 
-    private const val NOVELTY = 2uL   // AVSpeechSynthesisVoiceTraitIsNoveltyVoice
+    /** One AVSpeechSynthesisVoice as [order] reads it. */
+    data class Listed(val id: String, val name: String, val language: String, val quality: Long, val traits: Long)
+
+    /**
+     * The voices offered, in order (pure, for tests): English, no novelty or personal voice; [defaultId] first, then by
+     * quality, best first, then by name.
+     */
+    fun order(voices: List<Listed>, defaultId: String?): List<Listed> =
+        voices.filter { it.language.startsWith("en") && (it.traits and (NOVELTY or PERSONAL)) == 0L }
+            .sortedWith(compareByDescending<Listed> { it.id == defaultId }.thenByDescending { it.quality }.thenBy { it.name })
+
+    /** The phone's default voice for English: for the phone's own language when that's English, else US English. */
+    fun defaultId(): String? {
+        val current = AVSpeechSynthesisVoice.currentLanguageCode()
+        val language = if (current.startsWith("en")) current else "en-US"
+        return AVSpeechSynthesisVoice.voiceWithLanguage(language)?.identifier
+    }
+
+    private const val NOVELTY = 1L    // AVSpeechSynthesisVoiceTraitIsNoveltyVoice (1 << 0)
+    private const val PERSONAL = 2L   // AVSpeechSynthesisVoiceTraitIsPersonalVoice (1 << 1)
 
     val factory: SpeechFactory = object : SpeechFactory {
         override suspend fun open(voice: Voice): Speech {

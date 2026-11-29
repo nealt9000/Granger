@@ -17,6 +17,16 @@ import kotlinx.coroutines.withContext
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import platform.CoreCrypto.CC_MD5_CTX
+import platform.CoreCrypto.CC_MD5_DIGEST_LENGTH
+import platform.CoreCrypto.CC_MD5_Final
+import platform.CoreCrypto.CC_MD5_Init
+import platform.CoreCrypto.CC_MD5_Update
+import platform.CoreCrypto.CC_SHA1_CTX
+import platform.CoreCrypto.CC_SHA1_DIGEST_LENGTH
+import platform.CoreCrypto.CC_SHA1_Final
+import platform.CoreCrypto.CC_SHA1_Init
+import platform.CoreCrypto.CC_SHA1_Update
 import platform.CoreCrypto.CC_SHA256_CTX
 import platform.CoreCrypto.CC_SHA256_DIGEST_LENGTH
 import platform.CoreCrypto.CC_SHA256_Final
@@ -44,7 +54,8 @@ import platform.darwin.NSObject
  * carries on while the app is in the background, and one the system ends (the app force-quit) resumes from its resume
  * data on the next start. Each task is tagged with its record's part path; whatever finishes while nothing waits for it
  * (the app was gone) is moved to that path and picked up by the next [download] of it. The whole file is checked
- * against its sha256 before it counts as done; [DownloadRunner] then moves it into place.
+ * against its checksum before it counts as done ([fileHash]: sha256, or the sha1 or md5 archive.org lists, as Android's
+ * FileDownloader takes any [HashAlgorithm]); [DownloadRunner] then moves it into place.
  *
  * Wi-Fi only sets `allowsExpensiveNetworkAccess = false` on the request: such a task waits for Wi-Fi rather than using
  * mobile data. Cancelling [download] (Pause all, Cancel, a small file going ahead) cancels the task, keeping its resume
@@ -163,12 +174,15 @@ class UrlSessionTransfer(
         if (data != null) data.writeToFile(resumePath(partPath), atomically = true)
     }
 
-    /** The whole file against its size and sha256; a mismatch deletes it, as Android's FileDownloader does. */
+    /**
+     * The whole file against its size and checksum, in the record's algorithm; a mismatch deletes it, as Android's
+     * FileDownloader does. (Plan I8 F5: only sha256 was taken, so an archive.org file, which lists sha1 and md5, stopped
+     * with "Can't check this file's checksum".)
+     */
     private suspend fun verify(request: DownloadRequest, partPath: String): DownloadResult = withContext(Dispatchers.IO) {
         if (Files.size(partPath) != request.sizeBytes) return@withContext DownloadResult.Failed("The file arrived the wrong size")
         if (request.hash.startsWith(UNVERIFIED_PREFIX)) return@withContext DownloadResult.Done
-        if (request.algorithm != HashAlgorithm.SHA256) return@withContext DownloadResult.Failed("Can't check this file's checksum", permanent = true)
-        val digest = sha256Of(partPath) ?: return@withContext DownloadResult.Failed("Can't read the downloaded file")
+        val digest = fileHash(partPath, request.algorithm) ?: return@withContext DownloadResult.Failed("Can't read the downloaded file")
         if (digest == request.hash.lowercase()) DownloadResult.Done else {
             Files.delete(partPath)
             DownloadResult.HashMismatch
@@ -227,8 +241,51 @@ class UrlSessionTransfer(
     private val delivered = HashMap<String, Outcome>()
 }
 
-/** A file's sha256 as lower-case hex, read in 1 MB pieces; null when it can't be read. */
-internal fun sha256Of(path: String): String? = runCatching { sha256File(path) {} }.getOrNull()
+
+/** A file's checksum in [algorithm] as lower-case hex, read in 1 MB pieces; null when it can't be read. */
+fun fileHash(path: String, algorithm: HashAlgorithm): String? = runCatching {
+    when (algorithm) {
+        HashAlgorithm.SHA256 -> sha256File(path) {}
+        HashAlgorithm.SHA1 -> sha1File(path)
+        HashAlgorithm.MD5 -> md5File(path)
+    }
+}.getOrNull()
+
+/** Reads [path] in 1 MB pieces into [update]. */
+private fun readPieces(path: String, update: (ByteArray, Int) -> Unit) {
+    SystemFileSystem.source(Path(path)).buffered().use { source ->
+        val buffer = ByteArray(1 shl 20)
+        while (true) {
+            val n = source.readAtMostTo(buffer, 0, buffer.size)
+            if (n <= 0) break
+            update(buffer, n)
+        }
+    }
+}
+
+private fun hex(bytes: UByteArray) = bytes.joinToString("") { it.toString(16).padStart(2, '0') }
+
+@OptIn(ExperimentalForeignApi::class)
+private fun sha1File(path: String): String = memScoped {
+    val ctx = alloc<CC_SHA1_CTX>()
+    CC_SHA1_Init(ctx.ptr)
+    readPieces(path) { buffer, n -> buffer.usePinned { CC_SHA1_Update(ctx.ptr, it.addressOf(0), n.convert()) } }
+    val out = UByteArray(CC_SHA1_DIGEST_LENGTH)
+    out.usePinned { CC_SHA1_Final(it.addressOf(0), ctx.ptr) }
+    hex(out)
+}
+
+/** md5, as archive.org lists it for older files; CommonCrypto marks it insecure, which a download check can live with. */
+@Suppress("DEPRECATION")
+@OptIn(ExperimentalForeignApi::class)
+private fun md5File(path: String): String = memScoped {
+    val ctx = alloc<CC_MD5_CTX>()
+    CC_MD5_Init(ctx.ptr)
+    readPieces(path) { buffer, n -> buffer.usePinned { CC_MD5_Update(ctx.ptr, it.addressOf(0), n.convert()) } }
+    val out = UByteArray(CC_MD5_DIGEST_LENGTH)
+    out.usePinned { CC_MD5_Final(it.addressOf(0), ctx.ptr) }
+    hex(out)
+}
 
 @OptIn(ExperimentalForeignApi::class)
 internal actual fun sha256File(path: String, onBytes: (Long) -> Unit): String =

@@ -8120,6 +8120,16 @@
         }
       }
     },
+    "Restart Granger to switch" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinicia Granger para cambiar"
+          }
+        }
+      }
+    },
     "Resume" : {
       "localizations" : {
         "es" : {
@@ -10310,16 +10320,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estás aquí: %@"
-          }
-        }
-      }
-    },
-    "You are here: %@, %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estás aquí: %1$@, %2$@"
           }
         }
       }

@@ -81,7 +81,7 @@ own, and run on the device from Xcode.
 ## Tests
 
 ```sh
-sh tools/ios/test-fixtures.sh ~/granger-fixtures          # once: ~230 MB, about 2 minutes, sha-checked
+sh tools/ios/test-fixtures.sh ~/granger-fixtures          # once: ~245 MB, about 2 minutes, sha-checked
 xcrun simctl uninstall "iPhone 17" app.granger            # before a full run
 sh tools/ios/test.sh ~/granger-fixtures "iPhone 17"       # the whole suite, about 35 minutes
 sh tools/ios/test.sh ~/granger-fixtures "iPhone 17" -only-testing:GrangerUITests/SmokeTests
@@ -89,7 +89,7 @@ sh tools/ios/test.sh ~/granger-fixtures "iPhone 17" -only-testing:GrangerUITests
 
 - Two targets: `GrangerTests` (unit and spike tests in the host app) and `GrangerUITests` (XCUITest).
 - **Fixtures.** The Simulator can't read every disk, so tests read their files from paths in environment variables:
-  `GRANGER_TEST_ZIM` (a small pack), `GRANGER_TEST_BOOKPACK` (a book pack), `GRANGER_TEST_EPUB`, `GRANGER_TEST_PDF`,
+  `GRANGER_TEST_ZIM` (a small pack), `GRANGER_TEST_BOOKPACK` (a book pack), `GRANGER_TEST_GUTENBERG` (a Project Gutenberg pack), `GRANGER_TEST_EPUB`, `GRANGER_TEST_PDF`,
   `GRANGER_TEST_VOICE` (the Owl voice, unpacked), `GRANGER_TEST_AUDIO` (testdata/audio), `GRANGER_TEST_SEARCH`
   (testdata/ios-search: a test Wiktionary and two slices of a set, made by `tools/test-zim/make_ios_search_zims.py`) and
   `GRANGER_TEST_EMBEDDER`. xcodebuild passes a variable to the tests when it's set as `TEST_RUNNER_<name>`;

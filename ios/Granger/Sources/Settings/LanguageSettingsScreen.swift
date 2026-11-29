@@ -5,8 +5,20 @@ import UIKit
 /// The language iOS runs the app in (Plan I7 call 2): iOS's own per-app language, set in the system Settings (Settings ›
 /// Granger › Language), which the String Catalog and `ScreenText` follow.
 enum AppLanguage {
-    /// "en" or "es".
+    /// The language the app runs in now, "en" or "es": its words, fixed when it started.
     static var code: String { Bundle.main.preferredLocalizations.first.map { String($0.prefix(2)) } ?? "en" }
+
+    /// The language iOS has stored for Granger (Settings › Granger › Language writes `AppleLanguages` into the app's
+    /// defaults), "en" or "es": what the app will run in when it next starts (Plan I8 F12). Read fresh each time.
+    static var chosen: String { chosen(UserDefaults.standard.stringArray(forKey: "AppleLanguages") ?? []) }
+
+    /// The first of [preferred] the app has words for (pure, for tests).
+    static func chosen(_ preferred: [String]) -> String {
+        Bundle.preferredLocalizations(from: ["en", "es"], forPreferences: preferred).first ?? "en"
+    }
+
+    /// The row's words for the app language: the stored choice, and whether a restart is needed to switch to it.
+    static var restartNeeded: Bool { chosen != code }
 
     /// A language named in itself, capitalised: "English", "Español" (Android's `languageName`).
     static func name(_ code: String) -> String {
@@ -39,16 +51,34 @@ final class LanguageSettingsHolder {
     deinit { watching?.cancel(); owned?.close() }
 }
 
+/// "Restart Granger to switch" (Plan I8 F12): iOS stored another app language than the one running, and the app's
+/// words change only when it starts again.
+struct RestartLine: View {
+    @Environment(\.palette) private var palette
+    var body: some View {
+        Text("Restart Granger to switch")
+            .font(.footnote.weight(.medium)).foregroundStyle(palette.primary)
+            .accessibilityIdentifier("app-language-restart")
+    }
+}
+
 /// The App language row (call 2): which language iOS runs Granger in; it opens Granger's page in the system Settings.
 struct AppLanguageRow: View {
     @Environment(\.palette) private var palette
+    /// Read again on coming back from the system Settings, where the choice is made.
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        let _ = scenePhase
         Button { AppLanguage.openSettings() } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("App language").foregroundStyle(palette.onSurface)
-                    Text(AppLanguage.name(AppLanguage.code)).font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+                    Text(AppLanguage.name(AppLanguage.chosen)).font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+                        .accessibilityIdentifier("app-language-name")
+                    if AppLanguage.restartNeeded {
+                        RestartLine()
+                    }
                 }
                 Spacer()
                 Image(systemName: "arrow.up.forward.app").foregroundStyle(palette.outline)

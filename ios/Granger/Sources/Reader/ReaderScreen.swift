@@ -94,6 +94,7 @@ struct ReaderScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(chrome ? .visible : .hidden, for: .navigationBar, .tabBar)
         .statusBarHidden(!chrome)
+        .chromeBack(hidden: !chrome)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 listenButton

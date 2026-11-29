@@ -143,7 +143,6 @@
     "Wikipedia and your packs": "Wikipedia y tus paquetes",
     "Wikipedia · Español": null,
     "Words to find": "Palabras para buscar",
-    "You are here: %@, %@": "Estás aquí: %1$@, %2$@",
     "You have %@ free on this iPhone.": "Tienes %@ libres en este iPhone.",
     "You have %@ free on this iPhone. That isn't enough room for it.": "Tienes %@ libres en este iPhone. No hay espacio suficiente para descargarlo.",
     "about %lld days left": {
@@ -162,6 +161,7 @@
     "1900 to 1945": "@explore_era_wars_from",
     "Off": "@local_only_off",
     "Back": "@common_back",
+    "Restart Granger to switch": "Reinicia Granger para cambiar",
     "History": "@shell_history"
   },
   "infoPlist": {

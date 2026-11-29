@@ -103,7 +103,8 @@ extension EnvironmentValues {
 
 /// The tabs (spec §5; Plan I2 builder's call 1): Home, Search, Explore, Library (Plan I5 Task 6) and Listen (Task 8,
 /// call 7), with the mini player above the tab bar while the voice is loaded.
-/// Each tab keeps its own stack, so swipe-back works and switching tabs keeps your place.
+/// Each tab keeps its own stack, so swipe-back works. A tab tapped in the tab bar opens at its own start, as Android's rail
+/// opens each tool at its landing (Plan I8 F8); tapping the tab you're on goes to its start too.
 struct RootView: View {
     @Environment(\.core) private var core
     @Environment(\.voice) private var voice
@@ -148,7 +149,7 @@ struct RootView: View {
     }
 
     private var tabs: some View {
-        TabView(selection: $tab) {
+        TabView(selection: tabTaps) {
             stack($homePath) { HomeScreen() }
                 .tabItem { Label("Home", systemImage: "house") }
                 .tag(Tab.home)
@@ -156,7 +157,7 @@ struct RootView: View {
             stack($searchPath) { SearchScreen() }
                 .tabItem { Label("Search", systemImage: "magnifyingglass") }
                 .tag(Tab.search)
-            stack($explorePath) { ExploreScreen() }
+            stack($explorePath, explore: true) { ExploreScreen() }
                 .tabItem { Label("Explore", systemImage: "safari") }
                 .tag(Tab.explore)
             stack($libraryPath) { LibraryScreen() }
@@ -173,6 +174,26 @@ struct RootView: View {
                     .accessibilityIdentifier("voice-notice")
                     .task { try? await Task.sleep(for: .seconds(4)); voice?.notice = nil }
             }
+        }
+    }
+
+    /// The tab bar's taps (Android's rail: `popBackStack` to the tool's landing): the tapped tab at its start. Tabs
+    /// switched in code (the mini player opening Listen at a player, a trail's Explore) set [tab] themselves.
+    private var tabTaps: Binding<Tab> {
+        Binding(get: { tab }, set: { tapped in
+            Self.clear(tapped, home: &homePath, search: &searchPath, explore: &explorePath, library: &libraryPath, listen: &listenPath)
+            tab = tapped
+        })
+    }
+
+    /// Empties [tab]'s stack: the tab shows its start.
+    static func clear(_ tab: Tab, home: inout [Route], search: inout [Route], explore: inout [Route], library: inout [Route], listen: inout [Route]) {
+        switch tab {
+        case .home: home = []
+        case .search: search = []
+        case .explore: explore = []
+        case .library: library = []
+        case .listen: listen = []
         }
     }
 
@@ -261,7 +282,7 @@ struct RootView: View {
         #endif
     }
 
-    private func stack<Root: View>(_ path: Binding<[Route]>, @ViewBuilder root: () -> Root) -> some View {
+    private func stack<Root: View>(_ path: Binding<[Route]>, explore: Bool = false, @ViewBuilder root: () -> Root) -> some View {
         NavigationStack(path: path) {
             root()
                 .navigationDestination(for: Route.self) { route in
@@ -311,6 +332,15 @@ struct RootView: View {
                 }
         }
         .environment(\.openRoute) { path.wrappedValue.append($0) }
+        // A trail's step (Plan I8 F6): back to it on this stack, or Explore at its start.
+        .environment(\.openTrail) { place in
+            if place == .explore && !explore {
+                explorePath = []
+                tab = .explore
+            } else {
+                path.wrappedValue = TrailPlace.path(path.wrappedValue, to: place)
+            }
+        }
     }
 }
 

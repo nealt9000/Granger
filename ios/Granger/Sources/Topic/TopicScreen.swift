@@ -119,21 +119,15 @@ struct TopicScreen: View {
     }
 }
 
-/// Where the topic sits in Explore: Explore › subject › room (Android's trail).
+/// Where the topic sits in Explore: Explore › subject › room (Android's trail), each step a way there.
 private struct Trail: View {
     let place: TopicPlace
     let lang: String
     let title: String
-    @Environment(\.palette) private var palette
 
     var body: some View {
-        let subject = ScreenText.strings[Subject.companion.of(id: place.subject)?.labelKey ?? ""] ?? place.subject
-        let steps = [L("Explore"), subject] + (place.room.map { [$0.name(language: lang)] } ?? [])
-        trailText(steps: steps, here: title, palette: palette)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("You are here: \(steps.joined(separator: ", ")), \(title)")
-        .padding(.top, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        TrailLine(steps: TrailPlace.steps(place, lang: lang), here: title)
+            .padding(.top, 4)
     }
 }
 
