@@ -153,6 +153,32 @@ Neal's changes on 2026-11-23:
   - The 115 iPhone-only Spanish phrases (I7 Task 3 note).
 - [ ] Android's Search on the Pixel 6, now that it runs on shared code, when the Pixel is connected.
 
+**Neal's Simulator findings, round 1 (2026-11-29).** Each one is compared with Android first. Where Android has the same fault, the fix goes in shared code or on both phones.
+
+*iPhone fixes (Task 1 now):*
+- [ ] **F1. Explore's article marks.** An article shows no circle until Keep (filled circle) and then Remove (empty circle). It should show its mark from the start, as Android does.
+- [ ] **F4a. The system voice.** The first read aloud used "Albert", a novelty voice. Pick the person's default system voice for the language, never a novelty voice (`AVSpeechSynthesisVoice` traits).
+- [ ] **F5. archive.org music downloads** fail with "stopped: can't check this file's checksum". archive.org lists md5 and sha1, not sha256. Check against Android's queue and fix in the shared queue if both are affected.
+- [ ] **F6. Explore's breadcrumbs** (Explore › Film & TV ›) don't go back when tapped.
+- [ ] **F7. A Gutenberg pack's book and the pack browser.**
+  - A book from a pack opened as a vertically scrolling PDF. In Night it had a dark green page with black text, so it couldn't be read. PDF pages keep their own colours (or follow Android's reader).
+  - The pack's own browser is full screen with no way back to Library.
+- [ ] **F8. Tab bar taps.** Tapping a tab returns to where you last were in it, so Library's main page was hard to get back to. Match Android's rail: a tab opens at its own home page. Tapping the tab you're already on goes to its home too, as iOS does.
+- [ ] **F11. The tab bar goes away** (the pack browser, readers) and the only way back was through the mini player. Every full-screen view gets a visible way out, and the tab bar comes back when it closes.
+
+*Both phones, needing a design round or a plan (Neal's calls):*
+- [ ] **F2. Library's nine shelves.**
+  - Library lays out the nine shelves as the website describes. Explore stays one way to view all the Wikipedia and Kiwix packs; every pack can also be found on its shelf. Today many Kiwix packs on those shelves are hard to find in Explore.
+  - Library and its shelves follow browse-before-keep, as the rest of the app now does: everything can be browsed before it's kept.
+  - Wherever Keep is offered for an article, Keep the whole pack is offered beside it (Top 50,000, Mathematics, Physics…).
+  - This changes the first design, which put books behind Library and Kiwix content behind Explore. Becomes its own plan, on both phones.
+- [ ] **F4b. Online first run and the voice.** Skipping offline onboarding leaves no Granger voice. The first read aloud offers the Owl voice download. Check the rest of the online-first path for gaps of the same kind.
+- [ ] **F9. Connections' cards without pictures** are all the same green. Give them colour, perhaps from the Granger collection colours.
+- [ ] **F10. Wander** feels less interesting than before and overlaps Connections. Android's isn't much better. Noted for a design look; nothing changes yet.
+
+*Content (its own session):*
+- [ ] **F3. Missing major works.** Plato's Critias and Timaeus at least. An audit of significant works missing across the Classics collections.
+
 ### Task 2: The builds and the script
 - [x] The Friends configuration and its extras flag; every UI-test hook behind `#if DEBUG` (call 7); a unit test of each configuration's extras.
 - [x] `ITSAppUsesNonExemptEncryption` false for the app and the widget.
