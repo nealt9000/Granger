@@ -38,10 +38,12 @@ object LexicalScore {
             }
             .filter { it.isNotEmpty() }
         if (groups.isEmpty()) return { 0.0 }
-        val patterns = groups.flatten().flatten().distinct().associateWith(::wholeWord)
+        // Hand-written whole-word matching (Plan I8 G4): the regex it replaced took minutes per search on Kotlin/Native.
+        val patterns = groups.flatten().flatten().distinct().associateWith(::WholeWord)
         return { passage ->
             val text = if (fold) ResearchLanguage.foldVowels(body(passage)) else body(passage)
-            val present = patterns.filterValues { it.containsMatchIn(text) }.keys
+            val folded = WholeWord.fold(text)
+            val present = patterns.filterValues { it.containsMatchIn(text, folded) }.keys
             val titleWords = Keywords.words(if (fold) ResearchLanguage.foldVowels(passage.sourceTitle) else passage.sourceTitle).map { it.lowercase() }.toSet()
             // A title only adds a small bonus: crediting a whole keyword let "sister" pass every passage of Sister Carrie (tune-4).
             // Keywords.alternatives' aliases are plain ASCII, so a folded word's alternatives need no folding.
@@ -60,7 +62,4 @@ object LexicalScore {
             (passage.heading.isBlank() || passage.heading.trim().equals(passage.sourceTitle.trim(), ignoreCase = true))
 
     private fun body(passage: Passage) = "${passage.heading} ${passage.text}"
-
-    private fun wholeWord(word: String) =
-        Regex("(?<![\\p{L}\\p{N}])${Regex.escape(word)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
 }

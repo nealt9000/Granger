@@ -1,10 +1,13 @@
 package app.granger.core.research
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.TimeSource
 
@@ -38,6 +41,11 @@ class BestMatches(
      * poor Yorick" gave "Working poor"): 20% of quotes had their book in the first five, against 95% in Books.
      */
     private val quoted: (suspend (String) -> List<Passage>)? = null,
+    /**
+     * Where the ranking and the sentence picking run: never the caller's (Plan I8 G4: Search collects on the main
+     * thread, and ranking a pool there froze the iPhone and held Android's main thread too).
+     */
+    private val cpu: CoroutineDispatcher = Dispatchers.Default,
 ) {
     /** One row: an article or chapter, its best passage, and the [sentence] of it (character range) to highlight. */
     data class Match(val passage: Passage, val sentence: IntRange?) {
@@ -101,7 +109,8 @@ class BestMatches(
         // The quote's sentence: every word of the query counts, small ones too ("To be, or not to be").
         val quoteMatch = { p: Passage -> Match(p, sentence(p, listOf(query), languages, stopwords = false)) }
         if (keywords.isEmpty()) {
-            send(Result(quote.await().take(limit).map(quoteMatch), keywords, false, final = true))
+            val pinned = quote.await()
+            send(Result(withContext(cpu) { pinned.take(limit).map(quoteMatch) }, keywords, false, final = true))
             return@channelFlow
         }
         val article = articleKey()
@@ -110,9 +119,12 @@ class BestMatches(
             byMeaning(query)?.filter(inLanguage)?.also { hits ->
                 // Shown while the keyword search runs; skipped when the keywords already finished.
                 if (!keywordDone.isCompleted) {
-                    val ranked = byCosine(hits, sourceWeight?.of(query, keywords, hits) ?: Ranking.NO_WEIGHT, limit, article)
                     val pinned = quote.await()
-                    val rows = withQuotes(query, pinned.map(quoteMatch), ranked.map { Match(it, sentence(it, keywords, languages)) })
+                    val rows = withContext(cpu) {
+                        val weight = sourceWeight?.of(query, keywords, hits) ?: Ranking.NO_WEIGHT
+                        val ranked = byCosine(hits, weight, limit, article)
+                        withQuotes(query, pinned.map(quoteMatch), ranked.map { Match(it, sentence(it, keywords, languages)) })
+                    }
                     send(Result(rows.distinctBy { article(it.passage) }.take(limit), keywords, byMeaning = true, embedMs = lastEmbedMs, denseMs = lastDenseMs))
                 }
             }
@@ -122,17 +134,20 @@ class BestMatches(
         val keywordMs = keywordStart.elapsedNow().inWholeMilliseconds
         keywordDone.complete(Unit)
         val hits = meaning.await()
-        val weight = sourceWeight?.of(query, keywords, words + hits.orEmpty()) ?: Ranking.NO_WEIGHT
         val topical = keywords.filterNot(YearFacts::cueOnly).ifEmpty { keywords }
         // No gate: Ask's declines an unsure question, but a search lists its best guesses (Plan SQ: gated, "how can a huge
         // steel ship float" lost its dense hits to an empty keyword list).
         val wide = config.copy(preselect = POOL, small = POOL, large = POOL, keywordCosine = KEYWORD_COSINE, denseGate = 0.0, lexicalGate = 0.0)
-        val found = Ranking.preselect(words, topical, wide, weight, languages)
-        val merged = hits?.let { Ranking.hybrid(found, it, topical, wide, weight, languages) }.orEmpty()
-        // With dense hits all below the floor and no keyword passage, the first step's ranking stands.
-        val ranked = merged.ifEmpty { Ranking.byLexical(found, topical, wide, limit = POOL, weight = weight, languages = languages) }
-            .ifEmpty { hits?.let { byCosine(it, weight, POOL, article) }.orEmpty() }
-        val rows = withQuotes(query, quote.await().map(quoteMatch), ranked.map { Match(it, sentence(it, topical, languages)) })
+        val pinned = quote.await()
+        val rows = withContext(cpu) {
+            val weight = sourceWeight?.of(query, keywords, words + hits.orEmpty()) ?: Ranking.NO_WEIGHT
+            val found = Ranking.preselect(words, topical, wide, weight, languages)
+            val merged = hits?.let { Ranking.hybrid(found, it, topical, wide, weight, languages) }.orEmpty()
+            // With dense hits all below the floor and no keyword passage, the first step's ranking stands.
+            val ranked = merged.ifEmpty { Ranking.byLexical(found, topical, wide, limit = POOL, weight = weight, languages = languages) }
+                .ifEmpty { hits?.let { byCosine(it, weight, POOL, article) }.orEmpty() }
+            withQuotes(query, pinned.map(quoteMatch), ranked.map { Match(it, sentence(it, topical, languages)) })
+        }
         send(
             Result(
                 rows.distinctBy { article(it.passage) }.take(limit), keywords, byMeaning = hits != null,

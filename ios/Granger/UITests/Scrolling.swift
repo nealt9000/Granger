@@ -23,13 +23,16 @@ extension XCUIApplication {
     }
 
     /// A drag, not a flick: the list moves by the drag and stops, so the next check sees where things are.
-    /// Near the right edge, past the rows' cards, so it never starts on a slider, yet inside a sheet that floats inset
-    /// from the screen's edges; above the keyboard when one is up.
+    /// Near the right edge, past most of the rows' cards, yet inside a sheet that floats inset from the screen's edges;
+    /// above the keyboard when one is up. Clear of the scroll bar's strip (the 30 points at the edge): iOS lets a press
+    /// there grab the scroll bar and scrub, which flung a page to its far end and back (Plan I8, the trail test's flake).
     private func drag(_ area: XCUIElement, from: CGFloat, to: CGFloat) {
         let keyboard = keyboards.firstMatch.exists
         let (a, b) = keyboard ? (from > to ? (0.5, 0.15) : (0.15, 0.5)) : (from, to)
-        let start = area.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: a))
-        start.press(forDuration: 0.05, thenDragTo: area.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: b)))
+        let width = max(area.frame.width, 1)
+        let x = min(0.96, (width - 44) / width)
+        let start = area.coordinate(withNormalizedOffset: CGVector(dx: x, dy: a))
+        start.press(forDuration: 0.05, thenDragTo: area.coordinate(withNormalizedOffset: CGVector(dx: x, dy: b)))
         usleep(300_000)
     }
 

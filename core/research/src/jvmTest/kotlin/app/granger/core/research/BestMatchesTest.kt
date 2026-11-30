@@ -1,6 +1,7 @@
 package app.granger.core.research
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -133,5 +134,27 @@ class BestMatchesTest {
         assertThat(BestMatches.Match(p, null).quote()).isEqualTo("While the details may differ, the process begins with light.")
         assertThat(BestMatches.Match(p.copy(text = "No full stop here"), null).quote()).isEqualTo("No full stop here")
         assertThat(BestMatches.Match(p.copy(text = "  "), null).quote()).isNull()
+    }
+
+    /** Plan I8 G4: the ranking runs on its own dispatcher, never the collector's (Search collects on the main thread). */
+    @Test fun theRankingRunsOffTheCallersThread() = runTest {
+        val cpu = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "best-matches-cpu") }
+        val dispatcher = cpu.asCoroutineDispatcher()
+        val threads = java.util.Collections.synchronizedList(mutableListOf<String>())
+        try {
+            val dense = passage("wikem", "Thermal_burns", "Thermal burns", "Treat thermal burns by cooling them with water.", cosine = 0.86)
+            val result = BestMatches(
+                PassageFinder { listOf(scald, burnFirstAid) },
+                dense = DenseFinder { listOf(dense) },
+                embed = { FloatArray(4) },
+                sourceWeight = { _, _, _ -> threads += Thread.currentThread().name.substringBefore(" @"); { 1.0 } },
+                cpu = dispatcher,
+            ).stream("how do I treat a burn").toList()
+            assertThat(result.last().final).isTrue()
+            assertThat(threads).isNotEmpty()
+            assertThat(threads.toSet()).containsExactly("best-matches-cpu")
+        } finally {
+            dispatcher.close()
+        }
     }
 }

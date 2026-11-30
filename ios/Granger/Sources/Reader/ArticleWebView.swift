@@ -53,6 +53,9 @@ struct ArticleWebView: UIViewRepresentable {
     let dark: Bool
     let controller: PageController
     var onToggleChrome: () -> Void = {}
+    /// The page moved to another address after its first (a pack's own pages: a link, or a list its script draws
+    /// opening a book's page in place).
+    var onPageChanged: () -> Void = {}
     var onOpenArticle: (_ pack: String, _ path: String, _ fragment: String?) -> Void = { _, _, _ in }
     var onLoaded: () -> Void = {}
     /// The page was scrolled by the reader, not by the voice (the read-aloud script's report): the page stops following.
@@ -79,6 +82,7 @@ struct ArticleWebView: UIViewRepresentable {
         web.overrideUserInterfaceStyle = dark ? .dark : .light
         web.accessibilityIdentifier = "article-web"
         controller.webView = web
+        context.coordinator.watch(web)
         let url = URL(string: GrangerCoreBridge.url(pack: pack, path: path, fragment: fragment))!
         web.load(URLRequest(url: url))
         return web
@@ -102,8 +106,32 @@ struct ArticleWebView: UIViewRepresentable {
         var parent: ArticleWebView
         var appliedScale: Double = 1
         var loaded = false
+        private var address: NSKeyValueObservation?
+        private var firstURL: URL?
 
         init(_ parent: ArticleWebView) { self.parent = parent }
+
+        /// Every move to another page after the first, a script's route (`#/book/…`) included; a jump to a place in
+        /// the same page (`#cite_note-1`) isn't one.
+        func watch(_ web: WKWebView) {
+            address = web.observe(\.url, options: [.new]) { [weak self] web, _ in
+                guard let url = web.url else { return }
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    defer { self.firstURL = url }
+                    guard let before = self.firstURL else { return }
+                    if Coordinator.isNewPage(from: before, to: url) { self.parent.onPageChanged() }
+                }
+            }
+        }
+
+        /// Whether [to] is another page than [from]: another address, or a script's route in the fragment.
+        static func isNewPage(from: URL, to: URL) -> Bool {
+            func page(_ u: URL) -> String { u.absoluteString.components(separatedBy: "#")[0] }
+            if page(from) != page(to) { return true }
+            guard let fragment = to.fragment, fragment != from.fragment else { return false }
+            return fragment.hasPrefix("/") || fragment.hasPrefix("!")
+        }
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url else { return decisionHandler(.cancel) }

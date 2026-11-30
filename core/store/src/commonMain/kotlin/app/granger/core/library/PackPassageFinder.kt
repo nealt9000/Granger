@@ -8,6 +8,7 @@ import app.granger.core.research.PassageFinder
 import app.granger.core.research.ResearchLanguage
 import app.granger.core.research.SourceKind
 import app.granger.core.research.SourceMeta
+import app.granger.core.research.WholeWord
 import app.granger.core.text.Spellings
 import app.granger.core.zim.ZimArchive
 import app.granger.core.zim.ZimHit
@@ -432,7 +433,7 @@ open class PackPassageFinder(
         val patterns = keywords.map { keyword ->
             Keywords.words(keyword).map { word ->
                 val w = if (fold) ResearchLanguage.foldVowels(word) else word
-                Regex("(?<![\\p{L}\\p{N}])${Regex.escape(w)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+                WholeWord(w)
             }
         }.filter { it.isNotEmpty() }
         if (!fold) return { fields -> patterns.any { words -> words.all { whole -> fields.any { whole.containsMatchIn(it) } } } }

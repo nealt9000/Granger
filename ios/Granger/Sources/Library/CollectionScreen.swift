@@ -248,8 +248,12 @@ struct CollectionScreen: View {
         .padding(16)
         .contentShape(Rectangle())
         .onTapGesture {
-            guard pack.status == .ok, let main = core?.library.archive(packId: pack.id)?.mainPath else { return }
-            openRoute(.packReader(pack: pack.id, path: main, fragment: nil))
+            guard pack.status == .ok, let core, let main = core.library.archive(packId: pack.id)?.mainPath else { return }
+            // A book pack opens as its collection, as Android's openPackOrCollection (Plan I8 G2).
+            Task {
+                if let id = try? await core.library.bookPackCollection(packId: pack.id) { openRoute(.collection(id: id)) }
+                else { openRoute(.packReader(pack: pack.id, path: main, fragment: nil)) }
+            }
         }
         .contextMenu {
             Button("Move to collection…") { moving = .pack(pack) }

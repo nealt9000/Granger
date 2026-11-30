@@ -53,7 +53,6 @@
 		3A14C67A4ADC44BAECECC538 /* Core.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EDFCCCB9DFC1E76B1696659 /* Core.swift */; };
 		3AF61DFC5F13ECA0F72BE3A4 /* AudioEngineSpikeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2074B6081B4EFCA8AE995A0D /* AudioEngineSpikeTests.swift */; };
 		3D55A87817244AB3D9BE38E9 /* YourSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93C3FF10249E3C56B933C031 /* YourSources.swift */; };
-		3DBA50181C59293FF938A833 /* ChromeBack.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16E6659E4A5A956F3AE88A2 /* ChromeBack.swift */; };
 		40AFC30F89563810E51B8FBD /* WidgetPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CCC23995E1952CD7965835 /* WidgetPublisher.swift */; };
 		4464B57976D673C32FD0E17D /* GZimBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = D4D2362C7FF79325E7EA0D49 /* GZimBridge.mm */; };
 		4610887B5F6AB842D10FCB10 /* ListenMusic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34056A8B030140CADDF12514 /* ListenMusic.swift */; };
@@ -320,7 +319,6 @@
 		9E35847AFB3E364F4A8476C8 /* MusicNativesImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicNativesImpl.swift; sourceTree = "<group>"; };
 		A03336925A977923934FEE97 /* CarPlayScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayScene.swift; sourceTree = "<group>"; };
 		A098A8E6EA348853B6D825D4 /* VoiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTests.swift; sourceTree = "<group>"; };
-		A16E6659E4A5A956F3AE88A2 /* ChromeBack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChromeBack.swift; sourceTree = "<group>"; };
 		A1E7A61628BD57EB5BAD3EAE /* ComicNatives.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComicNatives.swift; sourceTree = "<group>"; };
 		A27583559CE695EAA07B0C90 /* ClassicsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassicsUITests.swift; sourceTree = "<group>"; };
 		A6A503B5D655BB52449F2EA8 /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
@@ -582,7 +580,6 @@
 			children = (
 				2E15CF9125F2CB79C5BA79D3 /* ArticleFooterViews.swift */,
 				5BED3609E3254C4F1A860F2E /* ArticleWebView.swift */,
-				A16E6659E4A5A956F3AE88A2 /* ChromeBack.swift */,
 				7ACEC15F49FA3F03A769C7A6 /* GrangerCoreBridge.swift */,
 				637D8F7666B0ACD3B15A137A /* PageBridge.swift */,
 				EC46457CA3D262762A1F6DB4 /* ReaderScreen.swift */,
@@ -1112,7 +1109,6 @@
 				E983FA07FA4DEF2A29F2DC1F /* BroadSpread.swift in Sources */,
 				1728AF4425B7FA02DE328526 /* BuildExtras.swift in Sources */,
 				5C569C238F942BA03E4ADF4E /* CarPlayScene.swift in Sources */,
-				3DBA50181C59293FF938A833 /* ChromeBack.swift in Sources */,
 				ADAE6AA039C5BD487398DE16 /* CollectionScreen.swift in Sources */,
 				47AE67A55A3B03EA5A5C8B8C /* ComicNatives.swift in Sources */,
 				3A14C67A4ADC44BAECECC538 /* Core.swift in Sources */,

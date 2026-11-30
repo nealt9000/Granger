@@ -99,41 +99,58 @@ final class I8FindingsUITests: XCTestCase {
         shot(app, "f1-room-marked")
     }
 
-    /// F11: a reader whose bars are hidden has a Back button; it closes the reader and the tab bar comes back.
+    /// Whether the reader's bars are up: the tab bar can be tapped.
+    private func barsShown(_ app: XCUIApplication, tab: String = "Home") -> Bool {
+        let button = app.tabBars.buttons[tab]
+        return button.exists && button.isHittable
+    }
+
+    /// F11, as G1 changed it: bars hidden by a tap in the page leave nothing over the words; the next tap brings the
+    /// bars back with their Back, which closes the reader, and the tab bar is there again.
     func testHiddenBarsKeepAWayOut() {
         let app = launch(["-debugOpen", "en:Moon", "-debugReader", "YES"])
         let web = app.webViews.firstMatch
         XCTAssertTrue(web.waitForExistence(timeout: 30), "the reader")
         sleep(3)
-        XCTAssertFalse(app.buttons["chrome-back"].exists, "bars shown: no extra Back")
+        XCTAssertTrue(barsShown(app), "the bars at first")
         // A tap on plain words in the middle of the page hides the bars (a link or a picture doesn't).
-        let back = app.buttons["chrome-back"]
-        for y in [0.55, 0.62, 0.7, 0.48, 0.78, 0.4] where !back.exists {
+        var spot: CGFloat = 0.55
+        for y in [0.55, 0.62, 0.7, 0.48, 0.78, 0.4] where barsShown(app) {
+            spot = y
             web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).tap()
-            _ = back.waitForExistence(timeout: 2)
+            sleep(1)
         }
-        XCTAssertTrue(back.exists, "bars hidden: a Back button")
-        XCTAssertFalse(app.tabBars.buttons["Home"].isHittable, "the tab bar hidden with them")
-        shot(app, "f11-hidden")
+        XCTAssertFalse(barsShown(app), "bars hidden")
+        XCTAssertFalse(app.buttons["chrome-back"].exists, "nothing left over the words (G1)")
+        shot(app, "g1-hidden")
+        web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: spot)).tap()
+        let back = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5) && barsShown(app), "one tap brings the bars and their Back")
+        shot(app, "g1-shown")
         back.tap()
         XCTAssertTrue(app.buttons["read-full"].waitForExistence(timeout: 10), "back on the topic page")
-        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 5) && app.tabBars.buttons["Home"].isHittable, "the tab bar is back")
+        XCTAssertTrue(barsShown(app), "the tab bar is back")
     }
 
-    /// F11 in the e-book reader: a page turn hides the bars; Back closes the book and the tab bar comes back.
+    /// F11 and G1 in the e-book reader: a tap hides the bars with nothing left over the page; the next brings them
+    /// back, and their Back closes the book.
     func testBookReaderHiddenBarsKeepAWayOut() throws {
         let epub = try env("GRANGER_TEST_EPUB")
         let app = launch(["-reading.font_scale", "1.0", "-reading.theme", "APP", "-debugBook", epub], online: false)
         XCTAssertTrue(app.descendants(matching: .any)["book-page"].waitForExistence(timeout: 30), "the book")
         sleep(3)
-        let back = app.buttons["chrome-back"]
-        for _ in 0..<3 where !back.exists {
-            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap()
-            _ = back.waitForExistence(timeout: 3)
+        let middle = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+        for _ in 0..<3 where barsShown(app, tab: "Library") {
+            middle.tap()
+            sleep(2)
         }
-        XCTAssertTrue(back.exists, "bars hidden: a Back button")
+        XCTAssertFalse(barsShown(app, tab: "Library"), "bars hidden")
+        XCTAssertFalse(app.buttons["chrome-back"].exists, "nothing left over the page (G1)")
+        middle.tap()
+        let back = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5) && barsShown(app, tab: "Library"), "one tap brings the bars and their Back")
         back.tap()
-        XCTAssertTrue(app.tabBars.buttons["Library"].waitForExistence(timeout: 10) && app.tabBars.buttons["Library"].isHittable, "the tab bar is back")
+        XCTAssertTrue(app.tabBars.buttons["Library"].waitForExistence(timeout: 10) && barsShown(app, tab: "Library"), "the tab bar is back")
         XCTAssertFalse(app.descendants(matching: .any)["book-page"].exists, "the book closed")
     }
 
@@ -158,11 +175,12 @@ final class I8FindingsUITests: XCTestCase {
         let book = web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Mr. Honey's Large Business Dictionary")).firstMatch
         XCTAssertTrue(app.reveal(book, swipes: 6, timeout: 15), "a book in the pack's list")
         book.tap()
-        // The pack's script opens the book's page in place, and the same tap hides the bars (Neal's "full screen with
-        // no way back", F11): the Back button stays.
+        // The pack's script opens the book's page in place, and the same tap hid the bars (Neal's "full screen with no
+        // way back", F11): the new page brings them back with their Back (G1).
         sleep(3)
         shot(app, "f7-book-page")
-        if !app.navigationBars.firstMatch.exists { XCTAssertTrue(app.buttons["chrome-back"].exists, "bars hidden: a Back button") }
+        XCTAssertTrue(barsShown(app, tab: "Library"), "the book's page comes with the bars")
+        XCTAssertFalse(app.buttons["chrome-back"].exists)
         // The format buttons are icon-font glyphs with no words, below the book's details: EPUB comes first, then HTML.
         for _ in 0..<3 { web.swipeUp() }
         sleep(2)
@@ -173,5 +191,66 @@ final class I8FindingsUITests: XCTestCase {
         epub.tap()
         XCTAssertTrue(app.descendants(matching: .any)["book-page"].waitForExistence(timeout: 30), "the book in Granger's reader")
         shot(app, "f7-book")
+    }
+
+    // MARK: - Round 2 (2026-11-30)
+
+    /// G2: Project Gutenberg's list in Get more opens a pack on the phone as its Library collection, as Android's; the
+    /// pack's own pages are in the collection's … menu.
+    func testGutenbergListOpensTheCollection() throws {
+        let pack = try env("GRANGER_TEST_GUTENBERG")
+        let app = launch(["-debugPack", pack, "-debugSource", "GUTENBERG"])
+        let open = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'open-'")).firstMatch
+        XCTAssertTrue(app.reveal(open, swipes: 30, timeout: 60), "the pack on the phone, with Open")
+        shot(app, "g2-list")
+        open.tap()
+        let more = app.buttons["collection-more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 15), "its collection")
+        XCTAssertFalse(app.webViews.firstMatch.exists, "not the pack's own pages")
+        shot(app, "g2-collection")
+        more.tap()
+        XCTAssertTrue(app.buttons["Open the pack's own pages"].waitForExistence(timeout: 5), "the pack's own pages in the … menu")
+    }
+
+    /// G4: search by meaning with the embedder in (the test model and a vector file made at launch). Taps are answered
+    /// while Best matches are found, and they come; the times are printed.
+    func testMeaningSearchKeepsTheAppAnswering() throws {
+        let zim = try env("GRANGER_TEST_ZIM")
+        let model = try env("GRANGER_TEST_EMBEDDER")
+        let app = launch(["-debugPack", zim, "-debugEmbedder", model, "-debugVectorWords", "soup|bread|chicken"], online: false)
+        let notice = app.staticTexts["debug-import-notice"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 240), "the vector file made")
+        XCTAssertTrue(notice.label.hasPrefix("vectors: ") && notice.label != "vectors: 0", notice.label)
+        app.tabBars.buttons["Search"].tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("a warm bowl of broth for a cold winter evening\n")
+        let asked = Date()
+        // While Best matches are found, the tab bar answers.
+        let home = app.tabBars.buttons["Home"]
+        home.tap()
+        let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: home)
+        wait(for: [selected], timeout: 5)
+        let tapMs = Int(Date().timeIntervalSince(asked) * 1000)
+        app.tabBars.buttons["Search"].tap()
+        let hit = app.buttons.matching(NSPredicate(format: "identifier == 'search-hit' OR identifier == 'search-book-hit'")).firstMatch
+        if !hit.waitForExistence(timeout: 5) {
+            // The tab came back empty: ask again.
+            let again = app.searchFields.firstMatch
+            again.tap()
+            if let typed = again.value as? String, !typed.isEmpty, typed != "Search" { again.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count)) }
+            again.typeText("a warm bowl of broth for a cold winter evening\n")
+        }
+        XCTAssertTrue(hit.waitForExistence(timeout: 60), "Best matches come")
+        let looking = app.staticTexts["search-best-looking"]
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: looking)
+        wait(for: [gone], timeout: 60)
+        let bestMs = Int(Date().timeIntervalSince(asked) * 1000)
+        print("G4 MEANING SEARCH: tab answered in \(tapMs) ms; Best matches final \(bestMs) ms after asking")
+        shot(app, "g4-matches")
+        // And the app still answers afterwards.
+        home.tap()
+        wait(for: [expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: home)], timeout: 5)
     }
 }

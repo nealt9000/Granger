@@ -233,16 +233,18 @@ class IosLibrary(
 
     /**
      * At start: the background session reconnected (tasks the system finished while the app was gone deliver now),
-     * records left running go back to waiting and the queue starts; sidecars follow the packs whenever the records change.
+     * records left running go back to waiting and the queue starts; sidecars follow the packs whenever the records or
+     * the catalog change, as Android's `followVectors` (Plan I8 G5: a catalog that came after the records waited for
+     * the next download to change them).
      */
     fun startDownloads() {
         transfer.connect()
         scope.launch { runCatching { downloads.recover() } }
         scope.launch {
-            downloads.records.collect { records ->
-                runCatching { sidecars.reconcile(catalog, records) }
+            combine(catalogSource.state.map { it.catalog }.distinctUntilChanged(), downloads.records) { c, r -> c to r }.collect { (c, records) ->
+                runCatching { sidecars.reconcile(c, records) }
                 // The embedder follows the first search vectors, once (Plan SQ Phase 6, Plan I7 call 6).
-                if (meaning.on) runCatching { embedderDownloads.reconcile(catalog, records) }
+                if (meaning.on) runCatching { embedderDownloads.reconcile(c, records) }
                 runCatching { attachBookManifests(records) }
             }
         }

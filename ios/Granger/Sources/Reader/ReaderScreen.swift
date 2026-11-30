@@ -44,6 +44,9 @@ struct ReaderScreen: View {
                     pack: pack ?? core.pack(for: lang), path: path, fragment: fragment,
                     source: model.tracking(core), textScale: settings.textScale, dark: scheme == .dark, controller: controller,
                     onToggleChrome: { withAnimation(.easeInOut(duration: 0.2)) { chrome.toggle() } },
+                    // Plan I8 G1: a new page comes with the bars, so its Back is there (a tap that opened it in a
+                    // pack's script-drawn list also hid them).
+                    onPageChanged: { if !chrome { withAnimation(.easeInOut(duration: 0.2)) { chrome = true } } },
                     onOpenArticle: { linkPack, p, _ in
                         // A pack's PDF or EPUB opens in Granger's reader (Plan I5 Task 5), not as an article.
                         if pack != nil, Self.isDocument(p) { openDocument(pack: linkPack, path: p); return }
@@ -94,7 +97,6 @@ struct ReaderScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(chrome ? .visible : .hidden, for: .navigationBar, .tabBar)
         .statusBarHidden(!chrome)
-        .chromeBack(hidden: !chrome)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 listenButton

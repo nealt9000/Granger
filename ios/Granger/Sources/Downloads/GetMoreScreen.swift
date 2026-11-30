@@ -368,7 +368,16 @@ struct SourceScreen: View {
                 if let book = row.bookId {
                     Button("Open") { openRoute(.book(id: book)) }.buttonStyle(.bordered).accessibilityIdentifier("open-\(row.id)")
                 } else if let pack = row.packId, let path = core?.library.archive(packId: pack)?.mainPath {
-                    Button("Open") { openRoute(.packReader(pack: pack, path: path, fragment: nil)) }.buttonStyle(.bordered)
+                    // A book pack opens as its Library collection, as Android's openPackOrCollection (Plan I8 G2); the
+                    // pack's own pages are in the collection's … menu.
+                    Button("Open") {
+                        guard let core else { return }
+                        Task {
+                            if let id = try? await core.library.bookPackCollection(packId: pack) { openRoute(.collection(id: id)) }
+                            else { openRoute(.packReader(pack: pack, path: path, fragment: nil)) }
+                        }
+                    }
+                    .buttonStyle(.bordered).accessibilityIdentifier("open-\(row.id)")
                 }
                 Menu {
                     Button("Remove", role: .destructive) {

@@ -56,7 +56,6 @@ struct BookReaderScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(model.chrome ? .visible : .hidden, for: .navigationBar, .tabBar)
         .statusBarHidden(!model.chrome)
-        .chromeBack(hidden: !model.chrome && model.publication != nil)
         .animation(.easeInOut(duration: 0.2), value: model.chrome)
         .task {
             guard let core else { return }

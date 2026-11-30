@@ -119,6 +119,7 @@ struct RootView: View {
     /// The first run (Plan I4 Task 8): once, before the privacy line is seen; finished or skipped, it doesn't come back.
     @State private var debugImported = false
     @State private var debugNotice: String?
+    @State private var debugVectorsMade = false
     /// `-debugReportSheet YES`: the Report sheet over a made-up Ask reply (Ask is off on the iPhone, as in Android's release).
     #if DEBUG
     @State private var debugReport = UserDefaults.standard.bool(forKey: "debugReportSheet")
@@ -213,6 +214,20 @@ struct RootView: View {
     /// Debug builds: `-debugOpen en:Moon` opens that topic page at launch (UI tests and checks use it).
     private func debugOpen() {
         #if DEBUG
+        // `-debugVectorWords soup|bread` with `-debugPack` and `-debugEmbedder`: a vector file for the pack's articles on
+        // those words, made as the catalog's are, so Best matches search by meaning (Plan I8 G4). The notice says how
+        // many passages it holds.
+        if let words = UserDefaults.standard.string(forKey: "debugVectorWords"), let core, !debugVectorsMade {
+            debugVectorsMade = true
+            Task { @MainActor in
+                try? await core.library.refreshPacks()
+                guard let packs = try? await core.library.packs.first(where: { !$0.isEmpty }),
+                      let pack = packs.first(where: { $0.status == .ok }) else { debugNotice = "vectors: 0"; return }
+                let out = FileManager.default.temporaryDirectory.appendingPathComponent("debug-meaning.gvec").path
+                let rows = try? await core.library.debugWriteVectors(packId: pack.id, words: words.split(separator: "|").map(String.init), out: out)
+                debugNotice = "vectors: \(rows?.intValue ?? 0)"
+            }
+        }
         // `-debugImport <path on the Mac>`: that file is imported as a pick from Files would be, then the Library shows
         // (Plan I5 Task 6; UI tests can't drive the Files picker).
         if let path = UserDefaults.standard.string(forKey: "debugImport"), let core, !debugImported {

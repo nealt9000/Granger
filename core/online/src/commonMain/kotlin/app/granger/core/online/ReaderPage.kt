@@ -54,6 +54,23 @@ td, th { border-color: var(--g-line); }
   font-size: .88em; width: 100% !important; float: none !important; margin: 0 0 1em; border: 1px solid var(--g-line);
   background: var(--g-rail) !important; color: var(--g-ink) !important;
 }
+/* A phone-width page (Plan I8 G3): a sidebar, figure or other floated box takes the whole width, so the text never
+   runs in a sliver beside it ("Renaissance" beside its sidebar). Wikipedia's own narrow-screen rules need a wrapper
+   inside the body that Parsoid's page lacks (its body is .mw-parser-output). */
+@media (max-width: 640px) {
+  .mw-parser-output .sidebar, .mw-parser-output .sidebar-left, .mw-parser-output .portalright,
+  .mw-parser-output .side-box-right, .mw-parser-output .quotebox, .mw-parser-output .tright, .mw-parser-output .tleft,
+  .mw-parser-output .floatright, .mw-parser-output .floatleft, .mw-parser-output .thumb, .mw-parser-output .tmulti,
+  .mw-parser-output figure.mw-halign-right, .mw-parser-output figure.mw-halign-left,
+  .mw-parser-output section > [style*="float"], .mw-parser-output section > div > [style*="float"] {
+    float: none !important; clear: both !important; max-width: 100% !important;
+    margin-left: 0 !important; margin-right: 0 !important;
+  }
+  .mw-parser-output .sidebar, .mw-parser-output .sidebar-left, .mw-parser-output .portalright, .mw-parser-output .quotebox,
+  .mw-parser-output section > table[style*="float"], .mw-parser-output section > div > table[style*="float"] {
+    width: 100% !important; box-sizing: border-box;
+  }
+}
 .infobox th, .infobox td { padding: .25em .4em; vertical-align: top; background: transparent !important; color: inherit !important; }
 .infobox-above, .infobox-title { font-size: 1.15em; font-weight: bold; text-align: center; }
 .hatnote, .dablink { font-style: italic; color: var(--g-ink2); font-size: .92em; padding-left: 1.2em; margin-bottom: .6em; }
