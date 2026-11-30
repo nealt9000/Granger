@@ -204,6 +204,33 @@ Neal's changes on 2026-11-23:
   - In the failed run's recording, after the trail's Film & TV step the subject page sat scrolled past its end (blank space under the subject bar), and the test's upward drags didn't move it, so the Explore step never came into view.
   - Possibly a real scroll-position glitch when a trail step pops back to the subject page. To look into before friends.
 
+**Neal's Simulator findings, round 2 (2026-11-30).** Round 1's rechecks all clear (Neal).
+
+*Fixes now:*
+- [ ] **G1. The reader's Back button** (F11's fix) stays on screen in full-screen reading and covers text.
+  - Fix: it shows with the bars and hides with them.
+  - Tapping the page brings the bars and Back, as Android's tap does.
+  - The way out must still always be one tap away (F11).
+- [ ] **G2. A Gutenberg pack opened from Project Gutenberg's list** (Eastern Asia, Africa, Oceania) opens the pack's own pages, not its Granger collection.
+  - Fix: always open the collection.
+  - "Open the pack's own pages" goes in its … menu.
+  - Check Android does the same; fix both if not.
+- [ ] **G3. Article layout.** In Renaissance, a very narrow column of text is squeezed to the left of the Vitruvian Man picture.
+  - Fix: on a phone-width page, a floated figure or infobox goes full width, or text isn't wrapped into a sliver. Compare Android's reader styles.
+- [ ] **G4. The app froze after search by meaning was installed.** Searching left the cursor blinking and nothing answering taps.
+  - Cause found by the lead (sample of the stuck app, 100% CPU, 1.5 GB): `BestMatches.stream` runs `Ranking.preselect` → `LexicalScore`'s scorer on the main dispatcher. Kotlin/Native's `Regex` (look-behind, Unicode classes) was grinding through the passages there.
+  - Fix in shared code:
+    - The ranking runs off the main thread (`Dispatchers.Default`), on both phones.
+    - `LexicalScore`'s matching stops depending on slow regexes on Kotlin/Native, with scores unchanged (`LexicalScoreTest`, `RankingTest`, the language-layer tests).
+    - A UI test searches with the embedder in and taps during the search.
+- [ ] **G5. Search by meaning isn't fetched by itself.**
+  - On Android the embedder follows the first search vectors (`EmbedderDownloads`). After an online-first start there are no vectors, so neither phone fetches it.
+  - Check the iPhone matches Android. If so it's not a bug, and whether online-first should offer it joins the F4b question.
+
+*To the Library plan (F2):*
+- [ ] **G6.** Granger reading editions are confusing as presented. Say what they are, or fold them in where they belong.
+- [ ] **G7.** Keep on a 220 GB pack (Survivor Library) makes little sense. Most people would keep a few items, not the whole pack. Very large packs lead with browsing and keeping items, and the whole pack's Keep moves out of the way with its size.
+
 *Both phones, needing a design round or a plan (Neal's calls). Neal 2026-11-29: the plan for F2 (with F4b, F9 and F10) lands **before** friends get the TestFlight build.*
 - [ ] **F2. Library's nine shelves.**
   - Library lays out the nine shelves as the website describes. Explore stays one way to view all the Wikipedia and Kiwix packs; every pack can also be found on its shelf. Today many Kiwix packs on those shelves are hard to find in Explore.
