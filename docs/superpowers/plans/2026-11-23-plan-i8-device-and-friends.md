@@ -199,6 +199,11 @@ Neal's changes on 2026-11-23:
 - **JVM.** `./gradlew test testAndroidHostTest jvmTest --continue`: 3950 tests from TEST-*.xml, 0 failures, 143 skipped. `:app:assembleDebug` builds.
 - **Kotlin changed only in `iosMain`** (`shared` IosVoice, `core/downloads-api` UrlSessionTransfer), so Android's code is unchanged: no Pixel check is needed for these fixes. **A GrangerCore release is needed** before the next archive (F4a, F5).
 
+- [ ] **Lead's check 2026-11-29** (main dac8ee19, release ios-core-2026-11-29): full suite against the released core from an uninstalled app, on the builder's Simulator: 131 tests, 125 passed, 5 skipped, 1 failed.
+  - The failure was `I8FindingsUITests.testTrailStepsGoBack`. It passed alone.
+  - In the failed run's recording, after the trail's Film & TV step the subject page sat scrolled past its end (blank space under the subject bar), and the test's upward drags didn't move it, so the Explore step never came into view.
+  - Possibly a real scroll-position glitch when a trail step pops back to the subject page. To look into before friends.
+
 *Both phones, needing a design round or a plan (Neal's calls). Neal 2026-11-29: the plan for F2 (with F4b, F9 and F10) lands **before** friends get the TestFlight build.*
 - [ ] **F2. Library's nine shelves.**
   - Library lays out the nine shelves as the website describes. Explore stays one way to view all the Wikipedia and Kiwix packs; every pack can also be found on its shelf. Today many Kiwix packs on those shelves are hard to find in Explore.
