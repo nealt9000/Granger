@@ -195,7 +195,7 @@ Neal's changes on 2026-11-23:
 
 *Round 1 suites (2026-11-29):*
 - **Simulator.** The full suite from an uninstalled app, core-local, on the builder's own Simulator (iPhone 17, iOS 27.0), with every fixture plus the Gutenberg pack: 131 tests. 125 passed, 5 skipped (the long M4B, the two speech spikes, and two LibraryUITests that need the Alice EPUB beside the fixtures, which `test-fixtures.sh` doesn't fetch), 1 failed.
-  - The failure was `AccessibilityTests.testEveryMainScreenIsDescribed`. Today's spread is Soldier, and its infobox photo has no alt text, so the audit flagged it. A reader picture with no label and no identifier is now listed rather than failed, as image links already were, and the audit waits for Contents to enable. It then passed alone (COMMIT2).
+  - The failure was `AccessibilityTests.testEveryMainScreenIsDescribed`. Today's spread is Soldier, and its infobox photo has no alt text, so the audit flagged it. A reader picture with no label and no identifier is now listed rather than failed, as image links already were, and the audit waits for Contents to enable. It then passed alone (46b9401c).
 - **JVM.** `./gradlew test testAndroidHostTest jvmTest --continue`: 3950 tests from TEST-*.xml, 0 failures, 143 skipped. `:app:assembleDebug` builds.
 - **Kotlin changed only in `iosMain`** (`shared` IosVoice, `core/downloads-api` UrlSessionTransfer), so Android's code is unchanged: no Pixel check is needed for these fixes. **A GrangerCore release is needed** before the next archive (F4a, F5).
 
