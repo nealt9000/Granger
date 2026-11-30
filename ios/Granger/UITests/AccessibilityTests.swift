@@ -22,8 +22,11 @@ final class AccessibilityTests: XCTestCase {
             let line = "\(screen): \(issue.auditType == .sufficientElementDescription ? "no description" : "clipped"): \(issue.compactDescription) [\(element)]"
             self.found.append(line)
             // A link with no words is the article's own HTML (Wikipedia's or a pack's, an image link), drawn by the web
-            // view as on Android; it's listed, not failed.
-            let webLink = issue.element?.elementType == .link && (issue.element?.label.isEmpty ?? true)
+            // view as on Android; it's listed, not failed. So is a picture in the reader's page with no alt text and no
+            // identifier (the day's spread decides which article that is: Soldier's infobox photo, 2026-11-29).
+            let bare = (issue.element?.label.isEmpty ?? true) && (issue.element?.identifier.isEmpty ?? true)
+            let webLink = (issue.element?.elementType == .link && (issue.element?.label.isEmpty ?? true))
+                || (screen == "reader" && issue.element?.elementType == .image && bare)
             if issue.auditType == .sufficientElementDescription && !webLink { self.undescribed.append(line) }
             return true
         }
@@ -64,7 +67,11 @@ final class AccessibilityTests: XCTestCase {
         audit(app, "topic")
         if app.buttons["read-full"].exists {
             app.buttons["read-full"].tap()
-            _ = app.buttons["Contents"].waitForExistence(timeout: 20)
+            // Audited once the page is in (Contents is enabled when its sections are read): a long article still
+            // loading is an empty web view, which the audit calls undescribed.
+            let contents = app.buttons["Contents"]
+            _ = contents.waitForExistence(timeout: 20)
+            for _ in 0..<30 where !contents.isEnabled { sleep(1) }
             audit(app, "reader")
         }
 
