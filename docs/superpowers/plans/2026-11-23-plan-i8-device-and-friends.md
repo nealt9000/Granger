@@ -255,6 +255,64 @@ Neal's changes on 2026-11-23:
   - **Tests:** `I8FindingsTests.testContainerPathRule` covers the rule: an older UUID goes to today's for Library and Documents paths; today's (with or without `/private`), non-container paths and another app's Documents are untouched; also Simulator form, `file://` and JSON. `testContainerPathsAtLaunch` uses seeded databases: stale rows across tables and both databases are rewritten, an FTS table and another app's path are left, the marker stops the next launch, a further move rewrites again, and a fresh install creates nothing. `testBookAndPackOpenAfterTheContainerMoves` runs in the app: a pack and a book whose rows name an older container. The pack doesn't open, then opens after the rewrite without a refresh. The book opens at today's path, and from a stale row through resolve on read. Suites: the full iPhone suite from an uninstalled app, core-local, on the builder's Simulator: 138 tests, 133 passed, 5 skipped (round 2's five), 0 failed. `./gradlew test testAndroidHostTest jvmTest --continue` passed: 3957 tests, 0 failures, 143 skipped (JVM tasks up to date, as only `iosMain` changed). **Needs a GrangerCore release. Android unchanged** (iOS-only source set; commonMain untouched).
 - [ ] **G9.** Neal 2026-12-01: quantify how much search by meaning (EmbeddingGemma) improves Search over keywords alone, with a small query set run both ways. Not started.
 
+*Round 3 (Neal 2026-12-01). Pixel 6 debug 1829 (main 9e36d359); the phone had 1760 (32e4ea0d, 2026-11-22) before. G3 and G4 pass on the Pixel; audiobooks work on the iPhone.*
+- [x] **G10. Online articles in plain white or black** on the Pixel 6, not Field's or Night's paper and ink.
+  - Done 2026-12-01 (Android and shared; see the cause, which is not settled).
+  - **What the range holds.** From 1760 to 1829 (69 commits) nothing on Android's online-page path changed except G3's phone-width `@media` block in `ONLINE_CSS` (40d56791). `OnlineWikipediaArchive.transform`, `ZimWebViewClient`, `ZimResolver`, `ReaderWebView` and `ReaderScreen` are untouched; the last reader change is I3's. So no commit in the range explains it.
+  - **What was measured.** Six real Parsoid pages (Moon, Paris, Renaissance, Einstein, WWII, Python) were put through the real Kotlin `transform` (a throwaway jvm test) and rendered in headless Chrome with mobile emulation at 412 px, with and without the reader's padding (top 120, left 80 for the rail). With `online.css` they have Field's paper `rgb(243, 238, 228)` and ink `rgb(31, 24, 19)`, and Night's `rgb(18, 33, 30)` / `rgb(239, 228, 208)`. Without it they are transparent over the default canvas: white with black ink by day, black at night (the page declares `color-scheme: light dark`). That is exactly G10.
+  - **Conclusion.** On the phone the stylesheet isn't in effect. The page links it as a second request (`https://zim.granger.invalid/_granger/online.css`, answered by `ZimWebViewClient.appAsset`). Why that stopped applying between the two builds isn't in the code: a System WebView update on the phone is the likeliest outside change. G3's "pass" on the Pixel doesn't show the stylesheet loaded. With the rail's padding the column is narrower than the sidebar's 22em, so Renaissance has no sliver even without it.
+  - **Fix (both phones).** `ReaderPage.inlineStylesheet` puts the stylesheet inside an online page as it's served, in place of the link: Android in `ZimWebViewClient.patched`, the iPhone in `ZimSchemeHandler` (`GrangerCoreEntryAccess.inlineStylesheet`, only for pages whose bytes name it). Kept and saved pages, whose bytes hold the link, get today's stylesheet too. The `_granger/online.css` address still answers.
+  - **If G10 persists on the Pixel after this,** the page shown isn't the prepared online page. Check over CDP (debug build): `document.getElementById('granger-online-css')` and `getComputedStyle(document.body).backgroundColor`.
+  - **Tests:** `OnlineCommonTest.anOnlinePageCarriesItsStylesheet` (shared); `ZimWebViewClientTest.anOnlinePageIsServedWithItsStylesheetInside` (Robolectric); `I8FindingsTests.testOnlineArticleHasTheReadersColoursAndThePhonesWidth` (iPhone: a transformed page through the real scheme handler in a WKWebView 393 wide, Field's and Night's paper and ink, nothing wider than the page).
+  - **The iPhone** hasn't shown G10 (Neal reported nothing there). Its test passes with the link too: WebKit loads it through the scheme handler.
+- [x] **G11. Online articles scroll sideways** into blank space.
+  - Done 2026-12-01, with G10: the same cause, and the same fix.
+  - **Measured at 412 px.** With `online.css` (G3's block included), all six pages have `scrollWidth` 412, padded or not, so G3's block adds no overflow. Without it Moon is 1,009 px wide. What runs past the edge: the `timeline-wrapper` picture (1,000 px), `mw-halign-center` figures with `--mw-file-upright: 3.2` (800 px) and `3` (750 px), and the navbox table (774 px). `online.css` hides navboxes, caps pictures at 100 % and makes tables scroll in their own box.
+  - **Tests:** as G10. The iPhone test includes a 1,000 px picture, a nowrap table and a 774 px navbox.
+- [x] **G12. Full-screen reading left a blank band** at the top, behind where the mini-player and top bar had been.
+  - Done 2026-12-01 (Android).
+  - **Cause:** by design since U3c Decision 5 (2270771d, "Reading chrome slides away over the page"), not a regression. The page was padded for the top bar, which counts the mini-player (`ReaderTopBarInsets` holds `LocalShellOverlay`'s top), whether the chrome showed or not, so a toggle never re-laid out the page. With audio playing, the mini-player makes that band tall. Nothing in 1760..1829 touched it.
+  - **Fix:** the top now follows the chrome: `pageTopPx` gives the bars' height while they show, and only the camera cutout's (`WindowInsets.displayCutout`) while they're away. On a page scrolled down, `chromePaddingScript` scrolls by the change, so the words in view stay still; at the page's top they move up into the space. That scroll is marked (`window.__grangerShift`), and the read-aloud scroll listener (`ReadAloudPage`, shared) subtracts it, so it neither moves the chrome nor counts as the hand's. The bottom is still kept while the bars are away.
+  - **Tests:** `ReaderPageScriptTest.aChangedTopKeepsTheWordsInViewStill`, `fullScreenReadingTakesTheBarsSpace`; `ReaderScreenChromeTest.thePageTakesTheBarsSpaceInFullScreen` (was `thePageIsPaddedForTheBarsOnceNotPerToggle`); `theLinesStartClearOfTheRailWithTheChromeUpOrAway` now expects top 0 with the chrome away.
+  - **The iPhone** has no band: its reader page `ignoresSafeArea` while the bars are hidden, so it re-lays out to the whole screen.
+  - **Pixel check:** a toggle mid-article must not make the text jump. A scroll that hides the bars must not bring them straight back.
+- [x] **G13. General jitter** on the Pixel 6 with 1829.
+  - Looked into 2026-12-01: **nothing conclusive at the desk**, and no change made. The range's Android changes, read for work on the main thread, flows collected on Main, ticking state and work in composition:
+    - Search moved to shared code (`SearchViewModel`, `SearchLines`; the field kept in Compose state through `ComposeSearchFieldText`).
+    - `BestMatches` moved its ranking off the main thread (G4), which should help.
+    - `rememberOpenable` on the topic page's Related, More in and time-card items (O7, 3b5de6b3). Each item subscribes to `reach.state`, and offline it starts a `produceState` read on IO per item. That is only offline.
+    - Timeline's `canFetch` combine (O7).
+    - The rail and History now read `namedPacks` (`OnlineSources.named`: names rebuilt per emission, cheap).
+    - `OnlineLibrary.archive` now falls through to `other()` for an unknown id (cheap).
+    - Home's downloads card filters the online index set (on IO).
+    - `markInstall` at app start (one prefs read).
+    - None ticks or runs heavy work on Main.
+  - **Candidates for the lead to profile:** the system WebView version (also suspected in G10); scrolling an online article (G11's 1,000 px pictures and navboxes laid out with no stylesheet are costly, so G10/G11's fix may help); Search typing; the topic page offline.
+  - **How:** `adb shell dumpsys gfxinfo app.granger framestats` on the same screens with 1760 and the new build, and a Perfetto trace of any one that stutters.
+  - **New in this round:** G12's padding now changes once per toggle (a page re-layout plus one scroll), where it never changed before. Watch for it in the same check.
+- [x] **G14. iPhone Outfitting:** the Get sizes looked wrong (85 KB, others tiny), and taps on Get, a domain or a source did nothing.
+  - Done 2026-12-01 (iPhone).
+  - **Cause:** the iPhone's Outfitting (I4 Task 8, `OutfittingScreen` in `ReadyOffline.swift`) didn't match Android's:
+    - It added a Get button that Android doesn't have. The button showed the smallest single missing essential (`missingEssential.first`, sorted smallest first). For Literature that is a Granger Classics book, Ash Wednesday, at 84,612 bytes ("85 KB"). Other domains showed their smallest pack, not the essentials.
+    - Its result was dropped and the report never reloaded, so nothing seemed to happen.
+    - Domain and source rows had no actions, and gaps weren't shown.
+    - The bridge also passed no books to the report (`readinessReport`, "books join in I5"), so a Classics book never counted as held.
+  - **Android's behaviour,** now matched:
+    - A domain row opens that domain's Kiwix packs (`SourceRoute(KIWIX, domain)`).
+    - Gaps show under the domains, 3 then Show all. A domain with nothing yet and an older pack have See, which opens the same.
+    - A source opens to its files: each file with its date and size (its search vectors included), its check, and Check and Download again.
+    - There is no Get on this screen.
+  - **Fix:**
+    - The Get button is gone. The whole domain row opens `Route.source(kiwix, domain)`. Gaps are shown with See.
+    - By source lists the sources Android lists (bytes, referenced only, or files), with Android's line, including "need attention".
+    - A tap opens a source to its files. Check hashes a row's files in full (`fileHash`) and records the result in the ledger. Download again re-fetches the whole file of a one-file row, else only the damaged files.
+    - The report reloads whenever the download ledger changes.
+    - The shared `OutfittingFiles` builds the rows, as Android's `ReadinessViewModel.build` does (Android keeps its own for now). `IosLibrary` gains `outfittingFiles`, `checkOutfittingFile` and `repairOutfittingFile`, and its report counts the shelf's books.
+    - The new words are Android's (Spanish from `values-es`), plus "Checking…" ("Comprobando…") in `ios-only-strings.json`.
+  - **Tests:** `OutfittingFilesTest` (shared: a pack with its vectors is one row, a media item one row, a pack added by hand has no Check; the worst file decides; Download again takes only what's wrong; a full check's result counts). `I8FindingsUITests.testOutfittingTapsOpenWhatAndroidsDo` (no Get; a domain opens its packs; Kiwix opens to the pack added by hand).
+
+*Round 3 suites (2026-12-01):* JVM `./gradlew test testAndroidHostTest jvmTest --continue`: 3963 tests, 0 failures, 143 skipped; `:app:assembleDebug` builds; `make_text_ids.py --check` passes. iPhone: I8FindingsTests (11) and the new Outfitting UI test pass core-local; the full suite from an uninstalled app was still running at hand-back (log in the builder's scratchpad, ios-full.log).
+
 *Both phones, needing a design round or a plan (Neal's calls). Neal 2026-11-29: the plan for F2 (with F4b, F9 and F10) lands **before** friends get the TestFlight build.*
 - [ ] **F2. Library's nine shelves.**
   - Library lays out the nine shelves as the website describes. Explore stays one way to view all the Wikipedia and Kiwix packs; every pack can also be found on its shelf. Today many Kiwix packs on those shelves are hard to find in Explore.

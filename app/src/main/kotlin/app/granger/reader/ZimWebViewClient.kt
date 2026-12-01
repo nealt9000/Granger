@@ -79,7 +79,9 @@ class ZimWebViewClient(
     private fun patched(view: WebView, bytes: ByteArray, encoding: String?): ByteArray {
         val charset = encoding?.let { runCatching { Charset.forName(it) }.getOrNull() } ?: Charsets.UTF_8
         val html = String(bytes, charset)
-        val fixed = DevDocsFixes.patch(MainPageFixes.patch(html), view.context.getString(R.string.reader_devdocs_contents))
+        // An online page carries Granger's stylesheet itself, not by a second request (Plan I8 G10, G11).
+        val styled = app.granger.core.online.ReaderPage.inlineStylesheet(html)
+        val fixed = DevDocsFixes.patch(MainPageFixes.patch(styled), view.context.getString(R.string.reader_devdocs_contents))
         return if (fixed === html) bytes else fixed.toByteArray(charset)
     }
 

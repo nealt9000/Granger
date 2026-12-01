@@ -33,6 +33,10 @@ object ReaderPageScript {
  * Wikipedia's skin pins `html` and `body` to the viewport's height (`height:100%`) and lets the article overflow them,
  * so the root's bottom padding sits after the first screen and the article's end gets none (Plan LL1 Task 10: the
  * footer's band never opened). On a page that scrolls the root, a root or body its content overflows is let grow.
+ *
+ * The top follows the bars (Plan I8 G12): the reader pads for them while they show and only for the camera's cutout
+ * while they're away, so full-screen reading has the space. When the top changes on a page scrolled down, the page
+ * scrolls by the same amount, so the words in view don't jump.
  */
 fun chromePaddingScript(topDp: Int, bottomDp: Int, leftDp: Int = 0, rightDp: Int = 0): String = """
     (function () {
@@ -51,6 +55,7 @@ fun chromePaddingScript(topDp: Int, bottomDp: Int, leftDp: Int = 0, rightDp: Int
         return r.top <= 2 && r.left <= 2 && r.height >= window.innerHeight * 0.9;
       }
       function apply() {
+        var was = window.__grangerTop;
         var s = document.documentElement.style;
         pad(s);
         s.setProperty('scroll-padding-top', '${topDp}px');
@@ -76,6 +81,14 @@ fun chromePaddingScript(topDp: Int, bottomDp: Int, leftDp: Int = 0, rightDp: Int
             e.style.setProperty('min-height', '100%', 'important');
           }
         });
+        // The top changed with the bars (Plan I8 G12): the words in view stay where they are; at the page's top they
+        // move into the space (or out of the bars' way).
+        // The page's scroll listener (ReadAloudPage) takes the shift off what it reports, so it doesn't move the chrome.
+        if (typeof was === 'number' && was !== $topDp && window.scrollY > 0) {
+          var y0 = window.scrollY;
+          window.scrollBy(0, $topDp - was);
+          window.__grangerShift = (window.__grangerShift || 0) + (window.scrollY - y0);
+        }
       }
       apply();
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, { once: true });

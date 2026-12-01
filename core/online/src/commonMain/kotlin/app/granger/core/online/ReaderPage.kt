@@ -86,6 +86,25 @@ section > details > summary { cursor: pointer; }
 """
 
     /**
+     * [html] with its link to [CSS_NAME] replaced by the stylesheet itself (Plan I8 G10, G11), as both phones serve an
+     * online page: its colours and widths then never hang on a second request, and a kept or saved page (whose bytes
+     * hold the link) takes today's stylesheet. Without the stylesheet a page shows plain white or black and runs wider
+     * than the phone (measured: Moon at 1,009 px in a 412 px window). Any other page comes back as it was. One scan,
+     * no regex: a page can be 2 MB.
+     */
+    fun inlineStylesheet(html: String): String {
+        val at = html.indexOf("$APP_PACK/$CSS_NAME")
+        if (at < 0) return html
+        val start = html.lastIndexOf("<link", at, ignoreCase = true)
+        val end = html.indexOf('>', at)
+        if (start < 0 || end < 0 || html.lastIndexOf('>', at) > start) return html
+        return html.substring(0, start) + "<style id=\"$STYLE_ID\">" + ONLINE_CSS + "</style>" + html.substring(end + 1)
+    }
+
+    /** The id of the inlined stylesheet's `<style>` element. */
+    const val STYLE_ID = "granger-online-css"
+
+    /**
      * Run in every page after it loads. A tap that lands on plain content in the middle 60 % of the width shows or hides
      * the reader's chrome; taps on links, controls, headings and anything the page already handled, and near the edges,
      * don't. A tapped link's address and words go to `GrangerBridge.noteLink` first.

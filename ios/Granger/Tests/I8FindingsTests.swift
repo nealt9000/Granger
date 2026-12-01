@@ -296,6 +296,59 @@ final class I8FindingsTests: XCTestCase {
         return out
     }
 
+    // MARK: G10, G11, an online article's colours and width
+
+    /// A page source that serves one prepared page.
+    private final class OnePage: PageSource {
+        let html: Data
+        init(_ html: String) { self.html = Data(html.utf8) }
+        func item(pack: String, path: String) -> (data: Data, mimeType: String)? {
+            path == "Moon" ? (html, "text/html; charset=utf-8") : nil
+        }
+    }
+
+    /// G10, G11: an online article, prepared as the source prepares it and served through the reader's scheme, has
+    /// Granger's Field paper and ink by day and Night's at night, and nothing in it runs wider than the phone (a wide
+    /// timeline picture, a navbox, a wide table). The stylesheet arrives inside the page.
+    @MainActor
+    func testOnlineArticleHasTheReadersColoursAndThePhonesWidth() async throws {
+        let parsoid = """
+        <html><head><title>Moon</title><link rel="stylesheet" href="/w/load.php?modules=skin"></head>
+        <body class="mw-content-ltr mediawiki mw-parser-output parsoid-body"><section>
+        <p id="words">The Moon is Earth's only natural satellite.</p>
+        <div class="timeline-wrapper"><img width="1000" height="40" style="background:#888"></div>
+        <table class="wikitable"><tr><td style="white-space:nowrap">A wide table cell that runs on and on and on and on, far past the edge of any phone held upright</td></tr></table>
+        <div class="navbox"><table style="width:774px"><tr><th>Moon navigation</th></tr></table></div>
+        </section></body></html>
+        """
+        let page = GrangerCoreEntry.shared.transformOnline(html: parsoid, title: "Moon")
+        XCTAssertTrue(page.contains("_granger/online.css"), "the prepared page links the stylesheet")
+        let served = GrangerCoreEntryAccess.inlineStylesheet(Data(page.utf8))
+        XCTAssertFalse(String(data: served, encoding: .utf8)!.contains("_granger/online.css"), "served with the stylesheet inside")
+        for (dark, paper, ink) in [(false, "rgb(243, 238, 228)", "rgb(31, 24, 19)"), (true, "rgb(18, 33, 30)", "rgb(239, 228, 208)")] {
+            let config = WKWebViewConfiguration()
+            config.setURLSchemeHandler(ZimSchemeHandler(source: OnePage(page), appFiles: [:]), forURLScheme: ZimSchemeHandler.scheme)
+            let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 393, height: 852), configuration: config)
+            web.overrideUserInterfaceStyle = dark ? .dark : .light
+            let window = UIWindow(frame: web.frame)
+            window.overrideUserInterfaceStyle = dark ? .dark : .light
+            window.addSubview(web)
+            window.isHidden = false
+            let loaded = Loaded()
+            web.navigationDelegate = loaded
+            web.load(URLRequest(url: URL(string: GrangerCoreBridge.url(pack: "wikipedia_en_online", path: "Moon"))!))
+            for _ in 0..<100 where !loaded.done { try await Task.sleep(for: .milliseconds(50)) }
+            XCTAssertTrue(loaded.done, "the page loaded")
+            let ground = try await web.evaluateJavaScript("getComputedStyle(document.body).backgroundColor") as? String
+            let color = try await web.evaluateJavaScript("getComputedStyle(document.getElementById('words')).color") as? String
+            XCTAssertEqual(ground, paper, dark ? "Night's paper" : "Field's paper")
+            XCTAssertEqual(color, ink, dark ? "Night's ink" : "Field's ink")
+            let wide = try await web.evaluateJavaScript("document.documentElement.scrollWidth") as? Double ?? 0
+            let width = try await web.evaluateJavaScript("document.documentElement.clientWidth") as? Double ?? 0
+            XCTAssertLessThanOrEqual(wide, width, "nothing runs wider than the phone")
+        }
+    }
+
     private final class Loaded: NSObject, WKNavigationDelegate {
         var done = false
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { done = true }

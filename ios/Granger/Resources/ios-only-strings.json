@@ -67,7 +67,6 @@
     "Friends build %@": "Versión para amigos %@",
     "GRANGER": null,
     "Get": "Descargar",
-    "Get %@": "Descargar %@",
     "Get %@ · %@ · covers about %d of them": "Descargar %1$@ · %2$@ · cubre unos %3$d de ellos",
     "Get it": "Descargarlo",
     "Get the Granger voice below, or add a voice in the iPhone's Settings › Accessibility › Spoken Content.": "Descarga la voz de Granger abajo o agrega una voz en Ajustes del iPhone › Accesibilidad › Contenido leído.",
@@ -162,6 +161,7 @@
     "Off": "@local_only_off",
     "Back": "@common_back",
     "Restart Granger to switch": "Reinicia Granger para cambiar",
+    "Checking…": "Comprobando…",
     "History": "@shell_history"
   },
   "infoPlist": {

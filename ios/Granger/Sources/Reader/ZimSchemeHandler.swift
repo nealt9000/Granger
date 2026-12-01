@@ -36,7 +36,9 @@ final class ZimSchemeHandler: NSObject, WKURLSchemeHandler {
         }
         DispatchQueue.global(qos: .userInitiated).async { [source] in
             if let item = source.item(pack: parts.pack, path: parts.path) {
-                self.respond(task, id: id, status: 200, data: item.data, mime: item.mimeType)
+                // An online page carries Granger's stylesheet itself, not by a second request (Plan I8 G10, G11).
+                let data = item.mimeType.hasPrefix("text/html") ? GrangerCoreEntryAccess.inlineStylesheet(item.data) : item.data
+                self.respond(task, id: id, status: 200, data: data, mime: item.mimeType)
             } else {
                 self.respond(task, id: id, status: 404, data: Data(), mime: "text/plain")
             }

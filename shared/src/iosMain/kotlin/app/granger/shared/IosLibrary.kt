@@ -1422,13 +1422,66 @@ class IosLibrary(
     }
 
     // ---- Outfitting (Plan I4 Task 8): Readiness's report (the knowledge domains, gaps, storage by source) over the
-    // catalog, the packs and the download ledger, as Android's ReadinessViewModel computes it; books join in I5.
+    // catalog, the packs, the books and the download ledger, as Android's ReadinessViewModel computes it.
 
-    /** The readiness report now. Blocking reads of the packs and records. */
+    /**
+     * The readiness report now. Blocking reads of the packs, books and records. The shelf's books count, as on Android
+     * (Plan I8 G14: without them a Granger Classics book never counted as held).
+     */
     suspend fun readinessReport(): app.granger.readiness.ReadinessReport = app.granger.readiness.ReadinessModel.report(
-        catalog, packLibrary.packs.first(), emptyList(), downloads.records.first(), app.granger.screens.todayEpochDay(),
+        catalog, packLibrary.packs.first(), bookshelf.books.first(), downloads.records.first(), app.granger.screens.todayEpochDay(),
         languages(), app.granger.screens.phoneLanguage(),
     )
+
+    /** This session's full checks of Outfitting's files, by file key, and the rows being checked now (Plan I8 G14). */
+    private val fileResults = kotlinx.coroutines.flow.MutableStateFlow<Map<String, app.granger.core.downloads.Integrity>>(emptyMap())
+    private val fileChecks = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+
+    /** Outfitting's files by source (Plan I8 G14, Android's By source rows): sizes with their vectors, and their checks. */
+    suspend fun outfittingFiles(): List<app.granger.readiness.OutfittingFile> = kotlinx.coroutines.withContext(app.granger.screens.ioDispatcher) {
+        app.granger.readiness.OutfittingFiles.rows(downloads.records.first(), packLibrary.packs.first(), catalog, fileResults.value, fileChecks.value)
+    }
+
+    /**
+     * Checks a row's files in full against their checksums (Android's Check), one after another, and records each result in
+     * the ledger. Returns when done.
+     */
+    suspend fun checkOutfittingFile(key: String) {
+        if (key in fileChecks.value) return
+        fileChecks.value = fileChecks.value + key
+        try {
+            val files = app.granger.readiness.OutfittingFiles.filesOf(key, downloads.records.first())
+            for (r in files) {
+                val result = kotlinx.coroutines.withContext(app.granger.screens.ioDispatcher) {
+                    val quick = app.granger.core.downloads.Integrity.quick(r)
+                    when {
+                        quick == app.granger.core.downloads.Integrity.MISSING || quick == app.granger.core.downloads.Integrity.INCOMPLETE -> quick
+                        r.kind == app.granger.core.downloads.ItemKind.VOICE || r.hash.startsWith(app.granger.core.downloads.UNVERIFIED_PREFIX) -> quick
+                        app.granger.core.downloads.fileHash(r.filePath, r.hashAlgorithm)?.equals(r.hash, ignoreCase = true) == true ->
+                            app.granger.core.downloads.Integrity.VERIFIED
+                        else -> app.granger.core.downloads.Integrity.CORRUPTED
+                    }
+                }
+                fileResults.value = fileResults.value + (app.granger.readiness.OutfittingFiles.keyOf(r) to result)
+                if (result == app.granger.core.downloads.Integrity.VERIFIED || result == app.granger.core.downloads.Integrity.CORRUPTED) {
+                    downloads.recordCheck(r.itemId, r.hash, result == app.granger.core.downloads.Integrity.VERIFIED)
+                }
+            }
+        } finally {
+            fileChecks.value = fileChecks.value - key
+        }
+    }
+
+    /** Downloads a row's files again (Android's Download again): only the damaged ones of a row with several. */
+    suspend fun repairOutfittingFile(key: String) {
+        val records = downloads.records.first()
+        val results = fileResults.value
+        val damaged = kotlinx.coroutines.withContext(app.granger.screens.ioDispatcher) { app.granger.readiness.OutfittingFiles.toRepair(key, records, results) }
+        for (r in damaged) {
+            fileResults.value = fileResults.value - app.granger.readiness.OutfittingFiles.keyOf(r)
+            downloads.repair(r.itemId)
+        }
+    }
 
     /** Updates for kept articles (Plan O5 Task 4): checked once a day while online, when Outfitting shows. */
     val keptUpdates = app.granger.online.KeptUpdates(

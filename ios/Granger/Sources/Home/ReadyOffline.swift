@@ -139,6 +139,9 @@ struct OutfittingScreen: View {
     @State private var kept: [KeptArticle] = []
     @State private var updates: [KeptArticle] = []
     @State private var savedBytes: Int64 = 0
+    @State private var files: [OutfittingFile] = []
+    @State private var expanded: Set<String> = []
+    @State private var showAllSignals = false
 
     var body: some View {
         @Bindable var settings = settings
@@ -178,14 +181,17 @@ struct OutfittingScreen: View {
             if let report {
                 Section(header: heading(L("Ready for anything")), footer: Text("What a phone needs when nothing else is there.")) {
                     ForEach(report.domains, id: \.id) { d in domainRow(d) }
+                    let signals = showAllSignals ? report.signals : Array(report.signals.prefix(Self.shownSignals))
+                    ForEach(Array(signals.enumerated()), id: \.offset) { _, signal in signalRow(signal) }
+                    if !showAllSignals && report.signals.count > Self.shownSignals {
+                        Button("Show all \(report.signals.count)") { showAllSignals = true }.accessibilityIdentifier("outfitting-signals-all")
+                    }
                 }
                 Section(header: heading(L("By source"))) {
-                    ForEach(report.storage.filter { $0.items > 0 || $0.bytes > 0 }, id: \.source) { row in
-                        HStack {
-                            Text(ScreenText.strings[row.source.titleKey] ?? row.source.name).foregroundStyle(palette.onSurface)
-                            Spacer()
-                            Text("\(QueueWords.bytes(row.bytes)) · \(row.items) items").foregroundStyle(palette.onSurfaceVariant)
-                        }
+                    // Each source lists its own files, checks included, behind a tap, as Android's (Plan I8 G14).
+                    let bySource = Swift.Dictionary(grouping: files, by: { $0.source.name })
+                    ForEach(report.storage.filter { $0.bytes > 0 || $0.referencedOnly || !(bySource[$0.source.name] ?? []).isEmpty }, id: \.source) { row in
+                        sourceRow(row, files: (bySource[row.source.name] ?? []).sorted { $0.title.lowercased() < $1.title.lowercased() })
                     }
                     NavigationLink(value: Route.downloads) { Text("Downloads") }
                 }
@@ -198,8 +204,13 @@ struct OutfittingScreen: View {
         .task(id: settings.localOnly) {
             guard let core else { return }
             await ready.load(core, recent: recent)
-            report = try? await core.library.readinessReport()
+            await reload()
             savedBytes = core.library.savedBytes()
+        }
+        .task {
+            // A Download again, a download finishing or a pack removed elsewhere shows here as it happens.
+            guard let core else { return }
+            for await _ in core.library.downloads.records { await reload() }
         }
         .task {
             guard let core else { return }
@@ -213,6 +224,19 @@ struct OutfittingScreen: View {
     }
 
     private func heading(_ s: String) -> some View { Text(s).font(Spectral.medium(16)).foregroundStyle(palette.tertiary) }
+
+    private static let shownSignals = 3
+
+    private func reload() async {
+        guard let core else { return }
+        report = try? await core.library.readinessReport()
+        files = (try? await core.library.outfittingFiles()) ?? []
+    }
+
+    /// The Kiwix packs for a domain (Android's `onOpenKiwix`): a domain row's tap and a gap's See (Plan I8 G14).
+    private func openKiwix(_ domain: String?) {
+        openRoute(.source(scope: CatalogScope.kiwix.name, domain: domain, family: nil, bookSet: nil))
+    }
 
     private func domainRow(_ d: DomainCoverage) -> some View {
         let held = QueueWords.bytes(d.installedBytes)
@@ -229,19 +253,114 @@ struct OutfittingScreen: View {
             else { line = L("Nothing yet") }
         }
         let fraction = d.comprehensiveBytes > 0 ? min(1, Double(d.installedBytes) / Double(d.comprehensiveBytes)) : (d.coverage == .comprehensive ? 1 : 0)
-        return VStack(alignment: .leading, spacing: 4) {
+        // The whole row opens the domain's Kiwix packs, as Android's; there is no Get here (Plan I8 G14).
+        return Button { openKiwix(d.id) } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(d.title).foregroundStyle(palette.onSurface)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(palette.onSurfaceVariant).accessibilityHidden(true)
+                }
+                ProgressView(value: fraction).tint(palette.secondary)
+                Text(line).font(.caption).foregroundStyle(palette.onSurfaceVariant)
+                ForEach(Array(d.covers.enumerated()), id: \.offset) { _, c in Text(c.words).font(.caption).foregroundStyle(palette.tertiary) }
+            }
+            .padding(.vertical, 2)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("outfitting-domain-\(d.id)")
+    }
+
+    /// A gap under the domains: a domain with nothing yet and an older pack have See, as on Android.
+    @ViewBuilder
+    private func signalRow(_ signal: any Signal) -> some View {
+        HStack {
+            Text(signal.text.words).font(.callout).foregroundStyle(palette.onSurface)
+            Spacer()
+            if let empty = signal as? SignalEmptyDomain {
+                Button("See") { openKiwix(empty.domain) }.buttonStyle(.bordered).accessibilityIdentifier("outfitting-see-\(empty.domain)")
+            } else if let stale = signal as? SignalStale {
+                Button("See") { openKiwix(stale.domain) }.buttonStyle(.bordered)
+            }
+        }
+    }
+
+    /// A source: its size and count (or "Not stored by Granger"), opening to its files on a tap.
+    @ViewBuilder
+    private func sourceRow(_ row: StorageRow, files: [OutfittingFile]) -> some View {
+        let name = ScreenText.strings[row.source.titleKey] ?? row.source.name
+        let open = expanded.contains(row.source.name)
+        let trouble = files.filter { OutfittingFiles.shared.REPAIRABLE.contains($0.status) }.count
+        let size = QueueWords.bytes(row.bytes)
+        let items = Int(row.items)
+        let counted = L("\(size) · \(items) items")
+        let line = row.referencedOnly ? L("Not stored by Granger") : trouble > 0 ? L("\(counted) · \(trouble) need attention") : counted
+        Button {
+            guard !files.isEmpty else { return }   // nothing to open: shown as Android shows it, not dimmed
+            if open { expanded.remove(row.source.name) } else { expanded.insert(row.source.name) }
+        } label: {
             HStack {
-                Text(d.title).foregroundStyle(palette.onSurface)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).foregroundStyle(palette.onSurface)
+                    Text(line).font(.callout).foregroundStyle(trouble > 0 ? palette.error : palette.onSurfaceVariant)
+                }
                 Spacer()
-                if let first = d.missingEssential.first {
-                    Button("Get \(QueueWords.bytes(first.downloadBytes))") { Task { _ = try? await core?.library.getPack(id: first.id) } }
-                        .font(.callout).buttonStyle(.bordered)
+                if !files.isEmpty {
+                    Image(systemName: open ? "chevron.up" : "chevron.down").foregroundStyle(palette.onSurfaceVariant)
+                        .accessibilityLabel(open ? L("Hide \(name)") : L("Show \(name)"))
                 }
             }
-            ProgressView(value: fraction).tint(palette.secondary)
-            Text(line).font(.caption).foregroundStyle(palette.onSurfaceVariant)
-            ForEach(Array(d.covers.enumerated()), id: \.offset) { _, c in Text(c.words).font(.caption).foregroundStyle(palette.tertiary) }
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, 2)
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("outfitting-source-\(row.source.name)")
+        if open {
+            ForEach(files, id: \.key) { f in fileRow(f) }
+        }
+    }
+
+    /// A file under its source: its date and size, its check, and Check and Download again, as Android's.
+    private func fileRow(_ f: OutfittingFile) -> some View {
+        let checking = f.status != .missing && !f.canVerify && f.status != .notFromCatalog && f.status != .damaged
+        let (text, good): (String, Bool) = switch f.status {
+        case .verified:
+            if let at = f.verifiedAt?.int64Value {
+                (L("Verified on \(Date(timeIntervalSince1970: Double(at) / 1000).formatted(date: .abbreviated, time: .omitted))"), true)
+            } else { (L("Verified"), true) }
+        case .sizeOk: (L("Size is right; not fully checked yet"), true)
+        case .incomplete: (L("Incomplete: not all of it downloaded"), false)
+        case .corrupted: (L("Corrupted: the contents don't match"), false)
+        case .missing: (L("Missing: it isn't on the phone"), false)
+        case .damaged: (L("Damaged: it can't be opened"), false)
+        default: (L("Added by hand; can't be verified"), true)
+        }
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(f.title).foregroundStyle(palette.onSurface)
+            Text([f.snapshotDate.isEmpty ? nil : f.snapshotDate, QueueWords.bytes(f.sizeBytes)].compactMap { $0 }.joined(separator: " · "))
+                .font(.caption).foregroundStyle(palette.onSurfaceVariant)
+            Text(checking ? L("Checking…") : text).font(.callout).foregroundStyle(good ? palette.onSurfaceVariant : palette.error)
+            HStack {
+                if f.canVerify {
+                    Button("Check") {
+                        Task {
+                            let check = Task { try? await core?.library.checkOutfittingFile(key: f.key) }
+                            try? await Task.sleep(for: .milliseconds(150))
+                            await reload()   // shows it checking
+                            _ = await check.value
+                            await reload()
+                        }
+                    }
+                        .buttonStyle(.bordered).accessibilityIdentifier("outfitting-check")
+                }
+                if f.canRepair {
+                    Button("Download again") { Task { try? await core?.library.repairOutfittingFile(key: f.key); await reload() } }
+                        .buttonStyle(.bordered).accessibilityIdentifier("outfitting-repair")
+                }
+            }
+        }
+        .padding(.leading, 12)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("outfitting-file-\(f.title)")
     }
 }

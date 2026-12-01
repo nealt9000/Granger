@@ -83,4 +83,20 @@ class OnlineCommonTest {
         assertTrue("color-scheme: light dark" in ReaderPage.ONLINE_CSS)
         assertTrue("GrangerBridge.noteLink" in ReaderPage.TAP_SCRIPT && "toggleChrome" in ReaderPage.TAP_SCRIPT)
     }
+    /** Plan I8 G10, G11: an online page carries its stylesheet itself, so its colours and widths don't hang on a request. */
+    @Test fun anOnlinePageCarriesItsStylesheet() {
+        val page = OnlineWikipediaArchive.transform("<html><head></head><body><p>Moon</p></body></html>", "Moon")
+        val served = ReaderPage.inlineStylesheet(page)
+        assertTrue("${ReaderPage.APP_PACK}/${ReaderPage.CSS_NAME}" !in served, served)
+        assertTrue("<style id=\"${ReaderPage.STYLE_ID}\">${ReaderPage.ONLINE_CSS}</style>" in served, served)
+        assertTrue(served.indexOf(ReaderPage.STYLE_ID) < served.indexOf("<body"), "in the head")
+        assertTrue("<p>Moon</p>" in served)
+        // A pack's page, or one already served, comes back as it was.
+        val pack = "<html><head><link rel=\"stylesheet\" href=\"../-/style.css\"></head><body></body></html>"
+        assertEquals(pack, ReaderPage.inlineStylesheet(pack))
+        assertEquals(served, ReaderPage.inlineStylesheet(served))
+        // A kept page saved with the link in another spelling still takes it.
+        val kept = "<HTML><HEAD><LINK href=\"https://zim.granger.invalid/_granger/online.css\" rel=stylesheet></HEAD><BODY>x</BODY></HTML>"
+        assertTrue(ReaderPage.STYLE_ID in ReaderPage.inlineStylesheet(kept) && "<LINK" !in ReaderPage.inlineStylesheet(kept))
+    }
 }

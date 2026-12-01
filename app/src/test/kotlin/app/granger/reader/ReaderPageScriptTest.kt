@@ -53,4 +53,22 @@ class ReaderPageScriptTest {
         assertThat(source).contains("if (el.clientHeight < window.innerHeight * 0.5) return;")
         assertThat(source).contains("${ReaderPageScript.BRIDGE_NAME}.onUserScroll(dy * scale, hand)")
     }
+    /**
+     * Plan I8 G12: the top follows the bars, and when it changes on a page scrolled down the page scrolls by as much, so
+     * the words in view stay put; that scroll is marked, and the scroll listener doesn't count it as the hand's.
+     */
+    @Test fun aChangedTopKeepsTheWordsInViewStill() {
+        assertThat(script).contains("var was = window.__grangerTop;")
+        assertThat(script).contains("was !== 64 && window.scrollY > 0")
+        assertThat(script).contains("window.scrollBy(0, 64 - was)")
+        assertThat(script).contains("window.__grangerShift = (window.__grangerShift || 0) + (window.scrollY - y0)")
+        assertThat(ReadAloudScript.SOURCE).contains("if (window.__grangerShift) { dy -= window.__grangerShift; window.__grangerShift = 0; }")
+    }
+
+    /** Plan I8 G12: with the chrome away the page pads only for the camera's cutout, not the bars and mini-player. */
+    @Test fun fullScreenReadingTakesTheBarsSpace() {
+        assertThat(pageTopPx(chromeVisible = true, barsTopPx = 300, cutoutTopPx = 80)).isEqualTo(300)
+        assertThat(pageTopPx(chromeVisible = false, barsTopPx = 300, cutoutTopPx = 80)).isEqualTo(80)
+        assertThat(pageTopPx(chromeVisible = false, barsTopPx = 300, cutoutTopPx = 0)).isEqualTo(0)
+    }
 }

@@ -174,8 +174,9 @@ class ReaderScreenChromeTest {
         compose.onNodeWithTag(ReaderBarTags.TOP).assertDoesNotExist()
     }
 
-    @Test fun thePageIsPaddedForTheBarsOnceNotPerToggle() {
-        // The padding is the bars' height (with their insets, none here), the same with the chrome up or away.
+    @Test fun thePageTakesTheBarsSpaceInFullScreen() {
+        // The top is the bars' height (with their insets, none here) while they show, and nothing (no cutout here) while
+        // they're away, so full-screen reading has the space (Plan I8 G12); the bottom stays the same.
         show()
         compose.waitForIdle()
         val web = compose.runOnIdle { root.findWebView()!! }
@@ -186,7 +187,7 @@ class ReaderScreenChromeTest {
         assertThat(padding()).isEqualTo(chromePaddingScript(64, 56))
         compose.runOnIdle { viewModel.toggleChrome() }
         compose.waitForIdle()
-        assertThat(padding()).isEqualTo(chromePaddingScript(64, 56))
+        assertThat(padding()).isEqualTo(chromePaddingScript(0, 56))
         compose.runOnIdle { viewModel.toggleChrome() }
         compose.waitForIdle()
         assertThat(padding()).isEqualTo(chromePaddingScript(64, 56))
@@ -229,7 +230,7 @@ class ReaderScreenChromeTest {
         compose.waitForIdle()
         assertChromeAway()
         assertThat(pageBounds()).isEqualTo(page)
-        assertThat(padding()).isEqualTo(chromePaddingScript(64, 56, leftDp = NarrowRailWidth.value.toInt()))
+        assertThat(padding()).isEqualTo(chromePaddingScript(0, 56, leftDp = NarrowRailWidth.value.toInt()))
     }
 
     @Test fun aRailOnTheRightKeepsTheLinesEndsClear() {

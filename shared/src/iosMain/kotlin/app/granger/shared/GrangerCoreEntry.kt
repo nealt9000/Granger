@@ -48,6 +48,12 @@ object GrangerCoreEntry {
 
     /** Wikipedia online's stylesheet and the reader's tap/link script, the same as Android's (Plan I2 Task 2). */
     val onlineCss: String get() = ReaderPage.ONLINE_CSS
+
+    /** A page with its link to [onlineCss] replaced by the stylesheet itself, as the scheme handler serves it (Plan I8 G10). */
+    fun inlineStylesheet(html: String): String = ReaderPage.inlineStylesheet(html)
+
+    /** Parsoid HTML as the online source prepares it (tests: an online page through the reader). */
+    fun transformOnline(html: String, title: String): String = OnlineWikipediaArchive.transform(html, title)
     val tapScript: String get() = ReaderPage.TAP_SCRIPT
     val appPack: String get() = ReaderPage.APP_PACK
     val cssName: String get() = ReaderPage.CSS_NAME

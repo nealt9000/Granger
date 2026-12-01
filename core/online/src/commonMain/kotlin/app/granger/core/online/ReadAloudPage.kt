@@ -176,6 +176,8 @@ object ReadAloudPage {
               y = window.scrollY;
               dy = y - lastY;
               lastY = y;
+              // The reader's own scroll as its bars come and go (Plan I8 G12: __grangerShift) isn't the hand's.
+              if (window.__grangerShift) { dy -= window.__grangerShift; window.__grangerShift = 0; }
             }
             if (now < ownScrollUntil || (inner && dy === 0)) return;
             var hand = touching || now < handUntil;

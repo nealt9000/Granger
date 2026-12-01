@@ -313,7 +313,20 @@
     "%@ · %d" : {
       "shouldTranslate" : false
     },
-    "%@ · %d items" : {
+    "%@ · %d of %d" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$d de %3$d"
+          }
+        }
+      }
+    },
+    "%@ · %lld" : {
+      "shouldTranslate" : false
+    },
+    "%@ · %lld items" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -323,7 +336,7 @@
           "substitutions" : {
             "count" : {
               "argNum" : 2,
-              "formatSpecifier" : "d",
+              "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
@@ -351,7 +364,7 @@
           "substitutions" : {
             "count" : {
               "argNum" : 2,
-              "formatSpecifier" : "d",
+              "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "many" : {
@@ -379,18 +392,71 @@
         }
       }
     },
-    "%@ · %d of %d" : {
+    "%@ · %lld need attention" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ · %arg needs attention"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ · %arg need attention"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$d de %3$d"
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ · %arg necesitan atención"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ · %arg necesita atención"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ · %arg necesitan atención"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
-    },
-    "%@ · %lld" : {
-      "shouldTranslate" : false
     },
     "%@ · %lld parts" : {
       "localizations" : {
@@ -2275,6 +2341,16 @@
         }
       }
     },
+    "Added by hand; can't be verified" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregado a mano; no se puede verificar"
+          }
+        }
+      }
+    },
     "Adds its encyclopedia to your start, and its packs to Get more." : {
       "localizations" : {
         "es" : {
@@ -3060,6 +3136,26 @@
         }
       }
     },
+    "Check" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando…"
+          }
+        }
+      }
+    },
     "Choose parts" : {
       "localizations" : {
         "es" : {
@@ -3432,6 +3528,16 @@
         }
       }
     },
+    "Corrupted: the contents don't match" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrupto: el contenido no coincide"
+          }
+        }
+      }
+    },
     "Could these two people have met?" : {
       "localizations" : {
         "es" : {
@@ -3568,6 +3674,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dañado"
+          }
+        }
+      }
+    },
+    "Damaged: it can't be opened" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dañado: no se puede abrir"
           }
         }
       }
@@ -3728,6 +3844,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminadas hoy"
+          }
+        }
+      }
+    },
+    "Download again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a descargar"
           }
         }
       }
@@ -4447,16 +4573,6 @@
         }
       }
     },
-    "Get %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descargar %@"
-          }
-        }
-      }
-    },
     "Get %@ · %@" : {
       "localizations" : {
         "es" : {
@@ -4730,6 +4846,16 @@
         }
       }
     },
+    "Hide %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar %@"
+          }
+        }
+      }
+    },
     "Highlight" : {
       "localizations" : {
         "es" : {
@@ -4886,6 +5012,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En tu biblioteca: %@"
+          }
+        }
+      }
+    },
+    "Incomplete: not all of it downloaded" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incompleto: no se descargó todo"
           }
         }
       }
@@ -5771,6 +5907,16 @@
         }
       }
     },
+    "Missing: it isn't on the phone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No encontrado: no está en el teléfono"
+          }
+        }
+      }
+    },
     "Missing: its files aren't on this phone" : {
       "localizations" : {
         "es" : {
@@ -6527,6 +6673,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin empezar"
+          }
+        }
+      }
+    },
+    "Not stored by Granger" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granger no guarda una copia"
           }
         }
       }
@@ -8456,6 +8612,16 @@
         }
       }
     },
+    "See" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver"
+          }
+        }
+      }
+    },
     "See everything on this phone" : {
       "localizations" : {
         "es" : {
@@ -8596,6 +8762,26 @@
         }
       }
     },
+    "Show %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar %@"
+          }
+        }
+      }
+    },
+    "Show all %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar todo (%lld)"
+          }
+        }
+      }
+    },
     "Show as grid" : {
       "localizations" : {
         "es" : {
@@ -8702,6 +8888,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamaño"
+          }
+        }
+      }
+    },
+    "Size is right; not fully checked yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tamaño es correcto; aún no se revisó por completo"
           }
         }
       }
@@ -9894,6 +10090,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actualización disponible"
+          }
+        }
+      }
+    },
+    "Verified" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificado"
+          }
+        }
+      }
+    },
+    "Verified on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificado el %@"
           }
         }
       }

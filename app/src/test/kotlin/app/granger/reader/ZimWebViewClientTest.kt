@@ -39,4 +39,39 @@ class ZimWebViewClientTest {
         assertThat(client.onRenderProcessGone(view, killed)).isTrue()
         assertThat(gone).containsExactly(view)
     }
+    /**
+     * Plan I8 G10, G11: an online article reaches the WebView with Granger's stylesheet inside it, not behind a second
+     * request, so it has the reader's paper and ink and the phone's width whatever becomes of that request.
+     */
+    @Test fun anOnlinePageIsServedWithItsStylesheetInside() {
+        val page = app.granger.core.online.OnlineWikipediaArchive.transform("<html><head></head><body><p>The Moon</p></body></html>", "Moon")
+        val archive = app.granger.FakeZimArchive(uuid = "wikipedia_en_online", paths = setOf("Moon"), contents = mapOf("Moon" to page))
+        val client = ZimWebViewClient(
+            resolver = ZimResolver(archiveFor = { if (it == "wikipedia_en_online") archive else null }),
+            assets = context.assets,
+            onExternalLink = {},
+            onLeavingPage = {},
+            onPageShown = { _, _ -> },
+        )
+        val view = WebView(context)
+        fun get(url: String): String {
+            val request = object : android.webkit.WebResourceRequest {
+                override fun getUrl() = android.net.Uri.parse(url)
+                override fun isForMainFrame() = true
+                override fun isRedirect() = false
+                override fun hasGesture() = false
+                override fun getMethod() = "GET"
+                override fun getRequestHeaders() = emptyMap<String, String>()
+            }
+            return client.shouldInterceptRequest(view, request).data.readBytes().decodeToString()
+        }
+
+        val served = get(app.granger.core.zim.ZimUrls.forEntry("wikipedia_en_online", "Moon"))
+        assertThat(served).contains("<style id=\"${app.granger.core.online.ReaderPage.STYLE_ID}\">")
+        assertThat(served).contains("--g-paper: #F3EEE4")
+        assertThat(served).doesNotContain("_granger/online.css")
+        assertThat(served).contains("The Moon")
+        // The stylesheet's own address still answers, for a page that names it some other way.
+        assertThat(get(app.granger.core.zim.ZimUrls.forEntry("_granger", "online.css"))).isEqualTo(app.granger.core.online.ReaderPage.ONLINE_CSS)
+    }
 }

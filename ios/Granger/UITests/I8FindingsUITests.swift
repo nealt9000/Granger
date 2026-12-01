@@ -253,4 +253,29 @@ final class I8FindingsUITests: XCTestCase {
         home.tap()
         wait(for: [expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: home)], timeout: 5)
     }
+
+    /// G14: Outfitting's taps do what Android's do. No Get beside a domain; a domain opens its Kiwix packs; a source opens
+    /// to its files, here a pack added by hand.
+    func testOutfittingTapsOpenWhatAndroidsDo() throws {
+        let zim = try env("GRANGER_TEST_ZIM")
+        let app = launch(["-debugPack", zim])
+        app.tabBars.buttons["Library"].tap()
+        let more = app.buttons["More"]
+        XCTAssertTrue(more.waitForExistence(timeout: 30), "Library's menu")
+        more.tap()
+        app.buttons["Outfitting"].tap()
+        let domain = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'outfitting-domain-'")).firstMatch
+        XCTAssertTrue(app.reveal(domain, timeout: 30), "the domains")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Get '")).firstMatch.exists, "no Get beside a domain")
+        shot(app, "outfitting-domains")
+        domain.tap()
+        XCTAssertFalse(app.navigationBars["Outfitting"].waitForExistence(timeout: 3), "the domain's packs opened")
+        shot(app, "outfitting-domain-packs")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let kiwix = app.buttons["outfitting-source-KIWIX"]
+        XCTAssertTrue(app.reveal(kiwix, timeout: 30), "Kiwix under By source")
+        kiwix.tap()
+        XCTAssertTrue(app.reveal(app.staticTexts["Added by hand; can't be verified"], timeout: 10), "the source's files")
+        shot(app, "outfitting-source-files")
+    }
 }

@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.areSystemBarsVisible
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
@@ -272,13 +273,16 @@ fun ReaderScreen(
     )
 
     // The bars' heights with their insets, for the page's padding: the nominal ones until the bars are measured, so a
-    // page loading before then is padded already. Kept while the bars are away, so a toggle doesn't change them.
+    // page loading before then is padded already. The bottom is kept while the bars are away, so a toggle doesn't change it.
     val density = LocalDensity.current
     val nominalTop = ReaderTopBarInsets.getTop(density) + with(density) { ReaderTopBarHeight.roundToPx() }
     val nominalBottom = ReaderBottomBarInsets.getBottom(density) + with(density) { ReaderBottomBarHeight.roundToPx() }
     var topBarPx by remember { mutableIntStateOf(nominalTop) }
     var bottomBarPx by remember { mutableIntStateOf(nominalBottom) }
-    val padTop = with(density) { topBarPx.toDp().value.roundToInt() }
+    // The top follows the chrome (Plan I8 G12): with the bars and the mini-player away, the page takes their space, all
+    // but the camera's cutout; the page script keeps the words in view still as it changes.
+    val cutoutTop = WindowInsets.displayCutout.getTop(density)
+    val padTop = with(density) { pageTopPx(state.chromeVisible, topBarPx, cutoutTop).toDp().value.roundToInt() }
     val padBottom = with(density) { bottomBarPx.toDp().value.roundToInt() }
     // The rail's place over the page, past what the page box already clears (a cutout): constant, as the shell keeps
     // it while the rail is away, so the lines' starts clear the rail at rest and nothing reflows when it slides.
@@ -807,3 +811,10 @@ object ReaderTags {
     const val PAGE = "reader_page"
     const val FOLLOW = "reader_follow"
 }
+
+/**
+ * The page's top padding (Plan I8 G12): the bars' height with the mini-player's while the chrome shows; with it away, only
+ * the camera's cutout, so full-screen reading has the space they took. It was the bars' height either way (U3c Decision
+ * 5), which left a blank band at the top of the page.
+ */
+internal fun pageTopPx(chromeVisible: Boolean, barsTopPx: Int, cutoutTopPx: Int): Int = if (chromeVisible) barsTopPx else cutoutTopPx
