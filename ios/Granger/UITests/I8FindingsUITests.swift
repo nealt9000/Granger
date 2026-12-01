@@ -31,7 +31,10 @@ final class I8FindingsUITests: XCTestCase {
         XCTAssertTrue(app.reveal(door), "the Film & TV door")
         door.tap()
         let room = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'room-' AND NOT (identifier BEGINSWITH 'room-plate-')")).firstMatch
-        XCTAssertTrue(app.reveal(room, timeout: 30), "the subject's rooms")
+        // The subject's rooms come from Wikipedia's index after the page opens; late in a full run that took longer than
+        // the 30 s the reveal waited, and its swipes then ran past them (the round 3 full run). Wait for them first.
+        _ = room.waitForExistence(timeout: 120)
+        XCTAssertTrue(app.reveal(room, timeout: 5), "the subject's rooms")
         room.tap()
         XCTAssertTrue(app.reveal(app.buttons["view-Plates"], timeout: 30), "the room")
     }
@@ -111,11 +114,14 @@ final class I8FindingsUITests: XCTestCase {
         let app = launch(["-debugOpen", "en:Moon", "-debugReader", "YES"])
         let web = app.webViews.firstMatch
         XCTAssertTrue(web.waitForExistence(timeout: 30), "the reader")
-        sleep(3)
+        // The web view is there before the article is: a tap before the page and its tap script have loaded does
+        // nothing (the round 3 full run tapped at 11 s, with Wikimedia slow). Wait for the article's words.
+        XCTAssertTrue(web.staticTexts.element(boundBy: 8).waitForExistence(timeout: 90), "the article loaded")
+        sleep(2)
         XCTAssertTrue(barsShown(app), "the bars at first")
         // A tap on plain words in the middle of the page hides the bars (a link or a picture doesn't).
         var spot: CGFloat = 0.55
-        for y in [0.55, 0.62, 0.7, 0.48, 0.78, 0.4] where barsShown(app) {
+        for y in [0.55, 0.62, 0.7, 0.48, 0.78, 0.4, 0.55, 0.62, 0.7, 0.48] where barsShown(app) {
             spot = y
             web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).tap()
             sleep(1)

@@ -313,20 +313,7 @@
     "%@ · %d" : {
       "shouldTranslate" : false
     },
-    "%@ · %d of %d" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$d de %3$d"
-          }
-        }
-      }
-    },
-    "%@ · %lld" : {
-      "shouldTranslate" : false
-    },
-    "%@ · %lld items" : {
+    "%@ · %d items" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -336,7 +323,7 @@
           "substitutions" : {
             "count" : {
               "argNum" : 2,
-              "formatSpecifier" : "lld",
+              "formatSpecifier" : "d",
               "variations" : {
                 "plural" : {
                   "one" : {
@@ -364,7 +351,7 @@
           "substitutions" : {
             "count" : {
               "argNum" : 2,
-              "formatSpecifier" : "lld",
+              "formatSpecifier" : "d",
               "variations" : {
                 "plural" : {
                   "many" : {
@@ -391,6 +378,19 @@
           }
         }
       }
+    },
+    "%@ · %d of %d" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$d de %3$d"
+          }
+        }
+      }
+    },
+    "%@ · %lld" : {
+      "shouldTranslate" : false
     },
     "%@ · %lld need attention" : {
       "localizations" : {

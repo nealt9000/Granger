@@ -293,7 +293,7 @@ struct OutfittingScreen: View {
         let open = expanded.contains(row.source.name)
         let trouble = files.filter { OutfittingFiles.shared.REPAIRABLE.contains($0.status) }.count
         let size = QueueWords.bytes(row.bytes)
-        let items = Int(row.items)
+        let items = row.items   // Int32, as the catalog keys it ("%@ · %d items")
         let counted = L("\(size) · \(items) items")
         let line = row.referencedOnly ? L("Not stored by Granger") : trouble > 0 ? L("\(counted) · \(trouble) need attention") : counted
         Button {

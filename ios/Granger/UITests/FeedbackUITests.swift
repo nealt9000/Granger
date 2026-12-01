@@ -218,9 +218,14 @@ final class FeedbackUITests: XCTestCase {
         XCTAssertTrue(app.reveal(app.buttons["read-other-language"], timeout: 30), "Read in English on the spread's topic page")
         XCTAssertTrue(app.reveal(read))
         read.tap()
-        sleep(3)
+        // The article must have opened (and been noted as read) before Home: late in a full run the online fetch took
+        // longer than a fixed 3 s (round 3). Wait for the reader's words.
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.waitForExistence(timeout: 30), "the reader")
+        _ = web.staticTexts.element(boundBy: 3).waitForExistence(timeout: 60)
+        sleep(2)
         app.tabBars.buttons["Home"].tap()
-        XCTAssertTrue(app.staticTexts["Wikipedia · Español"].waitForExistence(timeout: 20), "the spread was a Spanish article")
+        XCTAssertTrue(app.staticTexts["Wikipedia · Español"].waitForExistence(timeout: 60), "the spread was a Spanish article")
         shot(app, "home-continue-es")
     }
 }
