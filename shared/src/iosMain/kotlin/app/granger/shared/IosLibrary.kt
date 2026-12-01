@@ -84,6 +84,12 @@ class IosLibrary(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /**
+     * Stored paths made right for today's container before anything opens the databases (Plan I8 G8): iOS moves the
+     * container on reinstalls and updates. The number of values rewritten this launch (0 when nothing moved).
+     */
+    val containerPathsMoved: Int = ContainerPaths.atLaunch(dir, platform.Foundation.NSHomeDirectory())
+
     val database: LibraryDatabase = openLibraryDatabase("$dir/library.db")
     val saved = SavedForNow("$dir/saved") { app.granger.screens.nowMillis() }
     val kept = KeptStore("$dir/kept", database.keptArticleDao(), scope)
@@ -797,6 +803,13 @@ class IosLibrary(
         }
         return moved
     }
+
+    /**
+     * The launch-time rewrite of [ContainerPaths] run now on both databases, whatever the marker says (tests seed an
+     * older container's rows into the open databases). The number of values rewritten.
+     */
+    fun rebaseContainerPaths(home: String = platform.Foundation.NSHomeDirectory()): Int =
+        ContainerPaths.DATABASES.sumOf { name -> ContainerPaths.rebaseDatabase("$dir/$name", home) }
 
     /** Points a book's stored path elsewhere, as an older container's would be (tests of [rebaseMovedBooks]). */
     suspend fun setStoredPath(bookId: String, path: String) {

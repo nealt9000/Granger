@@ -1,5 +1,6 @@
 import CryptoKit
 import GrangerCoreKit
+import SQLite3
 import WebKit
 import XCTest
 @testable import Granger
@@ -136,6 +137,163 @@ final class I8FindingsTests: XCTestCase {
         XCTAssertTrue(loaded.done, "the page loaded")
         let value = try await web.evaluateJavaScript("getComputedStyle(document.documentElement).backgroundColor")
         return value as? String ?? ""
+    }
+
+    // MARK: G8, paths stored under an older container
+
+    private static let oldApp = "18117FA7-0000-4000-8000-00000000A001"
+    private static let newApp = "5E88FA73-0000-4000-8000-00000000B002"
+    private static let phone = "/private/var/mobile/Containers/Data/Application/"
+    private static let sim = "/Users/someone/Library/Developer/CoreSimulator/Devices/99BD10EF-0000-4000-8000-00000000C003/data/Containers/Data/Application/"
+
+    /// G8, the rule: a path into the app's own folders (Library, Documents/Packs, Books, .granger…) under an older
+    /// container points at today's; today's own, a path outside any container, and another app's Documents are left.
+    func testContainerPathRule() {
+        let home = Self.phone + Self.newApp
+        func rebase(_ s: String, _ h: String = home) -> String? { ContainerPaths.shared.rebase(stored: s, home: h) }
+        let lib = "/Library/Application Support/granger/saved/abc"
+        XCTAssertEqual(rebase(Self.phone + Self.oldApp + lib), home + lib)
+        XCTAssertEqual(rebase("/var/mobile/Containers/Data/Application/" + Self.oldApp + "/Documents/Packs/k.zim"), home + "/Documents/Packs/k.zim")
+        XCTAssertEqual(rebase(Self.phone + Self.oldApp + "/Documents/Books/nautilus/x.pdf"), home + "/Documents/Books/nautilus/x.pdf")
+        XCTAssertEqual(rebase(Self.phone + Self.oldApp + "/Documents/.granger/voices/v.zip"), home + "/Documents/.granger/voices/v.zip")
+        XCTAssertNil(rebase(home + "/Documents/Packs/k.zim"), "already today's")
+        XCTAssertNil(rebase("/var/mobile/Containers/Data/Application/" + Self.newApp + "/Documents/Packs/k.zim"), "today's, without /private")
+        XCTAssertNil(rebase("/Users/someone/Music/song.mp3"), "not in a container")
+        XCTAssertNil(rebase("https://example.org/Containers/Data/Application/x"), "not a container path")
+        XCTAssertNil(rebase(Self.phone + Self.oldApp + "/Documents/Inbox/song.mp3"), "another app's Documents")
+        XCTAssertNil(rebase(Self.phone + Self.oldApp + lib, "/Users/someone/granger"), "home isn't a container")
+        // A Simulator's container, a file:// URI and a path inside JSON.
+        let simHome = Self.sim + Self.newApp
+        XCTAssertEqual(rebase(Self.sim + Self.oldApp + "/Documents/Books/granger/a.epub", simHome), simHome + "/Documents/Books/granger/a.epub")
+        XCTAssertEqual(rebase("file://" + Self.sim + Self.oldApp + "/Documents/.granger/media/01%20-%20Song.mp3", simHome),
+                       "file://" + simHome + "/Documents/.granger/media/01%20-%20Song.mp3")
+        XCTAssertEqual(rebase("{\"cover\":\"" + Self.phone + Self.oldApp + "/Library/a.jpg\",\"n\":1}"), "{\"cover\":\"" + home + "/Library/a.jpg\",\"n\":1}")
+        // Both a Library path and a Documents path in one value.
+        XCTAssertEqual(rebase(Self.phone + Self.oldApp + "/Library/x|" + Self.phone + Self.oldApp + "/Documents/Packs/y"), home + "/Library/x|" + home + "/Documents/Packs/y")
+    }
+
+    /// G8, at launch: both databases' stale paths (any table, any text column, Library and Documents) point at today's
+    /// container; full-text tables and other apps' paths are left; the marker makes the next launch a file read.
+    func testContainerPathsAtLaunch() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("g8-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let old = Self.phone + Self.oldApp, home = Self.phone + Self.newApp
+        let library = dir.appendingPathComponent("library.db").path, downloads = dir.appendingPathComponent("downloads.db").path
+        try Self.sql(library, """
+            CREATE TABLE books (id TEXT NOT NULL PRIMARY KEY, filePath TEXT NOT NULL, coverPath TEXT, sizeBytes INTEGER NOT NULL);
+            INSERT INTO books VALUES ('a', '\(old)/Library/Application Support/granger/saved/a', NULL, 1);
+            INSERT INTO books VALUES ('b', '\(old)/Documents/Books/nautilus/b.pdf', '\(old)/Library/Application Support/granger/covers/b.jpg', 2);
+            INSERT INTO books VALUES ('c', '\(home)/Documents/Books/granger/c.epub', NULL, 3);
+            CREATE TABLE packs (id TEXT NOT NULL PRIMARY KEY, filePath TEXT NOT NULL);
+            INSERT INTO packs VALUES ('p', '\(old)/Documents/Packs/k.zim');
+            CREATE TABLE media_folders (uri TEXT NOT NULL PRIMARY KEY);
+            INSERT INTO media_folders VALUES ('file://\(Self.phone)0A0A0A0A-0000-4000-8000-000000000000/Documents/Inbox/');
+            CREATE VIRTUAL TABLE book_text USING fts4(body);
+            INSERT INTO book_text VALUES ('words about \(old)/Library/x');
+            """)
+        try Self.sql(downloads, """
+            CREATE TABLE downloads (itemId TEXT NOT NULL PRIMARY KEY, filePath TEXT NOT NULL, kind TEXT NOT NULL);
+            INSERT INTO downloads VALUES ('v', '\(old)/Documents/.granger/voices/v.zip', 'VOICE');
+            INSERT INTO downloads VALUES ('m', '\(old)/Documents/models/e.litertlm', 'MODEL');
+            """)
+        XCTAssertEqual(ContainerPaths.shared.atLaunch(dir: dir.path, home: home), 6)
+        XCTAssertEqual(try Self.column(library, "SELECT filePath FROM books ORDER BY id"),
+                       ["\(home)/Library/Application Support/granger/saved/a", "\(home)/Documents/Books/nautilus/b.pdf", "\(home)/Documents/Books/granger/c.epub"])
+        XCTAssertEqual(try Self.column(library, "SELECT coverPath FROM books WHERE id = 'b'"), ["\(home)/Library/Application Support/granger/covers/b.jpg"])
+        XCTAssertEqual(try Self.column(library, "SELECT filePath FROM packs"), ["\(home)/Documents/Packs/k.zim"])
+        XCTAssertEqual(try Self.column(library, "SELECT uri FROM media_folders"), ["file://\(Self.phone)0A0A0A0A-0000-4000-8000-000000000000/Documents/Inbox/"])
+        XCTAssertEqual(try Self.column(library, "SELECT body FROM book_text"), ["words about \(old)/Library/x"])
+        XCTAssertEqual(try Self.column(downloads, "SELECT filePath FROM downloads ORDER BY itemId"),
+                       ["\(home)/Documents/models/e.litertlm", "\(home)/Documents/.granger/voices/v.zip"])
+        let marker = try String(contentsOf: dir.appendingPathComponent(ContainerPaths.shared.MARKER), encoding: .utf8)
+        XCTAssertEqual(marker, home)
+        // The next launch in the same container reads the marker and stops.
+        try Self.sql(library, "UPDATE packs SET filePath = '\(old)/Documents/Packs/k.zim'")
+        XCTAssertEqual(ContainerPaths.shared.atLaunch(dir: dir.path, home: home), 0)
+        // Moved again: looked through again.
+        let newer = Self.phone + "77777777-0000-4000-8000-00000000D004"
+        XCTAssertEqual(ContainerPaths.shared.atLaunch(dir: dir.path, home: newer), 7)
+        XCTAssertEqual(try Self.column(library, "SELECT filePath FROM packs"), ["\(newer)/Documents/Packs/k.zim"])
+        // A fresh install: no databases, nothing made, the marker written.
+        let fresh = dir.appendingPathComponent("fresh", isDirectory: true)
+        try FileManager.default.createDirectory(at: fresh, withIntermediateDirectories: true)
+        XCTAssertEqual(ContainerPaths.shared.atLaunch(dir: fresh.path, home: home), 0)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fresh.appendingPathComponent("library.db").path))
+    }
+
+    /// G8, in the app: a book and a pack whose rows name an older container (as after an update) open again once the
+    /// paths are rewritten, the pack without a refresh and the book without being copied out again.
+    func testBookAndPackOpenAfterTheContainerMoves() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let pdf = env["GRANGER_TEST_PDF"], !pdf.isEmpty else { throw XCTSkip("no GRANGER_TEST_PDF") }
+        guard let zim = env["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM") }
+        let core = try XCTUnwrap(Core.shared, "the host app's core")
+        let current = (NSHomeDirectory() as NSString).lastPathComponent
+        func older(_ p: String) -> String { p.replacingOccurrences(of: current, with: "00000000-0000-4000-8000-0000000000E5") }
+        XCTAssertNotEqual(older(core.folder.path), core.folder.path, "the host runs in a container")
+
+        let to = core.packsFolder.appendingPathComponent("g8-test.zim")
+        if !FileManager.default.fileExists(atPath: to.path) { try FileManager.default.copyItem(atPath: zim, toPath: to.path) }
+        defer { try? FileManager.default.removeItem(at: to) }
+        try await core.library.refreshPacks()
+        let packs = try await core.library.packs.first(where: { _ in true }) ?? []
+        let pack = try XCTUnwrap(packs.first { $0.filePath == to.path && $0.status == .ok }, "the test pack listed")
+
+        let result = try await core.library.importBook(path: pdf, displayName: "field-notes.pdf")
+        let id: String
+        switch onEnum(of: result) {
+        case let .imported(r): id = r.bookId
+        case let .alreadyThere(r): id = r.bookId
+        default: return XCTFail("not imported: \(result)")
+        }
+        let stored = try await core.library.book(id: id)
+        let real = try XCTUnwrap(stored).filePath
+
+        // The rows as an older container left them; the pack's open handle closed, as after a relaunch.
+        try Self.sql(core.folder.appendingPathComponent("library.db").path,
+                     "UPDATE packs SET filePath = '\(older(to.path))' WHERE id = '\(pack.id)'")
+        try await core.library.setStoredPath(bookId: id, path: older(real))
+        try await core.library.packLibrary.fileReplaced(path: older(to.path))
+        XCTAssertNil(core.library.packLibrary.archive(packId: pack.id), "the stale path doesn't open")
+
+        XCTAssertGreaterThanOrEqual(core.library.rebaseContainerPaths(home: NSHomeDirectory()), 2)
+        XCTAssertNotNil(core.library.packLibrary.archive(packId: pack.id), "the pack opens at today's path")
+        let rows = try await core.library.packs.first(where: { _ in true }) ?? []
+        XCTAssertEqual(rows.first { $0.id == pack.id }?.filePath, to.path)
+        let after = try await core.library.book(id: id)
+        XCTAssertEqual(after?.filePath, real)
+        let opened = try await core.library.openableBook(id: id)
+        XCTAssertEqual(opened?.filePath, real)
+        // And read straight from a stale row (the launch rewrite not yet run), the book still opens.
+        try await core.library.setStoredPath(bookId: id, path: older(real))
+        let reopened = try await core.library.openableBook(id: id)
+        XCTAssertEqual(reopened?.filePath, real)
+    }
+
+    private static func sql(_ file: String, _ statements: String) throws {
+        var db: OpaquePointer?
+        guard sqlite3_open(file, &db) == SQLITE_OK else { throw NSError(domain: "sqlite", code: 1) }
+        defer { sqlite3_close(db) }
+        sqlite3_busy_timeout(db, 5000)
+        var error: UnsafeMutablePointer<CChar>?
+        if sqlite3_exec(db, statements, nil, nil, &error) != SQLITE_OK {
+            let why = error.map { String(cString: $0) } ?? "?"
+            sqlite3_free(error)
+            throw NSError(domain: "sqlite", code: 2, userInfo: [NSLocalizedDescriptionKey: why])
+        }
+    }
+
+    private static func column(_ file: String, _ query: String) throws -> [String] {
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(file, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else { throw NSError(domain: "sqlite", code: 1) }
+        defer { sqlite3_close(db) }
+        var st: OpaquePointer?
+        guard sqlite3_prepare_v2(db, query, -1, &st, nil) == SQLITE_OK else { throw NSError(domain: "sqlite", code: 3) }
+        defer { sqlite3_finalize(st) }
+        var out: [String] = []
+        while sqlite3_step(st) == SQLITE_ROW { out.append(sqlite3_column_text(st, 0).map { String(cString: $0) } ?? "") }
+        return out
     }
 
     private final class Loaded: NSObject, WKNavigationDelegate {

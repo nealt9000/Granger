@@ -159,6 +159,8 @@ object MovedContainer {
     /** [stored] under [currentDir], when [stored] is gone and the same file is there; else null. */
     fun rebase(stored: String, currentDir: String, exists: (String) -> Boolean = ::isFile): String? {
         if (stored.isBlank() || exists(stored)) return null
+        // An older container's path into the app's own folders (Plan I8 G8), should the launch rewrite have missed it.
+        ContainerPaths.rebase(stored, platform.Foundation.NSHomeDirectory())?.let { if (exists(it)) return it }
         val dir = currentDir.trimEnd('/')
         val tail = dir.split('/').filter { it.isNotEmpty() }.takeLast(2).joinToString("/")
         if (tail.isEmpty()) return null
