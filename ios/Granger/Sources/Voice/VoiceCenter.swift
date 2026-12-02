@@ -32,6 +32,9 @@ final class VoiceCenter {
     var notice: String?
     /// How many full players (music's, the audiobook's) are on screen; while any is, the mini player is hidden.
     var fullPlayersShown = 0
+    /// Plan LB F4b: the one offer on the first read aloud with the iPhone's own voice (the Owl, and search by meaning's
+    /// model with it where that runs); nil once answered.
+    private(set) var startOffer: StartOffer?
     private var tasks: [Task<Void, Never>] = []
 
     init(core: Core) {
@@ -59,6 +62,8 @@ final class VoiceCenter {
         tasks.append(Task { @MainActor [weak self] in for await u in player.ui { self?.ui = u; self?.updateNowPlaying() } })
         tasks.append(Task { @MainActor [weak self] in for await p in player.progress { self?.progress = p; self?.updateNowPlaying() } })
         tasks.append(Task { @MainActor [weak self] in for await l in player.lastRead { self?.lastRead = l } })
+        let offers = voice.startOffers
+        tasks.append(Task { @MainActor [weak self] in for await o in offers.offer { self?.startOffer = o } })
         tasks.append(Task { @MainActor [weak self] in for await n in player.notices { self?.notice = n.words } })
         tasks.append(Task { @MainActor [weak self] in for await m in hub.ui { self?.media = m; self?.updateNowPlaying(); self?.updateWidget() } })
         tasks.append(Task { @MainActor [weak self] in for await s in hub.saved { self?.saved = s; self?.updateWidget() } })

@@ -1191,6 +1191,29 @@ class AppContainer(context: Context) {
     val tidyDismissals = app.granger.sources.tidyDismissals(context.getSharedPreferences("home", Context.MODE_PRIVATE))
     val onboardingPrefs: OnboardingPrefs = SharedOnboardingPrefs(context)
 
+    /**
+     * Plan LB F4b: the first read aloud with the phone's voice (an online-only start brings none of Granger's) offers the
+     * Owl voice once, with its size, and search by meaning's model with it where that runs.
+     */
+    val startOffers: app.granger.voice.StartOffers by lazy {
+        val prefs = context.getSharedPreferences("start_offers", Context.MODE_PRIVATE)
+        app.granger.voice.StartOffers(
+            prefs = object : app.granger.voice.StartOfferPrefs {
+                override var voiceOffered: Boolean
+                    get() = prefs.getBoolean("voice_offered", false)
+                    set(value) = prefs.edit().putBoolean("voice_offered", value).apply()
+            },
+            catalog = catalog, downloads = downloads,
+            reading = playerHub.ui.map { ui -> (ui.now as? app.granger.core.player.NowPlaying.Voice)?.takeIf { ui.playing }?.voiceId },
+            meaningSearch = meaningSearch,
+            root = {
+                val list = volumes.list()
+                (list.firstOrNull { it.root.path == downloadPrefs.volumePath }?.root ?: list.firstOrNull()?.root)?.path
+            },
+            wifiOnly = { downloadPrefs.wifiOnly },
+            scope = appScope,
+        )
+    }
 
     /** Where archive.org metadata sidecars live, whatever volume the download goes to. */
     val archiveSidecarDir: File = File(context.getExternalFilesDir(null) ?: context.filesDir, "books/archive-org")

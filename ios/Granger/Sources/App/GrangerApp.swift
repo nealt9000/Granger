@@ -176,6 +176,25 @@ struct RootView: View {
                     .task { try? await Task.sleep(for: .seconds(4)); voice?.notice = nil }
             }
         }
+        // Plan LB F4b: the voice reads on in the iPhone's own meanwhile; Not now keeps it, Settings › Voice offers it later.
+        .alert(L("Granger's own voice"), isPresented: Binding(get: { voice?.startOffer != nil }, set: { if !$0, voice?.startOffer != nil { voice?.voice.startOffers.answer(voice: false, embedder: false) } })) {
+            if let o = voice?.startOffer {
+                Button(L("Get the voice · \(QueueWords.bytes(o.voiceBytes))")) { voice?.voice.startOffers.answer(voice: true, embedder: false) }
+                    .accessibilityIdentifier("lb-offer-voice")
+                if o.embedder != nil {
+                    Button(L("Voice and search by meaning · \(QueueWords.bytes(o.bothBytes))")) { voice?.voice.startOffers.answer(voice: true, embedder: true) }
+                        .accessibilityIdentifier("lb-offer-both")
+                }
+                Button(L("Not now"), role: .cancel) { voice?.voice.startOffers.answer(voice: false, embedder: false) }
+                    .accessibilityIdentifier("lb-offer-later")
+            }
+        } message: {
+            if let o = voice?.startOffer {
+                Text((o.embedder != nil
+                      ? L("The Owl voice reads aloud more naturally than the phone's voice, and works without internet. Search by meaning can come with it: it finds articles by what they're about, offline.")
+                      : L("The Owl voice reads aloud more naturally than the phone's voice, and works without internet.")) + "\n\n" + L("Settings › Voice offers it any time."))
+            }
+        }
     }
 
     /// The tab bar's taps (Android's rail: `popBackStack` to the tool's landing): the tapped tab at its start. Tabs

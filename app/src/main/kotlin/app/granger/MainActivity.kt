@@ -157,6 +157,7 @@ class MainActivity : FragmentActivity() {
                             container, decided, openPlayerRequests = openPlayer.intValue, openDownloadsRequests = openDownloads.intValue,
                             openOnlineTitle = openOnline.value,
                         )
+                        if (Features.READ_ALOUD) app.granger.voice.StartOfferDialog(container.startOffers)
                     }
                 }
             }

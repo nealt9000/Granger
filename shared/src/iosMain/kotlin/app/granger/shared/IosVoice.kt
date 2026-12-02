@@ -70,6 +70,7 @@ import platform.AVFAudio.AVSpeechUtteranceMinimumSpeechRate
 import platform.Foundation.NSData
 import platform.Foundation.NSRecursiveLock
 import platform.Foundation.NSUserDefaults
+import kotlinx.coroutines.flow.map
 import platform.posix.memcpy
 
 // ---- Piper through sherpa-onnx (Plan I5 call 3): the engine is Swift's (the framework's C API), the rules are here ----
@@ -431,6 +432,24 @@ class IosVoice(
 
     val hub = IosPlayerHub(graph, library.media, playback, playerPrefs, player, player.ui, scope,
         { app.granger.screens.nowMillis() })
+
+    /**
+     * Plan LB F4b: the first read aloud with the iPhone's own voice (an online-only start brings none of Granger's) offers
+     * the Owl voice once, with its size, and search by meaning's model with it where that runs.
+     */
+    val startOffers = app.granger.voice.StartOffers(
+        prefs = object : app.granger.voice.StartOfferPrefs {
+            override var voiceOffered: Boolean
+                get() = NSUserDefaults.standardUserDefaults.boolForKey("lb.voiceOffered")
+                set(value) = NSUserDefaults.standardUserDefaults.setBool(value, "lb.voiceOffered")
+        },
+        catalog = library.catalogSource, downloads = library.downloads,
+        reading = player.ui.map { u -> u.now?.takeIf { u.playing }?.voiceId },
+        meaningSearch = library.meaning.on,
+        root = { library.downloadRoot },
+        wifiOnly = { library.wifiOnlyNow() },
+        scope = scope,
+    )
 
     // Books' contents for a restore with no reader open: remembered as the reader opens each book.
     private val tocs = HashMap<String, Pair<List<EpubTocEntry>, List<String>>>()

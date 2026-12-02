@@ -8,5 +8,6 @@ enum CleanData {
 
     static func renew() { token = UUID().uuidString }
 
-    static var args: [String] { ["-resetData", token] }
+    /// Plan LB F4b: the first read aloud's voice offer is answered already, so it doesn't cover a test that reads aloud.
+    static var args: [String] { ["-resetData", token, "-lb.voiceOffered", "YES"] }
 }
