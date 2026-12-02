@@ -23,10 +23,10 @@ final class AccessibilityTests: XCTestCase {
             self.found.append(line)
             // A link with no words is the article's own HTML (Wikipedia's or a pack's, an image link), drawn by the web
             // view as on Android; it's listed, not failed. So is a picture in the reader's page with no alt text and no
-            // identifier (the day's spread decides which article that is: Soldier's infobox photo, 2026-11-29).
-            let bare = (issue.element?.label.isEmpty ?? true) && (issue.element?.identifier.isEmpty ?? true)
-            let webLink = (issue.element?.elementType == .link && (issue.element?.label.isEmpty ?? true))
-                || (screen == "reader" && issue.element?.elementType == .image && bare)
+            // identifier (the day's spread decides which article that is: Soldier's infobox photo, 2026-11-29), or whose
+            // only label is the words iOS reads off the photo itself (Airplane's "UNITED....." on the fuselage, 2026-12-02).
+            let pageImage = screen == "reader" && issue.element?.elementType == .image && (issue.element?.identifier.isEmpty ?? true)
+            let webLink = (issue.element?.elementType == .link && (issue.element?.label.isEmpty ?? true)) || pageImage
             if issue.auditType == .sufficientElementDescription && !webLink { self.undescribed.append(line) }
             return true
         }
