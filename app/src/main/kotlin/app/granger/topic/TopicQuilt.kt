@@ -70,6 +70,7 @@ import app.granger.core.library.BookMention
 import app.granger.explore.Eyebrow
 import app.granger.explore.FramedPicture
 import app.granger.explore.SpreadColors
+import app.granger.library.color
 import app.granger.explore.SpreadType
 import app.granger.explore.Trail
 import app.granger.explore.TrailStep
@@ -380,9 +381,10 @@ private fun Tile(
         Box(Modifier.fillMaxSize().clearAndSetSemantics {}) {
             val file = picture
             when {
-                file == null -> Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer).padding(8.dp), verticalArrangement = Arrangement.Bottom) {
-                    Text(plate.title, style = SpreadType.display.copy(fontSize = size, lineHeight = size * 1.12f, hyphens = androidx.compose.ui.text.style.Hyphens.Auto), color = MaterialTheme.colorScheme.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    plate.sub?.let { Text(it, style = SpreadType.ui.copy(fontSize = 10.5.sp, lineHeight = 13.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+                // Plan LB F9: a bare plate takes its subject's or collection's ink, not one green.
+                file == null -> Column(Modifier.fillMaxSize().background(app.granger.topic.PlateTints.of(plate).color).padding(8.dp), verticalArrangement = Arrangement.Bottom) {
+                    Text(plate.title, style = SpreadType.display.copy(fontSize = size, lineHeight = size * 1.12f, hyphens = androidx.compose.ui.text.style.Hyphens.Auto), color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    plate.sub?.let { Text(it, style = SpreadType.ui.copy(fontSize = 10.5.sp, lineHeight = 13.sp), color = Color.White.copy(alpha = 0.85f), maxLines = 1) }
                 }
                 ArticleThumbnails.isWhole(file) -> Column(Modifier.fillMaxSize().background(Color.White)) {
                     WholePicture(file, 240.dp, Modifier.weight(1f).fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = if (tab != null) 20.dp else 6.dp, bottom = 2.dp))

@@ -256,6 +256,8 @@ struct PlateItem: Identifiable {
     var sub: String? = nil
     /// The article the plate opens, when it's one: its mark goes in the corner (Android's PlateView, Plan I8 F1).
     var article: PlateArticle? = nil
+    /// A bare plate's ground (Plan LB F9): its subject's or collection's ink; nil keeps the surface colour.
+    var ground: Color? = nil
 }
 
 /// An article plate's source: its pack (Wikipedia online's by language) and path.
@@ -286,7 +288,7 @@ struct PlateTile: View {
                         Image(uiImage: image).resizable().scaledToFill()
                     }
                 } else {
-                    palette.surfaceContainerHighest
+                    plate.ground ?? palette.surfaceContainerHighest
                 }
             }
             .clipped()

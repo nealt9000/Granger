@@ -97,7 +97,7 @@ struct QuiltScreen: View {
 
     @ViewBuilder private func cell(_ c: QuiltCell) -> some View {
         let p = c.plate
-        let tile = PlateTile(plate: PlateItem(id: p.key, title: p.title, picture: p.picture, whole: p.picture?.hasSuffix(".w.jpg") == true, sub: p.sub), showTitle: true, titleSize: 13)
+        let tile = PlateTile(plate: PlateItem(id: p.key, title: p.title, picture: p.picture, whole: p.picture?.hasSuffix(".w.jpg") == true, sub: p.sub, ground: PlateTints.shared.of(plate: p).color), showTitle: true, titleSize: 13)
             .overlay(alignment: .topLeading) {
                 if c.tab {
                     Text(groupName(groups[Int(c.group)])).font(.caption2.weight(.semibold)).foregroundStyle(.white)
