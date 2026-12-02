@@ -78,7 +78,8 @@ class PublishedCatalogTest {
         assertThat(domains.sumOf { it.comprehensive.size }).isEqualTo(
             rawDomains.sumOf { ((it as kotlinx.serialization.json.JsonObject)["comprehensive"] as kotlinx.serialization.json.JsonArray).size },
         )
-        assertThat(catalog.packs.filter { it.domain.isNotBlank() && it.domain !in ids }).isEmpty()
+        // Plan LB call 9a: "games" is Library's tenth shelf, not a readiness domain (storage only in Outfitting).
+        assertThat(catalog.packs.filter { it.domain.isNotBlank() && it.domain !in ids && it.domain != "games" }).isEmpty()
         assertThat(catalog.packs.count { it.domain.isNotBlank() }).isGreaterThan(800)
         assertThat(catalog.books.all { it.domain == "literature" || it.domain == "thought" }).isTrue()
         assertThat(catalog.presets.single { it.id == "efficient" }.items).isNotEmpty()
