@@ -158,4 +158,74 @@ class RemoteCollectionViewModelTest {
         assertThat(vm.ui.value.noList).isTrue()
         assertThat(vm.ui.value.loading).isFalse()
     }
+
+    // --- Plan LB: a very large pack (G7) and Keep all for a section (call 10) ---
+
+    private val survivor = pack.copy(id = "survivorlibrary.com_en_all", title = "Survivor Library", zimName = "survivorlibrary.com_en_all", sizeBytes = 220_347_600_505, description = "How to survive")
+    private val sections = listOf(
+        item("m1", "Field surgery", bytes = 10_000_000, group = "Medicine"),
+        item("m2", "Herbal remedies", bytes = 20_000_000, group = "Medicine"),
+        item("s1", "The smithy", bytes = 0, group = "Blacksmithing"),
+    )
+    private val bigRemote by lazy {
+        RemoteCollection(survivor, tmp.newFile(), ManifestCollection("Survivor Library", "books", "", listOf("Medicine", "Blacksmithing")), sections)
+    }
+
+    private fun bigVm() = RemoteCollectionViewModel(
+        load = { bigRemote },
+        books = books,
+        read = { key, _ -> reads += key; bigRemote.bookId(sections.first { it.key == key }) },
+        keepBook = { id -> keptBooks += id; true },
+        keepPack = { true },
+        packQueued = MutableStateFlow(false),
+        capBytes = { 300L * 1024 * 1024 },
+        online = { true },
+        io = main.dispatcher,
+        freeBytes = { 41_000_000_000 },
+    )
+
+    @Test fun aVeryLargePackSaysSoAndOffersKeepAllPerSection() = runTest(main.dispatcher) {
+        val vm = bigVm()
+        backgroundScope.launch { vm.ui.collect {} }
+        advanceUntilIdle()
+        val ui = vm.ui.value
+        assertThat(ui.veryLarge).isTrue()
+        assertThat(ui.freeBytes).isEqualTo(41_000_000_000)
+        assertThat(ui.previewUrl).isEqualTo("https://library.kiwix.org/content/zimgit-knots_en_2024-08/")
+        assertThat(ui.sectionKeeps.getValue("Medicine").bytes).isEqualTo(30_000_000)
+        assertThat(ui.sectionKeeps.getValue("Blacksmithing").bytes).isNull()
+    }
+
+    @Test fun keepAllAsksFirstThenKeepsEachBookOnItsOwn() = runTest(main.dispatcher) {
+        val vm = bigVm()
+        val events = mutableListOf<RemoteEvent>()
+        backgroundScope.launch { vm.ui.collect {} }
+        backgroundScope.launch { vm.event.collect { events += it } }
+        advanceUntilIdle()
+        vm.askKeepSection("Medicine")
+        advanceUntilIdle()
+        assertThat(vm.ui.value.sectionAsk!!.count).isEqualTo(2)
+        assertThat(reads).isEmpty()
+        vm.answerSection(keep = true)
+        advanceUntilIdle()
+        assertThat(reads).containsExactly("m1", "m2").inOrder()
+        assertThat(keptBooks).containsExactly("book:kiwix:survivorlibrary.com_en_all/m1", "book:kiwix:survivorlibrary.com_en_all/m2").inOrder()
+        assertThat(vm.ui.value.keeping).isNull()
+        assertThat((events.last() as RemoteEvent.Say).text).isEqualTo(app.granger.UiText.Plural("lb_section_kept", 2, 2))
+    }
+
+    @Test fun noToKeepAllKeepsNothingAndASmallPackHasNoKeepAll() = runTest(main.dispatcher) {
+        val vm = bigVm()
+        backgroundScope.launch { vm.ui.collect {} }
+        advanceUntilIdle()
+        vm.askKeepSection("Blacksmithing")
+        vm.answerSection(keep = false)
+        advanceUntilIdle()
+        assertThat(reads).isEmpty()
+        val small = vm()
+        backgroundScope.launch { small.ui.collect {} }
+        advanceUntilIdle()
+        assertThat(small.ui.value.veryLarge).isFalse()
+        assertThat(small.ui.value.sectionKeeps).isEmpty()
+    }
 }

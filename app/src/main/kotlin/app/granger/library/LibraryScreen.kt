@@ -88,6 +88,8 @@ fun LibraryScreen(
     onOpenBook: (app.granger.core.library.Book) -> Unit = NO_BOOK,
     /** Plan BK: every book collection in the catalog, under the shelf, while online; null leaves it out. */
     everyCollection: (LazyListScope.() -> Unit)? = null,
+    /** Plan LB: a shelf's screen. */
+    onOpenShelf: (shelfId: String) -> Unit = {},
 ) {
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
@@ -120,7 +122,7 @@ fun LibraryScreen(
     LibraryContent(
         ui, snackbar, onOpenCollection, onSearch, onReadiness,
         downloadsBadge, onDownloads, onGetMore, onImport = { picker.launch(IMPORT_TYPES) }, onOpenSource = onOpenSource,
-        onOpenBook = onOpenBook, everyCollection = everyCollection,
+        onOpenBook = onOpenBook, everyCollection = everyCollection, onOpenShelf = onOpenShelf,
     )
 }
 
@@ -145,6 +147,7 @@ fun LibraryContent(
     /** Opens a book from the shelf (Plan O4); [NO_BOOK] keeps the old rows (tests, callers without a reader). */
     onOpenBook: (app.granger.core.library.Book) -> Unit = NO_BOOK,
     everyCollection: (LazyListScope.() -> Unit)? = null,
+    onOpenShelf: (shelfId: String) -> Unit = {},
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     // Kind row ids the user has collapsed; all start expanded.
@@ -213,6 +216,8 @@ fun LibraryContent(
             }
             // The reading shelf (Plan O4, S1): reading now, the books' collections as stacks, finished, then the rest.
             item(key = "reading-now") { ReadingNow(loaded.shelf.now) { onOpenBook(it) } }
+            // Plan LB: the website's shelves, every pack found on its own, under Reading now.
+            if (loaded.shelves.isNotEmpty()) item(key = "shelves") { ShelfTiles(loaded.shelves, onOpenShelf, Modifier.padding(top = 18.dp)) }
             for (kind in loaded.kinds) {
                 if (kind.id == BOOKS_KIND && onOpenBook != NO_BOOK) {
                     item(key = "stacks") {

@@ -17,7 +17,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -62,6 +68,12 @@ internal object RemoteTags {
     const val KEEP_COLLECTION = "bk_keep_collection"
     const val FILTER = "bk_filter"
     fun row(key: String) = "bk_row_$key"
+    const val MORE = "lb_big_more"
+    const val BANNER = "lb_big_banner"
+    const val MENU_KEEP_PACK = "lb_menu_keep_pack"
+    fun section(name: String) = "lb_section_$name"
+    fun keepAll(name: String) = "lb_keep_all_$name"
+    const val KEPT = "lb_kept_from_pack"
 }
 
 /** A collection big enough to want a find field. */
@@ -93,6 +105,10 @@ fun RemoteCollectionScreen(
         }
     }
     var confirmPack by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var about by remember { mutableStateOf(false) }
+    // A very large pack's sections open one at a time (Plan LB call 10); a search opens them all.
+    var opened by remember { mutableStateOf(emptySet<String>()) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -100,12 +116,49 @@ fun RemoteCollectionScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) }
                 },
+                actions = {
+                    // The very large pack's … menu (G7): its own pages, Keep the whole pack with the free space, About.
+                    if (ui.veryLarge) Box {
+                        IconButton(onClick = { menu = true }, modifier = Modifier.testTag(RemoteTags.MORE)) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.common_more))
+                        }
+                        DropdownMenu(menu, { menu = false }) {
+                            ui.previewUrl?.let { url ->
+                                DropdownMenuItem(text = { Text(stringResource(R.string.lb_pack_pages)) }, onClick = { menu = false; openInBrowser(context, url) })
+                            }
+                            if (!ui.packHere && !ui.packQueued) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Column {
+                                            Text(stringResource(R.string.lb_keep_whole_pack_menu))
+                                            Text(
+                                                ui.freeBytes?.let { stringResource(R.string.lb_size_free, formatBytes(ui.packBytes), formatBytes(it)) } ?: formatBytes(ui.packBytes),
+                                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    },
+                                    onClick = { menu = false; confirmPack = true },
+                                    modifier = Modifier.testTag(RemoteTags.MENU_KEEP_PACK),
+                                )
+                            }
+                            DropdownMenuItem(text = { Text(stringResource(R.string.lb_about_pack)) }, onClick = { menu = false; about = true })
+                        }
+                    }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
             item(key = "head") { Head(ui, onOpenInstalled) { confirmPack = true } }
+            ui.keeping?.let { k ->
+                item(key = "keeping") {
+                    Text(
+                        stringResource(R.string.lb_section_progress, k.name, k.done, k.total), style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+            }
             if (ui.loading) {
                 item(key = "loading") { Box(Modifier.fillMaxWidth().padding(32.dp), Alignment.Center) { CircularProgressIndicator() } }
             }
@@ -124,14 +177,38 @@ fun RemoteCollectionScreen(
                     )
                 }
             }
+            val folding = ui.veryLarge && ui.filter.isBlank() && ui.sections.count { it.name.isNotBlank() } > 1
+            if (folding) item(key = "sections-head") { app.granger.explore.Eyebrow(stringResource(R.string.lb_sections), Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) }
             for (section in ui.sections) {
-                if (section.name.isNotBlank()) item(key = "label:${section.name}") { GroupLabel(section.name) }
+                val keep = ui.sectionKeeps[section.name]
+                if (section.name.isNotBlank()) item(key = "label:${section.name}") {
+                    if (ui.veryLarge) SectionHead(section, keep, open = !folding || section.name in opened, keeping = ui.keeping != null,
+                        onToggle = { if (folding) opened = if (section.name in opened) opened - section.name else opened + section.name },
+                        onKeepAll = { viewModel.askKeepSection(section.name) })
+                    else GroupLabel(section.name)
+                }
+                if (folding && section.name.isNotBlank() && section.name !in opened) continue
                 itemsIndexed(section.rows, key = { _, r -> "row:${r.key}" }) { i, row ->
                     GroupedItem(i, section.rows.size) {
                         BookLine(
                             row, enabled = ui.online || row.mark != null, onOpen = { viewModel.open(row) }, onKeep = { viewModel.keep(row) },
                             onOriginal = { viewModel.openOriginal(row) },
+                            // Keep, two ways (Plan LB): the whole pack beside this book, with its size.
+                            packBytes = ui.packBytes.takeIf { !ui.packHere && !ui.packQueued && it > 0 }, onKeepPack = { confirmPack = true },
                         )
+                    }
+                }
+            }
+            if (ui.veryLarge && ui.keptRows.isNotEmpty()) {
+                item(key = "kept-head") { app.granger.explore.Eyebrow(stringResource(R.string.lb_kept_from_pack), Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp).testTag(RemoteTags.KEPT)) }
+                itemsIndexed(ui.keptRows, key = { _, r -> "kept:${r.key}" }) { _, row ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).combinedClickable(onClick = { viewModel.open(row) }).padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(listOfNotNull(row.edition ?: row.title, formatBytes(if (row.edition != null && row.editionBytes > 0) row.editionBytes else row.bytes)).joinToString(" · "),
+                            Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.lb_kept), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -167,11 +244,34 @@ fun RemoteCollectionScreen(
             dismissButton = { TextButton(onClick = { viewModel.answerBig(read = false, keep = false) }) { Text(stringResource(R.string.bk_cancel)) } },
         )
     }
+    ui.sectionAsk?.let { ask ->
+        AlertDialog(
+            onDismissRequest = { viewModel.answerSection(false) },
+            title = { Text(pluralStringResource(R.plurals.lb_section_ask_title, ask.count, ask.count, ask.name)) },
+            text = { Text(ask.bytes?.let { stringResource(R.string.lb_section_ask_size, formatBytes(it)) } ?: stringResource(R.string.lb_section_ask_no_size)) },
+            confirmButton = { TextButton(onClick = { viewModel.answerSection(true) }) { Text(stringResource(R.string.lb_keep_all)) } },
+            dismissButton = { TextButton(onClick = { viewModel.answerSection(false) }) { Text(stringResource(R.string.bk_cancel)) } },
+        )
+    }
+    if (about) {
+        AlertDialog(
+            onDismissRequest = { about = false },
+            title = { Text(ui.title) },
+            text = { Text(listOf(ui.about, stringResource(R.string.lb_big_banner, formatBytes(ui.packBytes))).filter { it.isNotBlank() }.joinToString("\n\n")) },
+            confirmButton = { TextButton(onClick = { about = false }) { Text(stringResource(R.string.common_ok)) } },
+        )
+    }
     if (confirmPack) {
         AlertDialog(
             onDismissRequest = { confirmPack = false },
-            title = { Text(stringResource(R.string.bk_keep_collection, formatBytes(ui.packBytes))) },
-            text = { Text(ui.title) },
+            title = { Text(if (ui.veryLarge) stringResource(R.string.lb_big_ask_title) else stringResource(R.string.bk_keep_collection, formatBytes(ui.packBytes))) },
+            // Over the very large line it says the phone's free space (call 5).
+            text = {
+                Text(
+                    if (ui.veryLarge && ui.freeBytes != null) stringResource(R.string.lb_big_ask_body, ui.title, formatBytes(ui.packBytes), formatBytes(ui.freeBytes!!))
+                    else ui.title,
+                )
+            },
             confirmButton = { TextButton(onClick = { confirmPack = false; viewModel.keepWholeCollection() }) { Text(stringResource(R.string.bk_keep)) } },
             dismissButton = { TextButton(onClick = { confirmPack = false }) { Text(stringResource(R.string.bk_cancel)) } },
         )
@@ -187,12 +287,19 @@ private fun Head(ui: RemoteCollectionUi, onOpenInstalled: () -> Unit, onKeepPack
         ).joinToString(" · ")
         Text(meta, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (!ui.online) Text(stringResource(R.string.bk_needs_internet), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (ui.veryLarge && !ui.packHere) {
+            Text(
+                stringResource(R.string.lb_big_banner, formatBytes(ui.packBytes)), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.tertiaryContainer).padding(12.dp).testTag(RemoteTags.BANNER),
+            )
+        }
         if (ui.packHere) {
             Text(stringResource(R.string.mark_on_phone), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             TextButton(onClick = onOpenInstalled) { Text(stringResource(R.string.bk_open_collection)) }
         } else if (ui.packQueued) {
             Text(stringResource(R.string.bk_keep_collection_queued), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        } else if (ui.packBytes > 0) {
+        } else if (ui.packBytes > 0 && !ui.veryLarge) {
             Button(onClick = onKeepPack, modifier = Modifier.testTag(RemoteTags.KEEP_COLLECTION)) {
                 Text(stringResource(R.string.bk_keep_collection, formatBytes(ui.packBytes)))
             }
@@ -202,7 +309,10 @@ private fun Head(ui: RemoteCollectionUi, onOpenInstalled: () -> Unit, onKeepPack
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BookLine(row: RemoteBookRow, enabled: Boolean, onOpen: () -> Unit, onKeep: () -> Unit, onOriginal: () -> Unit) {
+private fun BookLine(
+    row: RemoteBookRow, enabled: Boolean, onOpen: () -> Unit, onKeep: () -> Unit, onOriginal: () -> Unit,
+    packBytes: Long? = null, onKeepPack: () -> Unit = {},
+) {
     var menu by remember { mutableStateOf(false) }
     Box {
         Row(
@@ -235,6 +345,43 @@ private fun BookLine(row: RemoteBookRow, enabled: Boolean, onOpen: () -> Unit, o
             } else {
                 DropdownMenuItem(text = { Text(stringResource(R.string.bk_keep_book)) }, onClick = { menu = false; onKeep() }, enabled = enabled)
             }
+            packBytes?.let { bytes ->
+                DropdownMenuItem(text = { Text(stringResource(R.string.lb_keep_whole_pack_size, formatBytes(bytes))) }, onClick = { menu = false; onKeepPack() })
+            }
         }
+    }
+}
+
+/**
+ * A very large pack's section (Plan LB call 10): its name and "41 books · 1.2 GB" (the count alone when the pack lists
+ * no sizes), Keep all, and, while sections fold, a tap opens or closes it.
+ */
+@Composable
+private fun SectionHead(section: RemoteSection, keep: app.granger.library.SectionKeep?, open: Boolean, keeping: Boolean, onToggle: () -> Unit, onKeepAll: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).combinedClickable(onClick = onToggle).padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)
+            .testTag(RemoteTags.section(section.name)),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(section.name, style = MaterialTheme.typography.bodyLarge)
+            val n = section.rows.size
+            val bytes = section.rows.map { if (it.edition != null && it.editionBytes > 0) it.editionBytes else it.bytes }
+            Text(
+                if (bytes.any { it <= 0 }) pluralStringResource(R.plurals.shelf_books, n, n)
+                else pluralStringResource(R.plurals.lb_section_line, n, n, formatBytes(bytes.sum())),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (keep != null && keep.count > 0) {
+            androidx.compose.material3.OutlinedButton(onClick = onKeepAll, enabled = !keeping, modifier = Modifier.testTag(RemoteTags.keepAll(section.name))) {
+                Text(stringResource(R.string.lb_keep_all))
+            }
+        }
+        Icon(
+            if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription = stringResource(if (open) R.string.library_collapse else R.string.library_expand),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

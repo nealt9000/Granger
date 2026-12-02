@@ -2,6 +2,7 @@ package app.granger.online
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -48,6 +49,15 @@ interface MarkSource {
 
     /** Whether a keep of this article is queued for when the internet is back (Plan O3 Task 6). */
     fun queued(packId: String, path: String): kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
+
+    /** Keep, two ways (Plan LB): the pack offered beside Keep this article, null when there's none to offer. */
+    suspend fun wholePack(packId: String): app.granger.library.WholePackOffer? = null
+
+    /** Gets the whole pack [id] (its ordinary download). */
+    fun getPack(id: String) {}
+
+    /** The phone's free space for downloads, for keeping a very large pack; null when unknown. */
+    suspend fun freeBytes(): Long? = null
 }
 
 /** The app's mark source, provided once at the top; null (tests, release before O5) draws no marks. */
@@ -121,8 +131,13 @@ fun KeepButton(packId: String, path: String, modifier: Modifier = Modifier) {
     } else {
         val pictures = source.keepsPictures()
         val words = stringResource(if (pictures) R.string.keep_article else R.string.keep_article_text)
+        val pack by produceState<app.granger.library.WholePackOffer?>(null, packId, version) { value = withContext(Dispatchers.IO) { runCatching { source.wholePack(packId) }.getOrNull() } }
+        var choosing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        val keepIt = { scope.launch { working = true; failed = !source.keep(packId, path); working = false; if (!failed) hints?.keepDone() }; Unit }
+        if (choosing) KeepChoices(pictures, size, pack, onKeepArticle = { choosing = false; keepIt() }, onKeepPack = { id -> choosing = false; source.getPack(id) }, onDismiss = { choosing = false })
         androidx.compose.material3.OutlinedButton(
-            onClick = { scope.launch { working = true; failed = !source.keep(packId, path); working = false; if (!failed) hints?.keepDone() } }, enabled = !working,
+            // Keep, two ways (Plan LB): with a pack to offer, Keep opens the choices; without, it keeps the article.
+            onClick = { if (pack != null && !queued) choosing = true else keepIt() }, enabled = !working,
             modifier = min.testTag(KeepTags.KEEP),
         ) {
             androidx.compose.material3.Text(
@@ -141,6 +156,64 @@ fun KeepButton(packId: String, path: String, modifier: Modifier = Modifier) {
 object KeepTags {
     const val KEEP = "keep_article"
     const val REMOVE = "keep_remove"
+    const val CHOICE_ARTICLE = "keep_choice_article"
+    const val CHOICE_PACK = "keep_choice_pack"
+}
+
+/**
+ * Keep, two ways (Plan LB, the design round's Keep sheet): Keep this article, with its pictures or as text and about
+ * how much; Keep the whole pack, with its name and size, searchable offline. Over the very large line keeping the pack
+ * asks first with the phone's free space.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun KeepChoices(
+    pictures: Boolean, size: Long?, pack: app.granger.library.WholePackOffer?,
+    onKeepArticle: () -> Unit, onKeepPack: (id: String) -> Unit, onDismiss: () -> Unit,
+) {
+    val source = LocalMarks.current
+    var asking by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<app.granger.library.WholePackOffer?>(null) }
+    val free by produceState<Long?>(null, asking) { if (asking != null) value = withContext(Dispatchers.IO) { runCatching { source?.freeBytes() }.getOrNull() } }
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+        androidx.compose.foundation.layout.Column(Modifier.padding(bottom = 24.dp)) {
+            app.granger.explore.Eyebrow(stringResource(R.string.lb_keep_on_phone), Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+            val articleLine = when {
+                size == null -> stringResource(if (pictures) R.string.keep_article else R.string.keep_article_text)
+                pictures -> stringResource(R.string.lb_keep_article_pictures, app.granger.formatBytes(size))
+                else -> stringResource(R.string.lb_keep_article_text, app.granger.formatBytes(size))
+            }
+            androidx.compose.material3.ListItem(
+                headlineContent = { androidx.compose.material3.Text(stringResource(R.string.lb_keep_article)) },
+                supportingContent = { androidx.compose.material3.Text(articleLine) },
+                modifier = Modifier.testTag(KeepTags.CHOICE_ARTICLE).clickable(onClick = onKeepArticle),
+            )
+            pack?.let { p ->
+                androidx.compose.material3.ListItem(
+                    headlineContent = { androidx.compose.material3.Text(stringResource(R.string.lb_keep_whole_pack)) },
+                    supportingContent = { androidx.compose.material3.Text(stringResource(R.string.lb_keep_pack_line, p.title, app.granger.formatBytes(p.sizeBytes))) },
+                    modifier = Modifier.testTag(KeepTags.CHOICE_PACK).clickable { if (p.veryLarge) asking = p else onKeepPack(p.id) },
+                )
+            }
+            androidx.compose.material3.Text(
+                stringResource(R.string.lb_keep_pack_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+            )
+        }
+    }
+    asking?.let { p ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { asking = null },
+            title = { androidx.compose.material3.Text(stringResource(R.string.lb_big_ask_title)) },
+            text = {
+                androidx.compose.material3.Text(
+                    free?.let { stringResource(R.string.lb_big_ask_body, p.title, app.granger.formatBytes(p.sizeBytes), app.granger.formatBytes(it)) }
+                        ?: stringResource(R.string.lb_keep_pack_line, p.title, app.granger.formatBytes(p.sizeBytes)),
+                )
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { asking = null; onKeepPack(p.id) }) { androidx.compose.material3.Text(stringResource(R.string.common_keep)) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { asking = null }) { androidx.compose.material3.Text(stringResource(R.string.common_cancel)) } },
+        )
+    }
 }
 
 /**

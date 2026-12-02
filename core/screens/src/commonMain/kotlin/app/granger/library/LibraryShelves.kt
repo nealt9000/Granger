@@ -5,6 +5,7 @@ import app.granger.core.catalog.BookEntry
 import app.granger.core.catalog.Catalog
 import app.granger.core.catalog.Languages
 import app.granger.core.catalog.PackEntry
+import app.granger.core.catalog.downloadBytes
 import app.granger.screens.bytesText
 import app.granger.sources.KiwixList
 
@@ -16,13 +17,10 @@ enum class ShelfTint { RUST, BRASS, LEATHER, DUSK, GUNMETAL, ENAMEL, STONE, UMBE
 
 /**
  * One of Library's shelves (Plan LB): the website's nine (granger-site `build.py` `SHELVES`), in its order, then Games &
- * hobbies (builder's call 1a). [id] is the catalog's `domain` for its packs; its words are string keys,
- * `lb_shelf_<id>_title`, `_card` (the card line, "The clinic you carry.") and `_blurb` (the shelf screen's lead).
+ * hobbies (builder's call 1a). [id] is the catalog's `domain` for its packs; its words are string keys: its name, its
+ * card line ("The clinic you carry.") and the shelf screen's lead. Written out whole so the words tools find them.
  */
-data class ShelfDef(val id: String, val tint: ShelfTint) {
-    val titleKey: String get() = "lb_shelf_${id}_title"
-    val cardKey: String get() = "lb_shelf_${id}_card"
-    val blurbKey: String get() = "lb_shelf_${id}_blurb"
+data class ShelfDef(val id: String, val tint: ShelfTint, val titleKey: String, val cardKey: String, val blurbKey: String) {
     val title: UiText get() = UiText.Res(titleKey)
     val card: UiText get() = UiText.Res(cardKey)
     val blurb: UiText get() = UiText.Res(blurbKey)
@@ -57,16 +55,16 @@ object LibraryShelves {
 
     /** The shelves in the website's order, the same on both phones and in Spanish (call 2), Games & hobbies last. */
     val ALL: List<ShelfDef> = listOf(
-        ShelfDef(MEDICINE, ShelfTint.RUST),
-        ShelfDef(FOOD, ShelfTint.BRASS),
-        ShelfDef(MAKING, ShelfTint.LEATHER),
-        ShelfDef(SCIENCE, ShelfTint.DUSK),
-        ShelfDef(TECHNOLOGY, ShelfTint.GUNMETAL),
-        ShelfDef(MAPS, ShelfTint.ENAMEL),
-        ShelfDef(REFERENCE, ShelfTint.STONE),
-        ShelfDef(LITERATURE, ShelfTint.UMBER),
-        ShelfDef(THOUGHT, ShelfTint.BARK),
-        ShelfDef(GAMES, ShelfTint.PHOSPHOR),
+        ShelfDef(MEDICINE, ShelfTint.RUST, "lb_shelf_medicine_title", "lb_shelf_medicine_card", "lb_shelf_medicine_blurb"),
+        ShelfDef(FOOD, ShelfTint.BRASS, "lb_shelf_food_title", "lb_shelf_food_card", "lb_shelf_food_blurb"),
+        ShelfDef(MAKING, ShelfTint.LEATHER, "lb_shelf_making_title", "lb_shelf_making_card", "lb_shelf_making_blurb"),
+        ShelfDef(SCIENCE, ShelfTint.DUSK, "lb_shelf_science_title", "lb_shelf_science_card", "lb_shelf_science_blurb"),
+        ShelfDef(TECHNOLOGY, ShelfTint.GUNMETAL, "lb_shelf_technology_title", "lb_shelf_technology_card", "lb_shelf_technology_blurb"),
+        ShelfDef(MAPS, ShelfTint.ENAMEL, "lb_shelf_maps_title", "lb_shelf_maps_card", "lb_shelf_maps_blurb"),
+        ShelfDef(REFERENCE, ShelfTint.STONE, "lb_shelf_reference_title", "lb_shelf_reference_card", "lb_shelf_reference_blurb"),
+        ShelfDef(LITERATURE, ShelfTint.UMBER, "lb_shelf_literature_title", "lb_shelf_literature_card", "lb_shelf_literature_blurb"),
+        ShelfDef(THOUGHT, ShelfTint.BARK, "lb_shelf_thought_title", "lb_shelf_thought_card", "lb_shelf_thought_blurb"),
+        ShelfDef(GAMES, ShelfTint.PHOSPHOR, "lb_shelf_games_title", "lb_shelf_games_card", "lb_shelf_games_blurb"),
     )
 
     private val IDS = ALL.mapTo(HashSet()) { it.id }
@@ -145,6 +143,20 @@ object LibraryShelves {
         if (slices.isEmpty()) return null
         return KiwixList.group(slices, sets = true).firstOrNull { it.setId == setId }?.default
     }
+
+    /**
+     * Keep, two ways for an online Wikipedia article in [lang] (Plan LB): [wholePackForWikipedia] as its offer, named
+     * "Wikipedia: Best 50,000 articles" and sized as its download; null when there's none, or when a slice of that set
+     * is on the phone ([installedZims]) or [held] (here or coming).
+     */
+    fun wholePackOffer(catalog: Catalog?, lang: String, installedZims: Set<String>, held: (entryId: String) -> Boolean): WholePackOffer? {
+        val c = catalog ?: return null
+        val entry = wholePackForWikipedia(c, lang) ?: return null
+        if (c.packs.any { it.setId == entry.setId && it.zimName in installedZims } || held(entry.id)) return null
+        val label = KiwixList.label(entry)
+        val title = if (label.isBlank()) entry.title else "${KiwixList.setTitle(entry.setId, listOf(entry))}: $label"
+        return WholePackOffer(entry.id, title, entry.downloadBytes)
+    }
 }
 
 /**
@@ -161,4 +173,10 @@ data class SectionKeep(val name: String, val count: Int, val bytes: Long?, val k
             return SectionKeep(name, todo.size, if (sizes.any { it <= 0 }) null else sizes.sum(), todo.map { it.key })
         }
     }
+}
+
+/** Keep, two ways (Plan LB): the whole pack offered beside Keep this article, [id] its catalog entry. */
+data class WholePackOffer(val id: String, val title: String, val sizeBytes: Long) {
+    /** Over the very large line keeping it asks first, with the phone's free space (call 5). */
+    val veryLarge: Boolean get() = LibraryShelves.isVeryLarge(sizeBytes)
 }

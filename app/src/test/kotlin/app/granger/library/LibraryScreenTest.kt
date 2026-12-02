@@ -35,6 +35,7 @@ class LibraryScreenTest {
             onSearch = { calls += "search" }, onReadiness = { calls += "readiness" }, downloadsBadge = badge,
             onDownloads = { calls += "downloads" }, onGetMore = { calls += "more" }, onImport = { calls += "import" },
             onOpenSource = { calls += "source:$it" },
+            onOpenShelf = { calls += "shelf:$it" },
         )
     }
 
@@ -76,5 +77,19 @@ class LibraryScreenTest {
         compose.onNodeWithText("Get packs and books →").assertDoesNotExist()
         compose.onNodeWithText(".zim", substring = true).assertDoesNotExist()
         assertThat(calls).containsExactly("source:BOOKS", "source:ARCHIVE_ORG_BOOKS", "import").inOrder()
+    }
+
+    /** Plan LB: the website's shelves under Reading now, each with its card line and count; a tap opens the shelf. */
+    @Test fun theShelvesFollowTheWebsitesOrderAndOpen() {
+        val cards = LibraryShelves.ALL.mapIndexed { i, def -> ShelfCard(def, packs = i + 1, bytes = 1_000_000_000L * (i + 1)) }
+        show(LibraryUi(emptyList(), emptyLibrary = false, shelves = cards))
+        compose.onNodeWithText("Shelves".uppercase()).assertExists()
+        compose.onNodeWithText("55 packs, plus Granger's books").assertExists()
+        compose.onNodeWithText("The clinic you carry.").assertIsDisplayed()
+        compose.onNodeWithText("1 pack · 1.0 GB").assertExists()
+        val tops = listOf("Medicine & first aid", "Science & math", "General reference").map { compose.onNodeWithText(it).getBoundsInRoot().top }
+        assertThat(tops).isInStrictOrder()
+        compose.onNodeWithText("Food, water & survival").performClick()
+        assertThat(calls).containsExactly("shelf:food")
     }
 }

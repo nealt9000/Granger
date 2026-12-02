@@ -443,6 +443,9 @@ internal fun railToolOf(
 /** Plan BK: a book pack's collection read online, before (or without) the pack; [packId] is its catalog id. */
 @Serializable data class RemoteCollectionRoute(val packId: String)
 
+/** Plan LB: one of Library's shelves; [shelf] is its id (a catalog `domain`, or `games`). */
+@Serializable data class ShelfRoute(val shelf: String)
+
 /** Explore (Plan EX, with [Features.EXPLORE]): the rail's Browse tool lands here; Your sources leads on to [BrowseRoute]. */
 @Serializable object ExploreRoute
 
@@ -1163,9 +1166,11 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                             container.appScope,
                             catalog = container.catalog,
                             bookshelf = container.bookshelf,
+                            knowledge = container.knowledgeLanguages.languages,
                         )
                     },
                     notice = backStackEntry.toRoute<LibraryRoute>().noticeText(),
+                    onOpenShelf = { id -> nav.navigate(ShelfRoute(id)) },
                     onOpenCollection = { id -> nav.navigate(CollectionRoute(id)) },
                     onSearch = { nav.navigate(SearchRoute()) },
                     onReadiness = { nav.navigate(ReadinessRoute) },
@@ -1201,6 +1206,33 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     },
                 )
             }
+            composable<ShelfRoute> { backStackEntry ->
+                val id = backStackEntry.toRoute<ShelfRoute>().shelf
+                val shelf = app.granger.library.LibraryShelves.of(id) ?: app.granger.library.LibraryShelves.ALL.last()
+                app.granger.library.ShelfScreen(
+                    viewModel = viewModel(key = "shelf:$id") {
+                        SourceViewModel(
+                            CatalogScope.KIWIX, container.catalog, container.downloads, container.library, container.bookshelf, container.volumes,
+                            container.downloadPrefs, container.deviceTier, container.appScope, askOn = container.askOn, meaningSearch = container.meaningSearch,
+                            knowledge = container.knowledgeLanguages.languages, shelf = shelf.id,
+                        )
+                    },
+                    shelf = shelf,
+                    actions = app.granger.library.ShelfActions(
+                        onBack = { nav.popBackStack() },
+                        onOpenPack = ::openPackOrCollection,
+                        onBrowse = { entry -> nav.navigate(RemoteCollectionRoute(entry)) },
+                        canBrowse = ::canBrowseOnline,
+                        onOpenFamily = { family -> nav.navigate(SourceRoute(CatalogScope.KIWIX, family = family)) },
+                        onOpenScope = { s -> nav.navigate(SourceRoute(s)) },
+                        onReadEdition = { editionId, title ->
+                            if (Features.ONLINE) scope.launch { container.readWithoutKeeping(editionId)?.let { bookId -> showTab(container.sessions.openTab(bookId, "", title)) } }
+                            else nav.navigate(SourceRoute(CatalogScope.GRANGER))
+                        },
+                        onOpenBook = { bookId, title -> scope.launch { showTab(container.sessions.openTab(bookId, "", title)) } },
+                    ),
+                )
+            }
             composable<RemoteCollectionRoute> { backStackEntry ->
                 val packId = backStackEntry.toRoute<RemoteCollectionRoute>().packId
                 app.granger.library.RemoteCollectionScreen(
@@ -1222,6 +1254,13 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                                 val zim = container.catalog.state.value.catalog?.packs?.firstOrNull { it.id == packId }?.zimName
                                 zim != null && packs.any { it.name == zim && it.status == app.granger.core.library.PackStatus.OK }
                             },
+                            // Plan LB: the … menu's free space, and a section kept on even after leaving the screen.
+                            freeBytes = {
+                                runCatching { container.volumes.list() }.getOrNull()?.let { all ->
+                                    (all.firstOrNull { it.root.path == container.downloadPrefs.volumePath } ?: all.firstOrNull())?.freeBytes
+                                }
+                            },
+                            background = container.appScope,
                         )
                     },
                     onBack = { nav.popBackStack() },

@@ -1000,6 +1000,24 @@ class AppContainer(context: Context) {
         override fun queued(packId: String, path: String) = app.granger.online.KeepWorker.progress(
             appContext, "article:${app.granger.core.online.OnlineWikipediaArchive.languageOf(packId)}:$path",
         ).map { it?.running == true }
+        // Keep, two ways (Plan LB): the Wikipedia slice Get more offers first, unless a slice of it is on the phone.
+        override suspend fun wholePack(packId: String): app.granger.library.WholePackOffer? {
+            val lang = app.granger.core.online.OnlineWikipediaArchive.languageOf(packId) ?: return null
+            val installed = library.packs.first().mapTo(HashSet()) { it.name }
+            val records = downloads.records.first()
+            return app.granger.library.LibraryShelves.wholePackOffer(catalog.state.value.catalog, lang, installed) { id ->
+                records.any { it.itemId == id && it.state != app.granger.core.downloads.DownloadState.FAILED }
+            }
+        }
+        override fun getPack(id: String) {
+            appScope.launch {
+                val item = catalog.state.value.catalog?.packs?.firstOrNull { it.id == id } ?: return@launch
+                val all = volumes.list()
+                val root = (all.firstOrNull { it.root.path == downloadPrefs.volumePath } ?: all.firstOrNull())?.root ?: return@launch
+                downloads.enqueue(item, root, downloadPrefs.wifiOnly)
+            }
+        }
+        override suspend fun freeBytes(): Long? = volumes.list().let { all -> (all.firstOrNull { it.root.path == downloadPrefs.volumePath } ?: all.firstOrNull())?.freeBytes }
     }
 
     /** Keep a room or subject (Plan O2 Task 6): its online articles in the background, or a pack that covers it. */
@@ -1172,6 +1190,7 @@ class AppContainer(context: Context) {
     /** The tidy offers Keep both answered (Plan WF Decision 5), shared by Home and Downloads. */
     val tidyDismissals = app.granger.sources.tidyDismissals(context.getSharedPreferences("home", Context.MODE_PRIVATE))
     val onboardingPrefs: OnboardingPrefs = SharedOnboardingPrefs(context)
+
 
     /** Where archive.org metadata sidecars live, whatever volume the download goes to. */
     val archiveSidecarDir: File = File(context.getExternalFilesDir(null) ?: context.filesDir, "books/archive-org")

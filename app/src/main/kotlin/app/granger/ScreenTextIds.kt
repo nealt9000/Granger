@@ -105,7 +105,37 @@ object ScreenTextIds {
         "home_scope_music" -> R.string.home_scope_music
         "home_scope_the_library" -> R.string.home_scope_the_library
         "home_scope_whole_library" -> R.string.home_scope_whole_library
+        "lb_shelf_food_blurb" -> R.string.lb_shelf_food_blurb
+        "lb_shelf_food_card" -> R.string.lb_shelf_food_card
+        "lb_shelf_food_title" -> R.string.lb_shelf_food_title
+        "lb_shelf_games_blurb" -> R.string.lb_shelf_games_blurb
+        "lb_shelf_games_card" -> R.string.lb_shelf_games_card
+        "lb_shelf_games_title" -> R.string.lb_shelf_games_title
+        "lb_shelf_literature_blurb" -> R.string.lb_shelf_literature_blurb
+        "lb_shelf_literature_card" -> R.string.lb_shelf_literature_card
+        "lb_shelf_literature_title" -> R.string.lb_shelf_literature_title
+        "lb_shelf_making_blurb" -> R.string.lb_shelf_making_blurb
+        "lb_shelf_making_card" -> R.string.lb_shelf_making_card
+        "lb_shelf_making_title" -> R.string.lb_shelf_making_title
+        "lb_shelf_maps_blurb" -> R.string.lb_shelf_maps_blurb
+        "lb_shelf_maps_card" -> R.string.lb_shelf_maps_card
+        "lb_shelf_maps_title" -> R.string.lb_shelf_maps_title
+        "lb_shelf_medicine_blurb" -> R.string.lb_shelf_medicine_blurb
+        "lb_shelf_medicine_card" -> R.string.lb_shelf_medicine_card
+        "lb_shelf_medicine_title" -> R.string.lb_shelf_medicine_title
         "lb_shelf_packs" -> R.string.lb_shelf_packs
+        "lb_shelf_reference_blurb" -> R.string.lb_shelf_reference_blurb
+        "lb_shelf_reference_card" -> R.string.lb_shelf_reference_card
+        "lb_shelf_reference_title" -> R.string.lb_shelf_reference_title
+        "lb_shelf_science_blurb" -> R.string.lb_shelf_science_blurb
+        "lb_shelf_science_card" -> R.string.lb_shelf_science_card
+        "lb_shelf_science_title" -> R.string.lb_shelf_science_title
+        "lb_shelf_technology_blurb" -> R.string.lb_shelf_technology_blurb
+        "lb_shelf_technology_card" -> R.string.lb_shelf_technology_card
+        "lb_shelf_technology_title" -> R.string.lb_shelf_technology_title
+        "lb_shelf_thought_blurb" -> R.string.lb_shelf_thought_blurb
+        "lb_shelf_thought_card" -> R.string.lb_shelf_thought_card
+        "lb_shelf_thought_title" -> R.string.lb_shelf_thought_title
         "library_a_file" -> R.string.library_a_file
         "library_all_scans_titles_only" -> R.string.library_all_scans_titles_only
         "library_all_titles_only_until_opened" -> R.string.library_all_titles_only_until_opened

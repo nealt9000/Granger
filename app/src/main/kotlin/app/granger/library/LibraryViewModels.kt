@@ -36,7 +36,9 @@ class LibraryViewModel(
     catalog: CatalogSource? = null,
     /** The books and their positions, for the reading shelf (Plan O4 Task 5); null leaves it out. */
     bookshelf: Bookshelf? = null,
-) : LibraryModel(shelves, library, importer, appScope, manifestOf, io, catalog, bookshelf) {
+    /** The library's knowledge languages, for the shelves' counts (Plan LB). */
+    knowledge: kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(listOf(app.granger.core.catalog.ENGLISH)),
+) : LibraryModel(shelves, library, importer, appScope, manifestOf, io, catalog, bookshelf, knowledge) {
     /** Imports the chosen files one by one. Runs in the app scope so leaving the screen doesn't stop it. */
     fun import(uris: List<Uri>) = importFiles(importer.picked(uris))
 }
