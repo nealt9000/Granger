@@ -6,8 +6,8 @@ import Foundation
 import PackageDescription
 
 // Written by tools/ios/release-core.sh; empty until the first release.
-let releaseURL = "https://github.com/nealt9000/Granger/releases/download/ios-core-2026-12-01-2/GrangerCore.xcframework.zip"
-let releaseChecksum = "e9f3961d59ced83ae60216b13b2eaa8a26e0ed1f8b9f963d6c6a5a3de8da9576"
+let releaseURL = "https://github.com/nealt9000/Granger/releases/download/ios-core-2026-12-02/GrangerCore.xcframework.zip"
+let releaseChecksum = "78cb31c8ab36bb59822130cf860d876a8244b0a99e53a365e06da6d0380b3c95"
 
 let useLocal = ProcessInfo.processInfo.environment["GRANGER_CORE_LOCAL"] == "1" || releaseURL.isEmpty
 
