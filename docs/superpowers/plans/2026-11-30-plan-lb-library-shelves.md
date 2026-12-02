@@ -72,11 +72,16 @@ Neal OK'd the recommended options: (1) is (a), a tenth shelf "Games & hobbies". 
 ## Tasks
 
 1. [x] **Design round:** four mockups, Neal's OK (2026-12-02).
-2. **Shared model:** shelves from the catalog, the size line, the Keep choices, reading editions by subject; tests.
-3. **Android:** Library's top, shelf screen, Keep menus, very large packs; Robolectric and Compose tests.
-4. **iPhone:** the same screens; XCUITests on the builder's Simulator only.
-5. **F4b:** the voice offer on both phones, and the online-first gap list.
-6. **F9:** Connections card colours on both phones.
+2. [x] **Shared model:** shelves from the catalog, the size line, the Keep choices, reading editions by subject; tests.
+   - Done 2026-12-02: `LibraryShelves` (ten shelves in the website's order, an untagged pack falls back to Games, cards with counts, 20 GB line, editions on the shelf of the pack they replace, the Wikipedia slice Keep two ways offers); SourceViewModel's shelf mode (tier, featured, A–Z, families folded); the editions set leaves Books by kind (G6); RemoteCollectionViewModel's very large facts and section Keep all (call 10: sizes from the `.gbooks` `items.bytes`; a 0 size gives count and ask); StartOffers (F4b) and PlateTints (F9). commonTest + SourceViewModel tests.
+3. [x] **Android:** Library's top, shelf screen, Keep menus, very large packs; Robolectric and Compose tests.
+   - Done 2026-12-02: shelf tiles under Reading now; ShelfScreen (editions, Granger's books, packs with Kept/Open/Browse, pack sheet with Look online and Keep the whole pack, the size check over 10 GB); very large collection with banner, … menu (own pages, Keep the whole pack with free space, About), folding sections with Keep all and Kept from this pack; Keep two ways on the topic page's Keep, the reader's ⋯ and a pack book's menu.
+4. [x] **iPhone:** the same screens; XCUITests on the builder's Simulator only.
+   - Done 2026-12-02: the same screens over the same models (`ShelfScreen.swift`, RemoteCollectionScreen, Marks); `LibraryShelvesUITests` on a `-debugCatalog`.
+5. [x] **F4b:** the voice offer on both phones, and the online-first gap list.
+   - Done 2026-12-02: the first read aloud with a phone voice (no Granger voice here or coming) offers the Owl once with its size, and EmbeddingGemma with it where search by meaning runs (call 4); answered either way, once. Gap list in the builder's report.
+6. [x] **F9:** Connections card colours on both phones.
+   - Done 2026-12-02: a bare quilt plate takes its room's subject ink, a book's collection ink, or an ink picked steadily from its key (Library's shelf inks; Explore had no plate colours to reuse).
 7. **Check and merge:**
    - the full JVM and iPhone suites;
    - a GrangerCore release;
