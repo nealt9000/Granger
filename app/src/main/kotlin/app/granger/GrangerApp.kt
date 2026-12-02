@@ -641,6 +641,8 @@ class AppContainer(context: Context) {
             readSources = readSources,
             preferredVoice = { voicePrefs.voiceId.value },
             voiceSpeed = { voicePrefs.speed.value },
+            // A tap on the notification or lock screen's player: Granger's running activity, at the Player (G18).
+            openApp = { MainActivity.openPlayerIntent(it) },
         )
     }
 

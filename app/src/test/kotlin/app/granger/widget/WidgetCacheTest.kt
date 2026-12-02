@@ -78,4 +78,13 @@ class WidgetCacheTest {
         assertThat(MainActivity.opensPlayer(fromHistory)).isFalse()
         assertThat(MainActivity.opensPlayer(Intent(context, MainActivity::class.java))).isFalse()
     }
+
+    /** The widget's body and the system media control's tap (G18) bring the running activity forward at the Player. */
+    @Test fun openPlayerBringsTheRunningActivityForward() {
+        val open = MainActivity.openPlayerIntent(context)
+        assertThat(open.component?.className).isEqualTo(MainActivity::class.java.name)
+        val forward = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        assertThat(open.flags and forward).isEqualTo(forward)
+        assertThat(MainActivity.opensPlayer(open)).isTrue()
+    }
 }

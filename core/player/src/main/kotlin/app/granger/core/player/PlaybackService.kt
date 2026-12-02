@@ -90,6 +90,11 @@ class PlaybackService : MediaLibraryService() {
         val readSources: (suspend (key: String, title: String) -> ReadSource?)? = null,
         val preferredVoice: () -> VoiceId? = { null },
         val voiceSpeed: () -> Float = { 1f },
+        /**
+         * What a tap on the notification or the lock screen's player opens (G18): the app's own intent, which brings
+         * its existing activity forward at the Player. Null: the package's launch intent.
+         */
+        val openApp: ((Context) -> Intent)? = null,
     )
 
     companion object {
@@ -151,7 +156,7 @@ class PlaybackService : MediaLibraryService() {
         val power = getSystemService(android.os.PowerManager::class.java)
         e.setScreenState { if (power?.isInteractive == true) "on" else "off" }
         val s = MediaLibrarySession.Builder(this, SessionPlayer(player, e), LibraryCallback(e, callbackScope, deps.browse, libraryChanges(deps.media)))
-            .apply { sessionActivity()?.let(::setSessionActivity) }
+            .apply { sessionActivity(deps)?.let(::setSessionActivity) }
             .build()
         session = s
         backButton = SkipBackButton(e, prefs, { getString(R.string.player_session_skip_back, it) }, s::setMediaButtonPreferences)
@@ -179,8 +184,8 @@ class PlaybackService : MediaLibraryService() {
         super.onDestroy()
     }
 
-    private fun sessionActivity(): PendingIntent? =
-        packageManager.getLaunchIntentForPackage(packageName)?.let {
+    private fun sessionActivity(deps: Dependencies): PendingIntent? =
+        sessionActivityIntent(this, deps)?.let {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
 
@@ -685,6 +690,15 @@ internal class SkipBackButton(
         }
     }
 }
+
+/**
+ * The intent behind a tap on the session (G18). The package's launch intent alone (what this used to be) carries the
+ * package as well as the component, so it isn't the same intent as the launcher's that started the task; with only
+ * NEW_TASK, Android then starts a second MainActivity on top of the running one (standard launch mode) instead of
+ * bringing the task forward. The app's own intent ([Dependencies.openApp]) says SINGLE_TOP and CLEAR_TOP.
+ */
+internal fun sessionActivityIntent(context: Context, deps: PlaybackService.Dependencies?): Intent? =
+    deps?.openApp?.invoke(context) ?: context.packageManager.getLaunchIntentForPackage(context.packageName)
 
 /** Once per burst of changes to the library (a scan writes many), never for what's already there at the start. */
 @OptIn(FlowPreview::class)

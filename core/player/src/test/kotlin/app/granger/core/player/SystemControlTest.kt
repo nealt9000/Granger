@@ -1,5 +1,6 @@
 package app.granger.core.player
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -260,5 +261,13 @@ class SystemControlTest {
         controller.sendCustomCommand(SkipBackButton.COMMAND, Bundle.EMPTY)
         rig.idle()
         assertThat(engine.player.currentPosition).isEqualTo(0L)          // 1.5 s less 2 s: the book's start
+    }
+
+    // ---- G18: a tap on the control ----
+
+    @Test fun aTapOpensTheAppsOwnIntent() {
+        val own = Intent("app.granger.test.OPEN").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val deps = PlaybackService.Dependencies(rig.media, rig.playback, openApp = { own })
+        assertThat(sessionActivityIntent(rig.context, deps)).isSameInstanceAs(own)
     }
 }

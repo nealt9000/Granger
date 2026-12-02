@@ -58,6 +58,8 @@ class MediaControllerPlayerHub(
     readSources: (suspend (key: String, title: String) -> ReadSource?)? = null,
     preferredVoice: () -> VoiceId? = { null },
     voiceSpeed: () -> Float = { 1f },
+    /** What a tap on the notification or lock screen opens; see [PlaybackService.Dependencies.openApp]. */
+    openApp: ((Context) -> android.content.Intent)? = null,
 ) : PlayerHub {
     private val app = context.applicationContext
     private var controller: ListenableFuture<MediaController>? = null
@@ -65,7 +67,7 @@ class MediaControllerPlayerHub(
 
     init {
         PlaybackService.install(
-            PlaybackService.Dependencies(media, playback, artwork, browse?.let(::LazyBrowseTree), voices, readSources, preferredVoice, voiceSpeed),
+            PlaybackService.Dependencies(media, playback, artwork, browse?.let(::LazyBrowseTree), voices, readSources, preferredVoice, voiceSpeed, openApp),
         )
         connect()
         scope.launch {
