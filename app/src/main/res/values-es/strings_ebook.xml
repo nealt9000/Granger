@@ -55,6 +55,8 @@
     <string name="ebook_theme_match_app">Como la app</string>
     <string name="ebook_theme_day">Día</string>
     <string name="ebook_theme_sepia">Sepia</string>
+    <string name="ebook_wiki_own_look">Aspecto propio de Wikipedia</string>
+    <string name="ebook_wiki_own_look_summary">Las páginas wiki con los colores de Wikipedia, no con el tema del lector</string>
     <string name="ebook_theme_night">Noche</string>
     <string name="ebook_reference_links">Enlaces de referencia</string>
     <string name="ebook_links_off">No</string>

@@ -22,6 +22,8 @@ final class AppSettings {
     var keepAdultOff: Bool { didSet { defaults.set(keepAdultOff, forKey: Keys.keepAdultOff); LibraryGate.shared.keepAdultOff = keepAdultOff } }
     /// The reader's text size, as a share of normal (Android's Aa: 80–200 %).
     var textScale: Double { didSet { defaults.set(textScale, forKey: Keys.textScale) } }
+    /// Kept wiki pages (and Wikipedia online) in Wikipedia's own colours, not the reader's (Plan I8 G15); off by default.
+    var wikiOwnLook: Bool { didSet { defaults.set(wikiOwnLook, forKey: Keys.wikiOwnLook) } }
     /// Local only (Plan O3): nothing goes out while it's on. Kept in the app group's defaults since Plan I6 Task 8, so
     /// Control Center's control can flip it; the app follows a flip made there ([followLocalOnly]).
     var localOnly: Bool {
@@ -44,6 +46,7 @@ final class AppSettings {
         appearance = Appearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
         knowledge = AppSettings.startingKnowledge(defaults)
         textScale = defaults.object(forKey: Keys.textScale) as? Double ?? 1.0
+        wikiOwnLook = defaults.bool(forKey: Keys.wikiOwnLook)
         localOnly = AppSettings.sharedLocalOnly(defaults)
         privacySeen = defaults.bool(forKey: Keys.privacySeen)
         savePictures = defaults.object(forKey: Keys.savePictures) as? Bool ?? true
@@ -123,6 +126,7 @@ final class AppSettings {
         static let wikiLanguage = "wikiLanguage"
         static let knowledge = "knowledge.languages"
         static let textScale = "textScale"
+        static let wikiOwnLook = "wikiOwnLook"
         static let localOnly = "localOnly"
         static let privacySeen = "privacySeen"
         static let savePictures = "savePictures"

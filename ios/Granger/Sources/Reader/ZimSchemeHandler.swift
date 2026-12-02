@@ -19,10 +19,18 @@ final class ZimSchemeHandler: NSObject, WKURLSchemeHandler {
     private let appFiles: [String: (Data, String)]
     private var stopped = Set<ObjectIdentifier>()
     private let lock = NSLock()
+    private var look = false
 
-    init(source: PageSource, appFiles: [String: (Data, String)]) {
+    /// The reader's "Wikipedia's own look" (Plan I8 G15), read as each page is served.
+    var ownLook: Bool {
+        get { lock.lock(); defer { lock.unlock() }; return look }
+        set { lock.lock(); look = newValue; lock.unlock() }
+    }
+
+    init(source: PageSource, appFiles: [String: (Data, String)], ownLook: Bool = false) {
         self.source = source
         self.appFiles = appFiles
+        self.look = ownLook
     }
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
@@ -31,13 +39,18 @@ final class ZimSchemeHandler: NSObject, WKURLSchemeHandler {
             return respond(task, id: id, status: 404, data: Data(), mime: "text/plain")
         }
         if parts.pack == Self.appPack {
+            if parts.path == "online.css" {
+                return respond(task, id: id, status: 200, data: Data(GrangerCoreEntryAccess.onlineCss(ownLook: ownLook).utf8), mime: "text/css")
+            }
             guard let (data, mime) = appFiles[parts.path] else { return respond(task, id: id, status: 404, data: Data(), mime: "text/plain") }
             return respond(task, id: id, status: 200, data: data, mime: mime)
         }
+        let ownLook = self.ownLook
         DispatchQueue.global(qos: .userInitiated).async { [source] in
             if let item = source.item(pack: parts.pack, path: parts.path) {
-                // An online page carries Granger's stylesheet itself, not by a second request (Plan I8 G10, G11).
-                let data = item.mimeType.hasPrefix("text/html") ? GrangerCoreEntryAccess.inlineStylesheet(item.data) : item.data
+                // An online page carries Granger's stylesheet itself, not by a second request (Plan I8 G10, G11); a
+                // kept wiki page takes the reader's colours (Plan I8 G15).
+                let data = item.mimeType.hasPrefix("text/html") ? GrangerCoreEntryAccess.prepare(item.data, ownLook: ownLook) : item.data
                 self.respond(task, id: id, status: 200, data: data, mime: item.mimeType)
             } else {
                 self.respond(task, id: id, status: 404, data: Data(), mime: "text/plain")

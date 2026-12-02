@@ -26,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -148,6 +150,16 @@ fun WikiTextSheet(prefs: ReadingPrefs, onChange: (ReadingPrefs) -> Unit, onDismi
                     onChange(prefs.copy(theme = it))
                 }
             }
+            // Plan I8 G15: kept wiki pages (and Wikipedia online) in Wikipedia's own colours; off, they take the theme above.
+            androidx.compose.material3.ListItem(
+                headlineContent = { Text(stringResource(R.string.ebook_wiki_own_look)) },
+                supportingContent = { Text(stringResource(R.string.ebook_wiki_own_look_summary)) },
+                trailingContent = { androidx.compose.material3.Switch(checked = prefs.wikiOwnLook, onCheckedChange = null) },
+                colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                modifier = Modifier
+                    .toggleable(value = prefs.wikiOwnLook, role = androidx.compose.ui.semantics.Role.Switch) { onChange(prefs.copy(wikiOwnLook = it)) }
+                    .testTag(WIKI_OWN_LOOK_TAG),
+            )
             // Plan LL2 Decision 1: what a Wikipedia article opens at.
             if (showTopicSetting) {
                 Setting(R.string.topic_setting_open_at) {
@@ -159,6 +171,9 @@ fun WikiTextSheet(prefs: ReadingPrefs, onChange: (ReadingPrefs) -> Unit, onDismi
         }
     }
 }
+
+/** The Aa sheet's "Wikipedia's own look" row (Plan I8 G15). */
+const val WIKI_OWN_LOOK_TAG = "wiki-own-look"
 
 @Composable
 private fun Setting(@StringRes label: Int, content: @Composable () -> Unit) {

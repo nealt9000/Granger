@@ -10464,6 +10464,16 @@
         }
       }
     },
+    "Wiki pages in Wikipedia's colours, not the reader's theme" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las páginas wiki con los colores de Wikipedia, no con el tema del lector"
+          }
+        }
+      }
+    },
     "Wikipedia" : {
       "shouldTranslate" : false
     },
@@ -10479,6 +10489,16 @@
     },
     "Wikipedia · Español" : {
       "shouldTranslate" : false
+    },
+    "Wikipedia's own look" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspecto propio de Wikipedia"
+          }
+        }
+      }
     },
     "Wikipedia, Stack Exchange, medicine, how-to and more, offline" : {
       "localizations" : {

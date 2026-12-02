@@ -21,6 +21,7 @@ export GRANGER_CORE_LOCAL=${GRANGER_CORE_LOCAL:-1}
 export TEST_RUNNER_GRANGER_TEST_ZIM="$FIX/based.cooking.zim"
 export TEST_RUNNER_GRANGER_TEST_BOOKPACK="$FIX/knots.zim"
 export TEST_RUNNER_GRANGER_TEST_GUTENBERG="$FIX/gutenberg-pf.zim"
+export TEST_RUNNER_GRANGER_TEST_WIKIPEDIA="$FIX/wikipedia-ray-charles.zim"
 export TEST_RUNNER_GRANGER_TEST_EPUB="$FIX/epub/gc-pride-and-prejudice_2026-11-09.epub"
 export TEST_RUNNER_GRANGER_TEST_PDF="$FIX/pdf/field-notes.pdf"
 export TEST_RUNNER_GRANGER_TEST_VOICE="$FIX/voices/vits-piper-en_GB-granger_owl-medium"

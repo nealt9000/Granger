@@ -83,6 +83,9 @@
     <string name="ebook_theme_day">Day</string>
     <string name="ebook_theme_sepia">Sepia</string>
     <string name="ebook_theme_night">Night</string>
+    <!-- Plan I8 G15: the wiki reader's Aa. Off: kept wiki pages take the reader's theme; on: Wikipedia's own colours. -->
+    <string name="ebook_wiki_own_look">Wikipedia\'s own look</string>
+    <string name="ebook_wiki_own_look_summary">Wiki pages in Wikipedia\'s colours, not the reader\'s theme</string>
     <!-- Plan LL1: reference links in the Classics, and the card a tapped one opens. -->
     <string name="ebook_reference_links">Reference links</string>
     <string name="ebook_links_off">Off</string>

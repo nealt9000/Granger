@@ -74,4 +74,49 @@ class ZimWebViewClientTest {
         // The stylesheet's own address still answers, for a page that names it some other way.
         assertThat(get(app.granger.core.zim.ZimUrls.forEntry("_granger", "online.css"))).isEqualTo(app.granger.core.online.ReaderPage.ONLINE_CSS)
     }
+
+    /**
+     * Plan I8 G15: a kept Wikipedia pack page reaches the WebView with the reader's colours in its head (Best 50,000's
+     * pages had only Wikipedia's own white); with "Wikipedia's own look" on, only its fit. A pack page with a look of
+     * its own (a Stack Exchange question) is served as it was. The setting is read as each page is served.
+     */
+    @Test fun aKeptWikiPageIsServedInTheReadersColoursUnlessItsOwnLookIsOn() {
+        val wiki = "<html class=\"skin-theme-clientpref-os\"><head><link href=\"./_mw_/skins.vector.styles.css\" rel=\"stylesheet\"></head>" +
+            "<body class=\"skin-vector skin-vector-2022\"><div class=\"mw-parser-output\"><p>The Moon</p></div></body></html>"
+        val question = "<html><head><link rel=\"stylesheet\" href=\"../static/css/stacks.css\"></head><body class=\"question-page\"><p>Q</p></body></html>"
+        val archive = app.granger.FakeZimArchive(uuid = "wikipedia_en_top_maxi", paths = setOf("Moon", "Q"), contents = mapOf("Moon" to wiki, "Q" to question))
+        var ownLook = false
+        val client = ZimWebViewClient(
+            resolver = ZimResolver(archiveFor = { if (it == "wikipedia_en_top_maxi") archive else null }),
+            assets = context.assets,
+            onExternalLink = {},
+            onLeavingPage = {},
+            onPageShown = { _, _ -> },
+            ownLook = { ownLook },
+        )
+        val view = WebView(context)
+        fun get(path: String): String {
+            val request = object : android.webkit.WebResourceRequest {
+                override fun getUrl() = android.net.Uri.parse(app.granger.core.zim.ZimUrls.forEntry("wikipedia_en_top_maxi", path))
+                override fun isForMainFrame() = true
+                override fun isRedirect() = false
+                override fun hasGesture() = false
+                override fun getMethod() = "GET"
+                override fun getRequestHeaders() = emptyMap<String, String>()
+            }
+            return client.shouldInterceptRequest(view, request).data.readBytes().decodeToString()
+        }
+        val page = app.granger.core.online.ReaderPage
+        val themed = get("Moon")
+        assertThat(themed).contains("<style id=\"${page.WIKI_STYLE_ID}\">${page.WIKI_CSS}</style></head>")
+        assertThat(themed).contains("--background-color-base: var(--g-paper) !important")
+        assertThat(themed).contains("The Moon")
+        assertThat(get("Q")).isEqualTo(question)
+
+        ownLook = true
+        val own = get("Moon")
+        assertThat(own).contains("<style id=\"${page.WIKI_STYLE_ID}\">${page.WIKI_FIT_CSS}</style></head>")
+        assertThat(own).doesNotContain("--g-paper")
+        assertThat(get("Q")).isEqualTo(question)
+    }
 }

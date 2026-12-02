@@ -225,6 +225,16 @@ fun ReaderScreen(
     val pageNight = prefs.wikiNight(night)
     val zoom = prefs.wikiTextZoom
     LaunchedEffect(zoom, webView) { webView?.settings?.textZoom = zoom }
+    // "Wikipedia's own look" (Plan I8 G15) is read as each page is served: a change shows the page again in its new look.
+    val ownLook by rememberUpdatedState(prefs.wikiOwnLook)
+    var lookShown by remember { mutableStateOf(prefs.wikiOwnLook) }
+    LaunchedEffect(prefs.wikiOwnLook, webView) {
+        val view = webView ?: return@LaunchedEffect
+        if (lookShown != prefs.wikiOwnLook) {
+            lookShown = prefs.wikiOwnLook
+            view.reload()
+        }
+    }
 
     val datedPage = state.page?.path
     val dated by androidx.compose.runtime.produceState(false, datedPage, viewModel.packId) {
@@ -362,6 +372,7 @@ fun ReaderScreen(
                                 webView?.let { viewModel.savePosition(it.url, it.scrollFraction()) }
                                 onOpenDocument(packId, path, linkText)
                             },
+                            ownLook = { ownLook },
                             onRendererGone = { view ->
                                 // The dead WebView's history can't be saved: the new one opens on the page shown last.
                                 (view as ReaderWebView).rendererGone = true

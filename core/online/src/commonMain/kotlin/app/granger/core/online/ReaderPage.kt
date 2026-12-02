@@ -11,22 +11,49 @@ object ReaderPage {
     const val APP_PACK = "_granger"
     const val CSS_NAME = "online.css"
 
+    /**
+     * A page's colours: [paper] behind, [ink] and [ink2] (captions, notes) on it, [line] for rules and borders, [link], and
+     * [rail] for boxes set off from the page (infoboxes, table heads).
+     */
+    class Palette(val paper: String, val ink: String, val ink2: String, val line: String, val link: String, val rail: String) {
+        internal fun vars() = "--g-paper: $paper; --g-ink: $ink; --g-ink2: $ink2; --g-line: $line; --g-link: $link; --g-rail: $rail;"
+    }
+
+    /** Granger's reader colours: Field by day, Night at night (the app's themes, Plan T1). */
+    val FIELD = Palette("#F3EEE4", "#1F1813", "#4A453F", "#D3C9B6", "#2E4A45", "#E8E1D3")
+    val NIGHT = Palette("#12211E", "#EFE4D0", "#C9C2B6", "#2E4540", "#F0A35E", "#1A2E2A")
+
+    /** Wikipedia's own colours, day and night (its Vector skin's), for the reader's "Wikipedia's own look" (Plan I8 G15). */
+    val WIKIPEDIA_DAY = Palette("#FFFFFF", "#202122", "#54595D", "#A2A9B1", "#3366CC", "#F8F9FA")
+    val WIKIPEDIA_NIGHT = Palette("#101418", "#EAECF0", "#A2A9B1", "#72777D", "#88A3E8", "#202122")
+
     /** Wikipedia online's look in Granger's reader colours (Plan O1 Task 3); Field by day, Night when the page is dark. */
-    val ONLINE_CSS: String = """/* Wikipedia read online (Plan O1 Task 3): Wikipedia's article look in Granger's reader colours. The page declares
+    val ONLINE_CSS: String get() = onlineCss(ownLook = false)
+
+    /**
+     * Wikipedia online's stylesheet: in Granger's colours, or with [ownLook] (the reader setting, Plan I8 G15) in
+     * Wikipedia's own. Its layout, widths and pictures are the same either way.
+     */
+    fun onlineCss(ownLook: Boolean): String = if (ownLook) onlineOwn else onlineGranger
+
+    private val onlineGranger by lazy { onlineCss(FIELD, NIGHT, plate = FIELD.paper) }
+    private val onlineOwn by lazy { onlineCss(WIKIPEDIA_DAY, WIKIPEDIA_NIGHT, plate = WIKIPEDIA_DAY.paper) }
+
+    private fun onlineCss(day: Palette, night: Palette, plate: String): String = """/* Wikipedia read online (Plan O1 Task 3): Wikipedia's article look in Granger's reader colours. The page declares
    `color-scheme: light dark`, so the WebView's algorithmic darkening leaves it alone and these rules colour it:
    Field by day, Night when the reader's theme is dark (prefers-color-scheme follows it). */
 :root {
   color-scheme: light dark;
-  --g-paper: #F3EEE4; --g-ink: #1F1813; --g-ink2: #4A453F; --g-line: #D3C9B6; --g-link: #2E4A45; --g-rail: #E8E1D3;
+  ${day.vars()}
   --color-base: var(--g-ink); --background-color-base: var(--g-paper);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --g-paper: #12211E; --g-ink: #EFE4D0; --g-ink2: #C9C2B6; --g-line: #2E4540; --g-link: #F0A35E; --g-rail: #1A2E2A;
+    ${night.vars()}
   }
   img:not([src${"$"}=".svg"]):not(.mw-file-element[data-file-type="drawing"]) { filter: brightness(.9); }
   .mw-file-element[data-file-type="drawing"], img[src*=".svg"], .mwe-math-fallback-image-inline, .mwe-math-fallback-image-display {
-    background: #F3EEE4; border-radius: 2px;
+    background: $plate; border-radius: 2px;
   }
 }
 html, body { background: var(--g-paper); color: var(--g-ink); }
@@ -92,17 +119,121 @@ section > details > summary { cursor: pointer; }
      * than the phone (measured: Moon at 1,009 px in a 412 px window). Any other page comes back as it was. One scan,
      * no regex: a page can be 2 MB.
      */
-    fun inlineStylesheet(html: String): String {
+    fun inlineStylesheet(html: String, ownLook: Boolean = false): String {
         val at = html.indexOf("$APP_PACK/$CSS_NAME")
         if (at < 0) return html
         val start = html.lastIndexOf("<link", at, ignoreCase = true)
         val end = html.indexOf('>', at)
         if (start < 0 || end < 0 || html.lastIndexOf('>', at) > start) return html
-        return html.substring(0, start) + "<style id=\"$STYLE_ID\">" + ONLINE_CSS + "</style>" + html.substring(end + 1)
+        return html.substring(0, start) + "<style id=\"$STYLE_ID\">" + onlineCss(ownLook) + "</style>" + html.substring(end + 1)
     }
 
     /** The id of the inlined stylesheet's `<style>` element. */
     const val STYLE_ID = "granger-online-css"
+
+    /**
+     * Every HTML page the reader serves, as both phones serve it (Plan I8 G10, G11, G15): an online page with its
+     * stylesheet inside ([inlineStylesheet]); a kept wiki page ([isWikiPage]) with [WIKI_CSS] in its head, so it takes
+     * the reader's Field or Night, or with [ownLook] only [WIKI_FIT_CSS] (its width and pictures, never its colours).
+     * Any other page comes back as it was.
+     */
+    fun prepare(html: String, ownLook: Boolean = false): String {
+        val online = inlineStylesheet(html, ownLook)
+        if (online !== html) return online
+        if (!isWikiPage(html)) return html
+        return addToHead(html, WIKI_STYLE_ID, if (ownLook) WIKI_FIT_CSS else WIKI_CSS)
+    }
+
+    /**
+     * Whether [html] is a wiki article as Kiwix's MediaWiki scraper (mwoffliner) writes it today: MediaWiki's article
+     * body (`mw-parser-output`) in its Vector 2022 page (`skin-vector-2022`). That is every Wikimedia pack (Wikipedia,
+     * Wiktionary, Wikiquote, Wikivoyage, Wikibooks, Wikisource…) and the other wikis built the same way (Appropedia,
+     * WikEM, game wikis). Their colours all come from the skin's design tokens, which [WIKI_CSS] sets, so they can take
+     * the reader's theme safely. Not themed: a pack's main page drawn by Kiwix (a gallery of its own), older wiki
+     * packs in mwoffliner's earlier page (not tested, so left as they were), and every site with a look of its own
+     * (Stack Exchange, iFixit, LibreTexts, Gutenberg, DevDocs, WordPress sites): Android darkens those in Night, and the
+     * iPhone gives a page with no ground of its own a paper one (Plan I8 F7). One scan, no regex: a page can be 2 MB.
+     */
+    fun isWikiPage(html: String): Boolean {
+        val body = html.indexOf("<body", ignoreCase = true)
+        if (body < 0) return false
+        val tagEnd = html.indexOf('>', body)
+        if (tagEnd < 0) return false
+        val skin = html.indexOf(WIKI_SKIN, body)
+        return skin in body until tagEnd && html.indexOf(WIKI_BODY, tagEnd) >= 0
+    }
+
+    private const val WIKI_SKIN = "skin-vector-2022"
+    private const val WIKI_BODY = "mw-parser-output"
+
+    /** The id of the `<style>` element a kept wiki page gets. */
+    const val WIKI_STYLE_ID = "granger-wiki-css"
+
+    /** [css] as a `<style id="[id]">` at the end of [html]'s head (after the page's own stylesheets, so it wins a tie). */
+    private fun addToHead(html: String, id: String, css: String): String {
+        if (html.contains("id=\"$id\"")) return html
+        val head = html.indexOf("</head>", ignoreCase = true)
+        if (head < 0) return html
+        return html.substring(0, head) + "<style id=\"$id\">" + css + "</style>" + html.substring(head)
+    }
+
+    /**
+     * A kept wiki page's fit on a phone, kept with either look (Plan I8 G11, G15): nothing wider than the page (a
+     * picture set at its full size inline runs 947 px in a 412 px window on Renaissance; a sidebar 3 px past the edge
+     * beside the rail on Pythagorean theorem), and in Night no picture is reversed, as a Night PDF's pictures never
+     * are. Wikipedia's own night inverts the pictures it marks and its formulas; here they, and drawings made to be
+     * seen on white, stand on Field's paper instead, keeping their colours.
+     */
+    val WIKI_FIT_CSS: String = """/* A kept wiki page on a phone (Plan I8 G15). */
+.mw-parser-output img, .mw-parser-output video { max-width: 100%; height: auto; }
+@media (max-width: 640px) {
+  .mw-parser-output table.sidebar, .mw-parser-output table.infobox {
+    display: block; max-width: 100%; box-sizing: border-box; overflow-x: auto;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .skin-invert-image img, .skin-invert, img.mwe-math-fallback-image-inline, img.mwe-math-fallback-image-display {
+    filter: none !important; color-scheme: light !important; background-color: ${FIELD.paper} !important;
+    color: ${FIELD.ink} !important; border-radius: 2px;
+  }
+  .mw-parser-output img.mw-file-element[data-file-type="drawing"], .mw-parser-output img[src*=".svg."] {
+    background-color: ${FIELD.paper}; border-radius: 2px;
+  }
+}
+"""
+
+    /**
+     * A kept wiki page in the reader's Field or Night (Plan I8 G15), in place of Wikipedia's own white or its own night
+     * (#101418). The page's colours all come from the Vector skin's design tokens, so the tokens are given Granger's
+     * paper, ink, lines and links (`!important`, so they hold over the skin's own night ones whatever their selector).
+     * The page says `color-scheme: light dark`, so Android's algorithmic darkening leaves it alone. Pictures sit on a
+     * paper plate where the skin puts a white one, and keep their colours ([WIKI_FIT_CSS]).
+     */
+    val WIKI_CSS: String = """/* A kept wiki page in Granger's reader colours (Plan I8 G15): Field by day, Night when the reader is dark. */
+:root {
+  color-scheme: light dark !important;
+  ${FIELD.vars()}
+}
+@media (prefers-color-scheme: dark) {
+  :root { ${NIGHT.vars()} }
+}
+:root {
+  --background-color-base: var(--g-paper) !important; --background-color-neutral-subtle: var(--g-paper) !important;
+  --background-color-neutral: var(--g-rail) !important; --background-color-interactive: var(--g-rail) !important;
+  --background-color-interactive-subtle: var(--g-rail) !important; --background-color-notice-subtle: var(--g-rail) !important;
+  --background-color-base-fixed: ${FIELD.paper} !important; --color-base-fixed: ${FIELD.ink} !important;
+  --color-base: var(--g-ink) !important; --color-emphasized: var(--g-ink) !important; --color-neutral: var(--g-ink2) !important;
+  --color-subtle: var(--g-ink2) !important; --color-base--subtle: var(--g-ink2) !important;
+  --color-progressive: var(--g-link) !important; --color-progressive--hover: var(--g-link) !important;
+  --color-progressive--active: var(--g-link) !important; --color-visited: var(--g-link) !important;
+  --color-visited--hover: var(--g-link) !important; --color-visited--active: var(--g-link) !important;
+  --border-color-base: var(--g-line) !important; --border-color-subtle: var(--g-line) !important;
+  --border-color-muted: var(--g-line) !important;
+}
+html, body, .mw-page-container { background-color: var(--g-paper) !important; color: var(--g-ink) !important; }
+a, a:visited { color: var(--g-link); }
+.infobox { color: var(--g-ink); }
+""" + WIKI_FIT_CSS
 
     /**
      * Run in every page after it loads. A tap that lands on plain content in the middle 60 % of the width shows or hides

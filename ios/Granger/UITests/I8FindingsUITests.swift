@@ -284,4 +284,29 @@ final class I8FindingsUITests: XCTestCase {
         XCTAssertTrue(app.reveal(app.staticTexts["Added by hand; can't be verified"], timeout: 10), "the source's files")
         shot(app, "outfitting-source-files")
     }
+
+    // MARK: - Round 4 (2026-12-02)
+
+    /// G15: the reader's Aa has "Wikipedia's own look", off by default, beside the text size. Turned on, the page shows
+    /// again (in Wikipedia's colours) and the setting stays on.
+    func testAaOffersWikipediasOwnLook() {
+        let app = launch(["-debugOpen", "en:Moon", "-debugReader", "YES"])
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.waitForExistence(timeout: 30), "the reader")
+        XCTAssertTrue(web.staticTexts.element(boundBy: 8).waitForExistence(timeout: 90), "the article loaded")
+        app.buttons["Text settings"].tap()
+        let look = app.switches["wiki-own-look"]
+        XCTAssertTrue(look.waitForExistence(timeout: 10), "Wikipedia's own look in Aa")
+        XCTAssertTrue(app.staticTexts["Wikipedia's own look"].exists)
+        XCTAssertEqual(look.value as? String, "0", "off by default")
+        shot(app, "g15-aa")
+        look.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        XCTAssertEqual(look.value as? String, "1", "on")
+        app.swipeDown(velocity: .fast)
+        XCTAssertTrue(web.staticTexts.element(boundBy: 8).waitForExistence(timeout: 90), "the article shown again")
+        shot(app, "g15-own-look")
+        app.buttons["Text settings"].tap()
+        XCTAssertTrue(look.waitForExistence(timeout: 10))
+        XCTAssertEqual(look.value as? String, "1", "still on")
+    }
 }

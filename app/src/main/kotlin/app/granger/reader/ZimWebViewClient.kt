@@ -18,7 +18,7 @@ import java.nio.charset.Charset
 /**
  * Serves every request from the ZIM (the Kiwix approach) and blocks everything else, so the reader
  * never touches the network. The pseudo-pack [APP_PACK] is answered from the app's `assets/reader/` instead, and
- * HTML pages get [MainPageFixes] and [DevDocsFixes]. After each page loads it runs [ReaderPageScript]. Callbacks run on the main thread.
+ * HTML pages get the reader's styling (`ReaderPage.prepare`), [MainPageFixes] and [DevDocsFixes]. After each page loads it runs [ReaderPageScript]. Callbacks run on the main thread.
  */
 class ZimWebViewClient(
     private val resolver: ZimResolver,
@@ -38,6 +38,8 @@ class ZimWebViewClient(
      * returning false instead would take the whole app down with it (found on the Pixel 7, release 849).
      */
     private val onRendererGone: (WebView) -> Unit = {},
+    /** The reader's "Wikipedia's own look" (Plan I8 G15), read as each page is served: wiki pages keep Wikipedia's colours. */
+    private val ownLook: () -> Boolean = { false },
 ) : WebViewClient() {
     /** File names under `assets/reader/`; nothing else is ever served from the app. */
     private val appFiles: Set<String> by lazy { assets.list(ASSET_DIR).orEmpty().toSet() }
@@ -65,7 +67,7 @@ class ZimWebViewClient(
     private fun appAsset(view: WebView, name: String): WebResourceResponse {
         // Wikipedia online's stylesheet is shared with the iPhone and lives in the core (Plan I2 Task 2).
         if (name == app.granger.core.online.ReaderPage.CSS_NAME) {
-            return WebResourceResponse("text/css", "UTF-8", ByteArrayInputStream(app.granger.core.online.ReaderPage.ONLINE_CSS.toByteArray()))
+            return WebResourceResponse("text/css", "UTF-8", ByteArrayInputStream(app.granger.core.online.ReaderPage.onlineCss(ownLook()).toByteArray()))
         }
         if (name !in appFiles) return notFound(view)
         val mimeType = when {
@@ -79,8 +81,9 @@ class ZimWebViewClient(
     private fun patched(view: WebView, bytes: ByteArray, encoding: String?): ByteArray {
         val charset = encoding?.let { runCatching { Charset.forName(it) }.getOrNull() } ?: Charsets.UTF_8
         val html = String(bytes, charset)
-        // An online page carries Granger's stylesheet itself, not by a second request (Plan I8 G10, G11).
-        val styled = app.granger.core.online.ReaderPage.inlineStylesheet(html)
+        // An online page carries Granger's stylesheet itself, not by a second request (Plan I8 G10, G11); a kept wiki
+        // page gets the reader's colours (Plan I8 G15).
+        val styled = app.granger.core.online.ReaderPage.prepare(html, ownLook())
         val fixed = DevDocsFixes.patch(MainPageFixes.patch(styled), view.context.getString(R.string.reader_devdocs_contents))
         return if (fixed === html) bytes else fixed.toByteArray(charset)
     }

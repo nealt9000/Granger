@@ -51,6 +51,8 @@ struct ArticleWebView: UIViewRepresentable {
     let source: PageSource
     let textScale: Double
     let dark: Bool
+    /// The reader's "Wikipedia's own look" (Plan I8 G15): wiki pages in Wikipedia's colours, not the reader's.
+    var ownLook: Bool = false
     let controller: PageController
     var onToggleChrome: () -> Void = {}
     /// The page moved to another address after its first (a pack's own pages: a link, or a list its script draws
@@ -67,8 +69,9 @@ struct ArticleWebView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        let appFiles = ["online.css": (Data(GrangerCoreEntryAccess.onlineCss.utf8), "text/css")]
-        config.setURLSchemeHandler(ZimSchemeHandler(source: source, appFiles: appFiles), forURLScheme: ZimSchemeHandler.scheme)
+        let handler = ZimSchemeHandler(source: source, appFiles: [:], ownLook: ownLook)
+        context.coordinator.handler = handler
+        config.setURLSchemeHandler(handler, forURLScheme: ZimSchemeHandler.scheme)
         PageBridge.userScripts().forEach(config.userContentController.addUserScript)
         config.userContentController.add(WeakMessageHandler(context.coordinator), name: PageBridge.handlerName)
         config.dataDetectorTypes = []
@@ -92,6 +95,11 @@ struct ArticleWebView: UIViewRepresentable {
         context.coordinator.parent = self
         (web as? ReaderWebView)?.onReadFromHere = onReadFromHere
         web.overrideUserInterfaceStyle = dark ? .dark : .light
+        // A change of look shows the page again, served in the new one.
+        if let handler = context.coordinator.handler, handler.ownLook != ownLook {
+            handler.ownLook = ownLook
+            if context.coordinator.loaded { web.reload() }
+        }
         if context.coordinator.appliedScale != textScale, context.coordinator.loaded {
             context.coordinator.appliedScale = textScale
             controller.setTextScale(textScale)
@@ -106,6 +114,7 @@ struct ArticleWebView: UIViewRepresentable {
         var parent: ArticleWebView
         var appliedScale: Double = 1
         var loaded = false
+        var handler: ZimSchemeHandler?
         private var address: NSKeyValueObservation?
         private var firstURL: URL?
 

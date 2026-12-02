@@ -42,6 +42,11 @@ data class ReadingPrefs(
     val referenceLinks: LinkLevel = LinkLevel.LIGHT,
     /** A Wikipedia article opens at its topic page (Plan LL2 Decision 1, on by default: Neal, 2026-11-16), or at the article. */
     val topicFirst: Boolean = true,
+    /**
+     * Kept wiki pages (and Wikipedia online) in Wikipedia's own colours rather than the reader's Field or Night (Plan I8
+     * G15, Neal 2026-12-02: off by default). Their pictures are never reversed either way.
+     */
+    val wikiOwnLook: Boolean = false,
 ) {
     /** The page is Night: chosen, or Match app while the app is in Night. */
     val pageNight: Boolean get() = theme == ReadingTheme.NIGHT || (theme == ReadingTheme.APP && appNight)
@@ -112,6 +117,7 @@ open class ReadingPrefsStore(
                 KEY_WIKI_TEXT_ZOOM to clamped.wikiTextZoom,
                 KEY_REFERENCE_LINKS to clamped.referenceLinks.name,
                 KEY_TOPIC_FIRST to clamped.topicFirst,
+                KEY_WIKI_OWN_LOOK to clamped.wikiOwnLook,
             ),
         )
     }
@@ -143,6 +149,7 @@ open class ReadingPrefsStore(
             wikiTextZoom = int(KEY_WIKI_TEXT_ZOOM, d.wikiTextZoom),
             referenceLinks = enumOr(string(KEY_REFERENCE_LINKS), d.referenceLinks),
             topicFirst = boolean(KEY_TOPIC_FIRST, d.topicFirst),
+            wikiOwnLook = boolean(KEY_WIKI_OWN_LOOK, d.wikiOwnLook),
         ).clamped()
     }
 
@@ -161,5 +168,6 @@ open class ReadingPrefsStore(
         const val KEY_WIKI_TEXT_ZOOM = "wiki_text_zoom"
         const val KEY_REFERENCE_LINKS = "reference_links"
         const val KEY_TOPIC_FIRST = "topic_first"
+        const val KEY_WIKI_OWN_LOOK = "wiki_own_look"
     }
 }

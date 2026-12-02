@@ -42,7 +42,8 @@ struct ReaderScreen: View {
             if let core {
                 ArticleWebView(
                     pack: pack ?? core.pack(for: lang), path: path, fragment: fragment,
-                    source: model.tracking(core), textScale: settings.textScale, dark: scheme == .dark, controller: controller,
+                    source: model.tracking(core), textScale: settings.textScale, dark: scheme == .dark,
+                    ownLook: settings.wikiOwnLook, controller: controller,
                     onToggleChrome: { withAnimation(.easeInOut(duration: 0.2)) { chrome.toggle() } },
                     // Plan I8 G1: a new page comes with the bars, so its Back is there (a tap that opened it in a
                     // pack's script-drawn list also hid them).
@@ -118,7 +119,7 @@ struct ReaderScreen: View {
             .halfSheet([.medium, .large])
         }
         .sheet(isPresented: $showText) {
-            TextSizeSheet().halfSheet([.height(200)])
+            TextSizeSheet().halfSheet([.height(330)])
         }
     }
 }
@@ -178,7 +179,7 @@ struct ContentsSheet: View {
     }
 }
 
-/// Text size (Android's Aa): 80 % to 200 %.
+/// Text size (Android's Aa): 80 % to 200 %, and Wikipedia's own look.
 struct TextSizeSheet: View {
     @Environment(AppSettings.self) private var settings
 
@@ -193,6 +194,14 @@ struct TextSizeSheet: View {
                 Image(systemName: "textformat.size.larger")
             }
             Text("\(Int((settings.textScale * 100).rounded())) %").font(.footnote).foregroundStyle(.secondary)
+            // Plan I8 G15: kept wiki pages (and Wikipedia online) in Wikipedia's own colours; off, the app's theme.
+            Toggle(isOn: $settings.wikiOwnLook) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Wikipedia's own look")
+                    Text("Wiki pages in Wikipedia's colours, not the reader's theme").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityIdentifier("wiki-own-look")
         }
         .padding(24)
     }

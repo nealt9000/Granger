@@ -349,6 +349,85 @@ final class I8FindingsTests: XCTestCase {
         }
     }
 
+    // MARK: - Round 4 (2026-12-02)
+
+    /// A page source over a real pack (CoreKiwix through the shared ZimArchive).
+    private final class PackPages: PageSource {
+        let archive: ZimArchive
+        init(_ archive: ZimArchive) { self.archive = archive }
+        func item(pack: String, path: String) -> (data: Data, mimeType: String)? {
+            guard let item = archive.read(path: path) else { return nil }
+            return (GrangerCoreEntry.shared.bytes(of: item.bytes), item.mimeType)
+        }
+    }
+
+    /// One page of [source] through the reader's scheme in a 393-wide WKWebView, by day or in Night.
+    @MainActor
+    private func served(_ source: PageSource, path: String, dark: Bool, ownLook: Bool) async throws -> (web: WKWebView, window: UIWindow) {
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(ZimSchemeHandler(source: source, appFiles: [:], ownLook: ownLook), forURLScheme: ZimSchemeHandler.scheme)
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 393, height: 852), configuration: config)
+        web.overrideUserInterfaceStyle = dark ? .dark : .light
+        let window = UIWindow(frame: web.frame)
+        window.overrideUserInterfaceStyle = dark ? .dark : .light
+        window.addSubview(web)
+        window.isHidden = false
+        let loaded = Loaded()
+        web.navigationDelegate = loaded
+        web.load(URLRequest(url: URL(string: GrangerCoreBridge.url(pack: "wikipedia_en_ray-charles_mini", path: path))!))
+        for _ in 0..<200 where !loaded.done { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertTrue(loaded.done, "the page loaded")
+        return (web, window)
+    }
+
+    /// G15: a kept Wikipedia pack page (a real mwoffliner Vector 2022 page, Ray Charles from Kiwix's sample pack) has
+    /// the reader's Field paper and ink by day and Night's at night, where it had Wikipedia's own white (and Wikipedia's
+    /// own night). With "Wikipedia's own look" on it keeps Wikipedia's colours. Either way no picture is reversed
+    /// (Wikipedia's own night inverts those it marks), and nothing runs wider than the phone. The pack's main page,
+    /// drawn by Kiwix with a look of its own, is served as it was.
+    @MainActor
+    func testKeptWikiPageFollowsTheReadersTheme() async throws {
+        guard let path = ProcessInfo.processInfo.environment["GRANGER_TEST_WIKIPEDIA"], !path.isEmpty else { throw XCTSkip("no GRANGER_TEST_WIKIPEDIA") }
+        let archive = try KiwixArchive.open(path).get()
+        let source = PackPages(archive)
+        let cases: [(dark: Bool, own: Bool, paper: String, ink: String)] = [
+            (false, false, "rgb(243, 238, 228)", "rgb(31, 24, 19)"),
+            (true, false, "rgb(18, 33, 30)", "rgb(239, 228, 208)"),
+            (false, true, "rgb(248, 249, 250)", "rgb(32, 33, 34)"),
+            (true, true, "rgb(32, 33, 34)", "rgb(234, 236, 240)"),
+        ]
+        let reversed = """
+        (function () { var n = 0; document.querySelectorAll('img, .skin-invert').forEach(function (e) {
+          for (var p = e; p; p = p.parentElement) { if (getComputedStyle(p).filter.indexOf('invert') >= 0) { n++; break; } } });
+          return n; })()
+        """
+        for c in cases {
+            let what = "\(c.dark ? "Night" : "Field")\(c.own ? ", own look" : "")"
+            let (web, window) = try await served(source, path: "Ray_Charles", dark: c.dark, ownLook: c.own)
+            defer { window.isHidden = true }
+            let ground = try await web.evaluateJavaScript("getComputedStyle(document.body).backgroundColor") as? String
+            let ink = try await web.evaluateJavaScript("getComputedStyle(document.querySelector('.mw-parser-output p:not(.mw-empty-elt)')).color") as? String
+            XCTAssertEqual(ground, c.paper, "paper: \(what)")
+            XCTAssertEqual(ink, c.ink, "ink: \(what)")
+            let styled = try await web.evaluateJavaScript("!!document.getElementById('granger-wiki-css')") as? Bool
+            XCTAssertEqual(styled, true, "the page's fit is in either look: \(what)")
+            let marked = try await web.evaluateJavaScript("document.querySelectorAll('.skin-invert, .skin-invert-image').length") as? Int ?? 0
+            XCTAssertGreaterThan(marked, 0, "the page has pictures Wikipedia's night would reverse")
+            let flipped = try await web.evaluateJavaScript(reversed) as? Int ?? -1
+            XCTAssertEqual(flipped, 0, "no picture reversed: \(what)")
+            let wide = try await web.evaluateJavaScript("document.documentElement.scrollWidth") as? Double ?? 0
+            let width = try await web.evaluateJavaScript("document.documentElement.clientWidth") as? Double ?? 0
+            XCTAssertLessThanOrEqual(wide, width, "nothing runs wider than the phone: \(what)")
+        }
+        // The pack's main page (Kiwix's own gallery) and any page with a look of its own come through as they were.
+        let main = try XCTUnwrap(archive.mainPath)
+        let mainBytes = try XCTUnwrap(source.item(pack: "p", path: main)).data
+        XCTAssertEqual(GrangerCoreEntryAccess.prepare(mainBytes, ownLook: false), mainBytes)
+        let question = Data("<html><head></head><body class=\"question-page\"><p>Q</p></body></html>".utf8)
+        XCTAssertEqual(GrangerCoreEntryAccess.prepare(question, ownLook: false), question)
+        archive.close()
+    }
+
     private final class Loaded: NSObject, WKNavigationDelegate {
         var done = false
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { done = true }

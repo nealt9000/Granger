@@ -7,6 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import app.granger.FakeLibrary
@@ -78,6 +81,33 @@ class WikiTextSizeTest {
         assertThat(ReadingPrefsStore(shared).prefs.value.wikiTextZoom).isEqualTo(130)
         assertThat(web.settings.textZoom).isEqualTo(130)
         compose.onNodeWithText("130%").assertExists()
+    }
+
+    /**
+     * Plan I8 G15: Aa has "Wikipedia's own look", off by default; a tap turns it on, saves it, and shows the page again
+     * in the new look (the WebView is the same one, reloaded, so its place and history stay).
+     */
+    @Test fun aaTurnsWikipediasOwnLookOnAndShowsThePageAgain() {
+        val store = ReadingPrefsStore(shared).apply { update(prefs.value.copy(wikiOwnLook = false)) }
+        val library = FakeLibrary().apply { archives["p"] = FakeZimArchive("p", setOf("index", "Owl")) }
+        val sessions = FakeReadingSessions().apply { tabs.value = listOf(ReadingTab(1, "p", "Owl", "Owl", 1L, onRail = true)) }
+        val viewModel = ReaderViewModel(1, library, sessions, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined, prefsStore = store)
+        compose.setContent {
+            ReaderScreen(viewModel = viewModel, resolver = ZimResolver({ library.archives[it] }), onChromeVisibleChange = {}, onSearchText = {}, onBack = {})
+        }
+        compose.waitForIdle()
+        val web = compose.activity.window.decorView.findWebView()!!
+        runBlocking { viewModel.onPageShown(ZimUrls.forEntry("p", "Owl"), "Owl") }
+        compose.onNodeWithContentDescription("Text settings").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Wikipedia's own look").assertExists()
+        compose.onNodeWithTag(app.granger.ebook.WIKI_OWN_LOOK_TAG).assertIsOff().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(app.granger.ebook.WIKI_OWN_LOOK_TAG).assertIsOn()
+        assertThat(store.prefs.value.wikiOwnLook).isTrue()
+        assertThat(ReadingPrefsStore(shared).prefs.value.wikiOwnLook).isTrue()
+        assertThat(compose.activity.window.decorView.findWebView()).isSameInstanceAs(web)
+        assertThat(org.robolectric.Shadows.shadowOf(web).reloadInvocations).isEqualTo(1)
     }
 
     private fun View.findWebView(): ReaderWebView? {

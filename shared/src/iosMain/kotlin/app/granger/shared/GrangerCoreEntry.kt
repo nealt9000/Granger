@@ -52,6 +52,18 @@ object GrangerCoreEntry {
     /** A page with its link to [onlineCss] replaced by the stylesheet itself, as the scheme handler serves it (Plan I8 G10). */
     fun inlineStylesheet(html: String): String = ReaderPage.inlineStylesheet(html)
 
+    /** Wikipedia online's stylesheet in Granger's colours, or in Wikipedia's own with [ownLook] (Plan I8 G15). */
+    fun onlineCssWith(ownLook: Boolean): String = ReaderPage.onlineCss(ownLook)
+
+    /**
+     * A page as the scheme handler serves it (Plan I8 G10, G15), the same as Android's: an online page with its
+     * stylesheet inside, a kept wiki page with the reader's colours ([ownLook]: only its fit), anything else as it was.
+     */
+    fun preparePage(html: String, ownLook: Boolean): String = ReaderPage.prepare(html, ownLook)
+
+    /** Whether [html] is a kept wiki page that takes the reader's colours ([ReaderPage.isWikiPage]). */
+    fun isWikiPage(html: String): Boolean = ReaderPage.isWikiPage(html)
+
     /** Parsoid HTML as the online source prepares it (tests: an online page through the reader). */
     fun transformOnline(html: String, title: String): String = OnlineWikipediaArchive.transform(html, title)
     val tapScript: String get() = ReaderPage.TAP_SCRIPT

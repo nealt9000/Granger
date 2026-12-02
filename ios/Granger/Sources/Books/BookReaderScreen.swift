@@ -96,7 +96,8 @@ struct BookReaderScreen: View {
     }
 
     static let defaultPrefs = ReadingPrefs(typeface: .serif, fontScale: 1, lineHeight: 1.5, margins: 1, align: .start, theme: .app, appNight: false,
-                                           pdfScroll: false, pdfFitWidth: false, wikiTextZoom: 100, referenceLinks: .light, topicFirst: true)
+                                           pdfScroll: false, pdfFitWidth: false, wikiTextZoom: 100, referenceLinks: .light, topicFirst: true,
+                                           wikiOwnLook: false)
 
     private func panelBinding(_ p: Panel) -> Binding<Bool> {
         Binding(get: { model.panel == p }, set: { if !$0, model.panel == p { model.model?.open(panel: nil) } })
@@ -431,7 +432,7 @@ func change(_ p: ReadingPrefs, _ edit: (inout PrefsDraft) -> Void) -> ReadingPre
     edit(&d)
     return ReadingPrefs(typeface: d.typeface, fontScale: d.fontScale, lineHeight: d.lineHeight, margins: d.margins, align: d.align, theme: d.theme,
                         appNight: p.appNight, pdfScroll: d.pdfScroll, pdfFitWidth: d.pdfFitWidth, wikiTextZoom: p.wikiTextZoom,
-                        referenceLinks: d.referenceLinks, topicFirst: p.topicFirst)
+                        referenceLinks: d.referenceLinks, topicFirst: p.topicFirst, wikiOwnLook: p.wikiOwnLook)
 }
 
 /// One highlight's colour, note and Delete (Android's HighlightSheet): a colour tap saves at once; the note when the
