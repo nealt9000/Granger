@@ -732,7 +732,7 @@ class PlayerEngine(
         if (mode == Mode.VOICE) { if (voiceOpen) readAloud.previousSentence(); return@submit }
         if (mode != Mode.BOOK) return@submit
         userMoved()
-        seekBookBy(-prefs.getInt(PlayerSettingsKeys.SKIP_BACK_S, DEFAULT_SKIP_S) * 1_000L)
+        seekBookBy(-skipBackSeconds * 1_000L)
     }
 
     override fun skipForward() = submit {
@@ -1260,6 +1260,7 @@ class PlayerEngine(
         awaitingReady = true
         saveWhenReady = play                      // a restore leaves the saved row (and its time) untouched
         loaded = true
+        onChapterChanged?.invoke()                // the session's bar now spans the start chapter (G16)
         player.prepare()
 
         // When it was last paused, for auto-rewind: the recorded pause if it was this book, else its last save.
@@ -1390,6 +1391,7 @@ class PlayerEngine(
             val first = lastChapter == -1
             lastChapter = c
             if (!first) save(SaveReason.CHAPTER)
+            onChapterChanged?.invoke()
         }
         showChapter(chapter)
     }
@@ -1674,11 +1676,44 @@ class PlayerEngine(
     internal var onChapterStepsChanged: (() -> Unit)? = null
     private var lastChapterSteps = false
 
+    /**
+     * The chapter playing at [positionMs] into file [fileIndex], as a span of that file, for the session's seek bar
+     * (G16: the notification and lock screen show the chapter, not the whole file). Null, and the session shows the
+     * whole file as before, unless a book with more than one chapter is loaded and the chapter starts in that file.
+     * The duration is the in-app player's: the chapter's own, else to the file's end. Main thread.
+     */
+    internal fun chapterSpan(fileIndex: Int = player.currentMediaItemIndex, positionMs: Long = player.currentPosition): ChapterSpan? {
+        if (!loaded || mode != Mode.BOOK || released) return null
+        val m = map ?: return null
+        if (m.size < 2) return null
+        val c = m.chapterAt(fileIndex, positionMs)
+        if (m.fileIndexOf(c) != fileIndex) return null
+        val duration = c.durationMs.takeIf { it > 0 } ?: (fileDuration(fileIndex) - c.startMs)
+        return if (duration > 0) ChapterSpan(c.startMs, duration) else null
+    }
+
+    /** Told (on main) when another chapter starts playing (or a book is loaded): the session's bar spans it now. */
+    internal var onChapterChanged: (() -> Unit)? = null
+
+    /** A book is loaded: the session offers Back (the Skip back setting; G17). Not the voice, whose back is a sentence. */
+    internal val skipBackOffered: Boolean get() = loaded && mode == Mode.BOOK && !released
+
+    /** Told (on main) when [skipBackOffered] changes. */
+    internal var onSkipBackOfferedChanged: (() -> Unit)? = null
+    private var lastSkipBackOffered = false
+
+    /** The Skip back setting, in seconds (30 by default). */
+    internal val skipBackSeconds: Int get() = prefs.getInt(PlayerSettingsKeys.SKIP_BACK_S, DEFAULT_SKIP_S)
+
     private fun refresh() {
         if (released) return
         if (chapterSteps != lastChapterSteps) {
             lastChapterSteps = chapterSteps
             onChapterStepsChanged?.invoke()
+        }
+        if (skipBackOffered != lastSkipBackOffered) {
+            lastSkipBackOffered = skipBackOffered
+            onSkipBackOfferedChanged?.invoke()
         }
         val now: NowPlaying
         var position = player.currentPosition.coerceAtLeast(0L)
@@ -1763,3 +1798,6 @@ class PlayerEngine(
             .build()
     }
 }
+
+/** A chapter as a span of its file: where it starts, and how long it is (see [PlayerEngine.chapterSpan]). */
+internal data class ChapterSpan(val startMs: Long, val durationMs: Long)

@@ -3,8 +3,10 @@ package app.granger.core.player
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Bundle
 import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -20,15 +22,19 @@ import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import app.granger.core.library.MediaLibrary
 import app.granger.core.library.PlaybackDao
 import app.granger.core.speech.InstalledVoices
@@ -101,6 +107,7 @@ class PlaybackService : MediaLibraryService() {
     private var engine: PlayerEngine? = null
     private var session: MediaLibrarySession? = null
     private var headset: HeadsetAutoplay? = null
+    private var backButton: SkipBackButton? = null
     private val callbackScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /**
@@ -121,11 +128,12 @@ class PlaybackService : MediaLibraryService() {
         }
         val replayGain = ReplayGainProcessor()
         val player = buildPlayer(this, replayGain)
+        val prefs = getSharedPreferences(PlayerSettingsKeys.PREFS, MODE_PRIVATE)
         val e = PlayerEngine(
             player = player,
             media = deps.media,
             playback = deps.playback,
-            prefs = getSharedPreferences(PlayerSettingsKeys.PREFS, MODE_PRIVATE),
+            prefs = prefs,
             focus = FocusPolicy(SystemFocusRequester(this)),
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             effects = EffectsSession(this),
@@ -142,9 +150,11 @@ class PlaybackService : MediaLibraryService() {
         engine = e
         val power = getSystemService(android.os.PowerManager::class.java)
         e.setScreenState { if (power?.isInteractive == true) "on" else "off" }
-        session = MediaLibrarySession.Builder(this, SessionPlayer(player, e), LibraryCallback(e, callbackScope, deps.browse, libraryChanges(deps.media)))
+        val s = MediaLibrarySession.Builder(this, SessionPlayer(player, e), LibraryCallback(e, callbackScope, deps.browse, libraryChanges(deps.media)))
             .apply { sessionActivity()?.let(::setSessionActivity) }
             .build()
+        session = s
+        backButton = SkipBackButton(e, prefs, { getString(R.string.player_session_skip_back, it) }, s::setMediaButtonPreferences)
         headset = HeadsetAutoplay(this, e::onHeadsetConnected).also { it.start() }
         e.restore()
         current.value = e
@@ -161,6 +171,7 @@ class PlaybackService : MediaLibraryService() {
         current.value = null
         callbackScope.cancel()
         headset?.stop()
+        backButton?.stop()
         engine?.release()          // saves first, then releases the player
         session?.release()
         engine = null
@@ -225,6 +236,30 @@ internal class LibraryCallback(
                 Log.w("PlaybackService", "Library watch for browsers ended", e)
             }
         }
+    }
+
+    /** Back (G17) is a custom command; trusted controllers (the notification, the system's player, the app) get it. */
+    @androidx.annotation.OptIn(UnstableApi::class)
+    override fun onConnectAsync(
+        session: MediaSession, controller: MediaSession.ControllerInfo,
+    ): ListenableFuture<MediaSession.ConnectionResult> {
+        val result = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
+        if (controller.isTrusted) {
+            result.setAvailableSessionCommands(
+                MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(SkipBackButton.COMMAND).build(),
+            )
+        }
+        return Futures.immediateFuture(result.build())
+    }
+
+    override fun onCustomCommand(
+        session: MediaSession, controller: MediaSession.ControllerInfo, customCommand: SessionCommand, args: Bundle,
+    ): ListenableFuture<SessionResult> {
+        if (customCommand.customAction != SkipBackButton.COMMAND.customAction) {
+            return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+        }
+        engine.skipBack()                     // the Skip back setting's seconds, through the engine's rules
+        return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
     }
 
     private val emptyRoot = MediaItem.Builder()
@@ -353,6 +388,8 @@ internal class LibraryCallback(
  *   item for ExoPlayer); they step chapters. The change is announced to the listeners the session gave, and anything
  *   ExoPlayer announces reaches them as these commands, not its own.
  * - A seek to another playlist item (Auto's queue) plays it through the engine, as a queue row tap does.
+ * - In a book with chapters, positions, the duration and seeks are the chapter's (G16), and each new chapter is
+ *   announced, so the notification's and lock screen's bar spans the chapter as the in-app player's does.
  * - The session's hand-back of [LibraryCallback]'s answers (a resumption's, a controller's request) is dropped
  *   ([expectHandBack]), and so are items that are already the engine's: the engine is the only thing that loads the
  *   player.
@@ -362,6 +399,7 @@ internal class SessionPlayer(player: ExoPlayer, private val engine: PlayerEngine
 
     init {
         engine.onChapterStepsChanged = { announceCommands() }
+        engine.onChapterChanged = { announceChapter() }
     }
 
     override fun play() = engine.play()
@@ -377,9 +415,75 @@ internal class SessionPlayer(player: ExoPlayer, private val engine: PlayerEngine
     override fun seekTo(mediaItemIndex: Int, positionMs: Long) {
         if (isMusic() && mediaItemIndex != currentMediaItemIndex) {
             engine.playMediaItem(mediaItemIndex, if (positionMs == C.TIME_UNSET) 0L else positionMs)
+        } else if (mediaItemIndex == currentMediaItemIndex && positionMs != C.TIME_UNSET && engine.chapterSpan() != null) {
+            engine.seekTo(positionMs)
         } else {
             super.seekTo(mediaItemIndex, positionMs)
         }
+    }
+
+    // A book with chapters (G16): what the session reports, and a seek it sends, are within the chapter playing, so the
+    // notification's and lock screen's bar spans the chapter, not the whole file. The engine's seek lands in that
+    // chapter (and counts as the user's move, as the in-app bar's does). Otherwise, the file as ExoPlayer has it.
+    override fun seekTo(positionMs: Long) { if (engine.chapterSpan() != null) engine.seekTo(positionMs) else super.seekTo(positionMs) }
+    override fun getCurrentPosition(): Long = inChapter(super.getCurrentPosition())
+    override fun getContentPosition(): Long = inChapter(super.getContentPosition())
+    override fun getBufferedPosition(): Long = inChapter(super.getBufferedPosition())
+    override fun getContentBufferedPosition(): Long = inChapter(super.getContentBufferedPosition())
+    override fun getDuration(): Long = engine.chapterSpan()?.durationMs ?: super.getDuration()
+    override fun getContentDuration(): Long = engine.chapterSpan()?.durationMs ?: super.getContentDuration()
+    override fun getBufferedPercentage(): Int {
+        val span = engine.chapterSpan() ?: return super.getBufferedPercentage()
+        return (bufferedPosition * 100 / span.durationMs).toInt().coerceIn(0, 100)
+    }
+
+    /** [positionMs] into the current file as ms into the chapter playing; unchanged without one. */
+    private fun inChapter(positionMs: Long): Long {
+        val span = engine.chapterSpan() ?: return positionMs
+        return (positionMs - span.startMs).coerceIn(0L, span.durationMs)
+    }
+
+    /** ExoPlayer's [position] (a seek's old or new place) as the session reports it: in its own chapter. */
+    private fun inChapter(position: Player.PositionInfo): Player.PositionInfo {
+        val span = engine.chapterSpan(position.mediaItemIndex, position.positionMs) ?: return position
+        fun rel(ms: Long) = (ms - span.startMs).coerceIn(0L, span.durationMs)
+        return Player.PositionInfo(
+            position.windowUid, position.mediaItemIndex, position.mediaItem, position.periodUid, position.periodIndex,
+            rel(position.positionMs), rel(position.contentPositionMs), position.adGroupIndex, position.adIndexInAdGroup,
+        )
+    }
+
+    /**
+     * Another chapter is playing (or a book was loaded): the session's listeners are told its bar changed, so the
+     * notification and lock screen redraw it. The metadata event makes the session re-read the duration (it does so
+     * on a metadata, item or timeline change only); the discontinuity re-reads the position. ExoPlayer itself says
+     * nothing when playback crosses a chapter mark inside a file.
+     */
+    private fun announceChapter() {
+        if (listeners.isEmpty()) return
+        val now = positionInfo()
+        val metadata = mediaMetadata
+        listeners.keys.toList().forEach {
+            it.onMediaMetadataChanged(metadata)
+            it.onPositionDiscontinuity(now, now, Player.DISCONTINUITY_REASON_INTERNAL)
+        }
+    }
+
+    private fun positionInfo(): Player.PositionInfo {
+        val timeline = currentTimeline
+        val index = currentMediaItemIndex
+        var windowUid: Any? = null
+        var periodUid: Any? = null
+        var periodIndex = C.INDEX_UNSET
+        if (!timeline.isEmpty && index in 0 until timeline.windowCount) {
+            val window = timeline.getWindow(index, Timeline.Window())
+            windowUid = window.uid
+            periodIndex = currentPeriodIndex
+            if (periodIndex in 0 until timeline.periodCount) periodUid = timeline.getPeriod(periodIndex, Timeline.Period(), true).uid
+        }
+        return Player.PositionInfo(
+            windowUid, index, currentMediaItem, periodUid, periodIndex, currentPosition, contentPosition, C.INDEX_UNSET, C.INDEX_UNSET,
+        )
     }
 
     override fun seekToDefaultPosition(mediaItemIndex: Int) {
@@ -417,7 +521,8 @@ internal class SessionPlayer(player: ExoPlayer, private val engine: PlayerEngine
     }
 
     /**
-     * Passes every event on, except that ExoPlayer's available commands are replaced by the session's. Each method is
+     * Passes every event on, except that ExoPlayer's available commands are replaced by the session's, and a
+     * discontinuity's positions are given in their chapters (as [getCurrentPosition] is). Each method is
      * written out: Kotlin's `by` doesn't delegate a Java interface's default methods, and all of Player.Listener's are.
      */
     @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
@@ -444,7 +549,7 @@ internal class SessionPlayer(player: ExoPlayer, private val engine: PlayerEngine
         override fun onPlayerErrorChanged(error: PlaybackException?) = l.onPlayerErrorChanged(error)
         override fun onPositionDiscontinuity(reason: Int) = l.onPositionDiscontinuity(reason)
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) =
-            l.onPositionDiscontinuity(oldPosition, newPosition, reason)
+            l.onPositionDiscontinuity(inChapter(oldPosition), inChapter(newPosition), reason)
         override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) = l.onPlaybackParametersChanged(playbackParameters)
         override fun onSeekBackIncrementChanged(seekBackIncrementMs: Long) = l.onSeekBackIncrementChanged(seekBackIncrementMs)
         override fun onSeekForwardIncrementChanged(seekForwardIncrementMs: Long) = l.onSeekForwardIncrementChanged(seekForwardIncrementMs)
@@ -521,6 +626,63 @@ internal class SessionPlayer(player: ExoPlayer, private val engine: PlayerEngine
         val VOICE_NO_SEEK = intArrayOf(
             Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_MEDIA_ITEM, Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
         )
+    }
+}
+
+/**
+ * Back on the notification, lock screen and system player (G17): one button, "Back 30 seconds" with the Skip back
+ * setting's seconds, offered while a book is loaded ([PlayerEngine.skipBackOffered]); it sends [COMMAND], which
+ * [LibraryCallback] passes to [PlayerEngine.skipBack]. It sits in the overflow slot, so a book's previous and next
+ * chapter keep their places beside play. The button follows the setting: a change re-labels it at once.
+ */
+internal class SkipBackButton(
+    private val engine: PlayerEngine,
+    private val prefs: SharedPreferences,
+    private val label: (Int) -> String,
+    private val apply: (List<CommandButton>) -> Unit,
+) {
+    private var shown: Int? = null           // the seconds on the button shown, or null for none
+    private val settingChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == PlayerSettingsKeys.SKIP_BACK_S) update()
+    }
+
+    init {
+        engine.onSkipBackOfferedChanged = { update() }
+        prefs.registerOnSharedPreferenceChangeListener(settingChanged)
+        update()
+    }
+
+    fun stop() {
+        engine.onSkipBackOfferedChanged = null
+        prefs.unregisterOnSharedPreferenceChangeListener(settingChanged)
+    }
+
+    private fun update() {
+        val seconds = if (engine.skipBackOffered) engine.skipBackSeconds else null
+        if (seconds == shown) return
+        shown = seconds
+        apply(if (seconds == null) emptyList() else listOf(button(seconds, label(seconds))))
+    }
+
+    companion object {
+        val COMMAND = SessionCommand("app.granger.player.SKIP_BACK", Bundle.EMPTY)
+
+        @androidx.annotation.OptIn(UnstableApi::class)
+        fun button(seconds: Int, label: String): CommandButton = CommandButton.Builder(icon(seconds))
+            .setDisplayName(label)
+            .setSessionCommand(COMMAND)
+            .setSlots(CommandButton.SLOT_OVERFLOW)
+            .build()
+
+        /** Media3's back icon with the setting's number on it, when it has one; a plain back arrow otherwise. */
+        @androidx.annotation.OptIn(UnstableApi::class)
+        fun icon(seconds: Int): Int = when (seconds) {
+            5 -> CommandButton.ICON_SKIP_BACK_5
+            10 -> CommandButton.ICON_SKIP_BACK_10
+            15 -> CommandButton.ICON_SKIP_BACK_15
+            30 -> CommandButton.ICON_SKIP_BACK_30
+            else -> CommandButton.ICON_SKIP_BACK
+        }
     }
 }
 

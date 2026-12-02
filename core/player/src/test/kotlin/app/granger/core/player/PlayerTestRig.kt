@@ -97,6 +97,18 @@ internal class PlayerTestRig {
         return saveBook(id, "chapters", listOf(file), chapters)
     }
 
+    /**
+     * chapters.mp3 (3 s) as a one-file book with chapters of [chapterMs], "Chapter 1"… in order. Fake sources end at
+     * once under the auto-advancing clock (the engine then rewinds a finished book), so a seek test needs real audio.
+     */
+    fun markedBook(ref: String, vararg chapterMs: Long): Audiobook {
+        val id = "audiobook:phone:$ref"
+        val file = track("$ref-file", fixture("chapters.mp3"), 3_000, audiobookId = id)
+        val starts = chapterMs.runningFold(0L) { at, ms -> at + ms }
+        val chapters = chapterMs.indices.map { AudiobookChapter(id, it, "Chapter ${it + 1}", file.id, starts[it], chapterMs[it]) }
+        return saveBook(id, ref, listOf(file), chapters)
+    }
+
     /** A synthetic book with one chapter per file. */
     fun fakeBook(ref: String, vararg fileMs: Long): Audiobook {
         val id = "audiobook:phone:$ref"

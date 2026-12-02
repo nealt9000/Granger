@@ -2,4 +2,6 @@
 <resources>
     <!-- The media notification's and lock screen's title while the voice reads aloud. %1$s is the article's or book's title. -->
     <string name="player_reading_title">Reading · %1$s</string>
+    <!-- The back button on the media notification, lock screen and system player while a book plays. %1$d is the Skip back setting, in seconds. -->
+    <string name="player_session_skip_back">Back %1$d seconds</string>
 </resources>
