@@ -12,6 +12,7 @@ one snapshot by its sha256 from Kiwix's metalink file. Models are listed in cura
   catalog_gen.py vectors --releases tools/vectors/releases --release-url URL catalog/catalog.json
                                          # puts the search vectors on an already-built catalog (Plan R1)
   catalog_gen.py sets catalog/catalog.json   # puts pack_sets.json's sets and subjects on a built catalog (Plan WF)
+  catalog_gen.py domains catalog/catalog.json   # puts kiwix_families.json's domains on a built catalog's untagged packs (Plan LB)
 
 With a "kiwix" setting in curated.json, every pack in Kiwix's catalog in one of its languages is listed too, when its
 family has a row in the family table (kiwix_families.json) that gives its license and no hold. The curated rows win
@@ -1428,7 +1429,7 @@ def readiness_block(block, packs, books, collections):
             efficient += expand(e)
             comprehensive += expand(c)
     for item in packs + books:
-        if item.get("domain") and item["domain"] not in ids:
+        if item.get("domain") and item["domain"] not in ids and item["domain"] not in SHELF_DOMAINS:
             raise SystemExit(f"{item['id']}: domain {item['domain']!r} is not in the readiness block")
     zim_of = {p["id"]: p.get("zimName") for p in packs}
     presets = []
@@ -1646,6 +1647,27 @@ def keygen(out):
     return base64.b64encode(public_key(seed)).decode()
 
 
+# Library shelves that aren't readiness domains (Plan LB call 9a): a pack tagged with one goes on that shelf in the app's
+# Library and counts in storage only in Outfitting, as an untagged pack does.
+SHELF_DOMAINS = {"games"}
+
+
+def apply_domains(catalog, families):
+    """
+    Plan LB: each untagged pack of a built catalog takes its family-table row's domain (the game and hobby families'
+    "games"), matched on its ZIM name as `build` matches. Returns how many packs changed.
+    """
+    changed = 0
+    for pack in catalog["packs"]:
+        if pack.get("domain"):
+            continue
+        row = family_of({"name": pack.get("zimName", ""), "category": None}, families)
+        if row and row.get("domain"):
+            pack["domain"] = row["domain"]
+            changed += 1
+    return changed
+
+
 # Where keygen puts the catalog signing key on the Mac (tools/dev/MAC-SETUP.md, "Signing the catalog").
 DEFAULT_SIGNING_KEY = "~/.config/granger/catalog-signing.key"
 
@@ -1674,6 +1696,8 @@ def main(argv):
     p = sub.add_parser("shelves"); p.add_argument("file")
     p = sub.add_parser("booksets"); p.add_argument("file")
     p.add_argument("--curated", default=str(REPO_ROOT / "tools/catalog-gen/curated.json"))
+    p = sub.add_parser("domains"); p.add_argument("file")
+    p.add_argument("--families", default=str(REPO_ROOT / "tools/catalog-gen/kiwix_families.json"))
     p = sub.add_parser("sets"); p.add_argument("file")
     p.add_argument("--sets", default=str(REPO_ROOT / "tools/catalog-gen/pack_sets.json"))
     p.add_argument("--curated", default=str(REPO_ROOT / "tools/catalog-gen/curated.json"))
@@ -1766,6 +1790,14 @@ def main(argv):
         makers = collections.Counter(p["provider"] for p in catalog["packs"] if p.get("provider"))
         print(f"{path}: {changed} packs changed; shelves {dict(sorted(counts.items()))}; "
               f"providers {dict(sorted(makers.items()))}; {tagged} subjects stamped")
+    elif args.command == "domains":  # Plan LB call 9a: the family table's domains onto a built catalog's untagged packs
+        path = pathlib.Path(args.file)
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+        changed = apply_domains(catalog, json.loads(pathlib.Path(args.families).read_text(encoding="utf-8"))["families"])
+        catalog["generatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        left = sum(1 for p in catalog["packs"] if not p.get("domain"))
+        print(f"{path}: {changed} packs tagged; {left} untagged")
     elif args.command == "booksets":  # Plan KB2 Task 3.2: the curated book sets onto a built catalog, in place
         path = pathlib.Path(args.file)
         catalog = json.loads(path.read_text(encoding="utf-8"))

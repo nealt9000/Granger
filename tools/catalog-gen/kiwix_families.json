@@ -1,5 +1,5 @@
 {
- "_about": "Kiwix pack families for catalog_gen.py: category, license, hold and readiness domain per family, verified against each source on 2026-10-20 (source = where the license is stated). A pack whose family has no row, a null license or a hold is left out (Neal, 2026-10-20: families with no stated license are listed as \"Not stated by the source\"); the first matching row wins, so a family's sub-rows (Wikipedia's subject packs, the Stack Exchange sites, LibreTexts) come before its catch-all. match is a regex on the ZIM name, or {\"kiwixCategory\": …}. domain is one of the nine readiness domains (medicine, food, making, science, technology, maps, reference, literature, thought; Plan H1, spec 2026-10-21-home-readiness-onboarding-design.md §3) or null for families that count in storage only.",
+ "_about": "Kiwix pack families for catalog_gen.py: category, license, hold and readiness domain per family, verified against each source on 2026-10-20 (source = where the license is stated). A pack whose family has no row, a null license or a hold is left out (Neal, 2026-10-20: families with no stated license are listed as \"Not stated by the source\"); the first matching row wins, so a family's sub-rows (Wikipedia's subject packs, the Stack Exchange sites, LibreTexts) come before its catch-all. match is a regex on the ZIM name, or {\"kiwixCategory\": …}. domain is one of the nine readiness domains (medicine, food, making, science, technology, maps, reference, literature, thought; Plan H1, spec 2026-10-21-home-readiness-onboarding-design.md §3) or \"games\", Library's tenth shelf (Plan LB call 9a): the game and hobby families, which count in storage only in Outfitting.",
  "families": [
   {
    "family": "alexandria.dk",
@@ -11,7 +11,7 @@
    "hold": null,
    "source": null,
    "note": "Neal, 2026-10-20: listed without a stated license. alexandria.dk/en/about: other usage requires author permission; protected as collective work under Danish Copyright Act section 71. Large (43GB) - includes scanned RPG scenarios.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "balatrowiki",
@@ -23,7 +23,7 @@
    "hold": null,
    "source": "https://balatrowiki.org/",
    "note": null,
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "bindingofisaacrebirth",
@@ -35,7 +35,7 @@
    "hold": null,
    "source": "https://bindingofisaacrebirth.wiki.gg/wiki/Binding_of_Isaac:_Rebirth_Wiki",
    "note": "wiki.gg footer CC BY-SA 4.0 unless otherwise noted. Game assets are Nicalis/McMillen's.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "bulbagarden",
@@ -47,7 +47,7 @@
    "hold": null,
    "source": "https://bulbapedia.bulbagarden.net/wiki/Bulbapedia:Copyrights",
    "note": "Read via search result (site 403). Pre-2007 revisions CC BY-NC-SA 2.0; Wikipedia-derived articles GFDL; Pokemon images copyrighted.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "capoeirawiki.org",
@@ -59,7 +59,7 @@
    "hold": null,
    "source": "https://capoeirawiki.org/",
    "note": "Footer: 'unless otherwise noted'.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "dandwiki",
@@ -71,7 +71,7 @@
    "hold": null,
    "source": "https://www.dandwiki.com/wiki/D%26D_Wiki:Copyrights",
    "note": "The site returned 403, so the license comes from a search excerpt of the copyright page. Some content is marked OGL v1.0a or other exceptions. Content is fan homebrew for a trademarked game.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "dwarffortresswiki.org",
@@ -83,7 +83,7 @@
    "hold": null,
    "source": "https://dwarffortresswiki.org/index.php/MediaWiki:Licenses",
    "note": "Footer/rightsinfo: GFDL & MIT unless otherwise noted. Images individually licensed, some non-free screenshots.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "evageeks",
@@ -95,7 +95,7 @@
    "hold": null,
    "source": "https://wiki.evageeks.org/EvaWiki:Copyrights",
    "note": "Read via search result (site 403); rules page also mentions GFDL; screenshots (c) Gainax/Khara.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "footballdatabase.com",
@@ -107,7 +107,7 @@
    "hold": null,
    "source": "https://www.footballdatabase.com/",
    "note": "The only basis is the footer line '(CC BY-SA 4.0) FootballDatabase.com'. There is no separate license page, and club logos and crests are likely third-party.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "frackinuniverse",
@@ -119,7 +119,7 @@
    "hold": null,
    "source": "https://frackinuniverse.miraheze.org/wiki/Main_Page",
    "note": "Footer: 'unless otherwise noted'. This is a wiki for a Starbound mod, and game assets belong to their owners.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "fretmap.app",
@@ -143,7 +143,7 @@
    "hold": null,
    "source": "https://gbf.wiki/Granblue_Fantasy_Wiki:General_disclaimer",
    "note": "Footer license read via search result (site 403). Game art (c) Cygames.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "ibanezwiki",
@@ -167,7 +167,7 @@
    "hold": null,
    "source": "https://minecraft.wiki/w/Minecraft_Wiki:Copyrights",
    "note": "Game images copyright Mojang.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "music.dalitio.de",
@@ -191,7 +191,7 @@
    "hold": null,
    "source": null,
    "note": "Neal, 2026-10-20: listed without a stated license. wiki.neos.com offline; no license found.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "pg3d",
@@ -203,7 +203,7 @@
    "hold": null,
    "source": "https://pg3d.wiki.gg/",
    "note": "wiki.gg footer CC BY-SA 4.0 unless otherwise noted.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "pokemonwiki",
@@ -215,7 +215,7 @@
    "hold": null,
    "source": "https://pokemon.fandom.com/api.php?action=query&meta=siteinfo&siprop=rightsinfo&format=json",
    "note": "Source is pokemon.fandom.com (zim-requests#545). Site rightsinfo says CC-BY-SA (Fandom default, 3.0); the request issue claimed CC BY-NC-SA 3.0, conflicting. Images are mostly copyrighted Nintendo/Game Freak artwork under fair use.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "rimworldwiki",
@@ -227,7 +227,7 @@
    "hold": null,
    "source": "https://rimworldwiki.com/wiki/Main_Page",
    "note": "Footer: 'Content is available under CC BY-SA 3.0 unless otherwise noted.' Game images are Ludeon's.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "riskofrain2",
@@ -239,7 +239,7 @@
    "hold": null,
    "source": "https://riskofrain2.wiki.gg/wiki/Risk_of_Rain_2_Wiki",
    "note": "Assumes ZIM is from riskofrain2.wiki.gg; Fandom version is CC BY-NC-SA 3.0.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "sh1.org",
@@ -251,7 +251,7 @@
    "hold": null,
    "source": "https://sh1.org/legal.htm",
    "note": "Neal, 2026-10-20: listed without a stated license. German railway signals site; all content (c) Wolfgang Meyenberg, use only by permission ('Please inquire prior to use'), non-profit. Not an open license.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "stardewvalleywiki",
@@ -263,7 +263,7 @@
    "hold": null,
    "source": "https://stardewvalleywiki.com/Stardew_Valley_Wiki:Copyrights",
    "note": "Site 403, so the license comes from a search excerpt. Game images, art and lore belong to ConcernedApe and are excluded from the CC license.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "survivors",
@@ -275,7 +275,7 @@
    "hold": null,
    "source": "https://vampire.survivors.wiki/w/Main_Page",
    "note": "Weird Gloop wiki; footer CC BY-NC-SA 3.0.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "terraria.wiki.gg",
@@ -287,7 +287,7 @@
    "hold": null,
    "source": "https://terraria.wiki.gg/wiki/Terraria_Wiki",
    "note": null,
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "the",
@@ -299,7 +299,7 @@
    "hold": null,
    "source": "https://theinfosphere.org/Main_Page",
    "note": "Futurama screenshots copyrighted.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "tonedear.com",
@@ -323,7 +323,7 @@
    "hold": null,
    "source": "https://en.uesp.net/wiki/Main_Page",
    "note": "Game images (c) Bethesda.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "whitewolfwiki",
@@ -335,7 +335,7 @@
    "hold": null,
    "source": "https://www.fandom.com/licensing",
    "note": "Fandom wiki; siteinfo rights 'CC-BY-SA' -> fandom.com/licensing (CC BY-SA 3.0). Old policy pages still mention GFDL. Heavy fair-use of White Wolf IP.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "wiki",
@@ -347,7 +347,7 @@
    "hold": null,
    "source": "https://mtg.wiki/page/Main_Page",
    "note": "mtg.wiki (Magic: The Gathering) footer CC BY-NC-SA 4.0. Card images are Wizards of the Coast. Generic 'wiki_' name - regex relies on no other pack being named wiki_*.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "wiki.leagueoflegends.com",
@@ -359,7 +359,7 @@
    "hold": null,
    "source": "https://wiki.leagueoflegends.com/en-us/",
    "note": "Footer: 'additional terms may apply'. Game assets are © Riot Games.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "zdoom",
@@ -371,7 +371,7 @@
    "hold": null,
    "source": null,
    "note": "Neal, 2026-10-20: listed without a stated license. Site unreachable; third-party archive label suggests GFDL, unverified.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "100r.co",
@@ -875,7 +875,7 @@
    "hold": null,
    "source": "https://www.smbc-comics.com/covid/files/miniSciWebv6.pdf",
    "note": "License read from the PDF's colophon (one of the COVID book PDFs); assumed same for the other books in the pack. Some books are adult humour (e.g. Bible parody).",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "tomlehrersongs.com",
@@ -923,7 +923,7 @@
    "hold": null,
    "source": "https://xkcd.com/license.html",
    "note": null,
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "maps",
@@ -1127,7 +1127,7 @@
    "hold": null,
    "source": "https://www.explainxkcd.com/wiki/index.php/explain_xkcd:Copyrights",
    "note": "Wiki text CC BY-SA 3.0, but embedded xkcd comics are CC BY-NC 2.5, so flagged NC.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "incognitocat.me",
@@ -1739,7 +1739,7 @@
    "hold": null,
    "source": "https://stackoverflow.com/help/licensing",
    "note": "H1 sub-row of stack_exchange: the first matching row wins.",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "stack_exchange",
@@ -2053,7 +2053,7 @@
    "hold": null,
    "source": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
    "note": "H1 sub-row of wikipedia: the first matching row wins. Any language's subject pack (Plan L3).",
-   "domain": null
+   "domain": "games"
   },
   {
    "family": "wikipedia",

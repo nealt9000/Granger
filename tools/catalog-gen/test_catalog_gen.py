@@ -705,6 +705,27 @@ def test_readiness_rejects_a_pack_with_an_unknown_domain(tmp_path, monkeypatch):
         readiness_build(tmp_path, monkeypatch, families=families)
 
 
+def test_a_games_pack_is_a_shelf_not_a_readiness_domain(tmp_path, monkeypatch):
+    """Plan LB call 9a: "games" is Library's tenth shelf, allowed on a pack though the readiness block doesn't name it."""
+    families = [dict(DOMAIN_FAMILIES[1], domain="games")] + DOMAIN_FAMILIES[2:]
+    catalog = readiness_build(tmp_path, monkeypatch, families=families)
+    assert "games" in {p["domain"] for p in catalog["packs"]}
+    assert "games" not in {d["id"] for d in catalog["readiness"]["domains"]}
+
+
+def test_domains_tags_a_built_catalogs_untagged_packs_from_the_family_table():
+    """Plan LB call 9a: `domains` stamps the family table's domain on each untagged pack, matched on its ZIM name."""
+    catalog = {"packs": [
+        {"id": "a", "zimName": "minecraft.wiki_en_all", "domain": ""},
+        {"id": "b", "zimName": "wikimed_en_all", "domain": "medicine"},
+        {"id": "c", "zimName": "unknown_en_all", "domain": ""},
+    ]}
+    families = [{"family": "minecraft.wiki", "match": "^minecraft\\.wiki_", "domain": "games"},
+                {"family": "wikimed", "match": "^wikimed_", "domain": "reference"}]
+    assert cg.apply_domains(catalog, families) == 1
+    assert [p["domain"] for p in catalog["packs"]] == ["games", "medicine", ""]
+
+
 def test_readiness_rejects_duplicate_or_blank_domain_ids(tmp_path, monkeypatch):
     bad = {"domains": [{"id": "maps", "title": "Maps", "essential": [], "comprehensive": []},
                        {"id": "maps", "title": "Maps again", "essential": [], "comprehensive": []}]}
@@ -798,7 +819,7 @@ def test_real_family_table_has_a_domain_on_every_row():
     rows = table["families"]
     for row in rows:
         assert "domain" in row, row["family"]
-        assert row["domain"] is None or row["domain"] in DOMAIN_IDS, (row["family"], row["domain"])
+        assert row["domain"] in DOMAIN_IDS or row["domain"] in cg.SHELF_DOMAINS, (row["family"], row["domain"])
     # The first matching row wins, so each family's catch-all comes after its sub-rows.
     for family in ("stack_exchange", "wikipedia", "libretexts.org"):
         same = [r for r in rows if r["family"] == family]
@@ -1346,7 +1367,7 @@ def test_real_family_table_files_spanish_packs():
     for name, domain in (("wikipedia_es_medicine", "medicine"), ("wikipedia_es_climate-change", "science"),
                          ("wikipedia_es_history", "thought"), ("wikipedia_es_geography", "maps"),
                          ("wikipedia_es_computer", "technology"), ("wikipedia_es_movies", "literature"),
-                         ("wikipedia_es_football", None), ("wikipedia_es_comics", None),
+                         ("wikipedia_es_football", "games"), ("wikipedia_es_comics", "games"),
                          ("wikipedia_es_top", "reference"), ("wikipedia_en_medicine", "medicine")):
         assert _real_row(name)["domain"] == domain, name
     assert _real_row("kiwix.ecured_es_all")["hold"] == "licence-nc"
