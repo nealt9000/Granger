@@ -84,6 +84,12 @@ class MainActivity : FragmentActivity() {
         // Before super.onCreate, which restores fragments: the e-book navigator is rebuilt from the open book.
         supportFragmentManager.fragmentFactory = ReadiumFragmentFactory()
         super.onCreate(savedInstanceState)
+        // A launcher tap on a task Android restarted after an update (its root isn't the launcher intent) would stack a
+        // second, blank Granger on top (G18, seen on the Pixel 6 2026-12-02). The running one is already below: show it.
+        if (!isTaskRoot && intent?.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            finish()
+            return
+        }
         val bars = if (createdNight) {
             SystemBarStyle.dark(Color.TRANSPARENT)
         } else {
