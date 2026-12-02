@@ -105,6 +105,7 @@ object ScreenTextIds {
         "home_scope_music" -> R.string.home_scope_music
         "home_scope_the_library" -> R.string.home_scope_the_library
         "home_scope_whole_library" -> R.string.home_scope_whole_library
+        "lb_shelf_packs" -> R.string.lb_shelf_packs
         "library_a_file" -> R.string.library_a_file
         "library_all_scans_titles_only" -> R.string.library_all_scans_titles_only
         "library_all_titles_only_until_opened" -> R.string.library_all_titles_only_until_opened
@@ -369,6 +370,7 @@ object ScreenTextIds {
 
     fun plural(key: String): Int = when (key) {
         "common_books" -> R.plurals.common_books
+        "lb_section_kept" -> R.plurals.lb_section_kept
         "library_already_there" -> R.plurals.library_already_there
         "library_books_counted" -> R.plurals.library_books_counted
         "library_documents" -> R.plurals.library_documents

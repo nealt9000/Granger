@@ -814,6 +814,50 @@ class SourceViewModelTest {
         assertThat(ui.categories).isNotEmpty()
     }
 
+    // --- Plan LB: Library's shelf, one list of its packs ---
+
+    private fun TestScope.shelfViewModel(shelf: String): SourceViewModel {
+        val vm = SourceViewModel(
+            CatalogScope.KIWIX, catalog, downloads, library, bookshelf, volumes, prefs, DeviceTier.ASK,
+            appScope = this, io = main.dispatcher, shelf = shelf,
+        )
+        backgroundScope.launch { vm.ui.collect {} }
+        testScheduler.advanceUntilIdle()
+        return vm
+    }
+
+    @Test fun aShelfListsItsPacksInOneListTierFirstThenFeaturedThenAToZ() = runTest(main.dispatcher) {
+        val zz = kiwix("zz", "Medical").copy(domain = "medicine", title = "Zz")
+        val aa = kiwix("aa", "Medical").copy(domain = "medicine", title = "Aa")
+        val star = kiwix("star", "Medical", featured = true).copy(domain = "medicine", title = "Star")
+        catalog.mutable.value = CatalogState(catalog = domainCatalog.copy(packs = domainCatalog.packs + zz + aa + star))
+        val ui = shelfViewModel("medicine").ui.value
+        assertThat(ui.categories).isEmpty()
+        assertThat(ui.sections.map { it.title }).containsExactly(SourceViewModel.SHELF_PACKS)
+        // The tier (med, medline), the featured (star), then A–Z (aa, cdc, zz).
+        assertThat(ui.sections.single().rows.map { it.id }).containsExactly("med", "medline", "star", "aa", "cdc", "zz").inOrder()
+    }
+
+    @Test fun anUntaggedPackIsOnGamesAndAGamesShelfNeedsNoReadinessDomain() = runTest(main.dispatcher) {
+        val bulba = kiwix("bulbapedia", "Games & Hobbies")
+        catalog.mutable.value = CatalogState(catalog = domainCatalog.copy(packs = domainCatalog.packs + bulba))
+        val ui = shelfViewModel("games").ui.value
+        assertThat(ui.sections.flatMap { it.rows }.map { it.id }).containsExactly("bulbapedia")
+    }
+
+    @Test fun aLongShelfFoldsUntilShowAll() = runTest(main.dispatcher) {
+        val many = (1..12).map { kiwix("t$it", "Programming").copy(domain = "technology", title = "T%02d".format(it)) }
+        catalog.mutable.value = CatalogState(catalog = catalogOf(many))
+        val vm = shelfViewModel("technology")
+        val folded = vm.ui.value.sections.single()
+        assertThat(folded.foldable).isTrue()
+        assertThat(folded.total).isEqualTo(12)
+        assertThat(folded.rows).hasSize(SourceViewModel.FOLDED_ROWS)
+        vm.toggleSection(SourceViewModel.SHELF_PACKS)
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.ui.value.sections.single().rows).hasSize(12)
+    }
+
     // --- Plan KB: Kiwix libraries under Books; essentials still counted ---
 
     private fun library(id: String, title: String, size: Long) =

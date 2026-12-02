@@ -72,7 +72,26 @@ data class RemoteCollectionUi(
     /** The whole collection is on this phone: its own screen is the one to read it from. */
     val packHere: Boolean = false,
     val online: Boolean = true,
+    /** Over the very large line (Plan LB call 3, G7): browsing and single books lead; the whole pack is in the … menu. */
+    val veryLarge: Boolean = false,
+    /** The phone's free space, for the … menu's Keep the whole pack (null when unknown). */
+    val freeBytes: Long? = null,
+    /** The pack on Kiwix's own online library, for Open the pack's own pages; null when Kiwix doesn't host it. */
+    val previewUrl: String? = null,
+    /** What the catalog says of the pack, for About this pack. */
+    val about: String = "",
+    /** The pack's books on this phone (Kept from this pack, on a very large pack). */
+    val keptRows: List<RemoteBookRow> = emptyList(),
+    /** Each section's Keep all (builder's call 10), by section name, on a very large pack with sections. */
+    val sectionKeeps: Map<String, SectionKeep> = emptyMap(),
+    /** The question before a section is kept: its count and size, or its count alone when sizes aren't known. */
+    val sectionAsk: SectionKeep? = null,
+    /** A section being kept, book by book. */
+    val keeping: SectionProgress? = null,
 )
+
+/** A section being kept (builder's call 10): [done] of [total] books. */
+data class SectionProgress(val name: String, val done: Int, val total: Int)
 
 /** What the screen does once: open a book, or say something. */
 sealed interface RemoteEvent {
@@ -101,6 +120,10 @@ class RemoteCollectionViewModel(
     private val io: CoroutineDispatcher = ioDispatcher,
     /** Whether the pack is installed (Plan BK: then every book is on this phone). */
     packHere: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false),
+    /** The phone's free space for downloads, for the very large pack's … menu (Plan LB); null when unknown. */
+    private val freeBytes: () -> Long? = { null },
+    /** Where a section's books are kept, one by one, so leaving the screen doesn't stop it (the app's scope); null keeps them here. */
+    private val background: kotlinx.coroutines.CoroutineScope? = null,
 ) : ViewModel() {
     private val remote = MutableStateFlow<RemoteCollection?>(null)
     private val state = MutableStateFlow(RemoteCollectionUi(online = online()))
@@ -134,10 +157,19 @@ class RemoteCollectionViewModel(
         val sections = shown.groupBy { groupOf[it.key].orEmpty() }
             .entries.sortedBy { (name, _) -> if (name.isBlank()) -1 else order.indexOf(name).let { if (it < 0) order.size else it } }
             .map { (name, list) -> RemoteSection(name, list) }
+        val veryLarge = LibraryShelves.isVeryLarge(r.pack.sizeBytes)
+        // Keep all for each named section (builder's call 10), on a very large pack that isn't here.
+        val keeps = if (!veryLarge || here) emptyMap() else {
+            val all = rows.groupBy { groupOf[it.key].orEmpty() }
+            all.filterKeys { it.isNotBlank() }.mapValues { (name, list) -> SectionKeep.of(name, list) }
+        }
         s.copy(
             loading = false, title = r.collection.title.ifBlank { r.pack.title }, provider = r.collection.provider.ifBlank { r.pack.provider },
             packBytes = r.pack.sizeBytes, total = rows.size, kept = rows.count { it.mark is Availability.OnPhone },
             sections = sections, packQueued = queued && !here, packHere = here,
+            veryLarge = veryLarge, freeBytes = freeBytes(), previewUrl = app.granger.sources.KiwixList.previewUrl(r.pack),
+            about = r.pack.description, keptRows = if (here) emptyList() else rows.filter { it.mark is Availability.OnPhone },
+            sectionKeeps = keeps,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RemoteCollectionUi(online = online()))
 
@@ -209,6 +241,45 @@ class RemoteCollectionViewModel(
         job?.cancel()
         job = null
         state.value = state.value.copy(opening = null)
+    }
+
+    /** A section's Keep all: asks first, with the count and, when known, the size (builder's call 10). */
+    fun askKeepSection(name: String) {
+        val offer = ui.value.sectionKeeps[name]?.takeIf { it.count > 0 } ?: return
+        if (state.value.keeping != null) return
+        state.value = state.value.copy(sectionAsk = offer)
+    }
+
+    /**
+     * The section question's answer: [keep] keeps its books one by one, as Keep this book keeps one (a reading edition
+     * as the catalog book, a book read online already as itself, any other read from the pack first), so each can be
+     * removed on its own. It runs in [background] when given, so leaving the screen doesn't stop it.
+     */
+    fun answerSection(keep: Boolean) {
+        val ask = state.value.sectionAsk ?: return
+        state.value = state.value.copy(sectionAsk = null)
+        if (!keep) return
+        if (remote.value == null) return
+        val rows = ui.value.sections.flatMap { it.rows }.associateBy { it.key }
+        val todo = ask.keys.mapNotNull { rows[it] }
+        if (todo.isEmpty()) return
+        state.value = state.value.copy(keeping = SectionProgress(ask.name, 0, todo.size))
+        (background ?: viewModelScope).launch {
+            var failed = 0
+            todo.forEachIndexed { i, row ->
+                val ok = runCatching {
+                    when {
+                        row.editionId != null -> keepEdition(row.editionId)
+                        row.mark == Availability.Saved -> keepBook(row.bookId)
+                        else -> read(row.key) { _, _ -> }?.let { keepBook(it) } ?: false
+                    }
+                }.getOrDefault(false)
+                if (!ok) failed++
+                state.value = state.value.copy(keeping = SectionProgress(ask.name, i + 1, todo.size))
+            }
+            state.value = state.value.copy(keeping = null)
+            say(if (failed == 0) UiText.Plural("lb_section_kept", todo.size, todo.size) else COULDNT_KEEP)
+        }
     }
 
     fun keepWholeCollection() {

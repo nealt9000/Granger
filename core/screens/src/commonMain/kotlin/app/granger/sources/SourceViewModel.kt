@@ -268,6 +268,10 @@ data class SourceUi(
     val allLanguages: Boolean = false,
     /** The screen's own title, when it isn't its scope's: a book set's ("African Storybook · English", Plan KB2). */
     val screenTitle: UiText? = null,
+    /** A shelf's reading editions (Plan LB call 4, G6), each with what a reading edition is under them. */
+    val editions: List<ItemRow> = emptyList(),
+    /** A shelf's Granger collections (Granger Classics, Clásicos Granger), each opening its screen (Plan LB). */
+    val grangerOwn: List<ItemRow> = emptyList(),
 )
 
 /** One row per volume, with what is still to download onto it. */
@@ -321,6 +325,12 @@ class SourceViewModel(
     private val voiceTitle: ((voiceId: String) -> String)? = null,
     /** The catalog book set a [CatalogScope.BOOK_SET] screen shows (Plan KB2 Task 3.2); null elsewhere. */
     private val bookSet: String? = null,
+    /**
+     * Library's shelf a [CatalogScope.KIWIX] screen shows (Plan LB, [app.granger.library.LibraryShelves]): its packs in
+     * one list, featured first, with the reading editions and Granger's books on it in [SourceUi.editions] and
+     * [SourceUi.grangerOwn]; null elsewhere.
+     */
+    private val shelf: String? = null,
 ) : ViewModel() {
     private data class Choices(val volumes: List<DownloadVolume>, val selectedPath: String?, val wifiOnly: Boolean, val notice: UiText?, val domainCleared: Boolean)
 
@@ -776,6 +786,7 @@ class SourceViewModel(
         val domainId = s.domain?.takeIf { kiwix }
         val domainTitle = domainId?.let { id -> current?.readiness?.domains?.firstOrNull { it.id == id }?.title(phoneLanguage()) }
         val inDomain = domainTitle != null
+        val shelfId = shelf?.takeIf { kiwix && family == null }
         val familyView = family?.takeIf { kiwix }?.let(KiwixList::folded)
         val words = app.granger.core.library.SearchText.words(needle)
         /** Whether [item] belongs on this list at all, before the tab and the search. */
@@ -785,6 +796,8 @@ class SourceViewModel(
             // A book set's screen (Plan KB2 Task 3.2): its books, whatever the library's languages; it was chosen.
             if (setScope) return item is BookEntry && item.bookSet == bookSet
             if (!shownInLanguage(item)) return false
+            // Library's shelf (Plan LB): its packs, whichever scope they're offered in.
+            if (shelfId != null) return item is PackEntry && app.granger.library.LibraryShelves.shelfOf(item) == shelfId
             // The subjects list (Plan WF Decision 4): its set's subject packs.
             if (subjectsSet != null) return item is PackEntry && item.subjectOf == subjectsSet
             // A readiness domain lists its packs whichever scope they're offered in: Food keeps Water and Food for
@@ -821,7 +834,7 @@ class SourceViewModel(
             val haystack by lazy { app.granger.core.library.SearchText.fold(texts.joinToString(" ")) }
             return inTab && (words.isEmpty() || words.all { it in haystack })
         }
-        val categories = if (!kiwix || current == null || inDomain || familyView != null || subjectsSet != null) emptyList() else
+        val categories = if (!kiwix || current == null || inDomain || shelfId != null || familyView != null || subjectsSet != null) emptyList() else
             current.packs.filter { scopeOf(it) == scope && shownInLanguage(it) }.map { it.category }.distinct()
                 .sortedWith(compareBy({ categoryRank(it) }, { it }))
         // A chip shows one category whole; a category that has left the catalog falls back to All.
@@ -846,7 +859,7 @@ class SourceViewModel(
                 // Search: every word, in any order, anywhere in a pack's words; title hits first (Plan KB Decision 11).
                 // Plan WF: a set (Wikipedia, Wikivoyage) is one row; its subjects leave the list for Add a subject until a
                 // search or a domain looks for them, but for WikiMed, Medicine's essential.
-                val subjectsAway = needle.isEmpty() && !inDomain && familyView == null && subjectsSet == null
+                val subjectsAway = needle.isEmpty() && !inDomain && shelfId == null && familyView == null && subjectsSet == null
                 val groups = KiwixList.group(
                     current.packs.filter { inList(it) && (chosen == null || it.category == chosen) }, free, sets = true,
                 ).filter { group -> group.flavours.any(::inTab) && KiwixList.matches(group, words) }
@@ -865,6 +878,28 @@ class SourceViewModel(
                     // A folded family's own list: its packs A–Z, for the letter strip.
                     val rows = groups.sortedByShelfKey({ app.granger.core.library.ShelfKey.of(it.title) }).map(::groupRow)
                     if (rows.isNotEmpty()) add(Section(familyView.words, rows, heading = UiText.Res(familyView.label)))
+                    return@buildList
+                }
+                if (shelfId != null) {
+                    // Library's shelf (Plan LB): one list, the readiness tier's packs first (essential first), then the
+                    // featured, then A–Z; the big families fold to a row each until a search looks inside.
+                    val domain = current.readiness?.domains?.firstOrNull { it.id == shelfId }
+                    val tierIds = domain?.let { d -> lang.languages.flatMap { d.essential(it) + d.comprehensive(it) }.distinct() }.orEmpty()
+                    val byFlavour = groups.flatMap { g -> g.flavours.map { it.id to g } }.toMap()
+                    val tier = tierIds.mapNotNull { byFlavour[it] }.distinct()
+                    val featuredGroups = groups.filter { it.featured && it !in tier }
+                    val rest = groups.filterNot { it in tier || it in featuredGroups }
+                        .let { if (needle.isEmpty()) it.sortedBy { g -> g.title.lowercase() } else it }
+                    val fold = needle.isEmpty()
+                    val familyRows = if (!fold) emptyList() else rest.mapNotNull { g -> KiwixList.folded(g.default.family) }.distinct()
+                        .map { f -> familyRow(f, rest.count { it.default.family == f.family }) }
+                    val loose = if (!fold) rest else rest.filter { KiwixList.folded(it.default.family) == null }
+                    val all = (tier + featuredGroups).map(::groupRow) + familyRows + loose.map(::groupRow)
+                    val open = !fold || SHELF_PACKS in s.expanded || all.size <= FOLDED_ROWS
+                    if (all.isNotEmpty()) {
+                        add(Section(SHELF_PACKS, if (open) all else all.take(FOLDED_ROWS), all.size, foldable = fold && all.size > FOLDED_ROWS,
+                            heading = UiText.Res("lb_shelf_packs")))
+                    }
                     return@buildList
                 }
                 val (featured, rest) = if (inDomain) {
@@ -1007,6 +1042,18 @@ class SourceViewModel(
                     (current.books + current.setBooks).any { !inLanguage(it) })),
             allLanguages = lang.all,
             screenTitle = theSet?.let { UiText.Raw(it.title(phoneLanguage())) },
+            editions = if (shelfId == null || current == null) emptyList() else
+                app.granger.library.LibraryShelves.editions(current, shelfId).filter { shownInLanguage(it) }
+                    .map { row(it).copy(meta = BookShelves.bookMeta(it)) },
+            grangerOwn = if (shelfId == null || current == null) emptyList() else
+                current.books.filter { it.domain == shelfId && shownInLanguage(it) }.groupBy { it.collection }.map { (collection, books) ->
+                    val name = current.presets.firstOrNull { it.id == collection }?.title(phoneLanguage())?.substringBefore(':')?.trim()
+                        ?.ifEmpty { null } ?: collection
+                    ItemRow(
+                        "scope:${CatalogScope.GRANGER}:$collection", name, UiText.Raw(""), UiText.Raw(""), 0L, ItemStatus.NotInstalled, null,
+                        opensScope = CatalogScope.GRANGER, meta = UiText.Plural("common_books", books.size, books.size),
+                    )
+                },
         )
     }
 
@@ -1029,7 +1076,9 @@ class SourceViewModel(
     ) {
         val installed = setOf(ItemStatus.Installed, ItemStatus.UpdateAvailable)
         // A book set (Plan KB2 Task 3.2) shows in the library's languages, or once any of its books is here or coming.
+        // Granger's reading editions are on their subjects' shelves in Library now, not a set of their own (Plan LB G6).
         val sets = current.bookSets.filter { set -> lang.all || set.books.any(inLanguage) }
+            .filterNot { set -> set.books.isNotEmpty() && set.books.all { it.replaces.isNotEmpty() } }
         fun packRow(group: PackGroup) = groupRow(group).let { r ->
             r.copy(meta = BookShelves.packMeta(group.flavour(r.id) ?: group.default, r.sizeBytes))
         }
@@ -1109,6 +1158,8 @@ class SourceViewModel(
         const val EVERYTHING = "Everything"
         const val LIBRARIES = "Libraries"
         const val AI_MODELS = "AI models"
+        /** A Library shelf's one list of packs (Plan LB). */
+        const val SHELF_PACKS = "Shelf packs"
         /** Get more → Books' one section while searching (Plan KB2 Task 4.1). */
         const val BOOK_RESULTS = "Book results"
         /** A book set's level sections' keys, "level-2" (Plan KB2 Task 3.2); each shows "Level 2". */

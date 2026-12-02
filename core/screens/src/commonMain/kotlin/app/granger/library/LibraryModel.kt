@@ -55,6 +55,8 @@ data class LibraryUi(
     val shelf: ReadingShelfUi = ReadingShelfUi(emptyList(), emptyList()),
     /** Plan BK: each book pack collection's catalog title by default key, for one made by a book kept without its pack. */
     val titles: Map<String, String> = emptyMap(),
+    /** Library's shelves (Plan LB): every shelf in the website's order with its count; empty without a catalog. */
+    val shelves: List<ShelfCard> = emptyList(),
 ) {
     /** [row]'s name as shown: a collection still named by its pack's ZIM name (no pack here) takes the catalog's title. */
     fun nameOf(row: CollectionRow, shown: String): String {
@@ -119,6 +121,8 @@ open class LibraryModel(
     private val catalog: app.granger.core.catalog.CatalogSource? = null,
     /** The books and their positions, for the reading shelf (Plan O4 Task 5); null leaves it out. */
     private val bookshelf: app.granger.core.library.Bookshelf? = null,
+    /** The library's knowledge languages, main first (Plan L3): the shelves count their packs (Plan LB). */
+    private val knowledge: kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(listOf(app.granger.core.catalog.ENGLISH)),
 ) : ViewModel() {
     private val _notice = MutableStateFlow<app.granger.UiText?>(null)
 
@@ -138,10 +142,20 @@ open class LibraryModel(
     }
 
     /** Null until the first load finishes. */
-    val ui: StateFlow<LibraryUi?> = kotlinx.coroutines.flow.combine(shelves.shelves, manifests(), providers(), reading()) { shelves, manifests, providers, shelf ->
+    val ui: StateFlow<LibraryUi?> = kotlinx.coroutines.flow.combine(shelves.shelves, manifests(), providers(), reading(), shelfCards()) { shelves, manifests, providers, shelf, cards ->
         // Empty means no books: packs alone fill Browse, and music alone fills Listen.
-        libraryKinds(shelves).let { LibraryUi(it, emptyLibrary = it.isEmpty(), manifests = manifests, providers = providers.first, shelf = shelf, titles = providers.second) }
+        libraryKinds(shelves).let {
+            LibraryUi(it, emptyLibrary = it.isEmpty(), manifests = manifests, providers = providers.first, shelf = shelf, titles = providers.second, shelves = cards)
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Library's shelves with their counts (Plan LB), worked out off the main thread whenever the catalog or languages change. */
+    private fun shelfCards() = kotlinx.coroutines.flow.combine(
+        (catalog?.state ?: kotlinx.coroutines.flow.flowOf(null)).map { it?.catalog }.distinctUntilChanged(),
+        knowledge.distinctUntilChanged(),
+    ) { c, langs -> if (c == null) emptyList() else LibraryShelves.cards(c, langs) }
+        .flowOn(io)
+        .onStart { emit(emptyList()) }
 
     private fun reading() = bookshelf?.let { b -> kotlinx.coroutines.flow.combine(b.books, b.positions) { books, positions -> ReadingShelf.of(books, positions) } }
         ?: kotlinx.coroutines.flow.flowOf(ReadingShelfUi(emptyList(), emptyList()))

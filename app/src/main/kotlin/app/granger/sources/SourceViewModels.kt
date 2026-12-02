@@ -48,6 +48,8 @@ fun SourceViewModel(
     /** How the app names Granger voices ("Voz de Granger (Owl)"); null keeps the catalog's English title. */
     voiceTitles: VoiceTitles? = null,
     bookSet: String? = null,
+    /** Library's shelf (Plan LB): its packs in one list. */
+    shelf: String? = null,
 ): SourceViewModel = SourceViewModel(
     scope = scope,
     catalog = catalog,
@@ -67,6 +69,7 @@ fun SourceViewModel(
     knowledge = knowledge,
     voiceTitle = voiceTitles?.let { titles -> { id: String -> SherpaSpeech.title(id, titles) } },
     bookSet = bookSet,
+    shelf = shelf,
 )
 
 /** A volume as the shared screens see it: its root as a path. */

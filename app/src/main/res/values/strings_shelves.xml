@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Plan LB: Library's shelves, the website's nine (granger-site build.py SHELVES) and Games & hobbies. -->
+    <string name="lb_shelf_medicine_title">Medicine &amp; first aid</string>
+    <string name="lb_shelf_medicine_card">The clinic you carry.</string>
+    <string name="lb_shelf_medicine_blurb">The medical encyclopedia, drug references and travel health. Granger is a reference, not a doctor: see someone who can examine you.</string>
+    <string name="lb_shelf_food_title">Food, water &amp; survival</string>
+    <string name="lb_shelf_food_card">The week after the storm.</string>
+    <string name="lb_shelf_food_blurb">Growing, cooking, preserving, making water safe.</string>
+    <string name="lb_shelf_making_title">Making, repair &amp; engineering</string>
+    <string name="lb_shelf_making_card">Fix it yourself.</string>
+    <string name="lb_shelf_making_blurb">Repair guides for phones, cars and appliances, knots, electronics, woodworking, engines.</string>
+    <string name="lb_shelf_science_title">Science &amp; math</string>
+    <string name="lb_shelf_science_card">The workings of things.</string>
+    <string name="lb_shelf_science_blurb">Physics, chemistry, maths, biology and astronomy, with open textbooks you can learn from.</string>
+    <string name="lb_shelf_technology_title">Technology &amp; computing</string>
+    <string name="lb_shelf_technology_card">The manuals, all of them.</string>
+    <string name="lb_shelf_technology_blurb">Computing, networking, developer docs and the big Q&amp;A sites.</string>
+    <string name="lb_shelf_maps_title">Maps, places &amp; travel</string>
+    <string name="lb_shelf_maps_card">Where you are.</string>
+    <string name="lb_shelf_maps_blurb">Offline maps for your region and travel guides for everywhere else.</string>
+    <string name="lb_shelf_reference_title">General reference</string>
+    <string name="lb_shelf_reference_card">The encyclopedia and the dictionary.</string>
+    <string name="lb_shelf_reference_blurb">Wikipedia, in slices from 100 articles to all of it, and the largest dictionary on the web.</string>
+    <string name="lb_shelf_literature_title">Literature, music &amp; the arts</string>
+    <string name="lb_shelf_literature_card">Homer to Woolf, set properly.</string>
+    <string name="lb_shelf_literature_blurb">Granger Classics, Wikisource, every Project Gutenberg shelf by subject, and a music room: theory, ear training and free sheet music.</string>
+    <string name="lb_shelf_thought_title">Religion, philosophy &amp; history</string>
+    <string name="lb_shelf_thought_card">What people have thought.</string>
+    <string name="lb_shelf_thought_blurb">Scripture, philosophy and history, with the primary texts on the shelf beside the encyclopedia.</string>
+    <string name="lb_shelf_games_title">Games &amp; hobbies</string>
+    <string name="lb_shelf_games_card">For the rest of the week.</string>
+    <string name="lb_shelf_games_blurb">Game wikis, sports and pastimes: Minecraft to chess, cricket to board games.</string>
+
+    <!-- Library's top. -->
+    <string name="lb_shelves">Shelves</string>
+    <!-- Over the shelf tiles: "922 packs, plus Granger's books". -->
+    <plurals name="lb_shelves_total">
+        <item quantity="one">%1$s pack, plus Granger\'s books</item>
+        <item quantity="other">%1$s packs, plus Granger\'s books</item>
+    </plurals>
+
+    <!-- A shelf's screen. -->
+    <string name="lb_shelf_how">Open anything to read it online first; keep what you want on the phone.</string>
+    <string name="lb_reading_editions">Granger reading editions</string>
+    <string name="lb_reading_edition_what">A reading edition is a whole manual rebuilt by Granger to read on a phone: chapters, contents, pictures sized to the screen, tables checked against the print.</string>
+    <string name="lb_granger_books">Granger\'s books</string>
+    <string name="lb_shelf_packs">Packs</string>
+    <!-- The packs heading with its count: "Packs · 25". -->
+    <string name="lb_shelf_packs_count">Packs · %1$d</string>
+    <string name="lb_kept">Kept</string>
+    <string name="lb_open">Open</string>
+    <string name="lb_browse">Browse</string>
+    <string name="lb_coming">Coming</string>
+    <!-- A very large pack's row: "Pre-industrial know-how · 220 GB · very large". -->
+    <string name="lb_very_large">very large</string>
+    <string name="lb_shelf_empty">Nothing on this shelf in your library\'s languages.</string>
+
+    <!-- A pack opened from a shelf. -->
+    <string name="lb_look_online">Look through it online</string>
+    <string name="lb_keep_whole_pack">Keep the whole pack</string>
+    <string name="lb_keep_whole_pack_size">Keep the whole pack · %1$s</string>
+    <string name="lb_open_pack">Open</string>
+    <string name="lb_pack_coming">Coming to this phone</string>
+
+    <!-- A very large pack (G7). %1$s is its size. -->
+    <string name="lb_big_banner">This pack is %1$s, more than most phones hold. Browse it online and keep the books you want, one at a time.</string>
+    <string name="lb_pack_pages">Open the pack\'s own pages</string>
+    <string name="lb_keep_whole_pack_menu">Keep the whole pack…</string>
+    <!-- "220 GB · this phone has 41 GB free". -->
+    <string name="lb_size_free">%1$s · this phone has %2$s free</string>
+    <string name="lb_about_pack">About this pack</string>
+    <string name="lb_sections">Sections</string>
+    <string name="lb_kept_from_pack">Kept from this pack</string>
+    <string name="lb_keep_all">Keep all</string>
+    <!-- A section's line: "41 books · 1.2 GB". -->
+    <plurals name="lb_section_line">
+        <item quantity="one">%1$d book · %2$s</item>
+        <item quantity="other">%1$d books · %2$s</item>
+    </plurals>
+    <!-- Keep all's question: "Keep all 41 books in Medicine?" -->
+    <plurals name="lb_section_ask_title">
+        <item quantity="one">Keep the %1$d book in %2$s?</item>
+        <item quantity="other">Keep all %1$d books in %2$s?</item>
+    </plurals>
+    <string name="lb_section_ask_size">They come to %1$s. Each is kept on its own, so you can remove any of them later.</string>
+    <string name="lb_section_ask_no_size">This pack doesn\'t list their sizes, so Granger can\'t say how much space they need. Each is kept on its own, so you can remove any of them later.</string>
+    <!-- "Keeping Medicine · 3 of 41". -->
+    <string name="lb_section_progress">Keeping %1$s · %2$d of %3$d</string>
+    <plurals name="lb_section_kept">
+        <item quantity="one">Kept %1$d book.</item>
+        <item quantity="other">Kept %1$d books.</item>
+    </plurals>
+    <!-- Keeping a whole pack over the very large line asks first. -->
+    <string name="lb_big_ask_title">Keep the whole pack?</string>
+    <!-- "Survivor Library is 220 GB. This phone has 41 GB free." -->
+    <string name="lb_big_ask_body">%1$s is %2$s. This phone has %3$s free.</string>
+
+    <!-- Keep, two ways: an online article's Keep opens these choices. -->
+    <string name="lb_keep_on_phone">Keep on this phone</string>
+    <string name="lb_keep_article">Keep this article</string>
+    <string name="lb_keep_article_pictures">With its pictures · about %1$s</string>
+    <string name="lb_keep_article_text">Text only · about %1$s</string>
+    <!-- "Wikipedia: Best 50,000 articles · 7.4 GB · searchable offline". -->
+    <string name="lb_keep_pack_line">%1$s · %2$s · searchable offline</string>
+    <string name="lb_keep_pack_note">Over 20 GB, keeping the whole pack asks first and shows your free space.</string>
+
+    <!-- F4b: the first read aloud without Granger's voice. -->
+    <string name="lb_voice_offer_title">Granger\'s own voice</string>
+    <string name="lb_voice_offer_body">The Owl voice reads aloud more naturally than the phone\'s voice, and works without internet.</string>
+    <string name="lb_voice_offer_body_both">The Owl voice reads aloud more naturally than the phone\'s voice, and works without internet. Search by meaning can come with it: it finds articles by what they\'re about, offline.</string>
+    <string name="lb_voice_offer_get">Get the voice · %1$s</string>
+    <string name="lb_voice_offer_both">Voice and search by meaning · %1$s</string>
+    <string name="lb_voice_offer_later">Not now</string>
+    <string name="lb_voice_offer_note">Settings › Voice offers it any time.</string>
+</resources>

@@ -140,3 +140,39 @@ object Quilts {
         return Layout(above, beside, rest.take(3), rest.drop(3).take(4))
     }
 }
+
+/**
+ * The ground of a plate without a picture (Plan LB F9): a colour from its subject (a room's), its Granger collection
+ * (a book's), or, for an article, one picked steadily from its key, so a quilt of bare plates isn't one green. The
+ * colours are Library's shelf inks ([app.granger.library.ShelfTint]), each phone's own values for them.
+ */
+object PlateTints {
+    private val BY_SUBJECT = mapOf(
+        "health" to app.granger.library.ShelfTint.RUST, "food" to app.granger.library.ShelfTint.BRASS,
+        "technology" to app.granger.library.ShelfTint.GUNMETAL, "science" to app.granger.library.ShelfTint.DUSK,
+        "places" to app.granger.library.ShelfTint.ENAMEL, "nature" to app.granger.library.ShelfTint.ENAMEL,
+        "history" to app.granger.library.ShelfTint.BARK, "religion" to app.granger.library.ShelfTint.BARK,
+        "literature" to app.granger.library.ShelfTint.UMBER, "art" to app.granger.library.ShelfTint.UMBER,
+        "music" to app.granger.library.ShelfTint.LEATHER, "film" to app.granger.library.ShelfTint.LEATHER,
+        "society" to app.granger.library.ShelfTint.STONE, "business" to app.granger.library.ShelfTint.STONE,
+        "languages" to app.granger.library.ShelfTint.STONE, "sports" to app.granger.library.ShelfTint.DUSK,
+        "games" to app.granger.library.ShelfTint.GUNMETAL,
+    )
+
+    /** An article's colours, picked by its key: the dark inks, which carry white type. */
+    private val ARTICLE = listOf(
+        app.granger.library.ShelfTint.ENAMEL, app.granger.library.ShelfTint.DUSK, app.granger.library.ShelfTint.LEATHER,
+        app.granger.library.ShelfTint.BRASS, app.granger.library.ShelfTint.BARK, app.granger.library.ShelfTint.GUNMETAL,
+        app.granger.library.ShelfTint.RUST, app.granger.library.ShelfTint.UMBER,
+    )
+
+    fun of(plate: QuiltPlate): app.granger.library.ShelfTint {
+        plate.room?.subject?.let { BY_SUBJECT[it] }?.let { return it }
+        if (plate.bookId != null) return app.granger.library.ShelfTint.UMBER
+        val h = plate.key.fold(0) { acc, c -> acc * 31 + c.code }
+        return ARTICLE[((h % ARTICLE.size) + ARTICLE.size) % ARTICLE.size]
+    }
+
+    /** A subject's colour, for anything else filed by subject; null for a subject without one. */
+    fun ofSubject(subject: String): app.granger.library.ShelfTint? = BY_SUBJECT[subject]
+}

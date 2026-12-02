@@ -124,6 +124,7 @@ enum ScreenText {
         "home_timeline_living": "%1$s –",
         "home_timeline_million_ago": "%1$s million years ago",
         "home_timeline_range": "Timeline from %1$s to %2$s. Use the step buttons below to move through it.",
+        "lb_shelf_packs": "Packs",
         "library_a_file": "A file",
         "library_all_scans_titles_only": "Scans: titles only",
         "library_all_titles_only_until_opened": "Titles only until opened",
@@ -500,6 +501,7 @@ enum ScreenText {
         "home_timeline_living": "%1$s –",
         "home_timeline_million_ago": "hace %1$s millones de años",
         "home_timeline_range": "Línea del tiempo de %1$s a %2$s. Usa los botones de abajo para recorrerla.",
+        "lb_shelf_packs": "Paquetes",
         "library_a_file": "Un archivo",
         "library_all_scans_titles_only": "Escaneos: solo los títulos",
         "library_all_titles_only_until_opened": "Solo por el título hasta abrirlos",
@@ -766,6 +768,7 @@ enum ScreenText {
 
     static let enPlurals: [String: [String: String]] = [
         "common_books": ["one": "%d book", "other": "%d books"],
+        "lb_section_kept": ["one": "Kept %1$d book.", "other": "Kept %1$d books."],
         "library_already_there": ["one": "%d was already in My books.", "other": "%d were already in My books."],
         "library_books_counted": ["one": "%1$s book", "other": "%1$s books"],
         "library_documents": ["one": "%1$s document", "other": "%1$s documents"],
@@ -805,6 +808,7 @@ enum ScreenText {
 
     static let esPlurals: [String: [String: String]] = [
         "common_books": ["many": "%d libros", "one": "%d libro", "other": "%d libros"],
+        "lb_section_kept": ["many": "Se guardaron %1$d libros.", "one": "Se guardó %1$d libro.", "other": "Se guardaron %1$d libros."],
         "library_already_there": ["many": "%d ya estaban en Mis libros.", "one": "%d ya estaba en Mis libros.", "other": "%d ya estaban en Mis libros."],
         "library_books_counted": ["many": "%1$s libros", "one": "%1$s libro", "other": "%1$s libros"],
         "library_documents": ["many": "%1$s documentos", "one": "%1$s documento", "other": "%1$s documentos"],

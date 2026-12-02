@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lb_shelf_medicine_title">Medicina y primeros auxilios</string>
+    <string name="lb_shelf_medicine_card">La clínica que llevas contigo.</string>
+    <string name="lb_shelf_medicine_blurb">La enciclopedia médica, guías de medicamentos y salud para viajeros. Granger es una obra de consulta, no un médico: acude a alguien que pueda examinarte.</string>
+    <string name="lb_shelf_food_title">Comida, agua y supervivencia</string>
+    <string name="lb_shelf_food_card">La semana después de la tormenta.</string>
+    <string name="lb_shelf_food_blurb">Cultivar, cocinar, conservar alimentos y potabilizar el agua.</string>
+    <string name="lb_shelf_making_title">Fabricación, reparación e ingeniería</string>
+    <string name="lb_shelf_making_card">Arréglalo tú mismo.</string>
+    <string name="lb_shelf_making_blurb">Guías de reparación de teléfonos, autos y electrodomésticos, nudos, electrónica, carpintería y motores.</string>
+    <string name="lb_shelf_science_title">Ciencia y matemáticas</string>
+    <string name="lb_shelf_science_card">Cómo funcionan las cosas.</string>
+    <string name="lb_shelf_science_blurb">Física, química, matemáticas, biología y astronomía, con libros de texto abiertos para aprender.</string>
+    <string name="lb_shelf_technology_title">Tecnología e informática</string>
+    <string name="lb_shelf_technology_card">Los manuales, todos.</string>
+    <string name="lb_shelf_technology_blurb">Informática, redes, documentación para desarrolladores y los grandes sitios de preguntas y respuestas.</string>
+    <string name="lb_shelf_maps_title">Mapas, lugares y viajes</string>
+    <string name="lb_shelf_maps_card">Donde estás.</string>
+    <string name="lb_shelf_maps_blurb">Mapas sin conexión de tu región y guías de viaje para todo lo demás.</string>
+    <string name="lb_shelf_reference_title">Consulta general</string>
+    <string name="lb_shelf_reference_card">La enciclopedia y el diccionario.</string>
+    <string name="lb_shelf_reference_blurb">Wikipedia, desde 100 artículos hasta toda entera, y el diccionario más grande de la web.</string>
+    <string name="lb_shelf_literature_title">Literatura, música y artes</string>
+    <string name="lb_shelf_literature_card">De Homero a Woolf, bien compuestos.</string>
+    <string name="lb_shelf_literature_blurb">Clásicos Granger, Wikisource, cada estante de Project Gutenberg por tema y una sala de música: teoría, entrenamiento auditivo y partituras gratuitas.</string>
+    <string name="lb_shelf_thought_title">Religión, filosofía e historia</string>
+    <string name="lb_shelf_thought_card">Lo que la gente ha pensado.</string>
+    <string name="lb_shelf_thought_blurb">Escrituras, filosofía e historia, con los textos originales en el estante junto a la enciclopedia.</string>
+    <string name="lb_shelf_games_title">Juegos y pasatiempos</string>
+    <string name="lb_shelf_games_card">Para el resto de la semana.</string>
+    <string name="lb_shelf_games_blurb">Wikis de juegos, deportes y pasatiempos: de Minecraft al ajedrez, del críquet a los juegos de mesa.</string>
+
+    <string name="lb_shelves">Estantes</string>
+    <plurals name="lb_shelves_total">
+        <item quantity="one">%1$s paquete, más los libros de Granger</item>
+        <item quantity="many">%1$s paquetes, más los libros de Granger</item>
+        <item quantity="other">%1$s paquetes, más los libros de Granger</item>
+    </plurals>
+
+    <string name="lb_shelf_how">Abre cualquier cosa para leerla primero en línea; guarda en el teléfono lo que quieras.</string>
+    <string name="lb_reading_editions">Ediciones de lectura de Granger</string>
+    <string name="lb_reading_edition_what">Una edición de lectura es un manual completo que Granger rehízo para leer en el teléfono: capítulos, índice, imágenes a la medida de la pantalla y tablas cotejadas con el impreso.</string>
+    <string name="lb_granger_books">Libros de Granger</string>
+    <string name="lb_shelf_packs">Paquetes</string>
+    <string name="lb_shelf_packs_count">Paquetes · %1$d</string>
+    <string name="lb_kept">Guardado</string>
+    <string name="lb_open">Abrir</string>
+    <string name="lb_browse">Explorar</string>
+    <string name="lb_coming">En camino</string>
+    <string name="lb_very_large">muy grande</string>
+    <string name="lb_shelf_empty">No hay nada en este estante en los idiomas de tu biblioteca.</string>
+
+    <string name="lb_look_online">Échale un vistazo en línea</string>
+    <string name="lb_keep_whole_pack">Guardar todo el paquete</string>
+    <string name="lb_keep_whole_pack_size">Guardar todo el paquete · %1$s</string>
+    <string name="lb_open_pack">Abrir</string>
+    <string name="lb_pack_coming">En camino a este teléfono</string>
+
+    <string name="lb_big_banner">Este paquete ocupa %1$s, más de lo que caben en la mayoría de los teléfonos. Explóralo en línea y guarda los libros que quieras, uno por uno.</string>
+    <string name="lb_pack_pages">Abrir las páginas del paquete</string>
+    <string name="lb_keep_whole_pack_menu">Guardar todo el paquete…</string>
+    <string name="lb_size_free">%1$s · este teléfono tiene %2$s libres</string>
+    <string name="lb_about_pack">Acerca de este paquete</string>
+    <string name="lb_sections">Secciones</string>
+    <string name="lb_kept_from_pack">Guardado de este paquete</string>
+    <string name="lb_keep_all">Guardar todo</string>
+    <plurals name="lb_section_line">
+        <item quantity="one">%1$d libro · %2$s</item>
+        <item quantity="many">%1$d libros · %2$s</item>
+        <item quantity="other">%1$d libros · %2$s</item>
+    </plurals>
+    <plurals name="lb_section_ask_title">
+        <item quantity="one">¿Guardar el libro de %2$s?</item>
+        <item quantity="many">¿Guardar los %1$d libros de %2$s?</item>
+        <item quantity="other">¿Guardar los %1$d libros de %2$s?</item>
+    </plurals>
+    <string name="lb_section_ask_size">Ocupan %1$s. Cada uno se guarda por separado, así que puedes quitar cualquiera más tarde.</string>
+    <string name="lb_section_ask_no_size">Este paquete no indica sus tamaños, así que Granger no puede decir cuánto espacio necesitan. Cada uno se guarda por separado, así que puedes quitar cualquiera más tarde.</string>
+    <string name="lb_section_progress">Guardando %1$s · %2$d de %3$d</string>
+    <plurals name="lb_section_kept">
+        <item quantity="one">Se guardó %1$d libro.</item>
+        <item quantity="many">Se guardaron %1$d libros.</item>
+        <item quantity="other">Se guardaron %1$d libros.</item>
+    </plurals>
+    <string name="lb_big_ask_title">¿Guardar todo el paquete?</string>
+    <string name="lb_big_ask_body">%1$s ocupa %2$s. Este teléfono tiene %3$s libres.</string>
+
+    <string name="lb_keep_on_phone">Guardar en este teléfono</string>
+    <string name="lb_keep_article">Guardar este artículo</string>
+    <string name="lb_keep_article_pictures">Con sus imágenes · unos %1$s</string>
+    <string name="lb_keep_article_text">Solo texto · unos %1$s</string>
+    <string name="lb_keep_pack_line">%1$s · %2$s · se puede buscar sin conexión</string>
+    <string name="lb_keep_pack_note">Por encima de 20 GB, guardar todo el paquete pregunta antes y muestra tu espacio libre.</string>
+
+    <string name="lb_voice_offer_title">La voz propia de Granger</string>
+    <string name="lb_voice_offer_body">La voz Owl lee en voz alta con más naturalidad que la voz del teléfono y funciona sin internet.</string>
+    <string name="lb_voice_offer_body_both">La voz Owl lee en voz alta con más naturalidad que la voz del teléfono y funciona sin internet. Puede venir con la búsqueda por significado: encuentra artículos por su tema, sin conexión.</string>
+    <string name="lb_voice_offer_get">Descargar la voz · %1$s</string>
+    <string name="lb_voice_offer_both">Voz y búsqueda por significado · %1$s</string>
+    <string name="lb_voice_offer_later">Ahora no</string>
+    <string name="lb_voice_offer_note">Ajustes › Voz la ofrece cuando quieras.</string>
+</resources>
