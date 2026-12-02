@@ -65,9 +65,13 @@ Neal OK'd the recommended options: (1) is (a), a tenth shelf "Games & hobbies". 
    - a Pixel 6 walkthrough and an iPhone Simulator round for Neal.
 9. **No catalog change is needed for (b).** For (a), the 65 packs get `domain: games` and the catalog is re-signed.
 
+10. **Keep a whole section of a very large pack** (Neal 2026-12-02, on the design round): besides single items and the whole pack, a section (Survivor Library's Medicine or Blacksmithing) has "Keep all" with its book count and total size. The builder first confirms where the per-item sizes come from (the pack's book manifest, KB2, or its listing). If a pack has no sizes, it shows the count and asks before downloading. Kept as items, the same as keeping one book, so removing works per book or per section.
+
+**Design round (Task 1) done 2026-12-02:** canvas https://claude.ai/artifact/8juyMvGLQUUYFbumGhkrwj (Library's top, a shelf, a very large pack, Keep two ways). Neal: the structure and information are right; Library's top needs "a bit of UI styling love" in a later pass to feel more Granger (not in this plan); the shelf, the very large pack (with section keep) and the Keep sheet are OK to build.
+
 ## Tasks
 
-1. **Design round:** three mockups, Neal's OK.
+1. [x] **Design round:** four mockups, Neal's OK (2026-12-02).
 2. **Shared model:** shelves from the catalog, the size line, the Keep choices, reading editions by subject; tests.
 3. **Android:** Library's top, shelf screen, Keep menus, very large packs; Robolectric and Compose tests.
 4. **iPhone:** the same screens; XCUITests on the builder's Simulator only.
