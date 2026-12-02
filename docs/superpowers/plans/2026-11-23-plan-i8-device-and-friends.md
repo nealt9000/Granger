@@ -318,6 +318,12 @@ Neal's changes on 2026-11-23:
 **Found in the Pixel check:**
 - [ ] **G15. Kept Wikipedia pack pages don't follow Field.** Over CDP, Best 50,000 (`wikipedia_en_top_maxi`, a Vector-skin ZIM) shows Wikipedia's own stylesheets only, with no Granger CSS: body rgb(248,249,250), ink rgb(32,33,34). So Field shows Wikipedia's white, while Night looks right (probably the WebView's own darkening). Neal: everything in the app should follow the theme where it makes sense. Some people may want Wikipedia's own look, which could be offered as a reader setting. Night PDFs still never show reversed-colour images. Both phones; check iPhone pack pages too.
 
+**Neal's daily use, the system media control (Pixel 6, debug 1829, logged 2026-12-01 in another session):** the notification shade, lock screen and Quick Settings player for audiobooks, not Granger's own MiniPlayer.
+- [ ] **G16. The seek bar spans the whole book,** not the chapter (the session reported about 5.1 h in). While a book with chapters plays, the forwarding player in `core/player/.../PlaybackService.kt` (getCurrentPosition, getDuration, seekTo) should report and seek within the chapter. The engine already knows the chapters (`chapterSteps`).
+- [ ] **G17. No "back" button on the system control** (the session's custom actions are empty). Add one that calls `engine.skipBack()` with the Skip back setting (`PlayerSettingsKeys.SKIP_BACK_S`, default 30 s), so Neal's 30 s is the default and the setting still rules.
+- [ ] **G18. Tapping the control opens a white screen,** not Granger. Unconfirmed guess: `PlaybackService.sessionActivity()` uses `getLaunchIntentForPackage` with only NEW_TASK, which may stack a second MainActivity. Confirm on the phone first (`dumpsys activity activities` after a tap).
+- The same batch checks the iPhone's lock screen and Control Center player for each: a chapter-relative scrubber, a skip-back command using the setting, and a tap that opens Granger where it was.
+
 
 *Both phones, needing a design round or a plan (Neal's calls). Neal 2026-11-29: the plan for F2 (with F4b, F9 and F10) lands **before** friends get the TestFlight build.*
 - [ ] **F2. Library's nine shelves.**
