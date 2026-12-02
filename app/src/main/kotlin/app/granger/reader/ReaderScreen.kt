@@ -252,6 +252,15 @@ fun ReaderScreen(
         if (kept != null) ReaderMenuItem(R.string.reader_remove_kept) { scope.launch { marks.remove(pack, path) } }
         else ReaderMenuItem(R.string.reader_keep) { scope.launch { marks.keep(pack, path) } }
     }
+    // Keep, two ways (Plan LB): the whole pack sits beside Keep in the same menu, with its size.
+    val wholePack by androidx.compose.runtime.produceState<app.granger.library.WholePackOffer?>(null, viewModel.packId, markVersion) {
+        val pack = viewModel.packId
+        value = if (marks == null || pack == null || !app.granger.online.OnlineSources.isOnline(pack)) null
+        else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { marks.wholePack(pack) }.getOrNull() }
+    }
+    val keepPackItem = wholePack?.takeIf { keepItem != null }?.let { offer ->
+        ReaderMenuItem(app.granger.UiText.Res(R.string.lb_keep_whole_pack_size, app.granger.formatBytes(offer.sizeBytes))) { marks?.getPack(offer.id) }
+    }
     val bars = wikiBarActions(
         packTitle = state.packTitle,
         hasPack = state.error == null,
@@ -275,6 +284,7 @@ fun ReaderScreen(
         onToggleBookmark = viewModel::toggleBookmark,
         voice = state.voice,
         keep = keepItem,
+        keepPack = keepPackItem,
         onListen = if (!Features.READ_ALOUD || !Features.PLAYER) null else ({
             val view = webView
             if (view == null) viewModel.readAloud(null)
@@ -602,6 +612,8 @@ internal fun wikiBarActions(
     voice: VoiceButton = VoiceButton.IDLE,
     /** Keep or Remove for an online article (Plan O2 Task 5); null leaves it out. */
     keep: ReaderMenuItem? = null,
+    /** Keep, two ways (Plan LB): the whole pack beside Keep; null leaves it out. */
+    keepPack: ReaderMenuItem? = null,
 ): ReaderBarActions =
     ReaderBarActions(
         onBack = onBack,
@@ -613,6 +625,7 @@ internal fun wikiBarActions(
             onShowInTime?.let { ReaderMenuItem(R.string.reader_show_in_time, it) }?.takeIf { hasPage },
             onTopic?.let { ReaderMenuItem(R.string.topic_menu, it) }?.takeIf { hasPage },
             keep?.takeIf { hasPage },
+            keepPack?.takeIf { hasPage },
         ),
         onContents = onContents.takeIf { hasPage },
         onSearch = onSearchPack.takeIf { hasPack },
