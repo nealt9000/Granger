@@ -177,7 +177,7 @@ struct SourceScreen: View {
         .refreshable { holder.model?.refreshCatalog() }
         .task {
             guard let core else { return }
-            holder.start { core.library.source(scope: scope, domain: domain, family: family, bookSet: bookSet) }
+            holder.start { core.library.source(scope: scope, domain: domain, family: family, bookSet: bookSet, shelf: nil) }
             holder.model?.refreshVolumes()
             if query.isEmpty, let seed = holder.model?.searchText.value as String?, !seed.isEmpty { query = seed }
         }

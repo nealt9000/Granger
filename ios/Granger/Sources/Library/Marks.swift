@@ -55,10 +55,14 @@ struct KeepButton: View {
     @State private var size: Int64?
     @State private var working = false
     @State private var failed = false
+    /// Keep, two ways (Plan LB): the whole pack offered beside the article, and whether the choices are up.
+    @State private var pack: WholePackOffer?
+    @State private var choosing = false
+    @State private var askingPack: WholePackOffer?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Button(action: act) {
+            Button(action: { if kept == nil && pack != nil { choosing = true } else { act() } }) {
                 Text(label).font(Spectral.medium(17)).frame(maxWidth: .infinity).padding(.vertical, 4)
             }
             .buttonStyle(.bordered)
@@ -68,7 +72,40 @@ struct KeepButton: View {
                 Text("Couldn't keep it. Try again when online.").font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .task(id: "\(lang):\(title):\(library.version):\(settings.savePictures)") { refresh() }
+        .task(id: "\(lang):\(title):\(library.version):\(settings.savePictures)") {
+            refresh()
+            pack = try? await core?.library.wholePackOffer(lang: lang)
+        }
+        .confirmationDialog(L("Keep on this phone"), isPresented: $choosing, titleVisibility: .visible) {
+            Button(L("Keep this article")) { act() }.accessibilityIdentifier("keep-choice-article")
+            if let pack {
+                Button(L("Keep the whole pack · \(QueueWords.bytes(pack.sizeBytes))")) {
+                    if pack.veryLarge { askingPack = pack } else { Task { _ = try? await core?.library.getPack(id: pack.id) } }
+                }
+                .accessibilityIdentifier("keep-choice-pack")
+            }
+        } message: {
+            Text(choicesMessage)
+        }
+        .alert(L("Keep the whole pack?"), isPresented: Binding(get: { askingPack != nil }, set: { if !$0 { askingPack = nil } })) {
+            Button("Keep") { if let p = askingPack { Task { _ = try? await core?.library.getPack(id: p.id) } }; askingPack = nil }
+            Button("Cancel", role: .cancel) { askingPack = nil }
+        } message: {
+            if let p = askingPack, let free = core?.library.freeBytes() { Text(L("\(p.title) is \(QueueWords.bytes(p.sizeBytes)). This phone has \(QueueWords.bytes(free)) free.")) }
+        }
+    }
+
+    /// The choices' lines (Android's Keep sheet): the article with its pictures or as text and about how much, the whole
+    /// pack's name, size and that it's searchable offline, and the very large line's note.
+    private var choicesMessage: String {
+        var lines: [String] = []
+        if let size {
+            let bytes = QueueWords.bytes(size)
+            lines.append(settings.savePictures ? L("With its pictures · about \(bytes)") : L("Text only · about \(bytes)"))
+        }
+        if let pack { lines.append(L("\(pack.title) · \(QueueWords.bytes(pack.sizeBytes)) · searchable offline")) }
+        lines.append(L("Over 20 GB, keeping the whole pack asks first and shows your free space."))
+        return lines.joined(separator: "\n")
     }
 
     private var label: String {
@@ -109,6 +146,7 @@ struct ReaderKeepMenu: View {
     @Environment(LibraryModel.self) private var library
     @Environment(AppSettings.self) private var settings
     @State private var kept: KeptArticle?
+    @State private var pack: WholePackOffer?
 
     var body: some View {
         Menu {
@@ -120,12 +158,21 @@ struct ReaderKeepMenu: View {
                 Button(settings.savePictures ? "Keep" : "Keep text", systemImage: "arrow.down.circle") {
                     Task { @MainActor in _ = try? await core?.library.keep(lang: lang, title: title) }
                 }
+                // Keep, two ways (Plan LB): the whole pack sits beside Keep in the same menu, with its size.
+                if let pack {
+                    Button(L("Keep the whole pack · \(QueueWords.bytes(pack.sizeBytes))"), systemImage: "square.stack") {
+                        Task { @MainActor in _ = try? await core?.library.getPack(id: pack.id) }
+                    }
+                }
             }
         } label: {
             Image(systemName: kept == nil ? "arrow.down.circle" : "checkmark.circle.fill")
         }
         .accessibilityLabel(kept == nil ? "Keep" : "Kept")
-        .task(id: "\(lang):\(title):\(library.version)") { kept = core?.library.keptState(lang: lang, title: title) }
+        .task(id: "\(lang):\(title):\(library.version)") {
+            kept = core?.library.keptState(lang: lang, title: title)
+            pack = try? await core?.library.wholePackOffer(lang: lang)
+        }
     }
 }
 

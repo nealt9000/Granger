@@ -96,6 +96,8 @@ struct LibraryScreen: View {
                 .padding(.horizontal, 16).accessibilityIdentifier("library-import-own")
         }
         ReadingNowView(now: ui.shelf.now) { openRoute(.book(id: $0.id)) }
+        // Plan LB: the website's shelves, every pack found on its own, under Reading now.
+        ShelfTilesView(cards: ui.shelves)
         ForEach(ui.kinds, id: \.id) { kind in
             if kind.id == "books" {
                 VStack(alignment: .leading, spacing: 8) {

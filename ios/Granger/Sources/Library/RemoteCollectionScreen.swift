@@ -35,6 +35,10 @@ struct RemoteCollectionScreen: View {
     @State private var filter = ""
     @State private var notice: String?
     @State private var confirmPack = false
+    @State private var about = false
+    /// A very large pack's sections open one at a time (Plan LB call 10); a search opens them all.
+    @State private var opened: Set<String> = []
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         List {
@@ -45,10 +49,30 @@ struct RemoteCollectionScreen: View {
                 } else if ui.noList {
                     Text(BkWords.noList).foregroundStyle(palette.onSurfaceVariant)
                 }
+                if let k = ui.keeping {
+                    Text(L("Keeping \(k.name) · \(Int(k.done)) of \(Int(k.total))")).font(.callout.weight(.medium)).foregroundStyle(palette.primary)
+                }
+                let folding = ui.veryLarge && ui.filter.isEmpty && ui.sections.filter { !$0.name.isEmpty }.count > 1
                 ForEach(ui.sections, id: \.name) { section in
-                    Section(header: section.name.isEmpty ? nil : Text(section.name).font(Spectral.medium(16)).foregroundStyle(palette.tertiary)) {
-                        ForEach(section.rows, id: \.key) { row in bookRow(row, model, enabled: ui.opening == nil) }
+                    let open = !folding || section.name.isEmpty || opened.contains(section.name)
+                    Section(header: sectionHeader(section, ui, folding: folding, open: open)) {
+                        if open { ForEach(section.rows, id: \.key) { row in bookRow(row, model, enabled: ui.opening == nil, packBytes: ui.packHere || ui.packQueued ? 0 : ui.packBytes) } }
                     }
+                }
+                if ui.veryLarge && !ui.keptRows.isEmpty {
+                    Section(header: Text("Kept from this pack").font(Spectral.medium(16)).foregroundStyle(palette.tertiary)) {
+                        ForEach(ui.keptRows, id: \.key) { row in
+                            Button { model.open(row: row, thenKeep: false) } label: {
+                                HStack {
+                                    Text("\(row.edition ?? row.title) · \(QueueWords.bytes(row.edition != nil && row.editionBytes > 0 ? row.editionBytes : row.bytes))")
+                                        .foregroundStyle(palette.onSurface).lineLimit(1)
+                                    Spacer()
+                                    Text("Kept").font(.caption.weight(.semibold)).foregroundStyle(palette.primary)
+                                }
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("lb-kept-from-pack")
                 }
             } else {
                 HStack { Spacer(); ProgressView(); Spacer() }
@@ -82,9 +106,99 @@ struct RemoteCollectionScreen: View {
         } message: {
             Text(holder.ui?.bigAsk?.overCap == true ? BkWords.bigOverCap : BkWords.bigBody)
         }
-        .alert(BkWords.keepCollection(holder.ui?.packBytes ?? 0), isPresented: $confirmPack) {
+        .alert(keepPackTitle, isPresented: $confirmPack) {
             Button(BkWords.keep) { holder.model?.keepWholeCollection() }
             Button(BkWords.cancel, role: .cancel) {}
+        } message: {
+            // Over the very large line it says the phone's free space (call 5).
+            if let ui = holder.ui, ui.veryLarge, let free = ui.freeBytes?.int64Value {
+                Text(L("\(ui.title) is \(QueueWords.bytes(ui.packBytes)). This phone has \(QueueWords.bytes(free)) free."))
+            }
+        }
+        .alert(sectionAskTitle, isPresented: Binding(get: { holder.ui?.sectionAsk != nil }, set: { if !$0 { holder.model?.answerSection(keep: false) } })) {
+            Button(L("Keep all")) { holder.model?.answerSection(keep: true) }
+            Button(BkWords.cancel, role: .cancel) { holder.model?.answerSection(keep: false) }
+        } message: {
+            if let ask = holder.ui?.sectionAsk {
+                if let bytes = ask.bytes?.int64Value {
+                    Text(L("They come to \(QueueWords.bytes(bytes)). Each is kept on its own, so you can remove any of them later."))
+                } else {
+                    Text("This pack doesn't list their sizes, so Granger can't say how much space they need. Each is kept on its own, so you can remove any of them later.")
+                }
+            }
+        }
+        .alert(holder.ui?.title ?? "", isPresented: $about) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            if let ui = holder.ui { Text([ui.about, L("This pack is \(QueueWords.bytes(ui.packBytes)), more than most phones hold. Browse it online and keep the books you want, one at a time.")].filter { !$0.isEmpty }.joined(separator: "\n\n")) }
+        }
+        .toolbar {
+            // The very large pack's … menu (G7): its own pages, Keep the whole pack with the free space, About.
+            if let ui = holder.ui, ui.veryLarge {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        if let url = ui.previewUrl.flatMap(URL.init(string:)) { Button("Open the pack's own pages") { openURL(url) } }
+                        if !ui.packHere && !ui.packQueued {
+                            Button { confirmPack = true } label: {
+                                Text("Keep the whole pack…")
+                                if let free = ui.freeBytes?.int64Value { Text(L("\(QueueWords.bytes(ui.packBytes)) · this phone has \(QueueWords.bytes(free)) free")) }
+                                else { Text(QueueWords.bytes(ui.packBytes)) }
+                            }
+                            .accessibilityIdentifier("lb-menu-keep-pack")
+                        }
+                        Button("About this pack") { about = true }
+                    } label: { Image(systemName: "ellipsis.circle") }
+                    .accessibilityLabel("More")
+                    .accessibilityIdentifier("lb-big-more")
+                }
+            }
+        }
+    }
+
+    private var keepPackTitle: String {
+        guard let ui = holder.ui else { return "" }
+        return ui.veryLarge ? L("Keep the whole pack?") : BkWords.keepCollection(ui.packBytes)
+    }
+
+    private var sectionAskTitle: String {
+        guard let ask = holder.ui?.sectionAsk else { return "" }
+        return L("Keep all \(Int(ask.count)) books in \(ask.name)?")
+    }
+
+    /// A section's head: its name, and on a very large pack its count and size (the count alone when the pack lists no
+    /// sizes), Keep all, and, while sections fold, a tap opens or closes it (Plan LB call 10).
+    @ViewBuilder private func sectionHeader(_ section: RemoteSection, _ ui: RemoteCollectionUi, folding: Bool, open: Bool) -> some View {
+        if section.name.isEmpty {
+            EmptyView()
+        } else if !ui.veryLarge {
+            Text(section.name).font(Spectral.medium(16)).foregroundStyle(palette.tertiary)
+        } else {
+            let n = section.rows.count
+            let sizes = section.rows.map { $0.edition != nil && $0.editionBytes > 0 ? $0.editionBytes : $0.bytes }
+            HStack(spacing: 10) {
+                Button {
+                    if folding { if opened.contains(section.name) { opened.remove(section.name) } else { opened.insert(section.name) } }
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(section.name).font(.body).foregroundStyle(palette.onSurface)
+                            Text(sizes.contains { $0 <= 0 } ? L("\(n) books") : L("\(n) books · \(QueueWords.bytes(sizes.reduce(0, +)))"))
+                                .font(.caption).foregroundStyle(palette.onSurfaceVariant)
+                        }
+                        Spacer()
+                        if folding { Image(systemName: open ? "chevron.up" : "chevron.down").foregroundStyle(palette.onSurfaceVariant) }
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(folding ? (open ? "Expanded" : "Collapsed") : "")
+                if let keep = ui.sectionKeeps[section.name], keep.count > 0 {
+                    Button(L("Keep all")) { holder.model?.askKeepSection(name: section.name) }
+                        .buttonStyle(.bordered).disabled(ui.keeping != nil)
+                        .accessibilityIdentifier("lb-keep-all-\(section.name)")
+                }
+            }
+            .textCase(nil)
+            .accessibilityIdentifier("lb-section-\(section.name)")
         }
     }
 
@@ -97,6 +211,13 @@ struct RemoteCollectionScreen: View {
                 Text(ui.provider.isEmpty ? "From Kiwix" : "From Kiwix · \(ui.provider)").font(.callout).foregroundStyle(palette.onSurfaceVariant)
                 if ui.total > 0 { Text(BkWords.kept(ui.kept, of: Int(ui.total))).font(.callout).foregroundStyle(palette.onSurfaceVariant) }
                 if !ui.online { Text(BkWords.needsInternet).font(.caption).foregroundStyle(palette.onSurfaceVariant) }
+                if ui.veryLarge && !ui.packHere {
+                    Text(L("This pack is \(QueueWords.bytes(ui.packBytes)), more than most phones hold. Browse it online and keep the books you want, one at a time."))
+                        .font(.footnote).foregroundStyle(palette.onTertiaryContainer).padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(palette.tertiaryContainer, in: RoundedRectangle(cornerRadius: 10))
+                        .accessibilityIdentifier("lb-big-banner")
+                }
                 if ui.packHere {
                     HStack {
                         Text("On this phone").font(.callout.weight(.medium)).foregroundStyle(palette.primary)
@@ -110,7 +231,7 @@ struct RemoteCollectionScreen: View {
                     }
                 } else if ui.packQueued {
                     Text(BkWords.collectionQueued).font(.callout.weight(.medium)).foregroundStyle(palette.primary)
-                } else {
+                } else if !ui.veryLarge {
                     Button(BkWords.keepCollection(ui.packBytes)) { confirmPack = true }
                         .buttonStyle(.bordered)
                         .accessibilityIdentifier("bk-keep-collection")
@@ -119,7 +240,7 @@ struct RemoteCollectionScreen: View {
         }
     }
 
-    private func bookRow(_ row: RemoteBookRow, _ model: RemoteCollectionViewModel, enabled: Bool) -> some View {
+    private func bookRow(_ row: RemoteBookRow, _ model: RemoteCollectionViewModel, enabled: Bool, packBytes: Int64 = 0) -> some View {
         let kept = row.mark.map { if case .onPhone = onEnum(of: $0) { true } else { false } } ?? false
         let saved = row.mark.map { if case .saved = onEnum(of: $0) { true } else { false } } ?? false
         return Button { model.open(row: row, thenKeep: false) } label: {
@@ -139,6 +260,8 @@ struct RemoteCollectionScreen: View {
         .contextMenu {
             if row.editionId != nil { Button(BkWords.originalScan) { model.openOriginal(row: row) }.disabled(!row.readable) }
             if kept { Button(BkWords.keptOnPhone) {}.disabled(true) } else { Button(BkWords.keepBook) { model.keep(row: row) } }
+            // Keep, two ways (Plan LB): the whole pack beside this book, with its size.
+            if packBytes > 0 { Button(L("Keep the whole pack · \(QueueWords.bytes(packBytes))")) { confirmPack = true } }
         }
         .accessibilityIdentifier("bk-row-\(row.key)")
     }

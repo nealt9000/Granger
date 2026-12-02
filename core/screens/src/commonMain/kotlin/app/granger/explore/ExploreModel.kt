@@ -74,6 +74,8 @@ enum class Subject(
             "maps" -> PLACES
             "literature" -> LITERATURE
             "thought" -> RELIGION
+            // Plan LB: Library's Games & hobbies shelf.
+            "games" -> GAMES
             else -> null
         }
     }

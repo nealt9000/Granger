@@ -46,6 +46,8 @@ enum Route: Hashable {
     case bookAt(id: String, passage: BookPassage)
     /// A catalog book pack's collection read online before (or without) the pack (Plan BK), by its catalog id.
     case remoteCollection(packId: String)
+    /// One of Library's shelves (Plan LB), by its id (a catalog `domain`, or `games`).
+    case shelf(id: String)
     /// archive.org's texts (Plan I5 Task 7).
     case archive
     /// Settings › Voice, also Get more's Models & voices (Plan I5 Task 8).

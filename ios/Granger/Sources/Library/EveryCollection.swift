@@ -43,7 +43,7 @@ struct EveryCollectionView: View {
         .accessibilityIdentifier("every-collection")
         .task {
             guard let core else { return }
-            holder.start { core.library.source(scope: .books, domain: nil, family: nil, bookSet: nil) }
+            holder.start { core.library.source(scope: .books, domain: nil, family: nil, bookSet: nil, shelf: nil) }
         }
     }
 

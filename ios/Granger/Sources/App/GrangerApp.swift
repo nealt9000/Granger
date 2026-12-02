@@ -327,6 +327,7 @@ struct RootView: View {
                     case let .search(query): SearchScreen(initial: query)
                     case let .bookAt(id, passage): BookReaderScreen(bookId: id, passage: passage)
                     case let .remoteCollection(packId): RemoteCollectionScreen(packId: packId)
+                    case let .shelf(id): ShelfScreen(shelfId: id)
                     case .archive: ArchiveScreen()
                     case .voiceSettings: VoiceSettingsScreen()
                     case let .music(id): MusicScreen(collectionId: id)

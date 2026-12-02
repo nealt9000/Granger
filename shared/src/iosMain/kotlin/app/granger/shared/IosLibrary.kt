@@ -298,7 +298,7 @@ class IosLibrary(
      * Get more's source screen for [scope] (Plan I4 Task 6): the shared SourceViewModel Android's Get more runs, over the
      * iPhone's catalog, queue, packs and Documents. [domain] and [family] narrow it as Android's links do.
      */
-    fun source(scope: app.granger.sources.CatalogScope, domain: String?, family: String?, bookSet: String?): OwnedViewModel<app.granger.sources.SourceViewModel> =
+    fun source(scope: app.granger.sources.CatalogScope, domain: String?, family: String?, bookSet: String?, shelf: String? = null): OwnedViewModel<app.granger.sources.SourceViewModel> =
         OwnedViewModel {
             app.granger.sources.SourceViewModel(
                 scope = scope, catalog = catalogSource, downloads = downloads, library = packLibrary, volumes = volumes,
@@ -307,7 +307,7 @@ class IosLibrary(
                 canRun = { IosMeaning.canRun(it, totalRamBytes) }, askOn = false, meaningSearch = meaning.on,
                 countsDocuments = { pack -> pack.isBookPack },
                 io = app.granger.screens.ioDispatcher, domain = domain, family = family,
-                knowledge = kotlinx.coroutines.flow.flowOf(languages()), voiceTitle = null, bookSet = bookSet,
+                knowledge = kotlinx.coroutines.flow.flowOf(languages()), voiceTitle = null, bookSet = bookSet, shelf = shelf,
             )
         }
 
@@ -986,8 +986,28 @@ class IosLibrary(
                 val zim = catalog?.packs?.firstOrNull { it.id == packEntryId }?.zimName
                 zim != null && packs.any { it.name == zim && it.status == app.granger.core.library.PackStatus.OK }
             },
+            // Plan LB: the very large pack's … menu says the free space; a section's Keep all goes on after leaving.
+            freeBytes = { freeBytes() },
+            background = scope,
         )
     }
+
+    /** Plan LB: a shelf's screen (Library's shelves), the Kiwix list narrowed to the shelf's packs. */
+    fun shelfSource(shelf: String): OwnedViewModel<app.granger.sources.SourceViewModel> =
+        source(app.granger.sources.CatalogScope.KIWIX, null, null, null, shelf)
+
+    /** Library's shelves in order (Plan LB): Swift draws their tiles from the LibraryUi's cards, and a shelf by id. */
+    fun shelfDef(id: String): app.granger.library.ShelfDef = app.granger.library.LibraryShelves.of(id) ?: app.granger.library.LibraryShelves.ALL.last()
+
+    /** Keep, two ways (Plan LB): the whole Wikipedia slice offered beside Keep this article in [lang]; null when there's none. */
+    suspend fun wholePackOffer(lang: String): app.granger.library.WholePackOffer? {
+        val installed = packLibrary.packs.first().mapTo(HashSet()) { it.name }
+        val records = downloads.records.first()
+        return app.granger.library.LibraryShelves.wholePackOffer(catalog, lang, installed) { id ->
+            records.any { it.itemId == id && it.state != app.granger.core.downloads.DownloadState.FAILED }
+        }
+    }
+
 
     /** The installed pack of the catalog pack [packEntryId], once it's here (the remote collection's "Open the collection"). */
     suspend fun installedPackOf(packEntryId: String): String? {
@@ -1204,7 +1224,11 @@ class IosLibrary(
 
     /** The Library tab's model: the reading shelf, the books' collections, imports. */
     fun libraryModel(): OwnedViewModel<app.granger.library.LibraryModel> = OwnedViewModel {
-        app.granger.library.LibraryModel(shelves, packLibrary, fileImports, scope, catalog = catalogSource, bookshelf = bookshelf)
+        app.granger.library.LibraryModel(
+            shelves, packLibrary, fileImports, scope, catalog = catalogSource, bookshelf = bookshelf,
+            // Plan LB: the shelves count their packs in the library's languages.
+            knowledge = kotlinx.coroutines.flow.flowOf(languages()),
+        )
     }
 
     /** One collection's model ([collectionId] as the shelves name it: `c:<default key>` for an app-made one). */
