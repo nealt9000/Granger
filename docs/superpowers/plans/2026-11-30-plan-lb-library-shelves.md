@@ -82,6 +82,11 @@ Neal OK'd the recommended options: (1) is (a), a tenth shelf "Games & hobbies". 
    - Done 2026-12-02: the first read aloud with a phone voice (no Granger voice here or coming) offers the Owl once with its size, and EmbeddingGemma with it where search by meaning runs (call 4); answered either way, once. Gap list in the builder's report.
 6. [x] **F9:** Connections card colours on both phones.
    - Done 2026-12-02: a bare quilt plate takes its room's subject ink, a book's collection ink, or an ink picked steadily from its key (Library's shelf inks; Explore had no plate colours to reuse).
+   - **Walkthrough 1 fixes (2026-12-02):** Neal's Pixel 6 and Simulator walk; items 3–6 and 8 passed.
+     1. Shelf tiles one height: every tile takes the tallest tile's height across the whole grid (Android `EqualTiles`, iPhone a measured `Grid`); a larger text size grows them all; Spanish too.
+     2. Nothing under about 100 MB divides into parts: `LibraryShelves.DIVIDE_BYTES` (100 MB, beside the 20 GB line). USDA's canning guide (19.8 MB, eight parts each pointing at the one reading edition) opened as eight "Complete Guide to Home Canning" rows because a shelf opened any pack with a `.gbooks` list as its collection; now a pack under the line is one item (its sheet: look online, Keep the whole pack with its size) on both phones, everywhere Browse was offered. In a bigger collection, parts one reading edition replaces are one row.
+     3. Keep the whole pack hid whenever any slice of the Wikipedia set was on the phone (the starter's 100 articles), and when the catalog hadn't loaded yet on a cold start. Now the offer is the set's default unless a slice that big or bigger is here (then the next slice up), the lookup waits for the catalog (`WholePackLookup`, shared), "held" means queued or downloading only, and a failed lookup is logged.
+     4. Spanish: the app language path works on both phones (tested); the knowledge-language path was what Neal used. Shelves now list the main knowledge language's packs first; the iPhone's Library follows a change made while it's open; Settings › Language says the library's languages change what you read, not the app's words.
 7. **Check and merge:**
    - the full JVM and iPhone suites;
    - a GrangerCore release;
