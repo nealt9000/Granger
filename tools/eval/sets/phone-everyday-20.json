@@ -16,11 +16,16 @@
      "source": "wikipedia_en_top",
      "location": "Big_Ben",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Big_Ben",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-02",
@@ -43,11 +48,21 @@
      "source": "wikipedia_en_top",
      "location": "RMS_Titanic",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Titanic",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "RMS_Titanic",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-03",
@@ -65,11 +80,16 @@
      "source": "wikipedia_en_top",
      "location": "Albert_Einstein",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Albert_Einstein",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-04",
@@ -87,11 +107,16 @@
      "source": "wikipedia_en_top",
      "location": "Great_Wall_of_China",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Great_Wall_of_China",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-05",
@@ -114,11 +139,21 @@
      "source": "wikipedia_en_top",
      "location": "Diffuse_sky_radiation",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Diffuse_sky_radiation",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Rayleigh_scattering",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-06",
@@ -141,11 +176,21 @@
      "source": "wikipedia_en_top",
      "location": "Carbon_dioxide",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Carbon_dioxide",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Photosynthesis",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-07",
@@ -163,11 +208,16 @@
      "source": "wikipedia_en_top",
      "location": "American_Civil_War",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "American_Civil_War",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-08",
@@ -185,11 +235,16 @@
      "source": "wikipedia_en_top",
      "location": "Mitochondrion",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Mitochondrion",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-09",
@@ -216,7 +271,7 @@
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-10",
@@ -243,7 +298,7 @@
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-11",
@@ -270,7 +325,7 @@
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-12",
@@ -298,11 +353,16 @@
      "source": "wikipedia_en_medicine",
      "location": "Type_2_diabetes",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Type_2_diabetes",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-13",
@@ -329,7 +389,7 @@
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-14",
@@ -356,7 +416,7 @@
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-15",
@@ -378,7 +438,7 @@
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-16",
@@ -406,11 +466,16 @@
      "source": "appropedia_en_all",
      "location": "Solar_water_disinfection",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Water_purification",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-17",
@@ -437,7 +502,7 @@
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-18",
@@ -460,11 +525,16 @@
      "source": "wikivoyage_en_all",
      "location": "Japan",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Japanese_yen",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-19",
@@ -487,11 +557,16 @@
      "source": "wikivoyage_en_all",
      "location": "Machu_Picchu",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Machu_Picchu",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   },
   {
    "id": "ev-20",
@@ -519,11 +594,21 @@
      "source": "wikivoyage_en_all",
      "location": "Brazil",
      "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Portuguese_language",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Brazil",
+     "quote": ""
     }
    ],
    "reference": "",
    "goodGuess": null,
-   "notes": "Plan I8 G9 everyday set"
+   "notes": "Plan I8 G9 everyday set; the same article in either English Wikipedia pack counts"
   }
  ]
 }
