@@ -348,6 +348,10 @@ Neal's changes on 2026-11-23:
   - This changes the first design, which put books behind Library and Kiwix content behind Explore. Becomes its own plan, on both phones.
 - [ ] **F4b. Online first run and the voice.** Skipping offline onboarding leaves no Granger voice. The first read aloud offers the Owl voice download. Check the rest of the online-first path for gaps of the same kind.
 - [ ] **F9. Connections' cards without pictures** are all the same green. Give them colour, perhaps from the Granger collection colours.
+- [ ] **G19. Online first run: no dictionary.** `Dictionary.choose` uses only an installed Wiktionary, so an online-only start has no in-app look-up. Use the online Wiktionary when none is kept, or offer to keep it. (Found by Plan LB's F4b walk; Neal 2026-12-02: on the list.)
+- [ ] **G20. Online first run in Spanish: no voice offer.** The Owl is English only, so a Spanish online start is offered nothing. Offer a Spanish voice, or say plainly that the phone's voice is used. (Plan LB F4b walk; Neal 2026-12-02.)
+- [ ] **G21. Online first run: no offline map offered.** Nothing offers the region's map. Offer it, with its size, at a sensible moment (first Maps open, or Outfitting). (Plan LB F4b walk; Neal 2026-12-02.)
+- [ ] **G22. Online first run: medical reading needs signal.** Nothing suggests keeping WikiMed. Offer it once, with its size, e.g. on the first Medicine shelf or medical article. (Plan LB F4b walk; Neal 2026-12-02.)
 - [ ] **F10. Wander** feels less interesting than before and overlaps Connections. Android's isn't much better. Noted for a design look; nothing changes yet.
 
 *Content (its own session):*
