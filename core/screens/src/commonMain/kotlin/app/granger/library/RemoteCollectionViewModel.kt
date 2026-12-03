@@ -150,7 +150,7 @@ class RemoteCollectionViewModel(
             val editionId = item.edition?.id?.takeIf(String::isNotBlank)
             val mark = if (editionId != null) marks[editionBookId(editionId)] else marks[r.bookId(item)]
             rowOf(r, item, if (here && editionId == null) onPhone else mark)
-        }
+        }.distinctBy { it.editionId ?: "key:${it.key}" } // parts one reading edition replaces are that one book (walkthrough 1)
         val shown = if (s.filter.isBlank()) rows else rows.filter { it.title.contains(s.filter, true) || it.author.contains(s.filter, true) }
         val order = r.collection.groups
         val groupOf = r.items.associate { it.key to it.groupName }

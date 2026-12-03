@@ -24,6 +24,9 @@ extension ShelfTint {
 struct ShelfTilesView: View {
     let cards: [ShelfCard]
     @Environment(\.palette) private var palette
+    /// The tallest tile's natural height (walkthrough 1): every tile takes it, so a two-line name doesn't make one row
+    /// taller than another; a larger text size grows them all together.
+    @State private var tileHeight: CGFloat = 0
 
     var body: some View {
         if !cards.isEmpty {
@@ -34,9 +37,16 @@ struct ShelfTilesView: View {
                     let total = cards.reduce(0) { $0 + Int($1.packs) }
                     Text(L("\(total.formatted()) packs, plus Granger's books")).font(.caption).foregroundStyle(palette.onSurfaceVariant)
                 }
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                    ForEach(cards, id: \.shelf.id) { card in tile(card) }
+                // A Grid, not a lazy one: every tile is measured at once, so the tallest is known before any scrolls in.
+                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                    ForEach(Array(stride(from: 0, to: cards.count, by: 2)), id: \.self) { i in
+                        GridRow {
+                            tile(cards[i])
+                            if i + 1 < cards.count { tile(cards[i + 1]) } else { Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]) }
+                        }
+                    }
                 }
+                .onPreferenceChange(TileHeightKey.self) { tileHeight = $0 }
             }
             .padding(.horizontal, 16).padding(.top, 18)
             .accessibilityElement(children: .contain)
@@ -46,14 +56,14 @@ struct ShelfTilesView: View {
 
     private func tile(_ card: ShelfCard) -> some View {
         NavigationLink(value: Route.shelf(id: card.shelf.id)) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(card.shelf.title.words).font(.subheadline.weight(.semibold)).foregroundStyle(palette.onSurface)
-                    .multilineTextAlignment(.leading)
-                Text(card.shelf.card.words).font(Spectral.italic(13)).foregroundStyle(palette.onSurfaceVariant).multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                Text(card.line.words).font(.caption2).foregroundStyle(palette.onSurfaceVariant)
+            words(card, spacer: true)
+            .frame(maxWidth: .infinity, minHeight: max(76, tileHeight), alignment: .topLeading)
+            // Its natural height, measured on a hidden copy that ignores the height it's given.
+            .background(alignment: .topLeading) {
+                words(card, spacer: false).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                    .hidden().accessibilityHidden(true)
+                    .background(GeometryReader { g in Color.clear.preference(key: TileHeightKey.self, value: g.size.height) })
             }
-            .frame(maxWidth: .infinity, minHeight: 76, alignment: .topLeading)
             .padding(.horizontal, 10).padding(.top, 13).padding(.bottom, 9)
             .background(palette.surfaceContainerLowest)
             .overlay(alignment: .top) { card.shelf.tint.color.frame(height: 3) }
@@ -63,6 +73,23 @@ struct ShelfTilesView: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("lb-tile-\(card.shelf.id)")
     }
+
+    @ViewBuilder private func words(_ card: ShelfCard, spacer: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(card.shelf.title.words).font(.subheadline.weight(.semibold)).foregroundStyle(palette.onSurface)
+                .multilineTextAlignment(.leading)
+            Text(card.shelf.card.words).font(Spectral.italic(13)).foregroundStyle(palette.onSurfaceVariant).multilineTextAlignment(.leading)
+            // The measured copy keeps the spacer's place (and the stack's spacing around it) at no height.
+            if spacer { Spacer(minLength: 0) } else { Color.clear.frame(height: 0) }
+            Text(card.line.words).font(.caption2).foregroundStyle(palette.onSurfaceVariant)
+        }
+    }
+}
+
+/// The tallest shelf tile's natural height (walkthrough 1).
+private struct TileHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// A shelf (Plan LB, Android's ShelfScreen over the same SourceViewModel in its shelf mode): its name, card line and

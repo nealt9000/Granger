@@ -866,9 +866,12 @@ class IosLibrary(
     /** Whether a catalog row can be read now without keeping it (a Granger book, online). */
     fun canReadNow(itemId: String): Boolean = canFetchOnline() && catalog?.books?.any { it.id == itemId } == true
 
-    /** Whether a catalog pack's collection can be opened online (it has a `.gbooks` list). */
+    /**
+     * Whether a catalog pack's collection can be opened online (it has a `.gbooks` list); a pack under the 100 MB line
+     * is one item, not its parts (walkthrough 1).
+     */
     fun canBrowseOnline(packEntryId: String): Boolean =
-        catalog?.packs?.firstOrNull { it.id == packEntryId }?.sidecars?.any { it.kind == app.granger.core.catalog.SidecarEntry.GBOOKS } == true
+        app.granger.library.LibraryShelves.browsesAsParts(catalog?.packs?.firstOrNull { it.id == packEntryId })
 
     /**
      * Opens a Granger Classics or Gutenberg book without keeping it (Android's readWithoutKeeping, Plan O2 Task 8): its
@@ -1001,11 +1004,18 @@ class IosLibrary(
 
     /** Keep, two ways (Plan LB): the whole Wikipedia slice offered beside Keep this article in [lang]; null when there's none. */
     suspend fun wholePackOffer(lang: String): app.granger.library.WholePackOffer? {
-        val installed = packLibrary.packs.first().mapTo(HashSet()) { it.name }
-        val records = downloads.records.first()
-        return app.granger.library.LibraryShelves.wholePackOffer(catalog, lang, installed) { id ->
-            records.any { it.itemId == id && it.state != app.granger.core.downloads.DownloadState.FAILED }
-        }
+        // Walkthrough 1: a topic page opened straight after launch asks for the catalog and waits for it.
+        if (catalog == null) catalogSource.load()
+        return wholePacks.of(app.granger.core.online.OnlineWikipediaArchive.packName(lang))
+    }
+
+    private val wholePacks by lazy {
+        app.granger.library.WholePackLookup(
+            catalogSource.state,
+            installedZims = { packLibrary.packs.first().mapTo(HashSet()) { it.name } },
+            coming = { downloads.records.first().filter { it.state == app.granger.core.downloads.DownloadState.QUEUED || it.state == app.granger.core.downloads.DownloadState.RUNNING }.mapTo(HashSet()) { it.itemId } },
+            log = ::logLine,
+        )
     }
 
 
@@ -1226,8 +1236,9 @@ class IosLibrary(
     fun libraryModel(): OwnedViewModel<app.granger.library.LibraryModel> = OwnedViewModel {
         app.granger.library.LibraryModel(
             shelves, packLibrary, fileImports, scope, catalog = catalogSource, bookshelf = bookshelf,
-            // Plan LB: the shelves count their packs in the library's languages.
-            knowledge = kotlinx.coroutines.flow.flowOf(languages()),
+            // Plan LB: the shelves count their packs in the library's languages, and follow a change made in Settings
+            // while Library is open (walkthrough 1), as Android's do.
+            knowledge = knowledgeLanguages.languages,
         )
     }
 

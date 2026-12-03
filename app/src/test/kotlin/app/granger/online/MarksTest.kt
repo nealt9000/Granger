@@ -1,6 +1,7 @@
 package app.granger.online
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -82,6 +83,44 @@ class MarksTest {
         compose.onNodeWithText("Kept · Remove").assertExists().performClick()
         compose.waitForIdle()
         compose.onNodeWithTag(KeepTags.KEEP).assertExists()
+    }
+
+    /**
+     * Walkthrough 1: an online Wikipedia article (`wikipedia_en_online`) with the starter's 100 articles on the phone, read
+     * before the published catalog has loaded: Keep still offers the whole pack, named and sized, beside the article.
+     */
+    @Test fun keepOffersTheWholePackForAnOnlineArticle() {
+        val state = MutableStateFlow(app.granger.core.catalog.CatalogState())
+        val lookup = app.granger.library.WholePackLookup(state, installedZims = { setOf("wikipedia_en_100") }, coming = { emptySet() }, waitMillis = 60_000)
+        val answered = java.util.concurrent.atomic.AtomicBoolean(false)
+        val source = object : MarkSource by marks {
+            override suspend fun wholePack(packId: String) = lookup.of(packId).also { answered.set(it != null) }
+        }
+        compose.setContent {
+            GrangerTheme { CompositionLocalProvider(LocalMarks provides source) { KeepButton("wikipedia_en_online", "Moon") } }
+        }
+        compose.waitForIdle()
+        state.value = app.granger.core.catalog.CatalogState(publishedCatalog())
+        compose.waitUntil(10_000) { answered.get() }
+        compose.waitForIdle()
+        compose.onNodeWithTag(KeepTags.KEEP).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(KeepTags.CHOICE_PACK).assertExists()
+        compose.onNodeWithTag(KeepTags.CHOICE_ARTICLE).assertExists()
+        compose.onNodeWithTag(KeepTags.CHOICE_PACK).assert(androidx.compose.ui.test.hasText("Keep the whole pack"))
+            .assert(androidx.compose.ui.test.hasText("Wikipedia: Best 50,000 articles · ", substring = true))
+            .assert(androidx.compose.ui.test.hasText(" GB · searchable offline", substring = true))
+    }
+
+    private fun publishedCatalog(): app.granger.core.catalog.Catalog {
+        var dir: java.io.File? = java.io.File("").absoluteFile
+        while (dir != null && !java.io.File(dir, "catalog/catalog.json").isFile) dir = dir.parentFile
+        val root = dir ?: error("catalog/catalog.json not found")
+        val key = java.util.Base64.getDecoder().decode(java.io.File(root, "catalog/public-key.txt").readText().trim())
+        val parsed = app.granger.core.catalog.CatalogParser.parse(
+            java.io.File(root, "catalog/catalog.json").readBytes(), java.io.File(root, "catalog/catalog.json.sig").readBytes(), key,
+        )
+        return (parsed as app.granger.core.catalog.ParseResult.Ok).catalog
     }
 
     @Test fun aPacksArticleHasNoKeepButton() {

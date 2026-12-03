@@ -887,9 +887,16 @@ class SourceViewModel(
                     val tierIds = domain?.let { d -> lang.languages.flatMap { d.essential(it) + d.comprehensive(it) }.distinct() }.orEmpty()
                     val byFlavour = groups.flatMap { g -> g.flavours.map { it.id to g } }.toMap()
                     val tier = tierIds.mapNotNull { byFlavour[it] }.distinct()
-                    val featuredGroups = groups.filter { it.featured && it !in tier }
+                    // The main knowledge language's packs first, then the next (walkthrough 1: Spanish main lists the
+                    // Spanish packs before the English); a pack in many languages goes with the main one.
+                    fun langRank(g: PackGroup): Int {
+                        val codes = app.granger.core.catalog.Languages.codes(g.default.language)
+                        if (codes.isEmpty() || MULTILINGUAL in codes) return 0
+                        return lang.languages.indexOfFirst { it in codes }.let { if (it < 0) lang.languages.size else it }
+                    }
+                    val featuredGroups = groups.filter { it.featured && it !in tier }.sortedBy(::langRank)
                     val rest = groups.filterNot { it in tier || it in featuredGroups }
-                        .let { if (needle.isEmpty()) it.sortedBy { g -> g.title.lowercase() } else it }
+                        .let { if (needle.isEmpty()) it.sortedWith(compareBy({ g -> langRank(g) }, { g -> g.title.lowercase() })) else it }
                     val fold = needle.isEmpty()
                     val familyRows = if (!fold) emptyList() else rest.mapNotNull { g -> KiwixList.folded(g.default.family) }.distinct()
                         .map { f -> familyRow(f, rest.count { it.default.family == f.family }) }
@@ -1046,7 +1053,10 @@ class SourceViewModel(
                 app.granger.library.LibraryShelves.editions(current, shelfId).filter { shownInLanguage(it) }
                     .map { row(it).copy(meta = BookShelves.bookMeta(it)) },
             grangerOwn = if (shelfId == null || current == null) emptyList() else
-                current.books.filter { it.domain == shelfId && shownInLanguage(it) }.groupBy { it.collection }.map { (collection, books) ->
+                current.books.filter { it.domain == shelfId && shownInLanguage(it) }.groupBy { it.collection }.entries
+                    // The main knowledge language's collection first (Clásicos Granger before Granger Classics in Spanish).
+                    .sortedBy { (_, books) -> lang.languages.indexOf(app.granger.core.catalog.Languages.normalise(books.first().language)).let { if (it < 0) Int.MAX_VALUE else it } }
+                    .map { (collection, books) ->
                     val name = current.presets.firstOrNull { it.id == collection }?.title(phoneLanguage())?.substringBefore(':')?.trim()
                         ?.ifEmpty { null } ?: collection
                     ItemRow(

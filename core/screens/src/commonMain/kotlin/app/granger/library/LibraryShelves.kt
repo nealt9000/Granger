@@ -8,6 +8,7 @@ import app.granger.core.catalog.PackEntry
 import app.granger.core.catalog.downloadBytes
 import app.granger.screens.bytesText
 import app.granger.sources.KiwixList
+import kotlinx.coroutines.flow.first
 
 /**
  * The colours a shelf tile's top edge takes (Plan LB design round): the Field kit's own inks, named here so both phones
@@ -81,6 +82,23 @@ object LibraryShelves {
     fun isVeryLarge(bytes: Long): Boolean = bytes > VERY_LARGE_BYTES
 
     /**
+     * Under this a pack is one thing, never divided into its parts (Neal, walkthrough 1, 2026-12-02): about 100 MB. A
+     * small book pack (USDA's canning guide, 20 MB in eight parts) shows and keeps whole, with its size, and doesn't
+     * open as a list of its files; the parts of something bigger (Survivor Library's sections) stay browsable.
+     */
+    const val DIVIDE_BYTES = 100_000_000L
+
+    /** Whether a pack of [bytes] is big enough to open as its parts rather than as one thing. */
+    fun dividesIntoParts(bytes: Long): Boolean = bytes >= DIVIDE_BYTES
+
+    /**
+     * Whether catalog pack [pack]'s collection opens online as its books (Plan BK): it has a `.gbooks` list and is at
+     * least [DIVIDE_BYTES]; under that it's one item to look through or keep whole.
+     */
+    fun browsesAsParts(pack: PackEntry?): Boolean =
+        pack != null && dividesIntoParts(pack.sizeBytes) && pack.sidecars.any { it.kind == app.granger.core.catalog.SidecarEntry.GBOOKS }
+
+    /**
      * [pack]'s shelf: its catalog `domain` when that names a shelf, else Games & hobbies. The catalog tags all but the
      * game and hobby wikis (call 9a gives those `domain: games`); before that catalog is live, an untagged pack still
      * lands on Games & hobbies.
@@ -146,13 +164,22 @@ object LibraryShelves {
 
     /**
      * Keep, two ways for an online Wikipedia article in [lang] (Plan LB): [wholePackForWikipedia] as its offer, named
-     * "Wikipedia: Best 50,000 articles" and sized as its download; null when there's none, or when a slice of that set
-     * is on the phone ([installedZims]) or [held] (here or coming).
+     * "Wikipedia: Best 50,000 articles" and sized as its download. An article read online isn't in the slices on the
+     * phone ([installedZims]), so a smaller slice there (the starter's 100 articles) doesn't hide the offer (walkthrough
+     * 1): it's the default when that's bigger than what's here, else the next slice up in the same pictures choice.
+     * Null when there's none bigger than what's here, or when the one offered is coming ([coming]).
      */
-    fun wholePackOffer(catalog: Catalog?, lang: String, installedZims: Set<String>, held: (entryId: String) -> Boolean): WholePackOffer? {
+    fun wholePackOffer(catalog: Catalog?, lang: String, installedZims: Set<String>, coming: (entryId: String) -> Boolean): WholePackOffer? {
         val c = catalog ?: return null
-        val entry = wholePackForWikipedia(c, lang) ?: return null
-        if (c.packs.any { it.setId == entry.setId && it.zimName in installedZims } || held(entry.id)) return null
+        val default = wholePackForWikipedia(c, lang) ?: return null
+        val slices = c.packs.filter { it.setId == default.setId && it.isSlice && !it.sample }
+        val here = slices.filter { it.zimName in installedZims }.maxOfOrNull { it.setRank } ?: 0
+        val entry = if (default.setRank > here) default else {
+            val rank = slices.filter { it.setRank > here }.minOfOrNull { it.setRank } ?: return null
+            val next = slices.filter { it.setRank == rank }
+            next.firstOrNull { KiwixList.picturesOf(it) == KiwixList.picturesOf(default) } ?: next.firstOrNull { it.featured } ?: next.minBy { it.sizeBytes }
+        }
+        if (coming(entry.id)) return null
         val label = KiwixList.label(entry)
         val title = if (label.isBlank()) entry.title else "${KiwixList.setTitle(entry.setId, listOf(entry))}: $label"
         return WholePackOffer(entry.id, title, entry.downloadBytes)
@@ -179,4 +206,27 @@ data class SectionKeep(val name: String, val count: Int, val bytes: Long?, val k
 data class WholePackOffer(val id: String, val title: String, val sizeBytes: Long) {
     /** Over the very large line keeping it asks first, with the phone's free space (call 5). */
     val veryLarge: Boolean get() = LibraryShelves.isVeryLarge(sizeBytes)
+}
+
+/**
+ * Keep, two ways (Plan LB) as both phones look it up for an online article's source [packId] (`wikipedia_en_online`):
+ * the catalog (waited for up to [waitMillis] on a cold start, so an article opened straight after launch still gets
+ * its offer: walkthrough 1), the ZIM names on the phone and the catalog ids coming. [log] hears why there's none.
+ */
+class WholePackLookup(
+    private val catalog: kotlinx.coroutines.flow.StateFlow<app.granger.core.catalog.CatalogState>,
+    private val installedZims: suspend () -> Set<String>,
+    private val coming: suspend () -> Set<String>,
+    private val log: (String) -> Unit = {},
+    private val waitMillis: Long = 20_000L,
+) {
+    suspend fun of(packId: String): WholePackOffer? {
+        val lang = app.granger.core.online.OnlineWikipediaArchive.languageOf(packId) ?: return null
+        val current = catalog.value.catalog
+            ?: kotlinx.coroutines.withTimeoutOrNull(waitMillis) { catalog.first { it.catalog != null }.catalog }
+        val queued = coming()
+        val offer = LibraryShelves.wholePackOffer(current, lang, installedZims()) { it in queued }
+        if (offer == null) log("No whole pack beside Keep for $packId (catalog ${if (current == null) "not loaded" else "loaded"})")
+        return offer
+    }
 }

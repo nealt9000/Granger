@@ -38,7 +38,7 @@
     <string name="settings_language_app">Idioma de la app</string>
     <string name="settings_language_system">Igual que el teléfono (%1$s)</string>
     <string name="settings_language_library">Idiomas de tu biblioteca</string>
-    <string name="settings_language_library_blurb">Los comienzos, Equipamiento y Conseguir más los usan. El primero es el principal.</string>
+    <string name="settings_language_library_blurb">Los comienzos, los estantes de la Biblioteca, Equipamiento y Conseguir más los usan. El primero es el principal. Cambian lo que lees, no las palabras de la app: eso es Idioma de la app, arriba.</string>
     <string name="settings_language_main">Idioma principal</string>
     <string name="settings_language_make_main">Hacer principal</string>
 

@@ -68,13 +68,15 @@ struct KeepButton: View {
             .buttonStyle(.bordered)
             .disabled(working)
             .accessibilityIdentifier(kept == nil ? "keep" : "keep-remove")
+            // Keep, two ways: VoiceOver hears that a choice follows (and a test waits for the offer to arrive).
+            .accessibilityValue(kept == nil && pack != nil ? L("or the whole pack") : "")
             if failed {
                 Text("Couldn't keep it. Try again when online.").font(.footnote).foregroundStyle(.secondary)
             }
         }
         .task(id: "\(lang):\(title):\(library.version):\(settings.savePictures)") {
             refresh()
-            pack = try? await core?.library.wholePackOffer(lang: lang)
+            pack = await WholePack.offer(core, lang: lang)
         }
         .confirmationDialog(L("Keep on this phone"), isPresented: $choosing, titleVisibility: .visible) {
             Button(L("Keep this article")) { act() }.accessibilityIdentifier("keep-choice-article")
@@ -171,7 +173,7 @@ struct ReaderKeepMenu: View {
         .accessibilityLabel(kept == nil ? "Keep" : "Kept")
         .task(id: "\(lang):\(title):\(library.version)") {
             kept = core?.library.keptState(lang: lang, title: title)
-            pack = try? await core?.library.wholePackOffer(lang: lang)
+            pack = await WholePack.offer(core, lang: lang)
         }
     }
 }
@@ -232,5 +234,19 @@ extension View {
     func needsInternet(_ shut: Bool) -> some View {
         opacity(shut ? 0.45 : 1)
             .accessibilityHint(shut ? "Needs internet" : "")
+    }
+}
+
+/// Keep, two ways (Plan LB): the whole pack offered beside an article in [lang]; a failed lookup is logged, not hidden
+/// (walkthrough 1).
+enum WholePack {
+    @MainActor static func offer(_ core: Core?, lang: String) async -> WholePackOffer? {
+        guard let core else { return nil }
+        do {
+            return try await core.library.wholePackOffer(lang: lang)
+        } catch {
+            NSLog("Granger: Keep the whole pack: lookup for %@ failed: %@", lang, String(describing: error))
+            return nil
+        }
     }
 }

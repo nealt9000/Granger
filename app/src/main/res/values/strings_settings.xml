@@ -54,7 +54,7 @@
     <string name="settings_language_spanish" translatable="false">Español</string>
     <!-- The Language screen's second section (Plan L3): which languages the library's packs, starts and Outfitting are in. -->
     <string name="settings_language_library">Your library\'s languages</string>
-    <string name="settings_language_library_blurb">Starts, Outfitting and Get more use these. The first is your main one.</string>
+    <string name="settings_language_library_blurb">Starts, Library\'s shelves, Outfitting and Get more use these. The first is your main one. They change what you read, not the app\'s words: that\'s App language, above.</string>
     <!-- Under the main library language, when more than one is on. -->
     <string name="settings_language_main">Main language</string>
     <!-- A short button beside another library language: makes it the main one. -->

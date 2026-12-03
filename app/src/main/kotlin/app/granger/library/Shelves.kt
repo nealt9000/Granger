@@ -117,11 +117,29 @@ fun ShelfTiles(cards: List<ShelfCard>, onOpen: (shelfId: String) -> Unit, modifi
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        for (pair in cards.chunked(2)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (card in pair) ShelfTile(card, Modifier.weight(1f)) { onOpen(card.shelf.id) }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
-            }
+        // Walkthrough 1: every tile the height of the tallest, so a two-line name doesn't make one row taller than another.
+        EqualTiles(columns = 2, spacing = 8.dp) {
+            for (card in cards) ShelfTile(card, Modifier) { onOpen(card.shelf.id) }
+        }
+    }
+}
+
+/**
+ * A grid of [columns] across whose cells all take the tallest cell's height (asked of each at its width), so tiles
+ * stay one size whatever their words wrap to; a larger font grows them all together.
+ */
+@Composable
+internal fun EqualTiles(columns: Int, spacing: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
+        val gap = spacing.roundToPx()
+        val width = constraints.maxWidth
+        val cell = ((width - gap * (columns - 1)) / columns).coerceAtLeast(0)
+        val height = measurables.maxOfOrNull { it.maxIntrinsicHeight(cell) } ?: 0
+        val placeables = measurables.map { it.measure(androidx.compose.ui.unit.Constraints.fixed(cell, height)) }
+        val rows = (placeables.size + columns - 1) / columns
+        val total = (rows * height + (rows - 1).coerceAtLeast(0) * gap)
+        layout(width, total) {
+            placeables.forEachIndexed { i, p -> p.placeRelative((i % columns) * (cell + gap), (i / columns) * (height + gap)) }
         }
     }
 }

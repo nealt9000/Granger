@@ -256,7 +256,7 @@ fun ReaderScreen(
     val wholePack by androidx.compose.runtime.produceState<app.granger.library.WholePackOffer?>(null, viewModel.packId, markVersion) {
         val pack = viewModel.packId
         value = if (marks == null || pack == null || !app.granger.online.OnlineSources.isOnline(pack)) null
-        else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { marks.wholePack(pack) }.getOrNull() }
+        else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.granger.online.wholePackOf(marks, pack) }
     }
     val keepPackItem = wholePack?.takeIf { keepItem != null }?.let { offer ->
         ReaderMenuItem(app.granger.UiText.Res(R.string.lb_keep_whole_pack_size, app.granger.formatBytes(offer.sizeBytes))) { marks?.getPack(offer.id) }

@@ -11423,6 +11423,16 @@
         }
       }
     },
+    "or the whole pack" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o el paquete completo"
+          }
+        }
+      }
+    },
     "p. %lld" : {
       "shouldTranslate" : false
     },

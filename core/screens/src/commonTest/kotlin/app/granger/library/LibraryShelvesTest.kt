@@ -10,6 +10,7 @@ import app.granger.online.Availability
 import app.granger.topic.PlateTints
 import app.granger.topic.QuiltPlate
 import kotlin.test.Test
+import kotlinx.coroutines.async
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -110,6 +111,70 @@ class LibraryShelvesTest {
         assertEquals("wp_top_maxi", LibraryShelves.wholePackForWikipedia(c, "en")?.id, "the featured slice that fits")
         assertNull(LibraryShelves.wholePackForWikipedia(c, "es"))
         assertNull(LibraryShelves.wholePackForWikipedia(null, "en"))
+    }
+
+    private val wikipedia = catalog(
+        listOf(
+            pack("wp_top_maxi", zimName = "wikipedia_en_top", flavour = "maxi", set = "wikipedia_en", rank = 2, size = 7_000_000_000, featured = true),
+            pack("wp_top_nopic", zimName = "wikipedia_en_top", flavour = "nopic", set = "wikipedia_en", rank = 2, size = 2_700_000_000, featured = true),
+            pack("wp_100", zimName = "wikipedia_en_100", set = "wikipedia_en", rank = 1, size = 333_000_000, featured = true),
+            pack("wp_1m_maxi", zimName = "wikipedia_en_top1m", flavour = "maxi", set = "wikipedia_en", rank = 3, size = 49_000_000_000),
+            pack("wp_1m_nopic", zimName = "wikipedia_en_top1m", flavour = "nopic", set = "wikipedia_en", rank = 3, size = 17_000_000_000),
+            pack("wp_all_maxi", zimName = "wikipedia_en_all", flavour = "maxi", set = "wikipedia_en", rank = 4, size = 127_000_000_000),
+        ),
+    )
+
+    /** Walkthrough 1: the starter's 100 articles on the phone don't hide Keep the whole pack for an article read online. */
+    @Test fun aSmallerSliceOnThePhoneStillOffersTheDefault() {
+        val none = LibraryShelves.wholePackOffer(wikipedia, "en", emptySet()) { false }
+        assertEquals("wp_top_maxi", none?.id)
+        assertEquals(7_000_000_000L, none?.sizeBytes)
+        assertEquals("wp_top_maxi", LibraryShelves.wholePackOffer(wikipedia, "en", setOf("wikipedia_en_100")) { false }?.id)
+    }
+
+    @Test fun theDefaultOnThePhoneOffersTheNextSliceUpInTheSamePictures() {
+        assertEquals("wp_1m_maxi", LibraryShelves.wholePackOffer(wikipedia, "en", setOf("wikipedia_en_top")) { false }?.id)
+        assertEquals("wp_all_maxi", LibraryShelves.wholePackOffer(wikipedia, "en", setOf("wikipedia_en_top1m")) { false }?.id)
+        assertNull(LibraryShelves.wholePackOffer(wikipedia, "en", setOf("wikipedia_en_all")) { false }, "nothing bigger")
+    }
+
+    @Test fun theOfferComingAlreadyIsNotOfferedAgain() {
+        assertNull(LibraryShelves.wholePackOffer(wikipedia, "en", emptySet()) { it == "wp_top_maxi" })
+        assertNull(LibraryShelves.wholePackOffer(null, "en", emptySet()) { false })
+        assertNull(LibraryShelves.wholePackOffer(wikipedia, "es", emptySet()) { false })
+    }
+
+    /** Walkthrough 1: an online article opened before the catalog has loaded still gets its whole-pack offer. */
+    @Test fun theLookupWaitsForTheCatalogAndNamesTheArticlesSource() = kotlinx.coroutines.test.runTest {
+        val state = kotlinx.coroutines.flow.MutableStateFlow(app.granger.core.catalog.CatalogState())
+        val logged = mutableListOf<String>()
+        val lookup = WholePackLookup(state, installedZims = { setOf("wikipedia_en_100") }, coming = { emptySet() }, log = { logged += it })
+        val offer = async { lookup.of("wikipedia_en_online") }
+        kotlinx.coroutines.yield()
+        state.value = app.granger.core.catalog.CatalogState(wikipedia)
+        assertEquals("wp_top_maxi", offer.await()?.id)
+        assertNull(lookup.of("wikipedia_en_top_maxi"), "a pack's own article has nothing to offer")
+        assertNull(WholePackLookup(state, { setOf("wikipedia_en_all") }, { emptySet() }, log = { logged += it }).of("wikipedia_en_online"))
+        assertTrue(logged.single().contains("wikipedia_en_online"), "why there's none is logged")
+    }
+
+    /** Walkthrough 1: nothing under about 100 MB opens as its parts; the 100 MB line sits beside the 20 GB one. */
+    @Test fun aPackUnder100MbIsOneItemNotItsParts() {
+        assertEquals(100_000_000L, LibraryShelves.DIVIDE_BYTES)
+        assertTrue(LibraryShelves.DIVIDE_BYTES < LibraryShelves.VERY_LARGE_BYTES)
+        val gbooks = listOf(app.granger.core.catalog.SidecarEntry(kind = app.granger.core.catalog.SidecarEntry.GBOOKS, url = "https://x/p.gbooks", sha256 = "0".repeat(64), sizeBytes = 1))
+        val canning = pack("usda-2015_en", domain = "food", size = 19_787_133).copy(sidecars = gbooks)
+        val foodPrep = pack("zimgit-food-preparation_en", domain = "food", size = 97_822_565).copy(sidecars = gbooks)
+        val postDisaster = pack("zimgit-post-disaster_en", domain = "food", size = 644_665_513).copy(sidecars = gbooks)
+        val survivor = pack("survivorlibrary.com_en_all", domain = "food", size = 220_347_600_505).copy(sidecars = gbooks)
+        assertFalse(LibraryShelves.browsesAsParts(canning), "USDA's canning guide, 20 MB in eight parts, is one item")
+        assertFalse(LibraryShelves.browsesAsParts(foodPrep))
+        assertTrue(LibraryShelves.browsesAsParts(postDisaster))
+        assertTrue(LibraryShelves.browsesAsParts(survivor), "Survivor Library's sections stay")
+        assertFalse(LibraryShelves.browsesAsParts(pack("big", size = 500_000_000)), "no book list, nothing to browse")
+        assertFalse(LibraryShelves.browsesAsParts(null))
+        assertFalse(LibraryShelves.dividesIntoParts(99_999_999))
+        assertTrue(LibraryShelves.dividesIntoParts(100_000_000))
     }
 
     private fun row(key: String, bytes: Long, mark: Availability? = null, editionId: String? = null, editionBytes: Long = 0) = RemoteBookRow(

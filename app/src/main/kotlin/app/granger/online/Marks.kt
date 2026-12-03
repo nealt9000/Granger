@@ -131,7 +131,7 @@ fun KeepButton(packId: String, path: String, modifier: Modifier = Modifier) {
     } else {
         val pictures = source.keepsPictures()
         val words = stringResource(if (pictures) R.string.keep_article else R.string.keep_article_text)
-        val pack by produceState<app.granger.library.WholePackOffer?>(null, packId, version) { value = withContext(Dispatchers.IO) { runCatching { source.wholePack(packId) }.getOrNull() } }
+        val pack by produceState<app.granger.library.WholePackOffer?>(null, packId, version) { value = withContext(Dispatchers.IO) { wholePackOf(source, packId) } }
         var choosing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
         val keepIt = { scope.launch { working = true; failed = !source.keep(packId, path); working = false; if (!failed) hints?.keepDone() }; Unit }
         if (choosing) KeepChoices(pictures, size, pack, onKeepArticle = { choosing = false; keepIt() }, onKeepPack = { id -> choosing = false; source.getPack(id) }, onDismiss = { choosing = false })
@@ -152,6 +152,17 @@ fun KeepButton(packId: String, path: String, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Keep, two ways (Plan LB): [source]'s whole-pack offer for [packId]; a failed lookup is logged, not hidden (walkthrough 1). */
+suspend fun wholePackOf(source: MarkSource, packId: String): app.granger.library.WholePackOffer? =
+    try {
+        source.wholePack(packId)
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.w("Granger", "Keep the whole pack: lookup for $packId failed", e)
+        null
+    }
 
 object KeepTags {
     const val KEEP = "keep_article"

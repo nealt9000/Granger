@@ -1000,15 +1000,14 @@ class AppContainer(context: Context) {
         override fun queued(packId: String, path: String) = app.granger.online.KeepWorker.progress(
             appContext, "article:${app.granger.core.online.OnlineWikipediaArchive.languageOf(packId)}:$path",
         ).map { it?.running == true }
-        // Keep, two ways (Plan LB): the Wikipedia slice Get more offers first, unless a slice of it is on the phone.
-        override suspend fun wholePack(packId: String): app.granger.library.WholePackOffer? {
-            val lang = app.granger.core.online.OnlineWikipediaArchive.languageOf(packId) ?: return null
-            val installed = library.packs.first().mapTo(HashSet()) { it.name }
-            val records = downloads.records.first()
-            return app.granger.library.LibraryShelves.wholePackOffer(catalog.state.value.catalog, lang, installed) { id ->
-                records.any { it.itemId == id && it.state != app.granger.core.downloads.DownloadState.FAILED }
-            }
-        }
+        // Keep, two ways (Plan LB): the Wikipedia slice Get more offers first, or the next one up from what's here.
+        private val wholePacks = app.granger.library.WholePackLookup(
+            catalog.state,
+            installedZims = { library.packs.first().mapTo(HashSet()) { it.name } },
+            coming = { downloads.records.first().filter { it.state == app.granger.core.downloads.DownloadState.QUEUED || it.state == app.granger.core.downloads.DownloadState.RUNNING }.mapTo(HashSet()) { it.itemId } },
+            log = { android.util.Log.i("Granger", it) },
+        )
+        override suspend fun wholePack(packId: String): app.granger.library.WholePackOffer? = wholePacks.of(packId)
         override fun getPack(id: String) {
             appScope.launch {
                 val item = catalog.state.value.catalog?.packs?.firstOrNull { it.id == id } ?: return@launch
@@ -1787,6 +1786,7 @@ private const val READY_RECENT = 60
 
 /** A room's best-known articles offered to keep (Plan O2 Task 6). */
 private const val ROOM_KEEP = 60
+
 
 /** Wikipedia online's hits per group and language in Search (Plan O1 Task 7). */
 

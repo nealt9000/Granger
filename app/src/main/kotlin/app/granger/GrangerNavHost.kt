@@ -948,10 +948,12 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
      * Opens an installed pack: a book pack's Library collection of its books (Plan GB Decision 4, Plan KB Decision 6),
      * any other pack in the reader.
      */
-    /** Plan BK: whether catalog pack [id] is a book pack whose collection can be read online (it has a list). */
+    /**
+     * Plan BK: whether catalog pack [id] is a book pack whose collection can be read online (it has a list); a pack under
+     * the 100 MB line is one item, not its parts (walkthrough 1).
+     */
     fun canBrowseOnline(id: String): Boolean =
-        Features.ONLINE && container.catalog.state.value.catalog?.packs?.firstOrNull { it.id == id }
-            ?.sidecars?.any { it.kind == app.granger.core.catalog.SidecarEntry.GBOOKS } == true
+        Features.ONLINE && app.granger.library.LibraryShelves.browsesAsParts(container.catalog.state.value.catalog?.packs?.firstOrNull { it.id == id })
 
     fun openPackOrCollection(packId: String) {
         scope.launch {

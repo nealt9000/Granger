@@ -816,10 +816,10 @@ class SourceViewModelTest {
 
     // --- Plan LB: Library's shelf, one list of its packs ---
 
-    private fun TestScope.shelfViewModel(shelf: String): SourceViewModel {
+    private fun TestScope.shelfViewModel(shelf: String, languages: List<String> = listOf("en")): SourceViewModel {
         val vm = SourceViewModel(
             CatalogScope.KIWIX, catalog, downloads, library, bookshelf, volumes, prefs, DeviceTier.ASK,
-            appScope = this, io = main.dispatcher, shelf = shelf,
+            appScope = this, io = main.dispatcher, shelf = shelf, knowledge = kotlinx.coroutines.flow.flowOf(languages),
         )
         backgroundScope.launch { vm.ui.collect {} }
         testScheduler.advanceUntilIdle()
@@ -836,6 +836,16 @@ class SourceViewModelTest {
         assertThat(ui.sections.map { it.title }).containsExactly(SourceViewModel.SHELF_PACKS)
         // The tier (med, medline), the featured (star), then A–Z (aa, cdc, zz).
         assertThat(ui.sections.single().rows.map { it.id }).containsExactly("med", "medline", "star", "aa", "cdc", "zz").inOrder()
+    }
+
+    /** Walkthrough 1: Spanish added as a knowledge language puts the Spanish packs on the shelf; as the main one, first. */
+    @Test fun aShelfFollowsTheKnowledgeLanguagesMainFirst() = runTest(main.dispatcher) {
+        val en = kiwix("ref_en", "Reference").copy(domain = "reference", title = "Aa reference", language = "eng")
+        val es = kiwix("ref_es", "Reference").copy(domain = "reference", title = "Zz referencia", language = "spa")
+        catalog.mutable.value = CatalogState(catalog = catalogOf(listOf(en, es)))
+        assertThat(shelfViewModel("reference").ui.value.sections.single().rows.map { it.id }).containsExactly("ref_en")
+        assertThat(shelfViewModel("reference", listOf("en", "es")).ui.value.sections.single().rows.map { it.id }).containsExactly("ref_en", "ref_es").inOrder()
+        assertThat(shelfViewModel("reference", listOf("es", "en")).ui.value.sections.single().rows.map { it.id }).containsExactly("ref_es", "ref_en").inOrder()
     }
 
     @Test fun anUntaggedPackIsOnGamesAndAGamesShelfNeedsNoReadinessDomain() = runTest(main.dispatcher) {

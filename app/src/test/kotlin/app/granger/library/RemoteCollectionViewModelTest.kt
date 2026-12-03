@@ -228,4 +228,20 @@ class RemoteCollectionViewModelTest {
         assertThat(small.ui.value.veryLarge).isFalse()
         assertThat(small.ui.value.sectionKeeps).isEmpty()
     }
+
+    /** Walkthrough 1: the parts one reading edition replaces (USDA's eight canning guides) are that one book, once. */
+    @Test fun partsOfOneReadingEditionAreOneRow() = runTest(main.dispatcher) {
+        val canning = ManifestEdition("https://x/re-canning.epub", "c".repeat(64), 4_272_237, "Complete Guide to Home Canning", "re-canning")
+        val parts = (0..7).map { item("GUIDE0$it.pdf", "Part $it", edition = canning) } + item("Other.pdf", "Another book")
+        val r = RemoteCollection(pack, tmp.newFile(), ManifestCollection("USDA", "books", "", emptyList(), origin = "nautilus"), parts)
+        val vm = RemoteCollectionViewModel(
+            load = { r }, books = books, read = { _, _ -> null }, keepBook = { true }, keepPack = { true },
+            packQueued = MutableStateFlow(false), capBytes = { Long.MAX_VALUE }, online = { true }, io = main.dispatcher,
+        )
+        backgroundScope.launch { vm.ui.collect {} }
+        advanceUntilIdle()
+        val rows = vm.ui.value.sections.flatMap { it.rows }
+        assertThat(rows.map { it.edition ?: it.title }).containsExactly("Complete Guide to Home Canning", "Another book").inOrder()
+        assertThat(vm.ui.value.total).isEqualTo(2)
+    }
 }

@@ -162,7 +162,8 @@
     "Back": "@common_back",
     "Restart Granger to switch": "Reinicia Granger para cambiar",
     "Checking…": "Comprobando…",
-    "History": "@shell_history"
+    "History": "@shell_history",
+    "or the whole pack": "o el paquete completo"
   },
   "infoPlist": {
     "NSAppleMusicUsageDescription": "Granger muestra las canciones de tu biblioteca de Música que puede reproducir, junto a la música que agregas desde Archivos. Nunca las modifica.",
