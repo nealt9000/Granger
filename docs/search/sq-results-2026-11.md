@@ -458,3 +458,39 @@ swapped to its other spelling (as printed, lower-case, short).
 | Quotes (`sv-1-q`): Best @5 | 98% | 98% |
 | Dev questions (`sv-1-dev`): Best @5 / @10 | 102 / 115 | 102 / 115 |
 | Best p50 / p95 (dev) | 1.19 / 1.54 s | 1.15 / 1.53 s |
+
+## Plan I8 G9: what search by meaning adds, on the Pixel 6 (2026-12-03)
+
+Same phone, same library, same questions; Best matches with search by meaning on, then off (`search_score.py run
+--meaning-off`, EvalActivity `dense=off`: the embedder isn't asked, so Best matches rank keyword passages only). Runs
+`g9-on-*` on debug 1854 and `g9-off-*` on debug 1862 (the two builds' search code is the same; UI fixes only). Every
+on-run query had meaning hits, no off-run query had any. The phone's library is Neal's own today (fewer packs than
+November's runs: no Spanish Wikipedia, Wikivoyage, WikEM, geography or chemistry), so these aren't comparable with §2.3.
+
+| Set | Kind | n | Best @5 on | Best @5 off | Best @10 on | Best @10 off |
+|---|---|---|---|---|---|---|
+| `phone-everyday-20` (new) | describing a thing, symptoms, how-to, travel | 20 | **65%** | 5% | **75%** | 5% |
+| `phone-dev-30` | everyday questions (Ask's dev set, phone's packs) | 30 | **43%** | 17% | **57%** | 20% |
+| `quotes` | a line from a book | 125 | 98% (book) | 98% | | |
+| `phone-ki-41` | a title by name (Titles row; meaning not used) | 41 | 41% @1 | 41% @1 | | |
+
+- **Questions and descriptions are where meaning earns its keep:** about 3× on the phone set, 13× on the everyday set.
+  Keywords alone answer an everyday question when it shares the article's words; most don't ("ringing in my ears that
+  won't stop" → song titles by keyword, Tinnitus by meaning).
+- **Quotes and titles don't need it:** the exact words carry them, and the scores are identical.
+- **Time:** Best matches p50 2.8 s on, 2.3 s off (everyday set); the dense scan is ~0.45 s p50 over 1.76 M rows in 628
+  vector files. A phone call came in during the off runs; timings there may be a little high, rankings unaffected.
+
+Examples (everyday set, top 3):
+
+| Question | Meaning on | Meaning off |
+|---|---|---|
+| the big clock tower in london everyone calls by the bell's name | Big Ben, Palace of Westminster, Bell tower | The Clock Towers, London, Astronomical clock |
+| the scientist who came up with e equals mc squared | Mass–energy equivalence, Albert Einstein, James Clerk Maxwell | Scientist, The Spy Who Came in from the Cold, Physician-scientist |
+| ringing in my ears that won't stop | Sensorineural hearing loss, Tinnitus, Ear pain | Don't Stop 'Til You Get Enough, We Can't Stop, Don't Stop the Music |
+| what to do if someone's heart stops, pushing on the chest | Basic life support, Parasternal heave, Cardiopulmonary resuscitation | Heart failure, Chest pain, Heart |
+| the old city in peru up in the mountains the incas built | Machu Picchu, Inca Empire, Peru | Peru, Smart city, Catskill Mountains |
+
+Still missed with meaning on (7/20 outside the top 5): the mitochondrion, chickenpox from a rash description, anaphylaxis
+from a bee sting (Bee sting and Insect sting allergy came first), "always thirsty, peeing a lot" (Polyuria, Polydipsia
+before Diabetes), the bowline (no knots wiki on this phone, only a PDF), and the heart attack and appendicitis at 6 and 7.
