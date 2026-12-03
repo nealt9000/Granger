@@ -352,6 +352,7 @@ Neal's changes on 2026-11-23:
 - [ ] **G20. Online first run in Spanish: no voice offer.** The Owl is English only, so a Spanish online start is offered nothing. Offer a Spanish voice, or say plainly that the phone's voice is used. (Plan LB F4b walk; Neal 2026-12-02.)
 - [ ] **G21. Online first run: no offline map offered.** Nothing offers the region's map. Offer it, with its size, at a sensible moment (first Maps open, or Outfitting). (Plan LB F4b walk; Neal 2026-12-02.)
 - [ ] **G22. Online first run: medical reading needs signal.** Nothing suggests keeping WikiMed. Offer it once, with its size, e.g. on the first Medicine shelf or medical article. (Plan LB F4b walk; Neal 2026-12-02.)
+- [ ] **G23. Search doesn't point to the packs that would answer it.** When a search finds little in what's kept (G9's runs on the Pixel 6, 2026-12-03: most misses were in packs not on the phone: Spanish Wikipedia, WikEM, Wikivoyage, geography, chemistry), Search should say which packs would answer it, with their size, and offer to read them online or keep them. The catalog's subjects, topic records and shelves (Plan LB) can match a query to packs. (Neal 2026-12-03.)
 - [ ] **F10. Wander** feels less interesting than before and overlaps Connections. Android's isn't much better. Noted for a design look; nothing changes yet.
 
 *Content (its own session):*
