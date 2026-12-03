@@ -480,6 +480,8 @@ November's runs: no Spanish Wikipedia, Wikivoyage, WikEM, geography or chemistry
 - **Quotes and titles don't need it:** the exact words carry them, and the scores are identical.
 - **Time:** Best matches p50 2.8 s on, 2.3 s off (everyday set); the dense scan is ~0.45 s p50 over 1.76 M rows in 628
   vector files. A phone call came in during the off runs; timings there may be a little high, rankings unaffected.
+- **Same build check:** the everyday set rerun with meaning on, on 1862 (`g9-on2-ev`), scores the same (65% / 75%), so the
+  comparison doesn't depend on the build. Its timings ran higher (p50 3.5 s), with the phone in use around it.
 
 Examples (everyday set, top 3):
 
