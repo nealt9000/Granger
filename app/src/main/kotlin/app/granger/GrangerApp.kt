@@ -1721,12 +1721,15 @@ class AppContainer(context: Context) {
         }
     }
 
+    /** Debug evals only (EvalActivity's `search` set with `dense=off`, Plan I8 G9): Best matches by keywords alone. */
+    @Volatile var evalMeaningOff: Boolean = false
+
     val bestMatches by lazy {
         app.granger.core.research.BestMatches(
             passageFinder, denseFinder,
             // Plan SQ Phase 6: no embedder on a phone without search by meaning, and none while it is too slow here.
             embed = { q ->
-                if (!meaningSearch || !embedSpeed.useMeaning()) null
+                if (!meaningSearch || evalMeaningOff || !embedSpeed.useMeaning()) null
                 else app.granger.research.ModelsAdapter(modelManager).embedder()?.embed(listOf(q), isQuery = true)?.single()
             },
             config = rankingConfig, sourceWeight = fictionWeight,

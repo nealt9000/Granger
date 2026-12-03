@@ -83,7 +83,11 @@ class EvalActivity : ComponentActivity() {
         intent.getStringExtra("import")?.let { importBooks(root, runId, it); return }
         intent.getStringExtra("remove")?.let { removePacks(root, runId, it); return }
         if (intent.getStringExtra("embedbooks") != null) { embedBooks(root, runId); return }
-        intent.getStringExtra("search")?.let { searchSet(root, runId, it); return }
+        intent.getStringExtra("search")?.let {
+            // Plan I8 G9: the same set with search by meaning off (`dense=off`), to measure what meaning adds.
+            (application as GrangerApp).container.evalMeaningOff = intent.getStringExtra("dense") == "off"
+            searchSet(root, runId, it); return
+        }
         val c = (application as GrangerApp).container
         val ids = intent.getStringExtra("ids")
         val groups = intent.getStringExtra("groups")
