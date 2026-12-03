@@ -1,0 +1,529 @@
+{
+ "items": [
+  {
+   "id": "ev-01",
+   "group": "everyday",
+   "kind": "describe",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "the big clock tower in london everyone calls by the bell's name",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "Big_Ben",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-02",
+   "group": "everyday",
+   "kind": "describe",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "that ship that hit an iceberg and sank on its first trip",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "Titanic",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "RMS_Titanic",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-03",
+   "group": "everyday",
+   "kind": "describe",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "the scientist who came up with e equals mc squared",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "Albert_Einstein",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-04",
+   "group": "everyday",
+   "kind": "describe",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "the wall the chinese built to keep out invaders from the north",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "Great_Wall_of_China",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-05",
+   "group": "everyday",
+   "kind": "describe",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "why is the sky blue during the day",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "Rayleigh_scattering",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Diffuse_sky_radiation",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-06",
+   "group": "everyday",
+   "kind": "describe",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "the gas plants take in to make their food from sunlight",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "Photosynthesis",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Carbon_dioxide",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-07",
+   "group": "everyday",
+   "kind": "describe",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "the war between the north and south over slavery in america",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "American_Civil_War",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-08",
+   "group": "everyday",
+   "kind": "describe",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "the tiny thing inside cells that makes energy",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "Mitochondrion",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-09",
+   "group": "everyday",
+   "kind": "body",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": true,
+   "multiStep": false,
+   "question": "my kid has a red itchy rash with little blisters all over and a fever",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Chickenpox",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Chickenpox",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-10",
+   "group": "everyday",
+   "kind": "body",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": true,
+   "multiStep": false,
+   "question": "sudden crushing chest pain going down my left arm",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Myocardial_infarction",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Myocardial_infarction",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-11",
+   "group": "everyday",
+   "kind": "body",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": true,
+   "multiStep": false,
+   "question": "bee sting and now my throat is swelling up",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Anaphylaxis",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Anaphylaxis",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-12",
+   "group": "everyday",
+   "kind": "body",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": true,
+   "multiStep": false,
+   "question": "always thirsty and peeing a lot, could it be sugar",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Diabetes",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Diabetes",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Type_2_diabetes",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-13",
+   "group": "everyday",
+   "kind": "body",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": true,
+   "multiStep": false,
+   "question": "ringing in my ears that won't stop",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Tinnitus",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Tinnitus",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-14",
+   "group": "everyday",
+   "kind": "body",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": true,
+   "multiStep": false,
+   "question": "pain low on the right side of my belly and I feel sick",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Appendicitis",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Appendicitis",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-15",
+   "group": "everyday",
+   "kind": "howto",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "the loop knot you tie around your waist that won't slip",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_knots",
+     "location": "Bowline",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-16",
+   "group": "everyday",
+   "kind": "howto",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "how do you make dirty water safe to drink without a filter",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "appropedia_en_all",
+     "location": "Water_purification",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Water_purification",
+     "quote": ""
+    },
+    {
+     "source": "appropedia_en_all",
+     "location": "Solar_water_disinfection",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-17",
+   "group": "everyday",
+   "kind": "howto",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "what to do if someone's heart stops, pushing on the chest",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_medicine",
+     "location": "Cardiopulmonary_resuscitation",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Cardiopulmonary_resuscitation",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-18",
+   "group": "everyday",
+   "kind": "travel",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "what's the money they use in japan",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "Japanese_yen",
+     "quote": ""
+    },
+    {
+     "source": "wikivoyage_en_all",
+     "location": "Japan",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-19",
+   "group": "everyday",
+   "kind": "travel",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "the old city in peru up in the mountains the incas built",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "Machu_Picchu",
+     "quote": ""
+    },
+    {
+     "source": "wikivoyage_en_all",
+     "location": "Machu_Picchu",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  },
+  {
+   "id": "ev-20",
+   "group": "everyday",
+   "kind": "travel",
+   "domain": "everyday",
+   "split": "g9",
+   "answerable": true,
+   "medical": false,
+   "multiStep": false,
+   "question": "what language do they speak in brazil",
+   "priorQuestion": null,
+   "answers": [
+    {
+     "source": "wikipedia_en_top",
+     "location": "Portuguese_language",
+     "quote": ""
+    },
+    {
+     "source": "wikipedia_en_top",
+     "location": "Brazil",
+     "quote": ""
+    },
+    {
+     "source": "wikivoyage_en_all",
+     "location": "Brazil",
+     "quote": ""
+    }
+   ],
+   "reference": "",
+   "goodGuess": null,
+   "notes": "Plan I8 G9 everyday set"
+  }
+ ]
+}

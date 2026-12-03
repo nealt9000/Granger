@@ -261,7 +261,7 @@ def cmd_run(args):
     if rc:
         raise SystemExit("adb push failed: " + o)
     rc, o = runner(["shell", "am", "start", "-S", "-n", adb.PKG + "/.eval.EvalActivity", "--es", "runId", args.run_id,
-                    "--es", "search", name])
+                    "--es", "search", name] + (["--es", "dense", "off"] if args.meaning_off else []))
     if rc:
         raise SystemExit("could not start the eval activity: " + o)
     adb.wait_done(runner, args.run_id)
@@ -279,6 +279,7 @@ def main():
     r.add_argument("run_id")
     r.add_argument("--runs", default=str(HERE / "runs"))
     r.add_argument("--fresh", action="store_true")
+    r.add_argument("--meaning-off", action="store_true", help="search by meaning off: Best matches by keywords alone (Plan I8 G9)")
     r.set_defaults(fn=cmd_run)
     s = sub.add_parser("score")
     s.add_argument("set")
