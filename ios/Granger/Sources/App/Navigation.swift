@@ -48,6 +48,8 @@ enum Route: Hashable {
     case remoteCollection(packId: String)
     /// One of Library's shelves (Plan LB), by its id (a catalog `domain`, or `games`).
     case shelf(id: String)
+    /// A shelf on this phone (Plan LB2, board D), by its id.
+    case phoneShelf(id: String)
     /// archive.org's texts (Plan I5 Task 7).
     case archive
     /// Settings › Voice, also Get more's Models & voices (Plan I5 Task 8).

@@ -21,6 +21,9 @@ struct HomeScreen: View {
     @State private var addingFeed = false
     @Environment(CrashLog.self) private var crashes
     @State private var showFeedback = false
+    /// Plan LB2: each pack's page being read, from the shared History (Continue's rule), and when to read it again.
+    @State private var packPages: [ContinueItemPage] = []
+    @State private var pagesTick = 0
 
     var body: some View {
         ScrollView {
@@ -36,7 +39,7 @@ struct HomeScreen: View {
                 ForEach(downloads.tidy, id: \.key) { offer in TidyOfferCard(offer: offer) }
                 ForEach(arrangement.shown(feedIds: (feeds.ui?.feeds ?? []).map(\.feed.id)), id: \.self) { token in
                     switch token {
-                    case "continue": if !recent.entries.isEmpty { continueSection }
+                    case "continue": if !recent.entries.isEmpty || !packPages.isEmpty { continueSection }
                     case "timeline": TimelineCard(holder: timeline)
                     case "readiness": if let ui = ready.ui { ReadyOfflineCard(ui: ui) }
                     case let t where t.hasPrefix("feed:"):
@@ -65,6 +68,10 @@ struct HomeScreen: View {
         .sheet(isPresented: $arranging) { NavigationStack { ArrangeHomeScreen(arrangement: arrangement) } }
         .task { if let core { downloads.watch(core); feeds.start(core) } }
         .task(id: "\(recent.entries.count)|\(library.version)|\(library.index)") { if let core { await ready.load(core, recent: recent) } }
+        .task(id: "\(recent.entries.count)|\(library.version)|\(pagesTick)") {
+            if let core { packPages = (try? await core.library.packPages()) ?? [] }
+        }
+        .onAppear { pagesTick += 1 }
         .task(id: "\(library.index)|\(settings.canFetch)") {
             // The timeline starts once the index set is open (a new model then reads it).
             guard let core, library.index == .ready else { return }
@@ -73,27 +80,58 @@ struct HomeScreen: View {
         }
     }
 
+    /// Continue's rows: Wikipedia online's articles and pack pages (Plan LB2 call 6: with the pack's name), newest first.
+    private enum ContinueRow: Identifiable {
+        case article(RecentStore.Entry)
+        case page(ContinueItemPage)
+        var id: String { switch self { case let .article(e): "a:\(e.id)"; case let .page(p): "p:\(p.packId)" } }
+        var at: Date { switch self { case let .article(e): e.at; case let .page(p): Date(timeIntervalSince1970: Double(p.at) / 1000) } }
+    }
+
+    private var continueRows: [ContinueRow] {
+        (recent.entries.prefix(10).map(ContinueRow.article) + packPages.map(ContinueRow.page)).sorted { $0.at > $1.at }.prefix(10).map { $0 }
+    }
+
     private var continueSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Continue").font(Spectral.medium(20, relativeTo: .title3)).foregroundStyle(palette.tertiary)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(recent.entries.prefix(10)) { e in
-                NavigationLink(value: Route.topic(lang: e.lang, path: e.path)) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(e.title).font(Spectral.regular(18)).foregroundStyle(palette.onBackground)
-                            Text(e.lang == "es" ? "Wikipedia · Español" : "Wikipedia").font(.caption).foregroundStyle(palette.outline)
+            ForEach(continueRows) { row in
+                switch row {
+                case let .article(e):
+                    NavigationLink(value: Route.topic(lang: e.lang, path: e.path)) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(e.title).font(Spectral.regular(18)).foregroundStyle(palette.onBackground)
+                                Text(e.lang == "es" ? "Wikipedia · Español" : "Wikipedia").font(.caption).foregroundStyle(palette.outline)
+                            }
+                            Spacer()
+                            MarkView(lang: e.lang, title: e.path)
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(palette.outline)
                         }
-                        Spacer()
-                        MarkView(lang: e.lang, title: e.path)
-                        Image(systemName: "chevron.right").font(.footnote).foregroundStyle(palette.outline)
+                        .padding(.vertical, 6)
                     }
-                    .padding(.vertical, 6)
+                    .buttonStyle(.plain)
+                case let .page(p):
+                    NavigationLink(value: Route.packReader(pack: p.packId, path: p.path, fragment: nil)) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(p.title).font(Spectral.regular(18)).foregroundStyle(palette.onBackground)
+                                Text(p.packTitle).font(.caption).foregroundStyle(palette.outline)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(palette.outline)
+                        }
+                        .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("continue-page-\(p.packId)")
                 }
-                .buttonStyle(.plain)
                 Divider()
             }
         }
+        // Its rows keep their own identifiers (a container's would be given to each of them).
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("continue")
     }
 }

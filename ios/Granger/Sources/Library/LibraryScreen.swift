@@ -20,10 +20,10 @@ final class LibraryHolder {
     deinit { watching?.cancel(); owned?.close() }
 }
 
-/// The Library tab (Android's LibraryScreen over the shared LibraryModel, Plan I5 Task 6): the books the iPhone holds.
-/// Reading now (the latest book large, two small beside it, the rest in a row), the books' collections as stacks of
-/// covers, any other kind's collections as rows, Finished, and Outfitting's line. The header has Search, Downloads,
-/// Get more and, under More, Outfitting and Import books…; with no books yet, where to get some.
+/// The Library tab (Android's LibraryScreen over the shared LibraryModel, Plan I5 Task 6; two sides since Plan LB2): On
+/// this phone (Continue, By shelf, Your files, Finished, any other kind's collections as rows, and Outfitting's line) and
+/// Get more (the ten shelves with what's here, and Everything by kind). The header has Search, Downloads and, under
+/// More, Outfitting and Import books….
 struct LibraryScreen: View {
     @Environment(\.core) private var core
     @Environment(\.palette) private var palette
@@ -72,7 +72,6 @@ struct LibraryScreen: View {
                 }
             }
             .accessibilityLabel(downloads.count > 0 ? "Downloads, \(downloads.count)" : "Downloads")
-            NavigationLink(value: Route.getMore) { Image(systemName: "plus") }.accessibilityLabel("Get more")
             Menu {
                 NavigationLink(value: Route.outfitting) { Text("Outfitting") }
                 Button("Import books…") { importing = true }.accessibilityIdentifier("library-import")
@@ -83,45 +82,50 @@ struct LibraryScreen: View {
     }
 
     @ViewBuilder private func content(_ ui: LibraryUi) -> some View {
-        if ui.emptyLibrary {
-            Text("No books yet").font(Spectral.medium(20)).foregroundStyle(palette.onSurface).padding(.horizontal, 16).padding(.top, 16)
-            NavigationLink(value: Route.source(scope: CatalogScope.books.name, domain: nil, family: nil, bookSet: nil)) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Books by kind").font(Spectral.regular(20)).foregroundStyle(palette.onSurface)
-                    Text("Literature, children's books, manuals and learning").font(.callout).foregroundStyle(palette.onSurfaceVariant)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(16)
-            }
-            Button("Import your own EPUB, PDF, TXT or Markdown books") { importing = true }
-                .padding(.horizontal, 16).accessibilityIdentifier("library-import-own")
+        // Plan LB2: Library's two sides, the one last chosen (call 1).
+        LibrarySideSwitch(side: ui.side) { holder.model?.setSide(side: $0) }
+        if ui.side == .getMore {
+            // The ten shelves to get more from, each saying what's here, then everything else by kind.
+            ShelfTilesView(cards: ui.shelves)
+            EverythingByKindLink()
+        } else {
+            onThisPhone(ui)
         }
-        ReadingNowView(now: ui.shelf.now) { openRoute(.book(id: $0.id)) }
-        // Plan LB: the website's shelves, every pack found on its own, under Reading now.
-        ShelfTilesView(cards: ui.shelves)
-        ForEach(ui.kinds, id: \.id) { kind in
-            if kind.id == "books" {
-                VStack(alignment: .leading, spacing: 8) {
-                    Eyebrow(text: L("Collections")).padding(.horizontal, 16)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(alignment: .top, spacing: 14) {
-                            ForEach(kind.collections, id: \.collection.id) { row in
-                                CollectionStack(row: row, name: ui.nameOf(row: row, shown: row.collection.shownName().words)) {
-                                    openRoute(.collection(id: row.collection.id))
-                                }
-                            }
-                        }
-                        .padding(.horizontal, 16)
+    }
+
+    /// On this phone (Plan LB2): Continue, the shelves where something's kept, Your files, Finished, other kinds, and
+    /// Outfitting's line.
+    @ViewBuilder private func onThisPhone(_ ui: LibraryUi) -> some View {
+        let phone = ui.onPhone
+        let otherKinds = ui.kinds.filter { $0.id != "books" }
+        if phone.isEmpty && ui.continuing.isEmpty && otherKinds.isEmpty {
+            NothingKeptView(getMore: { holder.model?.setSide(side: .getMore) }, importBooks: { importing = true })
+        }
+        ContinueView(items: ui.continuing) { if let r = $0.route { openRoute(r) } }
+        PhoneShelfTilesView(phone: phone)
+        if !phone.yourFiles.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                Eyebrow(text: L("Your files")).padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
+                ForEach(phone.yourFiles.collections, id: \.id) { c in
+                    NavigationLink(value: Route.collection(id: c.id)) {
+                        PhoneLine(title: ui.nameOf(row: c.row, shown: c.row.collection.shownName().words), line: PhoneWords.count(c))
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("files-\(c.id)")
                 }
-                .padding(.top, 18)
-            } else {
-                kindRows(kind)
+                ForEach(phone.yourFiles.packs, id: \.pack.id) { p in
+                    Button { openInstalledPack(core, p.pack.id, openRoute) } label: { PhoneLine(title: p.pack.title, line: PhoneWords.pack(p)) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("files-\(p.pack.id)")
+                }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("your-files")
         }
         FinishedView(books: ui.shelf.finished) { openRoute(.book(id: $0.id)) }
-        // Plan BK: everything the catalog has, to open online and keep what you want (Android shows it while online).
-        if core?.library.canFetchOnline() == true { EveryCollectionView() }
-        if !ui.emptyLibrary {
+        // Collections that aren't books (Video, a kind the user made) stay as rows.
+        ForEach(otherKinds, id: \.id) { kind in kindRows(kind) }
+        if !phone.isEmpty || !ui.kinds.isEmpty {
             NavigationLink(value: Route.outfitting) {
                 Text("Sizes, files and sources are in Outfitting").font(.subheadline.weight(.medium)).foregroundStyle(palette.primary)
             }

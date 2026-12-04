@@ -51,7 +51,7 @@ final class LibraryUITests: XCTestCase {
     }
 
     private func openStack(_ app: XCUIApplication, containing name: String) {
-        let stack = app.buttons.matching(id("stack-", label: name)).firstMatch
+        let stack = app.buttons.matching(id("files-", label: name)).firstMatch
         for _ in 0..<6 where !stack.waitForExistence(timeout: 2) { app.swipeUp() }
         XCTAssertTrue(stack.waitForExistence(timeout: 10), "the \(name) collection")
         bringIntoView(stack, app)
@@ -75,11 +75,12 @@ final class LibraryUITests: XCTestCase {
     /// finds it there; its row.
     @discardableResult
     private func openCollectionHolding(_ app: XCUIApplication, _ title: String) -> XCUIElement {
-        let stacks = app.buttons.matching(id("stack-"))
+        // Plan LB2: imports and the user's own collections are Your files' rows on On this phone.
+        let stacks = app.buttons.matching(id("files-"))
         XCTAssertTrue(stacks.firstMatch.waitForExistence(timeout: 15), "the collections")
         let labels = (0..<stacks.count).map { stacks.element(boundBy: $0).label }
         for label in labels.sorted(by: { a, _ in a.contains("My books") }) {
-            let stack = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'stack-' AND label == %@", label)).firstMatch
+            let stack = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'files-' AND label == %@", label)).firstMatch
             guard stack.exists else { continue }
             bringIntoView(stack, app)
             stack.tap()
@@ -105,21 +106,21 @@ final class LibraryUITests: XCTestCase {
         if button.waitForExistence(timeout: 3) { button.tap() }
     }
 
-    /// A book read once is under Reading now, with its collection as a stack; it opens from both.
+    /// A book read once is under Continue (Plan LB2), with its collection in Your files; it opens from both.
     func testReadingNowAndCollectionsOpenTheBook() throws {
         let epub = try env("GRANGER_TEST_EPUB")
         let app = launch(["-debugBook", epub])
         waitForReader(app, "the book opens")
         sleep(2) // its place is saved a second after it settles
         library(app)
-        XCTAssertTrue(app.descendants(matching: .any)["library-reading-now"].waitForExistence(timeout: 15), "Reading now")
+        XCTAssertTrue(app.descendants(matching: .any)["library-continue"].waitForExistence(timeout: 15), "Continue")
         let reading = app.buttons.matching(id("reading-", label: "Pride and Prejudice")).firstMatch
-        XCTAssertTrue(reading.waitForExistence(timeout: 10), "the book under Reading now")
-        XCTAssertTrue(app.buttons.matching(id("stack-")).firstMatch.exists, "the collections as stacks")
+        XCTAssertTrue(reading.waitForExistence(timeout: 10), "the book under Continue")
+        XCTAssertTrue(app.buttons.matching(id("files-")).firstMatch.exists, "its collection in Your files")
         shot(app, "library")
 
         reading.tap()
-        waitForReader(app, "opened from Reading now")
+        waitForReader(app, "opened from Continue")
         back(app)
 
         openStack(app, containing: "My books")

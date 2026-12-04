@@ -61,7 +61,11 @@ final class ClassicsUITests: XCTestCase {
                       "the book is on the shelf")
         app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
 
-        app.buttons["Get more"].tap()
+        // Plan LB2: Get more is Library's other side; its Everything by kind line is the old Get more screen.
+        app.buttons["Get more"].firstMatch.tap()
+        let everything = app.buttons["everything-by-kind"]
+        XCTAssertTrue(app.reveal(everything, timeout: 10), "Everything by kind")
+        everything.tap()
         let archive = app.buttons["getmore-archive"]
         XCTAssertTrue(app.reveal(archive, timeout: 10))
         archive.tap()
@@ -75,7 +79,7 @@ final class ClassicsUITests: XCTestCase {
     /// indented, each with its own Get; the screen is titled by its scope's name. Needs the catalog (online).
     func testClassicsVolumesSitUnderTheirCollection() {
         let app = XCUIApplication()
-        // Granger's screen, as the Library's Every collection opens it.
+        // Granger's screen, as Get more's Books by kind opens it.
         app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "NO", "-wikiLanguage", "en",
                                                 "-debugSource", "GRANGER"]
         app.launch()

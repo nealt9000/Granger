@@ -128,7 +128,11 @@ struct SettingsScreen: View {
                 Text("Explore, Home, Timeline and games leave out sexual topics and explicit pictures. Search and the articles you open aren't affected.")
             }
             Section("History") {
-                Button("Clear what you've read", role: .destructive) { recent.clear() }
+                Button("Clear what you've read", role: .destructive) {
+                    recent.clear()
+                    // Plan LB2: pack pages are in the library database's History.
+                    Task { try? await core?.library.clearRead() }
+                }
                     .disabled(recent.entries.isEmpty)
                 Button(clearedSearches ? "Recent searches cleared" : "Clear recent searches", role: .destructive) {
                     // Recent searches live in the library database, as Android's (Plan I7 Task 7c).

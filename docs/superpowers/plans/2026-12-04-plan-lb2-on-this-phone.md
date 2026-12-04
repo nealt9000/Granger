@@ -94,25 +94,35 @@ Matching an installed pack to its catalog entry by zimUuid, then zimName, alread
 ## Tasks
 
 1. [x] **Design round:** boards A–E on the canvas. Neal picked B (2026-12-04).
-2. [ ] **Shared model:**
+2. [x] **Shared model:**
    - `OnThisPhone`: local packs, books and kept articles filed to shelves (call 3), with counts and sizes;
    - the Continue list, books and pack pages (call 4);
    - book sets and undomained books on the shelves (call 5);
    - remove Every collection;
    - the last side opened (call 1).
    - commonTest.
-3. [ ] **Android:**
+   - Done 2026-12-04: `OnThisPhone` (core/screens `library/OnThisPhone.kt`) files packs by their catalog entry, books by collection (a Granger book by its domain, edition or set, else Literature; a pack book by its pack; imports and archive.org texts to Your files) and kept articles to General reference, with words ("2 packs · 3 books · 2 articles") and sizes, each book counted once; `catalogEntryOf` is the one installed-pack match (FeedScope, ReadinessModel and IosLibrary use it; BrowseViewModel's `installedEntry` keeps its own, which falls back on the download record, not the name). Continue mixes books and pack pages from History, Home's skips, 8 at most. `LibraryModel` gains On this phone, Continue, the side (`LibrarySidePrefs`) and "1 here" on Get more's cards. Get more's shelf lists book sets on their subject's shelf and undomained Granger books on Literature (call 5). `ReadingSessions.recordPage` and IosLibrary's pack pages and positions for the iPhone. `OnThisPhoneTest` + LibraryViewModel tests.
+   - Builder's notes (closest sensible reading of the calls):
+     - Continue holds one page per pack, the pack's latest page that isn't its main or an index page, not one per page read; a shelf's pack row shows the same page ("Reading: …").
+     - A book pack (Knots, Survivor Library) shows once, under Books & collections, with the pack's size, not again under Packs.
+     - Granger Classics split by their books' domains: Kant is on Religion, philosophy & history; Homer on Literature. Each opens the whole collection.
+     - Your files also holds the user's own collections, beside imports, archive.org texts and unlisted packs.
+     - Get more's "N here" counts each pack, each collection and each kept article on that shelf.
+3. [x] **Android:**
    - the two sides;
    - On this phone and its shelf screen;
    - Get more's "here" counts and the Everything by kind line;
    - the Keep line;
    - Continue from tabs and history.
    - Robolectric and Compose tests.
-4. [ ] **iPhone:**
+   - Done 2026-12-04: `SideSwitch` (segmented) under the title; On this phone (`OnThisPhoneScreen.kt`: Continue cards, By shelf tiles with total size, Your files rows, Finished, other kinds, Outfitting's line, a "nothing kept yet" start); `PhoneShelfScreen` (`PhoneShelfRoute`); Get more's tiles say "N here", then Everything by kind (today's Get more screen). The + button and Every collection are gone (`bookSourceShelves` stays for Books by kind). `KeepButton` keeps the article; "or keep all of ⟨pack⟩ · ⟨size⟩" under it keeps the pack (over 20 GB asks first), then says it's coming. Continue's pages reopen through `openTab`. LibraryScreenTest, MarksTest.
+4. [x] **iPhone:**
    - the same screens;
    - pack pages recorded (positions, history, Home Continue);
    - the Keep line.
    - XCUITests on the builder's Simulator only.
+   - Done 2026-12-04: `OnThisPhone.swift` (side switch, Continue, By shelf, Your files, `PhoneShelfScreen` at `Route.phoneShelf`, Everything by kind); Get more's tiles say "N here"; `EveryCollection.swift` removed. Pack pages: `ReaderScreen` records each pack page into the shared History (`packPageOpened`) and saves and restores how far down it was (`packPosition`, `savePackPosition`); Home's Continue mixes Wikipedia online's articles with pack pages, each with the pack's name (call 6), and they reopen in the reader. The Keep line under the topic page's and broad spread's Keep. `OnThisPhoneUITests` (`-debugPackPage` reads a pack page at launch); Library, Classics and Smoke tests updated.
+   - Builder's note: the iPhone has no History list (only Settings' Clear, which now clears pack pages too); "shows in History" is the shared History table, which feeds both Continues.
 5. [ ] **Check and merge:**
    - the full JVM and iPhone suites;
    - `make_text_ids.py --check`;

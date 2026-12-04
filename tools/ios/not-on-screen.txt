@@ -17,6 +17,8 @@ Sources/Music/MusicNativesImpl.swift: MUSICBRAINZ ALBUM TYPE
 Sources/Music/MusicNativesImpl.swift: MUSICBRAINZ ALBUM ARTIST
 Sources/Reader/PageBridge.swift: document.documentElement.style.webkitTextSizeAdjust = '\(Int((scale * 100).rounded()))%';
 Sources/Reader/PageBridge.swift: var e = document.getElementById('\(escaped)'); if (e) { e.scrollIntoView({ block: 'start' }); }
+Sources/Reader/ReaderScreen.swift: (function(){var h=document.documentElement.scrollHeight-window.innerHeight;window.scrollTo(0,Math.max(0,h)*\(fraction));return ''})()
+Sources/Reader/ReaderScreen.swift: (function(){var h=document.documentElement.scrollHeight-window.innerHeight;return String(h>0?window.scrollY/h:0)})()
 # EmbeddingGemma's prompts, read by the model (Plan I7 call 6)
 Sources/Search/LiteRtEmbedder.swift: task: search result | query: \(text)
 Sources/Search/LiteRtEmbedder.swift: title: \(named.isEmpty ? "none" : named) | text: \(text)

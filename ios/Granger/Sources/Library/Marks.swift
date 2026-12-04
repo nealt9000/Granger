@@ -44,32 +44,48 @@ struct MarkDot: View {
 }
 
 /// The topic page's Keep button for an online article (Plan O2 Task 5): "Keep · 180 KB" (or "Keep text" under Text
-/// only), then "Kept · Remove". Keeping needs the page: with no signal and nothing saved it says so.
+/// only), then "Kept · Remove". Keeping needs the page: with no signal and nothing saved it says so. Plan LB2 (board E):
+/// the whole pack is in view, a line under Keep ("or keep all of ⟨pack⟩ · ⟨size⟩"); Keep itself keeps the article.
 struct KeepButton: View {
     let lang: String
     let title: String
     @Environment(\.core) private var core
+    @Environment(\.palette) private var palette
     @Environment(LibraryModel.self) private var library
     @Environment(AppSettings.self) private var settings
     @State private var kept: KeptArticle?
     @State private var size: Int64?
     @State private var working = false
     @State private var failed = false
-    /// Keep, two ways (Plan LB): the whole pack offered beside the article, and whether the choices are up.
+    /// Keep, two ways (Plan LB): the whole pack offered under the article's Keep.
     @State private var pack: WholePackOffer?
-    @State private var choosing = false
     @State private var askingPack: WholePackOffer?
+    @State private var packSent = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Button(action: { if kept == nil && pack != nil { choosing = true } else { act() } }) {
+        VStack(alignment: .leading, spacing: 4) {
+            Button(action: act) {
                 Text(label).font(Spectral.medium(17)).frame(maxWidth: .infinity).padding(.vertical, 4)
             }
             .buttonStyle(.bordered)
             .disabled(working)
             .accessibilityIdentifier(kept == nil ? "keep" : "keep-remove")
-            // Keep, two ways: VoiceOver hears that a choice follows (and a test waits for the offer to arrive).
-            .accessibilityValue(kept == nil && pack != nil ? L("or the whole pack") : "")
+            if kept == nil {
+                if packSent {
+                    Text("Coming to this phone").font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+                        .accessibilityIdentifier("keep-pack-coming")
+                } else if let pack {
+                    Button {
+                        if pack.veryLarge { askingPack = pack } else { keepPack(pack) }
+                    } label: {
+                        Text(L("or keep all of \(pack.title) · \(QueueWords.bytes(pack.sizeBytes))")).font(.footnote)
+                            .foregroundStyle(palette.primary).multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("keep-pack-line")
+                }
+            }
             if failed {
                 Text("Couldn't keep it. Try again when online.").font(.footnote).foregroundStyle(.secondary)
             }
@@ -78,36 +94,17 @@ struct KeepButton: View {
             refresh()
             pack = await WholePack.offer(core, lang: lang)
         }
-        .confirmationDialog(L("Keep on this phone"), isPresented: $choosing, titleVisibility: .visible) {
-            Button(L("Keep this article")) { act() }.accessibilityIdentifier("keep-choice-article")
-            if let pack {
-                Button(L("Keep the whole pack · \(QueueWords.bytes(pack.sizeBytes))")) {
-                    if pack.veryLarge { askingPack = pack } else { Task { _ = try? await core?.library.getPack(id: pack.id) } }
-                }
-                .accessibilityIdentifier("keep-choice-pack")
-            }
-        } message: {
-            Text(choicesMessage)
-        }
         .alert(L("Keep the whole pack?"), isPresented: Binding(get: { askingPack != nil }, set: { if !$0 { askingPack = nil } })) {
-            Button("Keep") { if let p = askingPack { Task { _ = try? await core?.library.getPack(id: p.id) } }; askingPack = nil }
+            Button("Keep") { if let p = askingPack { keepPack(p) }; askingPack = nil }
             Button("Cancel", role: .cancel) { askingPack = nil }
         } message: {
             if let p = askingPack, let free = core?.library.freeBytes() { Text(L("\(p.title) is \(QueueWords.bytes(p.sizeBytes)). This phone has \(QueueWords.bytes(free)) free.")) }
         }
     }
 
-    /// The choices' lines (Android's Keep sheet): the article with its pictures or as text and about how much, the whole
-    /// pack's name, size and that it's searchable offline, and the very large line's note.
-    private var choicesMessage: String {
-        var lines: [String] = []
-        if let size {
-            let bytes = QueueWords.bytes(size)
-            lines.append(settings.savePictures ? L("With its pictures · about \(bytes)") : L("Text only · about \(bytes)"))
-        }
-        if let pack { lines.append(L("\(pack.title) · \(QueueWords.bytes(pack.sizeBytes)) · searchable offline")) }
-        lines.append(L("Over 20 GB, keeping the whole pack asks first and shows your free space."))
-        return lines.joined(separator: "\n")
+    private func keepPack(_ p: WholePackOffer) {
+        packSent = true
+        Task { _ = try? await core?.library.getPack(id: p.id) }
     }
 
     private var label: String {

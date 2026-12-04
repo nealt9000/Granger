@@ -82,6 +82,8 @@ struct ShelfTilesView: View {
             // The measured copy keeps the spacer's place (and the stack's spacing around it) at no height.
             if spacer { Spacer(minLength: 0) } else { Color.clear.frame(height: 0) }
             Text(card.line.words).font(.caption2).foregroundStyle(palette.onSurfaceVariant)
+            // Plan LB2: what's kept here from this shelf.
+            if card.here > 0 { Text(L("\(Int(card.here)) here")).font(.caption2.weight(.semibold)).foregroundStyle(palette.primary) }
         }
     }
 }
@@ -171,7 +173,11 @@ struct ShelfScreen: View {
         if !ui.grangerOwn.isEmpty {
             Eyebrow(text: L("Granger's books")).padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 4)
             ForEach(ui.grangerOwn, id: \.id) { row in
-                Button { if let s = row.opensScope { openRoute(.source(scope: s.name, domain: nil, family: nil, bookSet: nil)) } } label: {
+                Button {
+                    // Plan LB2: a book set on its subject's shelf opens its own screen.
+                    if let set = row.opensSet { openRoute(.source(scope: CatalogScope.bookSet.name, domain: nil, family: nil, bookSet: set)) }
+                    else if let s = row.opensScope { openRoute(.source(scope: s.name, domain: nil, family: nil, bookSet: nil)) }
+                } label: {
                     line(row.title, row.meta?.words ?? "", trailing: L("Open"))
                 }
                 .buttonStyle(.plain)

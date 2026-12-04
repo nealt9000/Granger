@@ -55,7 +55,7 @@ struct ReaderScreen: View {
                     },
                     // Recently open lists Wikipedia online's articles (a pack article's place there comes with the shelf, I5).
                     onLoaded: {
-                        if pack == nil { recent.add(lang: lang, path: path, title: title) }
+                        if pack == nil { recent.add(lang: lang, path: path, title: title) } else { restorePlace() }
                         markSentence()
                     },
                     onUserScroll: { if readingThisPage { following = false } },
@@ -94,7 +94,10 @@ struct ReaderScreen: View {
             guard let core, let pack else { return }
             let p = path
             packTitle = await Task.detached { core.library.archive(packId: pack)?.entry(path: p)?.title }.value.flatMap { $0.isEmpty ? nil : $0 }
+            // Plan LB2: a pack page goes into History, as Android's tabs put it there, for Home and Library Continue.
+            try? await core.library.packPageOpened(packId: pack, path: p, title: title)
         }
+        .onDisappear { savePlace() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(chrome ? .visible : .hidden, for: .navigationBar, .tabBar)
         .statusBarHidden(!chrome)
@@ -251,6 +254,26 @@ extension ReaderScreen {
             return
         }
         controller.evaluate(GrangerCoreEntry.shared.readMark(blockId: mark.blockId, prefix: mark.prefix, start: mark.start, end: mark.end, scroll: following))
+    }
+
+    /// Plan LB2: a pack page reopens where it was left (Android's reading_positions): the saved share of the page's height.
+    func restorePlace() {
+        guard let core, let pack else { return }
+        let p = path
+        Task { @MainActor in
+            guard let fraction = try? await core.library.packPosition(packId: pack, path: p)?.floatValue, fraction > 0.01 else { return }
+            controller.evaluate("(function(){var h=document.documentElement.scrollHeight-window.innerHeight;window.scrollTo(0,Math.max(0,h)*\(fraction));return ''})()")
+        }
+    }
+
+    /// How far down a pack page the reader is, saved as it's left.
+    func savePlace() {
+        guard let core, let pack, controller.ready else { return }
+        let p = path
+        controller.evaluate("(function(){var h=document.documentElement.scrollHeight-window.innerHeight;return String(h>0?window.scrollY/h:0)})()") { answer in
+            guard let answer, let fraction = Float(answer) else { return }
+            Task { try? await core.library.savePackPosition(packId: pack, path: p, fraction: min(max(fraction, 0), 1)) }
+        }
     }
 
     static func isDocument(_ path: String) -> Bool {

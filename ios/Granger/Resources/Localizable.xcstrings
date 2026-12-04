@@ -333,16 +333,6 @@
     "%@ · %@" : {
       "shouldTranslate" : false
     },
-    "%@ · %@ · searchable offline" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ · se puede buscar sin conexión"
-          }
-        }
-      }
-    },
     "%@ · %d" : {
       "shouldTranslate" : false
     },
@@ -667,6 +657,9 @@
         }
       }
     },
+    "%@ →" : {
+      "shouldTranslate" : false
+    },
     "%@%@…" : {
       "shouldTranslate" : false
     },
@@ -689,6 +682,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, leído al %2$lld%%"
+          }
+        }
+      }
+    },
+    "%@, in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, en %2$@"
           }
         }
       }
@@ -1560,6 +1563,52 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld juegos con las fechas de tu biblioteca"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld here" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld here"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld here"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aquí"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aquí"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aquí"
                 }
               }
             }
@@ -3165,12 +3214,32 @@
         }
       }
     },
+    "Books & collections" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libros y colecciones"
+          }
+        }
+      }
+    },
     "Books by kind" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Libros por tipo"
+          }
+        }
+      }
+    },
+    "Books by kind, the full Kiwix list, voices and the rest" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libros por tipo, la lista completa de Kiwix, voces y lo demás"
           }
         }
       }
@@ -3191,6 +3260,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Explorar"
+          }
+        }
+      }
+    },
+    "Browse the shelves in Get more: read online first, then keep what you want." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explora los estantes en Conseguir más: lee en línea primero y luego guarda lo que quieras."
+          }
+        }
+      }
+    },
+    "Browse the whole shelf online and keep what you want." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explora todo el estante en línea y guarda lo que quieras."
+          }
+        }
+      }
+    },
+    "By shelf" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por estante"
           }
         }
       }
@@ -3441,16 +3540,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre de la colección"
-          }
-        }
-      }
-    },
-    "Collections" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colecciones"
           }
         }
       }
@@ -4289,6 +4378,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todas las colecciones"
+          }
+        }
+      }
+    },
+    "Everything by kind" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo por tipo"
           }
         }
       }
@@ -5401,16 +5500,6 @@
         }
       }
     },
-    "Keep on this phone" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardar en este teléfono"
-          }
-        }
-      }
-    },
     "Keep puts this article on your phone (●). What you read is saved for now (○) until space runs short." : {
       "localizations" : {
         "es" : {
@@ -5547,16 +5636,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar todo el paquete…"
-          }
-        }
-      }
-    },
-    "Keep this article" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardar este artículo"
           }
         }
       }
@@ -6342,6 +6421,16 @@
         }
       }
     },
+    "More on this shelf" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más en este estante"
+          }
+        }
+      }
+    },
     "Move" : {
       "localizations" : {
         "es" : {
@@ -6772,16 +6861,6 @@
         }
       }
     },
-    "No books yet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay libros"
-          }
-        }
-      }
-    },
     "No dictionary app is installed" : {
       "localizations" : {
         "es" : {
@@ -7078,6 +7157,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada en tu biblioteca para eso. Prueba con menos palabras."
+          }
+        }
+      }
+    },
+    "Nothing is kept on this phone yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay nada guardado en este teléfono."
           }
         }
       }
@@ -7602,16 +7691,6 @@
         }
       }
     },
-    "Over 20 GB, keeping the whole pack asks first and shows your free space." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por encima de 20 GB, guardar todo el paquete pregunta antes y muestra tu espacio libre."
-          }
-        }
-      }
-    },
     "PDF in your library" : {
       "localizations" : {
         "es" : {
@@ -7638,6 +7717,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF: %@"
+          }
+        }
+      }
+    },
+    "Packs" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquetes"
           }
         }
       }
@@ -8317,6 +8406,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leyendo · %@"
+          }
+        }
+      }
+    },
+    "Reading: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo: %@"
           }
         }
       }
@@ -9733,16 +9832,6 @@
         }
       }
     },
-    "Text only · about %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo texto · unos %@"
-          }
-        }
-      }
-    },
     "Text settings" : {
       "localizations" : {
         "es" : {
@@ -11041,16 +11130,6 @@
         }
       }
     },
-    "With its pictures · about %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con sus imágenes · unos %@"
-          }
-        }
-      }
-    },
     "Words to find" : {
       "localizations" : {
         "es" : {
@@ -11137,6 +11216,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu puerta al conocimiento. Siempre abierta."
+          }
+        }
+      }
+    },
+    "Your files" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus archivos"
           }
         }
       }
@@ -11423,12 +11512,12 @@
         }
       }
     },
-    "or the whole pack" : {
+    "or keep all of %@ · %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "o el paquete completo"
+            "value" : "o guarda todo %1$@ · %2$@"
           }
         }
       }

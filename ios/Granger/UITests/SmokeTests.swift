@@ -131,8 +131,9 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["keep"].waitForExistence(timeout: 10), "removed")
     }
 
-    /// Keep, two ways (Plan LB, walkthrough 1): an online article's Keep offers the whole Wikipedia pack with its size,
-    /// on the topic page and in the reader's Keep menu, whatever slice the phone already holds.
+    /// Keep, with the whole pack in view (Plan LB2, board E; walkthrough 1): an online article's Keep has a line under
+    /// it offering the whole Wikipedia pack with its size, whatever slice the phone already holds; the reader's Keep menu
+    /// lists both.
     func testKeepOffersTheWholePack() {
         let app = XCUIApplication()
         app.launchArguments = CleanData.args + ["-privacySeen", "YES", "-localOnly", "NO", "-wikiLanguage", "en", "-debugOpen", "en:Moon"]
@@ -141,27 +142,20 @@ final class SmokeTests: XCTestCase {
         if remove.waitForExistence(timeout: 20) { scrollAboveMiniPlayer(app, remove); remove.tap() }
         let keep = app.buttons["keep"]
         XCTAssertTrue(keep.waitForExistence(timeout: 20), "the Keep button")
-        expectation(for: NSPredicate(format: "value == %@", "or the whole pack"), evaluatedWith: keep)
-        waitForExpectations(timeout: 60)
-        scrollAboveMiniPlayer(app, keep)
-        keep.tap()
-        let whole = NSPredicate(format: "label BEGINSWITH %@", "Keep the whole pack · ")
-        let pack = app.buttons.matching(whole).firstMatch
-        XCTAssertTrue(pack.waitForExistence(timeout: 10), "Keep the whole pack beside Keep this article")
-        XCTAssertTrue(pack.label.range(of: #"\d.*(GB|MB)"#, options: .regularExpression) != nil, pack.label)
-        XCTAssertTrue(app.buttons["Keep this article"].firstMatch.exists, "Keep this article")
+        let line = app.buttons["keep-pack-line"]
+        XCTAssertTrue(line.waitForExistence(timeout: 60), "the whole pack under Keep")
+        XCTAssertTrue(line.label.hasPrefix("or keep all of Wikipedia"), line.label)
+        XCTAssertTrue(line.label.range(of: #"\d.*(GB|MB)"#, options: .regularExpression) != nil, line.label)
         if let dir = ProcessInfo.processInfo.environment["GRANGER_SHOTS"] {
             try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir + "/keep-two-ways.png"))
         }
-        let cancel = app.buttons["Cancel"]
-        if cancel.exists { cancel.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap() }
-
         let read = app.buttons["read-full"]
         XCTAssertTrue(app.reveal(read), "the topic page's Read")
         read.tap()
         let menu = app.buttons["Keep"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 20), "the reader's Keep menu")
         menu.tap()
+        let whole = NSPredicate(format: "label BEGINSWITH %@", "Keep the whole pack · ")
         XCTAssertTrue(app.buttons.matching(whole).firstMatch.waitForExistence(timeout: 10), "the whole pack in the reader's Keep menu")
     }
 

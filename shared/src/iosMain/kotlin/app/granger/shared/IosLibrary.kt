@@ -652,6 +652,11 @@ class IosLibrary(
         return if (ArticleCopies.kindOf(pack) == app.granger.online.ArticleCopy.Kind.FULL) Mark.ON_PHONE else Mark.ON_PHONE_SHORTER
     }
 
+    /** Settings › Clear what you've read: the pack pages in History go too (Plan LB2), the recent searches stay. */
+    suspend fun clearRead() {
+        sessions.clearHistory(emptySet(), sessions.recentSearches(limit = 1000).first().toSet())
+    }
+
     /** Settings › Clear recent searches: every remembered search forgotten (Android's History clears them too). */
     suspend fun clearRecentSearches() {
         sessions.recentSearches(limit = 1000).first().forEach { sessions.forgetSearch(it) }

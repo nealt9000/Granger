@@ -303,6 +303,18 @@ struct RootView: View {
             }
             return
         }
+        // `-debugPackPage <path>` with `-debugPack`: that page of the pack in the reader (Plan LB2: a pack page recorded for
+        // Continue and History, as reading it does).
+        if homePath.isEmpty, let page = UserDefaults.standard.string(forKey: "debugPackPage"), let core, !debugImported {
+            debugImported = true
+            Task { @MainActor in
+                try? await core.library.refreshPacks()
+                guard let packs = try? await core.library.packs.first(where: { !$0.isEmpty }),
+                      let pack = packs.first(where: { $0.status == .ok }) else { NSLog("debugPackPage: no pack"); return }
+                homePath = [.packReader(pack: pack.id, path: page, fragment: nil)]
+            }
+            return
+        }
         // `-debugSource GRANGER` opens that Get more source screen (Granger's own is reached from the Library's shelves).
         if homePath.isEmpty, let scope = UserDefaults.standard.string(forKey: "debugSource") {
             homePath = [.source(scope: scope, domain: nil, family: nil, bookSet: nil)]
@@ -347,6 +359,7 @@ struct RootView: View {
                     case let .bookAt(id, passage): BookReaderScreen(bookId: id, passage: passage)
                     case let .remoteCollection(packId): RemoteCollectionScreen(packId: packId)
                     case let .shelf(id): ShelfScreen(shelfId: id)
+                    case let .phoneShelf(id): PhoneShelfScreen(shelfId: id)
                     case .archive: ArchiveScreen()
                     case .voiceSettings: VoiceSettingsScreen()
                     case let .music(id): MusicScreen(collectionId: id)
