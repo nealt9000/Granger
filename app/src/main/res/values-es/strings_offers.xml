@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gx_offer_map_title">¿Guardar el mapa de %1$s?</string>
+    <string name="gx_offer_map_body">Un mapa guardado funciona sin señal: calles, caminos y lugares cerca de ti.</string>
+    <string name="gx_offer_medicine_title">¿Guardar %1$s?</string>
+    <string name="gx_offer_medicine_body">Artículos de medicina para leer sin señal: enfermedades, medicamentos, primeros auxilios.</string>
+    <string name="gx_offer_keep">Guardar · %1$s</string>
+    <string name="gx_offer_note">Solo se pregunta una vez. Conseguir más lo tiene cuando lo quieras.</string>
+    <string name="gx_define_online_note">De Wikcionario en línea.</string>
+    <string name="gx_define_keep_line">Guarda %1$s para buscar palabras sin señal.</string>
+    <string name="gx_define_close">Cerrar</string>
+    <string name="gx_voice_phone_title">Lee la voz del teléfono</string>
+    <string name="gx_voice_phone_body">Granger aún no tiene voz en %1$s, así que lee en voz alta la voz del propio teléfono. Puedes cambiarla en los ajustes del teléfono.</string>
+    <string name="gx_voice_phone_embedder">Descargar la búsqueda por significado · %1$s</string>
+    <string name="gx_ok">Aceptar</string>
+    <string name="gx_pointers_title">Estos paquetes lo responderían</string>
+    <string name="gx_pointers_line">Poco de esto está guardado en el teléfono.</string>
+    <string name="gx_pointer_read_online">Leer en línea</string>
+    <string name="gx_pointer_dismiss">No sugerir %1$s otra vez</string>
+</resources>

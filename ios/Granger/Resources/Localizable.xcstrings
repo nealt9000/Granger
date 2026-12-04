@@ -2229,6 +2229,16 @@
         }
       }
     },
+    "A kept map works with no signal: streets, paths and places near you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un mapa guardado funciona sin señal: calles, caminos y lugares cerca de ti."
+          }
+        }
+      }
+    },
     "A map" : {
       "localizations" : {
         "es" : {
@@ -2951,6 +2961,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Artistas"
+          }
+        }
+      }
+    },
+    "Asked once. Get more has it whenever you want it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se pregunta una vez. Conseguir más lo tiene cuando lo quieras."
           }
         }
       }
@@ -4076,6 +4096,16 @@
         }
       }
     },
+    "Don't suggest %@ again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sugerir %@ otra vez"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "es" : {
@@ -4768,6 +4798,16 @@
         }
       }
     },
+    "From Wiktionary online." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Wikcionario en línea."
+          }
+        }
+      }
+    },
     "Full timeline" : {
       "localizations" : {
         "es" : {
@@ -4941,6 +4981,16 @@
         }
       }
     },
+    "Get search by meaning · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar la búsqueda por significado · %@"
+          }
+        }
+      }
+    },
     "Get the Granger voice below, or add a voice in the iPhone's Settings › Accessibility › Spoken Content." : {
       "localizations" : {
         "es" : {
@@ -5010,6 +5060,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Granger se cerró inesperadamente. ¿Enviar un informe?"
+          }
+        }
+      }
+    },
+    "Granger has no voice in %@ yet, so the phone's own voice reads aloud. You can change it in the phone's settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granger aún no tiene voz en %@, así que lee en voz alta la voz del propio teléfono. Puedes cambiarla en los ajustes del teléfono."
           }
         }
       }
@@ -5394,6 +5454,26 @@
         }
       }
     },
+    "Keep %@ to look words up with no signal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda %@ para buscar palabras sin señal."
+          }
+        }
+      }
+    },
+    "Keep %@?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Guardar %@?"
+          }
+        }
+      }
+    },
     "Keep PDF · %@" : {
       "localizations" : {
         "es" : {
@@ -5586,6 +5666,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Keep the map of %@?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Guardar el mapa de %@?"
           }
         }
       }
@@ -5943,6 +6033,16 @@
         }
       }
     },
+    "Little of this is kept on the phone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poco de esto está guardado en el teléfono."
+          }
+        }
+      }
+    },
     "Lives of its time" : {
       "localizations" : {
         "es" : {
@@ -6271,6 +6371,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre del tipo de contenido"
+          }
+        }
+      }
+    },
+    "Medical articles you can read with no signal: illnesses, medicines, first aid." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artículos de medicina para leer sin señal: enfermedades, medicamentos, primeros auxilios."
           }
         }
       }
@@ -8280,6 +8390,16 @@
         }
       }
     },
+    "Read online" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer en línea"
+          }
+        }
+      }
+    },
     "Read online · what you read is saved for now" : {
       "localizations" : {
         "es" : {
@@ -8336,6 +8456,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edición de lectura"
+          }
+        }
+      }
+    },
+    "Reading in the phone's voice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee la voz del teléfono"
           }
         }
       }
@@ -10260,6 +10390,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "These packs would answer this" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos paquetes lo responderían"
           }
         }
       }

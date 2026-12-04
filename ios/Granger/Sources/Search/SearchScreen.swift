@@ -89,6 +89,7 @@ struct SearchScreen: View {
             }
             books(ui, model)
             media(ui, model)
+            pointers(ui, model)
             if !ui.nothingFound && !ui.searching, let note = SearchLines.shared.titleOnly(titles: ui.titleOnly) {
                 Text(note.words).font(.footnote).foregroundStyle(palette.onSurfaceVariant)
                     .listRowSeparator(.hidden).listRowBackground(palette.background).accessibilityIdentifier("search-title-only")
@@ -441,6 +442,49 @@ struct SearchScreen: View {
             }
         }
         .accessibilityIdentifier(id)
+    }
+
+    // MARK: - Packs that would answer (Plan GX, G23)
+
+    /// Little found in what's kept: the packs that would answer, each with its size, Read online (Kiwix's online
+    /// library, as a shelf's Look online), Keep, and ✕ (never named again). Android's `packPointers`.
+    @ViewBuilder private func pointers(_ ui: SearchViewModel.State, _ model: SearchViewModel) -> some View {
+        if !ui.pointers.isEmpty {
+            Section {
+                ForEach(ui.pointers, id: \.key) { p in
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(p.title).font(Spectral.medium(19)).foregroundStyle(palette.onBackground)
+                                Text(QueueWords.bytes(p.bytes)).font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+                            }
+                            Spacer()
+                            Button { model.dismissPointer(pointer: p) } label: { Image(systemName: "xmark") }
+                                .buttonStyle(.borderless).foregroundStyle(palette.onSurfaceVariant)
+                                .accessibilityLabel(L("Don't suggest \(p.title) again"))
+                                .accessibilityIdentifier("gx-pointer-dismiss")
+                        }
+                        HStack(spacing: 12) {
+                            if let url = p.previewUrl.flatMap(URL.init(string:)) {
+                                Button(L("Read online")) { UIApplication.shared.open(url) }
+                                    .buttonStyle(.bordered).accessibilityIdentifier("gx-pointer-read")
+                            }
+                            Button(L("Keep · \(QueueWords.bytes(p.bytes))")) { model.keepPointer(pointer: p) }
+                                .buttonStyle(.borderedProminent).tint(palette.primary).accessibilityIdentifier("gx-pointer-keep")
+                        }
+                    }
+                    .padding(.vertical, 4)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("gx-pointer")
+                }
+            } header: {
+                VStack(alignment: .leading, spacing: 2) {
+                    header(L("These packs would answer this"))
+                    Text("Little of this is kept on the phone.").font(.footnote).foregroundStyle(palette.onSurfaceVariant).textCase(nil)
+                }
+                .accessibilityIdentifier("gx-pointers")
+            }
+        }
     }
 
     // MARK: - Parts

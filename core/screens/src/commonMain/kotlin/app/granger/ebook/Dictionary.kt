@@ -24,6 +24,12 @@ sealed interface DictionaryChoice {
      */
     data object ProcessText : DictionaryChoice
 
+    /**
+     * No Wiktionary is kept and Granger is online (Plan GX, G19): the word's page on the online Wiktionary
+     * ([Dictionary.onlineUrl]), shown in a sheet with the offer to keep Wiktionary.
+     */
+    data object Online : DictionaryChoice
+
     /** Nothing can define a word; the menu hides Define. */
     data object None : DictionaryChoice
 }
@@ -97,16 +103,37 @@ object Dictionary {
     fun anchor(bookLanguage: String, wiktionaryLanguage: String): String =
         languageNameIn(bookLanguage, wiktionaryLanguage).replace(' ', '_')
 
-    /** An OK `wiktionary_*` pack (the newest snapshot), else the phone's own dictionary ([SystemDictionary]), else nothing. */
-    fun choose(packs: List<Pack>, hasProcessTextHandler: Boolean): DictionaryChoice {
+    /**
+     * An OK `wiktionary_*` pack (the newest snapshot), else the online Wiktionary when Granger is [online] (Plan GX, G19:
+     * builder's call 2, online before the phone's own), else the phone's own dictionary ([SystemDictionary]), else nothing.
+     */
+    fun choose(packs: List<Pack>, hasProcessTextHandler: Boolean, online: Boolean = false): DictionaryChoice {
         val wiktionary = packs
             .filter { it.status == PackStatus.OK && it.name.startsWith("wiktionary_") }
             .maxByOrNull { it.date }
         return when {
             wiktionary != null -> DictionaryChoice.Wiktionary(wiktionary.id)
+            online -> DictionaryChoice.Online
             hasProcessTextHandler -> DictionaryChoice.ProcessText
             else -> DictionaryChoice.None
         }
+    }
+
+    /**
+     * [word]'s page on the online Wiktionary (Plan GX, G19): the main knowledge language's Wiktionary, its mobile site, at
+     * the book language's section as a kept Wiktionary opens it (Plan L3's [anchor]): `https://en.m.wiktionary.org/wiki/
+     * casa#Spanish` for a Spanish book in an English library.
+     */
+    fun onlineUrl(word: String, bookLanguage: String?, knowledgeLanguages: List<String>): String {
+        val main = knowledgeLanguages.firstOrNull()?.let(Languages::normalise)?.ifEmpty { null } ?: "en"
+        val book = bookLanguage?.let { Languages.codes(it).firstOrNull() } ?: main
+        return "https://$main.m.wiktionary.org/wiki/${enc(word.trim())}#${enc(anchor(book, main))}"
+    }
+
+    /** A title or anchor as one URL part: spaces as underscores, everything but ASCII letters, digits and `-._~` escaped. */
+    private fun enc(text: String): String = text.replace(' ', '_').encodeToByteArray().joinToString("") { b ->
+        val c = b.toInt() and 0xFF
+        if (c < 0x80 && (c.toChar().isLetterOrDigit() || c.toChar() in "-._~")) c.toChar().toString() else "%" + c.toString(16).uppercase().padStart(2, '0')
     }
 
     /** The first word of [selection], lower-cased and stripped of surrounding punctuation; empty if there is none. */

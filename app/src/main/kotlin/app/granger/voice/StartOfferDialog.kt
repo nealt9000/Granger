@@ -21,6 +21,8 @@ object StartOfferTags {
     const val VOICE = "lb_offer_voice"
     const val BOTH = "lb_offer_both"
     const val LATER = "lb_offer_later"
+    const val PHONE_VOICE = "gx_offer_phone_voice"
+    const val EMBEDDER = "gx_offer_embedder"
 }
 
 /**
@@ -31,6 +33,7 @@ object StartOfferTags {
 fun StartOfferDialog(offers: StartOffers) {
     val offer by offers.offer.collectAsState()
     val o = offer ?: return
+    if (o.phoneVoiceOnly) return PhoneVoiceNote(offers, o)
     AlertDialog(
         onDismissRequest = { offers.answer(voice = false, embedder = false) },
         title = { Text(stringResource(R.string.lb_voice_offer_title)) },
@@ -52,6 +55,33 @@ fun StartOfferDialog(offers: StartOffers) {
                 }
                 TextButton(onClick = { offers.answer(voice = false, embedder = false) }, modifier = Modifier.testTag(StartOfferTags.LATER)) {
                     Text(stringResource(R.string.lb_voice_offer_later))
+                }
+            }
+        },
+    )
+}
+
+/**
+ * Plan GX, G20: a start in a language Granger has no voice for (Spanish today) is told once, plainly, that the phone's
+ * own voice reads aloud; search by meaning is offered with it where that runs.
+ */
+@Composable
+private fun PhoneVoiceNote(offers: StartOffers, o: StartOffer) {
+    val language = app.granger.sources.KiwixList.languageName(o.language)
+    AlertDialog(
+        modifier = Modifier.testTag(StartOfferTags.PHONE_VOICE),
+        onDismissRequest = { offers.answer(voice = false, embedder = false) },
+        title = { Text(stringResource(R.string.gx_voice_phone_title)) },
+        text = { Text(stringResource(R.string.gx_voice_phone_body, language)) },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                o.embedder?.let { e ->
+                    TextButton(onClick = { offers.answer(voice = false, embedder = true) }, modifier = Modifier.testTag(StartOfferTags.EMBEDDER)) {
+                        Text(stringResource(R.string.gx_voice_phone_embedder, formatBytes(e.sizeBytes)))
+                    }
+                }
+                TextButton(onClick = { offers.answer(voice = false, embedder = false) }, modifier = Modifier.testTag(StartOfferTags.LATER)) {
+                    Text(stringResource(R.string.gx_ok))
                 }
             }
         },
