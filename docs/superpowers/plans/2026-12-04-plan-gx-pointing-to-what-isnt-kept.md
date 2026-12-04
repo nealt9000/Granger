@@ -44,7 +44,9 @@ One shared engine, **`KeepOffers`** (core/screens `offers/KeepOffers.kt`), makes
 
 ## Tasks
 
-1. [ ] Shared: `KeepOffers`, `PackPointers`, `Dictionary` online, `StartOffers` language; commonTest.
-2. [ ] Android: Define sheet + offer, offer dialog, shelf/Outfitting/history hooks, Search pointers, strings (en + es); Robolectric.
-3. [ ] iPhone: the same; XCUITests.
-4. [ ] Suites, make_text_ids, I8 ticks.
+1. [x] Shared: `KeepOffers`, `PackPointers`, `Dictionary` online, `StartOffers` language; commonTest.
+2. [x] Android: Define sheet + offer, offer dialog, shelf/Outfitting/history hooks, Search pointers, strings (en + es); Robolectric.
+3. [x] iPhone: the same; XCUITests.
+4. [x] Suites, make_text_ids, I8 ticks.
+
+Done 2026-12-04 on `g19-g23`: JVM 4045 tests, 0 failures (143 skipped); `:app:assembleDebug` OK; iPhone full run 152 tests, 147 passed, 5 skipped, 0 failed (3 new in `PointingUITests`); `make_text_ids.py --check` clean.
