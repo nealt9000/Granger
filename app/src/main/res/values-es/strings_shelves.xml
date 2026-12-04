@@ -100,4 +100,29 @@
     <string name="lb_voice_offer_both">Voz y búsqueda por significado · %1$s</string>
     <string name="lb_voice_offer_later">Ahora no</string>
     <string name="lb_voice_offer_note">Ajustes › Voz la ofrece cuando quieras.</string>
+
+    <!-- Plan LB2: En este teléfono, y Conseguir más. -->
+    <string name="lb2_by_shelf">Por estante</string>
+    <string name="lb2_your_files">Tus archivos</string>
+    <string name="lb2_your_files_sub">Libros que importaste, textos de archive.org, tus propias colecciones y paquetes que Granger no lista</string>
+    <plurals name="lb2_articles">
+        <item quantity="one">%1$d artículo</item>
+        <item quantity="many">%1$d artículos</item>
+        <item quantity="other">%1$d artículos</item>
+    </plurals>
+    <plurals name="lb2_here">
+        <item quantity="one">%1$d aquí</item>
+        <item quantity="many">%1$d aquí</item>
+        <item quantity="other">%1$d aquí</item>
+    </plurals>
+    <string name="lb2_everything_by_kind">Todo por tipo</string>
+    <string name="lb2_everything_by_kind_sub">Libros por tipo, la lista completa de Kiwix, voces y lo demás</string>
+    <string name="lb2_more_on_shelf">Más en este estante</string>
+    <string name="lb2_more_on_shelf_sub">Explora todo el estante en línea y guarda lo que quieras.</string>
+    <string name="lb2_books_collections">Libros y colecciones</string>
+    <string name="lb2_keep_whole_line">o guarda todo %1$s · %2$s</string>
+    <string name="lb2_nothing_here">Aún no hay nada guardado en este teléfono.</string>
+    <string name="lb2_nothing_here_sub">Explora los estantes en Conseguir más: lee en línea primero y luego guarda lo que quieras.</string>
+    <string name="lb2_reading">Leyendo: %1$s</string>
+    <string name="lb2_continue_page">%1$s, en %2$s</string>
 </resources>

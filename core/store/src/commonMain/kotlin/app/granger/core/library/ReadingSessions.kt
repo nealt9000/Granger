@@ -42,6 +42,12 @@ interface ReadingSessions {
      */
     suspend fun pushPath(tabId: Long, path: String, title: String)
 
+    /**
+     * A page read where there are no rail tabs (the iPhone's pack pages, Plan LB2): it goes into History, newest first,
+     * as [pushPath] puts it there, without a tab.
+     */
+    suspend fun recordPage(packId: String, path: String, title: String) {}
+
     /** Takes the current page off the tab's back stack and returns the one before it, or null at the first page. */
     suspend fun popPath(tabId: Long): String?
 
@@ -117,6 +123,11 @@ class RoomReadingSessions(
             dao.updateTab(tab.copy(path = path, title = title, openedAt = time, backStack = stackOf(pushed)))
             dao.upsertHistory(HistoryEntry(tab.packId, path, title, time))
         }
+    }
+
+    override suspend fun recordPage(packId: String, path: String, title: String) {
+        if (path.isEmpty()) return
+        dao.upsertHistory(HistoryEntry(packId, path, title, now()))
     }
 
     override suspend fun popPath(tabId: Long): String? = db.inTransaction {

@@ -325,7 +325,7 @@ class IosLibrary(
         val c = catalog
         val domains = c?.readiness?.domains.orEmpty()
         fun domainOf(p: app.granger.core.library.Pack): String? =
-            (c?.packs?.firstOrNull { it.zimUuid == p.id } ?: c?.packs?.firstOrNull { p.name.isNotBlank() && it.zimName == p.name })?.domain?.ifBlank { null }
+            app.granger.library.catalogEntryOf(p, c)?.domain?.ifBlank { null }
         fun row(p: app.granger.core.library.Pack) = SourceRow(
             p, files = if (p.status == app.granger.core.library.PackStatus.OK) packLibrary.archive(p.id)?.metadata?.counter?.let(app.granger.core.library.PackFiles::count) ?: 0 else 0,
             map = p.name.startsWith("maps_"),
@@ -1239,7 +1239,32 @@ class IosLibrary(
             // Plan LB: the shelves count their packs in the library's languages, and follow a change made in Settings
             // while Library is open (walkthrough 1), as Android's do.
             knowledge = knowledgeLanguages.languages,
+            // Plan LB2: Continue's pack pages, kept articles on General reference, and the side last chosen.
+            history = sessions.history, kept = kept.articles, sidePrefs = DefaultsLibrarySidePrefs(),
         )
+    }
+
+    // ---- Pack pages (Plan LB2): recorded as Android's tabs record them, so they reopen, show in Home and Library Continue.
+
+    /** A pack page was read: it goes into History (the iPhone has no rail tabs). */
+    suspend fun packPageOpened(packId: String, path: String, title: String) {
+        if (langOf(packId) != null || path.isEmpty()) return
+        sessions.recordPage(packId, path, title)
+    }
+
+    /** How far down a pack page the reader was, 0..1; null when it was never read. */
+    suspend fun packPosition(packId: String, path: String): Float? = packLibrary.position(packId, path)
+
+    suspend fun savePackPosition(packId: String, path: String, fraction: Float) = packLibrary.savePosition(packId, path, fraction)
+
+    /** Each pack's page being read (Continue's rule: not its main page or an index page), newest first. */
+    suspend fun packPages(): List<app.granger.library.ContinueItem.Page> = kotlinx.coroutines.withContext(app.granger.screens.ioDispatcher) {
+        val history = sessions.history.first()
+        val packs = packLibrary.packs.first()
+        val read = history.mapTo(HashSet()) { it.packId }
+        val mains = packs.filter { it.id in read && it.status == app.granger.core.library.PackStatus.OK }
+            .mapNotNull { p -> runCatching { packLibrary.archive(p.id)?.mainPath }.getOrNull()?.let { p.id to it } }.toMap()
+        app.granger.library.OnThisPhone.pages(history, packs, mains)
     }
 
     /** One collection's model ([collectionId] as the shelves name it: `c:<default key>` for an app-made one). */
@@ -1962,6 +1987,14 @@ class DefaultsOnboardingPrefs : app.granger.onboarding.OnboardingPrefs {
     override var outfitGroup: String?
         get() = d.stringForKey("onboarding.outfitGroup")
         set(value) { if (value == null) d.removeObjectForKey("onboarding.outfitGroup") else d.setObject(value, "onboarding.outfitGroup") }
+}
+
+/** Library's side last chosen (Plan LB2 call 1), in UserDefaults. */
+class DefaultsLibrarySidePrefs : app.granger.library.LibrarySidePrefs {
+    private val d = platform.Foundation.NSUserDefaults.standardUserDefaults
+    override var side: app.granger.library.LibrarySide?
+        get() = d.stringForKey("library.side")?.let { s -> app.granger.library.LibrarySide.entries.firstOrNull { it.name == s } }
+        set(value) { if (value == null) d.removeObjectForKey("library.side") else d.setObject(value.name, "library.side") }
 }
 
 /** Get more's settings in UserDefaults: Wi-Fi only (Settings' own key), the volume (one on the iPhone), ask before large. */

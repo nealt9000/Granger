@@ -828,6 +828,7 @@ enum ScreenText {
 
     static let enPlurals: [String: [String: String]] = [
         "common_books": ["one": "%d book", "other": "%d books"],
+        "lb2_articles": ["one": "%1$d article", "other": "%1$d articles"],
         "lb_section_kept": ["one": "Kept %1$d book.", "other": "Kept %1$d books."],
         "library_already_there": ["one": "%d was already in My books.", "other": "%d were already in My books."],
         "library_books_counted": ["one": "%1$s book", "other": "%1$s books"],
@@ -868,6 +869,7 @@ enum ScreenText {
 
     static let esPlurals: [String: [String: String]] = [
         "common_books": ["many": "%d libros", "one": "%d libro", "other": "%d libros"],
+        "lb2_articles": ["many": "%1$d artículos", "one": "%1$d artículo", "other": "%1$d artículos"],
         "lb_section_kept": ["many": "Se guardaron %1$d libros.", "one": "Se guardó %1$d libro.", "other": "Se guardaron %1$d libros."],
         "library_already_there": ["many": "%d ya estaban en Mis libros.", "one": "%d ya estaba en Mis libros.", "other": "%d ya estaban en Mis libros."],
         "library_books_counted": ["many": "%1$s libros", "one": "%1$s libro", "other": "%1$s libros"],

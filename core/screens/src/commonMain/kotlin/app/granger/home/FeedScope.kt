@@ -99,6 +99,6 @@ fun FeedScope.resolve(snapshot: LibrarySnapshot): Resolved? {
  * answers by its name's first word (`wikipedia_en_all` → `wikipedia`), which is the family for every Kiwix pack.
  */
 fun familyOf(pack: Pack, catalog: Catalog?): String {
-    val entry = catalog?.packs?.firstOrNull { it.zimUuid == pack.id } ?: catalog?.packs?.firstOrNull { pack.name.isNotBlank() && it.zimName == pack.name }
+    val entry = app.granger.library.catalogEntryOf(pack, catalog)
     return entry?.family?.ifBlank { null } ?: pack.name.substringBefore('_')
 }

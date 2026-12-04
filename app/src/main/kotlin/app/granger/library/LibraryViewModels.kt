@@ -38,9 +38,28 @@ class LibraryViewModel(
     bookshelf: Bookshelf? = null,
     /** The library's knowledge languages, for the shelves' counts (Plan LB). */
     knowledge: kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(listOf(app.granger.core.catalog.ENGLISH)),
-) : LibraryModel(shelves, library, importer, appScope, manifestOf, io, catalog, bookshelf, knowledge) {
+    /** History, for Continue's pack pages (Plan LB2). */
+    history: kotlinx.coroutines.flow.Flow<List<app.granger.core.library.HistoryEntry>> = kotlinx.coroutines.flow.flowOf(emptyList()),
+    /** The kept articles, for On this phone (Plan LB2). */
+    kept: kotlinx.coroutines.flow.Flow<List<app.granger.core.library.KeptArticle>> = kotlinx.coroutines.flow.flowOf(emptyList()),
+    /** Which side Library was last on (Plan LB2 call 1). */
+    sidePrefs: LibrarySidePrefs = MemoryLibrarySidePrefs(),
+) : LibraryModel(shelves, library, importer, appScope, manifestOf, io, catalog, bookshelf, knowledge, history, kept, sidePrefs) {
     /** Imports the chosen files one by one. Runs in the app scope so leaving the screen doesn't stop it. */
     fun import(uris: List<Uri>) = importFiles(importer.picked(uris))
+}
+
+/** Library's side last chosen (Plan LB2 call 1), in the app's preferences. */
+class SharedLibrarySidePrefs(private val prefs: android.content.SharedPreferences) : LibrarySidePrefs {
+    constructor(context: android.content.Context) : this(context.getSharedPreferences("library", android.content.Context.MODE_PRIVATE))
+
+    override var side: LibrarySide?
+        get() = prefs.getString(KEY, null)?.let { s -> LibrarySide.entries.firstOrNull { it.name == s } }
+        set(value) = prefs.edit().putString(KEY, value?.name).apply()
+
+    private companion object {
+        const val KEY = "side"
+    }
 }
 
 /** A collection on Android: the shared [CollectionModel], as it was built before, with the Find field as Compose state. */

@@ -234,4 +234,31 @@ class LibraryViewModelTest {
         vm.dismissNotice()
         assertThat(vm.notice.value).isNull()
     }
+
+    /** Plan LB2 call 1: the side last chosen, else On this phone when anything is here, else Get more. */
+    @Test fun theSideIsTheLastChosenElseOnThisPhoneWhenAnythingIsHere() = runTest(main.dispatcher) {
+        val prefs = MemoryLibrarySidePrefs()
+        fun vmWith() = LibraryViewModel(shelves, library, ImportRunner(ImportingShelf(), { java.io.ByteArrayInputStream(ByteArray(1)) }, nameOf = { it.lastPathSegment.orEmpty() }), appScope = this, sidePrefs = prefs)
+        assertThat(vmWith().ui.filterNotNull().first().side).isEqualTo(LibrarySide.GET_MORE)
+        library.packList.value = listOf(pack("u-wikimed", "WikiMed"))
+        val vm = vmWith()
+        assertThat(vm.ui.filterNotNull().first { it.onPhone.yourFiles.packs.isNotEmpty() }.side).isEqualTo(LibrarySide.ON_PHONE)
+        vm.setSide(LibrarySide.GET_MORE)
+        assertThat(prefs.side).isEqualTo(LibrarySide.GET_MORE)
+        assertThat(vm.ui.filterNotNull().first { it.side == LibrarySide.GET_MORE }.onPhone.isEmpty).isFalse()
+    }
+
+    /** Plan LB2 call 4: a pack page read counts toward Continue, and not the pack's main page. */
+    @Test fun continueHoldsAPackPageButNotItsMainPage() = runTest(main.dispatcher) {
+        library.packList.value = listOf(pack("lt", "LibreTexts"))
+        library.archives["lt"] = app.granger.FakeZimArchive(uuid = "lt", mainPath = "index")
+        val history = kotlinx.coroutines.flow.MutableStateFlow(
+            listOf(app.granger.core.library.HistoryEntry("lt", "index", "LibreTexts", 20), app.granger.core.library.HistoryEntry("lt", "Chapter_3", "Chapter 3", 10)),
+        )
+        val vm = LibraryViewModel(shelves, library, ImportRunner(ImportingShelf(), { java.io.ByteArrayInputStream(ByteArray(1)) }, nameOf = { it.lastPathSegment.orEmpty() }), appScope = this, history = history)
+        val ui = vm.ui.filterNotNull().first { it.continuing.isNotEmpty() && it.onPhone.yourFiles.packs.firstOrNull()?.reading != null }
+        assertThat(ui.continuing.map { it.key }).containsExactly("page:lt")
+        assertThat((ui.continuing.single() as ContinueItem.Page).title).isEqualTo("Chapter 3")
+        assertThat(ui.onPhone.yourFiles.packs.single().reading?.path).isEqualTo("Chapter_3")
+    }
 }

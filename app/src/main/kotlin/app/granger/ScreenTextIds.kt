@@ -400,6 +400,7 @@ object ScreenTextIds {
 
     fun plural(key: String): Int = when (key) {
         "common_books" -> R.plurals.common_books
+        "lb2_articles" -> R.plurals.lb2_articles
         "lb_section_kept" -> R.plurals.lb_section_kept
         "library_already_there" -> R.plurals.library_already_there
         "library_books_counted" -> R.plurals.library_books_counted

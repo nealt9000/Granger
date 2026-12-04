@@ -113,4 +113,27 @@
     <string name="lb_voice_offer_both">Voice and search by meaning · %1$s</string>
     <string name="lb_voice_offer_later">Not now</string>
     <string name="lb_voice_offer_note">Settings › Voice offers it any time.</string>
+
+    <!-- Plan LB2: On this phone, and Get more. -->
+    <string name="lb2_by_shelf">By shelf</string>
+    <string name="lb2_your_files">Your files</string>
+    <string name="lb2_your_files_sub">Books you imported, archive.org texts, your own collections and packs Granger doesn\'t list</string>
+    <plurals name="lb2_articles">
+        <item quantity="one">%1$d article</item>
+        <item quantity="other">%1$d articles</item>
+    </plurals>
+    <plurals name="lb2_here">
+        <item quantity="one">%1$d here</item>
+        <item quantity="other">%1$d here</item>
+    </plurals>
+    <string name="lb2_everything_by_kind">Everything by kind</string>
+    <string name="lb2_everything_by_kind_sub">Books by kind, the full Kiwix list, voices and the rest</string>
+    <string name="lb2_more_on_shelf">More on this shelf</string>
+    <string name="lb2_more_on_shelf_sub">Browse the whole shelf online and keep what you want.</string>
+    <string name="lb2_books_collections">Books &amp; collections</string>
+    <string name="lb2_keep_whole_line">or keep all of %1$s · %2$s</string>
+    <string name="lb2_nothing_here">Nothing is kept on this phone yet.</string>
+    <string name="lb2_nothing_here_sub">Browse the shelves in Get more: read online first, then keep what you want.</string>
+    <string name="lb2_reading">Reading: %1$s</string>
+    <string name="lb2_continue_page">%1$s, in %2$s</string>
 </resources>

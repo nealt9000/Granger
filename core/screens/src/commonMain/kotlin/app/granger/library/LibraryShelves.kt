@@ -28,7 +28,11 @@ data class ShelfDef(val id: String, val tint: ShelfTint, val titleKey: String, v
 }
 
 /** A shelf on Library's top: how many packs it holds and how much they come to (or how many of Granger's books). */
-data class ShelfCard(val shelf: ShelfDef, val packs: Int, val bytes: Long, val grangerBooks: Int = 0) {
+data class ShelfCard(
+    val shelf: ShelfDef, val packs: Int, val bytes: Long, val grangerBooks: Int = 0,
+    /** How many things on this shelf are kept on the phone (Plan LB2: Get more's "1 here"). */
+    val here: Int = 0,
+) {
     /** "15 packs · 20 GB"; a shelf with Granger's own books counts them instead of the bytes ("82 packs · 622 books"). */
     val line: UiText get() = KiwixList.dotted(
         listOf(
@@ -122,12 +126,14 @@ object LibraryShelves {
     fun cards(catalog: Catalog?, languages: List<String>): List<ShelfCard> {
         val langs = languages.ifEmpty { listOf(app.granger.core.catalog.ENGLISH) }.map(Languages::normalise)
         val packs = catalog?.packs.orEmpty().filter { !it.sample && inLanguages(it, langs) }.groupBy(::shelfOf)
+        // Granger's books with no domain are on Literature (Plan LB2 call 5).
         val books = catalog?.books.orEmpty().filter { b -> Languages.codes(b.language).any { it in langs } }
+            .groupingBy { OnThisPhone.shelfOfEntry(it, catalog) }.eachCount()
         return ALL.map { def ->
             val groups = KiwixList.group(packs[def.id].orEmpty(), sets = true)
             ShelfCard(
                 def, groups.size, groups.sumOf { g -> g.flavours.maxOf { it.sizeBytes } },
-                grangerBooks = books.count { it.domain == def.id },
+                grangerBooks = books[def.id] ?: 0,
             )
         }
     }

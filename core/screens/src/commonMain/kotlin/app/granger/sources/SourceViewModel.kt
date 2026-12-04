@@ -1053,7 +1053,8 @@ class SourceViewModel(
                 app.granger.library.LibraryShelves.editions(current, shelfId).filter { shownInLanguage(it) }
                     .map { row(it).copy(meta = BookShelves.bookMeta(it)) },
             grangerOwn = if (shelfId == null || current == null) emptyList() else
-                current.books.filter { it.domain == shelfId && shownInLanguage(it) }.groupBy { it.collection }.entries
+                // Granger's books with no domain are on Literature (Plan LB2 call 5).
+                current.books.filter { app.granger.library.OnThisPhone.shelfOfEntry(it, current) == shelfId && shownInLanguage(it) }.groupBy { it.collection }.entries
                     // The main knowledge language's collection first (Clásicos Granger before Granger Classics in Spanish).
                     .sortedBy { (_, books) -> lang.languages.indexOf(app.granger.core.catalog.Languages.normalise(books.first().language)).let { if (it < 0) Int.MAX_VALUE else it } }
                     .map { (collection, books) ->
@@ -1063,7 +1064,19 @@ class SourceViewModel(
                         "scope:${CatalogScope.GRANGER}:$collection", name, UiText.Raw(""), UiText.Raw(""), 0L, ItemStatus.NotInstalled, null,
                         opensScope = CatalogScope.GRANGER, meta = UiText.Plural("common_books", books.size, books.size),
                     )
-                },
+                } + current.bookSets
+                    // Book sets on their subject's shelf (Plan LB2 call 5), as Books by kind shows them; the reading
+                    // editions' set is on its shelves already.
+                    .filter { set -> set.books.isNotEmpty() && !set.books.all { it.replaces.isNotEmpty() } }
+                    .filter { set -> app.granger.library.OnThisPhone.shelfOfSet(set) == shelfId && (lang.all || set.books.any(::shownInLanguage)) }
+                    .map { set ->
+                        ItemRow(
+                            "set:${set.id}", set.title(phoneLanguage()), UiText.Raw(""), UiText.Raw(set.description), 0L,
+                            ItemStatus.NotInstalled, null,
+                            opensSet = set.id,
+                            meta = BookShelves.setMeta(set, set.books.count { status(it) in installedStates }),
+                        )
+                    },
         )
     }
 

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.onStart
 import app.granger.core.library.Filing
 import app.granger.core.library.bookSource
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 
 /**
@@ -57,6 +58,12 @@ data class LibraryUi(
     val titles: Map<String, String> = emptyMap(),
     /** Library's shelves (Plan LB): every shelf in the website's order with its count; empty without a catalog. */
     val shelves: List<ShelfCard> = emptyList(),
+    /** On this phone (Plan LB2): what's kept here, shelf by shelf, then Your files. */
+    val onPhone: OnThisPhoneUi = OnThisPhoneUi(),
+    /** Continue (Plan LB2 call 4): books and pack pages, most recent first. */
+    val continuing: List<ContinueItem> = emptyList(),
+    /** The side Library shows (call 1): the last one chosen, else On this phone when anything is here. */
+    val side: LibrarySide = LibrarySide.ON_PHONE,
 ) {
     /** [row]'s name as shown: a collection still named by its pack's ZIM name (no pack here) takes the catalog's title. */
     fun nameOf(row: CollectionRow, shown: String): String {
@@ -110,7 +117,7 @@ private val AUDIO_TYPE_IDS = listOf(MUSIC_TYPE_ID, AUDIOBOOKS_TYPE_ID)
  * content URIs through its `ImportRunner`.
  */
 open class LibraryModel(
-    shelves: Shelves,
+    private val shelves: Shelves,
     private val library: Library,
     private val importer: FileImports,
     private val appScope: CoroutineScope,
@@ -123,6 +130,12 @@ open class LibraryModel(
     private val bookshelf: app.granger.core.library.Bookshelf? = null,
     /** The library's knowledge languages, main first (Plan L3): the shelves count their packs (Plan LB). */
     private val knowledge: kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(listOf(app.granger.core.catalog.ENGLISH)),
+    /** History, newest first, for Continue's pack pages (Plan LB2); empty leaves them out. */
+    private val history: kotlinx.coroutines.flow.Flow<List<app.granger.core.library.HistoryEntry>> = kotlinx.coroutines.flow.flowOf(emptyList()),
+    /** The articles kept on the phone, for On this phone (Plan LB2). */
+    private val kept: kotlinx.coroutines.flow.Flow<List<app.granger.core.library.KeptArticle>> = kotlinx.coroutines.flow.flowOf(emptyList()),
+    /** Which side Library was last on (Plan LB2 call 1). */
+    private val sidePrefs: LibrarySidePrefs = MemoryLibrarySidePrefs(),
 ) : ViewModel() {
     private val _notice = MutableStateFlow<app.granger.UiText?>(null)
 
@@ -141,17 +154,60 @@ open class LibraryModel(
         }
     }
 
-    /** Null until the first load finishes. */
-    val ui: StateFlow<LibraryUi?> = kotlinx.coroutines.flow.combine(shelves.shelves, manifests(), providers(), reading(), shelfCards()) { shelves, manifests, providers, shelf, cards ->
+    private val chosenSide = MutableStateFlow(sidePrefs.side)
+
+    /** Library's side switch (Plan LB2): remembered for the next open (call 1). */
+    fun setSide(side: LibrarySide) {
+        sidePrefs.side = side
+        chosenSide.value = side
+    }
+
+    private val catalogNow = (catalog?.state ?: kotlinx.coroutines.flow.flowOf(null)).map { it?.catalog }.distinctUntilChanged()
+
+    /** Each OK pack's main page, read once per pack (opening an archive reads its file), for Continue to leave out. */
+    private val mainPaths = HashMap<String, String?>()
+
+    private fun mainPathOf(packId: String): String? = mainPaths.getOrPut(packId) { runCatching { library.archive(packId)?.mainPath }.getOrNull() }
+
+    /** Continue's pack pages (Plan LB2 call 4): one per pack, newest first. */
+    private val pages = kotlinx.coroutines.flow.combine(history, library.packs) { h, packs ->
+        val ok = packs.filter { it.status == app.granger.core.library.PackStatus.OK }
+        val mains = ok.filter { p -> h.any { it.packId == p.id } }.mapNotNull { p -> mainPathOf(p.id)?.let { p.id to it } }.toMap()
+        OnThisPhone.pages(h, packs, mains)
+    }.flowOn(io).onStart { emit(emptyList()) }
+        // One reader of the main pages: Continue and On this phone share it.
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
+    private fun continuing() = (
+        bookshelf?.let { b -> kotlinx.coroutines.flow.combine(b.books, b.positions, pages) { books, positions, p -> OnThisPhone.continuing(books, positions, p) } }
+            ?: pages.map { OnThisPhone.continuing(emptyList(), emptyMap(), it) }
+        ).distinctUntilChanged()
+
+    /** On this phone (Plan LB2): packs, books by collection and kept articles, filed to shelves off the main thread. */
+    private fun onPhone() = kotlinx.coroutines.flow.combine(catalogNow, library.packs, shelves.shelves, kept, pages) { c, packs, all, k, p ->
+        val books = libraryKinds(all).firstOrNull { it.id == BOOKS_KIND }?.allCollections.orEmpty()
+        OnThisPhone.of(c, packs, books, k, p)
+    }.flowOn(io)
+
+    private val base = kotlinx.coroutines.flow.combine(shelves.shelves, manifests(), providers(), reading(), shelfCards()) { shelves, manifests, providers, shelf, cards ->
         // Empty means no books: packs alone fill Browse, and music alone fills Listen.
         libraryKinds(shelves).let {
             LibraryUi(it, emptyLibrary = it.isEmpty(), manifests = manifests, providers = providers.first, shelf = shelf, titles = providers.second, shelves = cards)
         }
+    }
+
+    /** Null until the first load finishes. */
+    val ui: StateFlow<LibraryUi?> = kotlinx.coroutines.flow.combine(base, onPhone(), continuing(), chosenSide) { ui, phone, cont, chosen ->
+        val side = chosen ?: if (phone.isEmpty && cont.isEmpty()) LibrarySide.GET_MORE else LibrarySide.ON_PHONE
+        ui.copy(
+            onPhone = phone, continuing = cont, side = side,
+            shelves = ui.shelves.map { it.copy(here = phone.here(it.shelf.id)) },
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Library's shelves with their counts (Plan LB), worked out off the main thread whenever the catalog or languages change. */
     private fun shelfCards() = kotlinx.coroutines.flow.combine(
-        (catalog?.state ?: kotlinx.coroutines.flow.flowOf(null)).map { it?.catalog }.distinctUntilChanged(),
+        catalogNow,
         knowledge.distinctUntilChanged(),
     ) { c, langs -> if (c == null) emptyList() else LibraryShelves.cards(c, langs) }
         .flowOn(io)

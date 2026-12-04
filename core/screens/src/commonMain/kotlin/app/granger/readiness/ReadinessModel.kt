@@ -332,7 +332,7 @@ object ReadinessModel {
 
     /** Where a pack the ledger doesn't know (pushed by hand) counts: its catalog scope, else Kiwix. */
     fun sourceOf(pack: Pack, catalog: Catalog?): Source {
-        val entry = catalog?.packs?.let { all -> all.firstOrNull { it.zimUuid == pack.id } ?: all.firstOrNull { it.zimName == pack.name } }
+        val entry = app.granger.library.catalogEntryOf(pack, catalog)
         return if (entry != null && scopeOf(entry) == CatalogScope.GRANGER) Source.GRANGER else Source.KIWIX
     }
 
