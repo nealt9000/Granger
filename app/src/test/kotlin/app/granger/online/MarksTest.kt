@@ -15,6 +15,7 @@ import app.granger.theme.GrangerTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
+import com.google.common.truth.Truth.assertThat
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -87,14 +88,17 @@ class MarksTest {
 
     /**
      * Walkthrough 1: an online Wikipedia article (`wikipedia_en_online`) with the starter's 100 articles on the phone, read
-     * before the published catalog has loaded: Keep still offers the whole pack, named and sized, beside the article.
+     * before the published catalog has loaded: Keep still offers the whole pack, named and sized. Plan LB2 (board E): the
+     * offer is a line under Keep, in view, and Keep itself keeps the article.
      */
     @Test fun keepOffersTheWholePackForAnOnlineArticle() {
         val state = MutableStateFlow(app.granger.core.catalog.CatalogState())
         val lookup = app.granger.library.WholePackLookup(state, installedZims = { setOf("wikipedia_en_100") }, coming = { emptySet() }, waitMillis = 60_000)
         val answered = java.util.concurrent.atomic.AtomicBoolean(false)
+        val got = mutableListOf<String>()
         val source = object : MarkSource by marks {
             override suspend fun wholePack(packId: String) = lookup.of(packId).also { answered.set(it != null) }
+            override fun getPack(id: String) { got += id }
         }
         compose.setContent {
             GrangerTheme { CompositionLocalProvider(LocalMarks provides source) { KeepButton("wikipedia_en_online", "Moon") } }
@@ -103,13 +107,14 @@ class MarksTest {
         state.value = app.granger.core.catalog.CatalogState(publishedCatalog())
         compose.waitUntil(10_000) { answered.get() }
         compose.waitForIdle()
-        compose.onNodeWithTag(KeepTags.KEEP).performClick()
+        compose.onNodeWithTag(KeepTags.PACK_LINE).assertExists()
+            .assert(androidx.compose.ui.test.hasText("or keep all of Wikipedia: Best 50,000 articles · ", substring = true))
+            .assert(androidx.compose.ui.test.hasText(" GB", substring = true))
+        compose.onNodeWithTag(KeepTags.CHOICE_PACK).assertDoesNotExist()
+        compose.onNodeWithTag(KeepTags.PACK_LINE).performClick()
         compose.waitForIdle()
-        compose.onNodeWithTag(KeepTags.CHOICE_PACK).assertExists()
-        compose.onNodeWithTag(KeepTags.CHOICE_ARTICLE).assertExists()
-        compose.onNodeWithTag(KeepTags.CHOICE_PACK).assert(androidx.compose.ui.test.hasText("Keep the whole pack"))
-            .assert(androidx.compose.ui.test.hasText("Wikipedia: Best 50,000 articles · ", substring = true))
-            .assert(androidx.compose.ui.test.hasText(" GB · searchable offline", substring = true))
+        assertThat(got).hasSize(1)
+        compose.onNodeWithText("Coming to this phone").assertExists()
     }
 
     private fun publishedCatalog(): app.granger.core.catalog.Catalog {

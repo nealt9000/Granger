@@ -174,7 +174,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
-import app.granger.sources.bookSourceShelves
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -445,6 +444,9 @@ internal fun railToolOf(
 
 /** Plan LB: one of Library's shelves; [shelf] is its id (a catalog `domain`, or `games`). */
 @Serializable data class ShelfRoute(val shelf: String)
+
+/** A shelf on this phone (Plan LB2, board D), by its id. */
+@Serializable data class PhoneShelfRoute(val shelf: String)
 
 /** Explore (Plan EX, with [Features.EXPLORE]): the rail's Browse tool lands here; Your sources leads on to [BrowseRoute]. */
 @Serializable object ExploreRoute
@@ -955,6 +957,27 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
     fun canBrowseOnline(id: String): Boolean =
         Features.ONLINE && app.granger.library.LibraryShelves.browsesAsParts(container.catalog.state.value.catalog?.packs?.firstOrNull { it.id == id })
 
+    /** Library's model (Plan LB2): its tab and a shelf on this phone each make one. */
+    fun libraryViewModel(): LibraryViewModel {
+        val context = appContext
+        return LibraryViewModel(
+            container.shelves, container.library,
+            ImportRunner(
+                container.bookshelf,
+                open = { uri -> context.contentResolver.openInputStream(uri) },
+                nameOf = { uri -> displayNameOf(context, uri) },
+                onImported = { container.appScope.launch { container.prepareBooks() } },
+            ),
+            container.appScope,
+            catalog = container.catalog,
+            bookshelf = container.bookshelf,
+            knowledge = container.knowledgeLanguages.languages,
+            history = container.sessions.history,
+            kept = container.keptStore.articles,
+            sidePrefs = app.granger.library.SharedLibrarySidePrefs(context),
+        )
+    }
+
     fun openPackOrCollection(packId: String) {
         scope.launch {
             val pack = container.library.packs.first().firstOrNull { it.id == packId }
@@ -1155,22 +1178,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
             composable<LibraryRoute> { backStackEntry ->
                 val importAsked by backStackEntry.savedStateHandle.getStateFlow(IMPORT_ASKED, false).collectAsStateWithLifecycle()
                 LibraryScreen(
-                    viewModel = viewModel {
-                        val context = appContext
-                        LibraryViewModel(
-                            container.shelves, container.library,
-                            ImportRunner(
-                                container.bookshelf,
-                                open = { uri -> context.contentResolver.openInputStream(uri) },
-                                nameOf = { uri -> displayNameOf(context, uri) },
-                                onImported = { container.appScope.launch { container.prepareBooks() } },
-                            ),
-                            container.appScope,
-                            catalog = container.catalog,
-                            bookshelf = container.bookshelf,
-                            knowledge = container.knowledgeLanguages.languages,
-                        )
-                    },
+                    viewModel = viewModel { libraryViewModel() },
                     notice = backStackEntry.toRoute<LibraryRoute>().noticeText(),
                     onOpenShelf = { id -> nav.navigate(ShelfRoute(id)) },
                     onOpenCollection = { id -> nav.navigate(CollectionRoute(id)) },
@@ -1178,34 +1186,36 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     onReadiness = { nav.navigate(ReadinessRoute) },
                     downloadsBadge = downloadsBadge,
                     onDownloads = { nav.navigate(DownloadsRoute) { launchSingleTop = true } },
+                    // Plan LB2: Get more is a side now; its Everything by kind line is today's Get more screen.
                     onGetMore = { nav.navigate(GetMoreRoute(GetMoreFor.BOOKS)) { launchSingleTop = true } },
                     onOpenSource = nav::openGetMore,
                     importAsked = importAsked,
                     onImportAsked = { backStackEntry.savedStateHandle[IMPORT_ASKED] = false },
                     // The reading shelf opens a book where it was left (Plan O4 Task 5).
                     onOpenBook = { book -> scope.launch { showTab(container.sessions.openTab(book.id, "", book.title)) } },
-                    everyCollection = if (!Features.ONLINE || !app.granger.online.isOnlineNow()) null else {
-                        val books = viewModel(key = "every-collection") {
-                            SourceViewModel(
-                                CatalogScope.BOOKS, container.catalog, container.downloads, container.library, container.bookshelf, container.volumes,
-                                container.downloadPrefs, container.deviceTier, container.appScope, askOn = container.askOn, meaningSearch = container.meaningSearch,
-                                knowledge = container.knowledgeLanguages.languages,
-                            )
-                        }
-                        val booksUi by books.ui.collectAsStateWithLifecycle()
-                        val actions = app.granger.sources.rememberBookSourceActions(
-                            books,
-                            onOpenScope = { s -> nav.navigate(SourceRoute(s)) },
-                            onOpenPack = ::openPackOrCollection,
-                            onOpenBook = { bookId, title -> scope.launch { showTab(container.sessions.openTab(bookId, "", title)) } },
-                            onOpenSet = { id -> nav.navigate(SourceRoute(CatalogScope.BOOK_SET, set = id)) },
-                            onReadNow = { id, title -> scope.launch { container.readWithoutKeeping(id)?.let { bookId -> showTab(container.sessions.openTab(bookId, "", title)) } } },
-                            canReadNow = { id -> container.catalog.state.value.catalog?.books?.any { it.id == id } == true },
-                            onBrowse = { id -> nav.navigate(RemoteCollectionRoute(id)) },
-                            canBrowse = ::canBrowseOnline,
-                        );
-                        { bookSourceShelves(booksUi, actions, keyPrefix = "every-") }
-                    },
+                    onOpenPhoneShelf = { id -> nav.navigate(PhoneShelfRoute(id)) },
+                    onOpenPage = { page -> scope.launch { showTab(container.sessions.openTab(page.packId, page.path, page.title)) } },
+                    onOpenPack = ::openPackOrCollection,
+                )
+            }
+            composable<PhoneShelfRoute> { backStackEntry ->
+                val id = backStackEntry.toRoute<PhoneShelfRoute>().shelf
+                app.granger.library.PhoneShelfScreen(
+                    viewModel = viewModel(key = "phone-shelf") { libraryViewModel() },
+                    shelfId = id,
+                    actions = app.granger.library.PhoneShelfActions(
+                        onBack = { nav.popBackStack() },
+                        onOpenPack = ::openPackOrCollection,
+                        onOpenPage = { page -> scope.launch { showTab(container.sessions.openTab(page.packId, page.path, page.title)) } },
+                        onOpenCollection = { c -> nav.navigate(CollectionRoute(c)) },
+                        onOpenKept = { a ->
+                            scope.launch {
+                                openTopic(app.granger.core.online.OnlineWikipediaArchive.packName(a.lang), a.title, app.granger.core.online.WikimediaClient.titleOfKey(a.title))
+                                    ?.let { container.sessions.tab(it) }?.let { nav.showTab(it) }
+                            }
+                        },
+                        onMore = { shelf -> nav.navigate(ShelfRoute(shelf)) },
+                    ),
                 )
             }
             composable<ShelfRoute> { backStackEntry ->
@@ -1232,6 +1242,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                             else nav.navigate(SourceRoute(CatalogScope.GRANGER))
                         },
                         onOpenBook = { bookId, title -> scope.launch { showTab(container.sessions.openTab(bookId, "", title)) } },
+                        onOpenSet = { set -> nav.navigate(SourceRoute(CatalogScope.BOOK_SET, set = set)) },
                     ),
                 )
             }

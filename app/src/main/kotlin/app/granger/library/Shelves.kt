@@ -160,6 +160,8 @@ private fun ShelfTile(card: ShelfCard, modifier: Modifier, onClick: () -> Unit) 
         Text(card.shelf.card.resolve(), style = SpreadType.italic.copy(fontSize = 12.5.sp, lineHeight = 15.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.weight(1f, fill = false))
         Text(card.line.resolve(), style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Plan LB2: what's kept here from this shelf.
+        hereText(card)?.let { Text(it, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.primary) }
     }
 }
 
@@ -177,6 +179,8 @@ class ShelfActions(
     /** A reading edition, read without keeping it; or, kept, opened. */
     val onReadEdition: (id: String, title: String) -> Unit,
     val onOpenBook: (bookId: String, title: String) -> Unit,
+    /** A book set's screen (Plan LB2: sets on their subject's shelf). */
+    val onOpenSet: (setId: String) -> Unit = {},
 )
 
 /**
@@ -220,7 +224,7 @@ fun ShelfScreen(viewModel: SourceViewModel, shelf: ShelfDef, actions: ShelfActio
                 item(key = "granger-head") { Eyebrow(stringResource(R.string.lb_granger_books), Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)) }
                 items(ui.grangerOwn, key = { "granger:${it.id}" }) { row ->
                     PackLine(row.title, row.meta?.resolve().orEmpty(), trailing = stringResource(R.string.lb_open), tag = LbTags.pack(row.id)) {
-                        row.opensScope?.let(actions.onOpenScope)
+                        row.opensSet?.let(actions.onOpenSet) ?: row.opensScope?.let(actions.onOpenScope)
                     }
                 }
             }

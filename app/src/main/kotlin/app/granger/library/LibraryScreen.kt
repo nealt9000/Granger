@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -62,6 +63,9 @@ import app.granger.core.library.GutenbergNames
 import app.granger.core.library.ManifestCollection
 import app.granger.music.MUSIC_TYPE_ID
 import app.granger.sources.GetMoreLink
+import app.granger.explore.Eyebrow
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 
 /**
  * The books the phone holds, by kind (Plan U3b Decision 4; music and audiobooks are Listen's, U2; packs and maps are
@@ -86,10 +90,14 @@ fun LibraryScreen(
     importAsked: Boolean = false,
     onImportAsked: () -> Unit = {},
     onOpenBook: (app.granger.core.library.Book) -> Unit = NO_BOOK,
-    /** Plan BK: every book collection in the catalog, under the shelf, while online; null leaves it out. */
-    everyCollection: (LazyListScope.() -> Unit)? = null,
-    /** Plan LB: a shelf's screen. */
+    /** Plan LB: a shelf's Get more screen. */
     onOpenShelf: (shelfId: String) -> Unit = {},
+    /** Plan LB2: a shelf on this phone. */
+    onOpenPhoneShelf: (shelfId: String) -> Unit = {},
+    /** Plan LB2: Continue's pack page, reopened where it was left. */
+    onOpenPage: (ContinueItem.Page) -> Unit = {},
+    /** Plan LB2: a pack in Your files. */
+    onOpenPack: (packId: String) -> Unit = {},
 ) {
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
@@ -122,14 +130,15 @@ fun LibraryScreen(
     LibraryContent(
         ui, snackbar, onOpenCollection, onSearch, onReadiness,
         downloadsBadge, onDownloads, onGetMore, onImport = { picker.launch(IMPORT_TYPES) }, onOpenSource = onOpenSource,
-        onOpenBook = onOpenBook, everyCollection = everyCollection, onOpenShelf = onOpenShelf,
+        onOpenBook = onOpenBook, onOpenShelf = onOpenShelf, onSide = viewModel::setSide,
+        onOpenPhoneShelf = onOpenPhoneShelf, onOpenPage = onOpenPage, onOpenPack = onOpenPack,
     )
 }
 
 /**
- * The header (Search, Downloads with its badge, Get more, and Readiness and Import books… in the overflow) and one row
- * per kind, each opening to its collections. With no books, "No books yet" and the [BOOK_SOURCES]. Null [ui] is still
- * loading.
+ * The header (Search, Downloads with its badge, and Outfitting and Import books… in the overflow), then Library's two
+ * sides (Plan LB2): On this phone (Continue, By shelf, Your files, Finished, other kinds, Outfitting's line) and Get more
+ * (the shelves with what's here, and Everything by kind: [onGetMore]). Null [ui] is still loading.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -146,8 +155,11 @@ fun LibraryContent(
     onOpenSource: (GetMoreLink) -> Unit = {},
     /** Opens a book from the shelf (Plan O4); [NO_BOOK] keeps the old rows (tests, callers without a reader). */
     onOpenBook: (app.granger.core.library.Book) -> Unit = NO_BOOK,
-    everyCollection: (LazyListScope.() -> Unit)? = null,
     onOpenShelf: (shelfId: String) -> Unit = {},
+    onSide: (LibrarySide) -> Unit = {},
+    onOpenPhoneShelf: (shelfId: String) -> Unit = {},
+    onOpenPage: (ContinueItem.Page) -> Unit = {},
+    onOpenPack: (packId: String) -> Unit = {},
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     // Kind row ids the user has collapsed; all start expanded.
@@ -166,7 +178,6 @@ fun LibraryContent(
                             Icon(painterResource(R.drawable.ic_download), contentDescription = stringResource(R.string.library_downloads))
                         }
                     }
-                    IconButton(onClick = onGetMore) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.sources_get_more)) }
                     // Readiness is in the overflow so the title fits at 360 dp (Plan U3b Decision 4).
                     Box {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.common_more)) }
@@ -188,71 +199,41 @@ fun LibraryContent(
         },
     ) { padding ->
         val loaded = ui ?: return@Scaffold
-        LazyColumn(Modifier.padding(padding).fillMaxSize()) {
-            if (loaded.emptyLibrary && everyCollection == null) {
-                item(key = "empty") {
-                    Text(
-                        stringResource(R.string.library_no_books),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-                    )
+        LazyColumn(Modifier.padding(padding).fillMaxSize().testTag(OtpTags.LIST)) {
+            item(key = "sides") { SideSwitch(loaded.side, onSide) }
+            if (loaded.side == LibrarySide.GET_MORE) {
+                // Plan LB2: the shelves to get more from, each saying what's here, then everything else by kind.
+                if (loaded.shelves.isNotEmpty()) item(key = "shelves") { ShelfTiles(loaded.shelves, onOpenShelf, Modifier.padding(top = 12.dp)) }
+                item(key = "everything") { EverythingByKind(onGetMore) }
+                return@LazyColumn
+            }
+            val phone = loaded.onPhone
+            if (phone.isEmpty && loaded.continuing.isEmpty() && loaded.kinds.none { it.id != BOOKS_KIND }) {
+                item(key = "empty") { NothingHere(onGetMore = { onSide(LibrarySide.GET_MORE) }, onImport = onImport.takeIf { Features.IMPORT }) }
+            }
+            // On this phone (Plan LB2): Continue, the shelves where something's kept, Your files, Finished, other kinds.
+            item(key = "continue") { ContinueRow(loaded.continuing, onOpenBook = { onOpenBook(it) }, onOpenPage = onOpenPage) }
+            if (phone.shelves.isNotEmpty()) item(key = "by-shelf") { PhoneShelfTiles(phone, onOpenPhoneShelf, Modifier.padding(top = 18.dp)) }
+            if (!phone.yourFiles.isEmpty) {
+                item(key = "files-head") {
+                    Eyebrow(stringResource(R.string.lb2_your_files), Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp).semantics { heading() })
                 }
-                for (source in BOOK_SOURCES) {
-                    item(key = "source:$source") {
-                        ListItem(
-                            modifier = Modifier.clickable { onOpenSource(source) },
-                            headlineContent = { Text(stringResource(source.title)) },
-                            supportingContent = { Text(stringResource(source.subtitle)) },
-                        )
-                    }
+                items(phone.yourFiles.collections, key = { "files:${it.id}" }) { c ->
+                    PhoneLine(loaded.nameOf(c.row, c.row.collection.shownName().resolve()), phoneCountText(c), tag = OtpTags.files(c.id)) { onOpenCollection(c.id) }
                 }
-                if (Features.IMPORT) {
-                    item(key = "import") {
-                        TextButton(onClick = onImport, modifier = Modifier.padding(horizontal = 8.dp)) {
-                            Text(stringResource(R.string.library_import_own))
-                        }
-                    }
+                items(phone.yourFiles.packs, key = { "files-pack:${it.pack.id}" }) { p ->
+                    PhoneLine(p.pack.title, packLine(p), tag = OtpTags.files(p.pack.id)) { onOpenPack(p.pack.id) }
                 }
             }
-            // The reading shelf (Plan O4, S1): reading now, the books' collections as stacks, finished, then the rest.
-            item(key = "reading-now") { ReadingNow(loaded.shelf.now) { onOpenBook(it) } }
-            // Plan LB: the website's shelves, every pack found on its own, under Reading now.
-            if (loaded.shelves.isNotEmpty()) item(key = "shelves") { ShelfTiles(loaded.shelves, onOpenShelf, Modifier.padding(top = 18.dp)) }
+            item(key = "finished") { Finished(loaded.shelf.finished) { onOpenBook(it) } }
+            // Collections that aren't books (Video, a kind the user made) stay as rows.
             for (kind in loaded.kinds) {
-                if (kind.id == BOOKS_KIND && onOpenBook != NO_BOOK) {
-                    item(key = "stacks") {
-                        Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            app.granger.explore.Eyebrow(stringResource(R.string.shelf_collections), Modifier.padding(horizontal = 16.dp))
-                            androidx.compose.foundation.lazy.LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                items(kind.collections, key = { it.collection.id }) { row ->
-                                    CollectionStack(row, loaded.nameOf(row, row.collection.shownName().resolve())) { onOpenCollection(row.collection.id) }
-                                }
-                            }
-                        }
-                    }
-                    continue
-                }
+                if (kind.id == BOOKS_KIND) continue
                 kindRows(kind, open = kind.id !in collapsed, onToggle = { open ->
                     collapsed = if (open) collapsed + kind.id else collapsed - kind.id
                 }, onOpenCollection = onOpenCollection, manifests = loaded.manifests, providers = loaded.providers)
             }
-            item(key = "finished") { Finished(loaded.shelf.finished) { onOpenBook(it) } }
-            if (everyCollection != null) {
-                // Plan BK: everything the catalog has, to open online and keep what you want (builder's call 5).
-                item(key = "every-head") {
-                    Column(Modifier.padding(top = 18.dp)) {
-                        app.granger.theme.SectionHeader(stringResource(R.string.bk_every_collection))
-                        Text(
-                            stringResource(R.string.bk_every_collection_sub),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                    }
-                }
-                everyCollection()
-            }
-            if (!loaded.emptyLibrary) item(key = "footer") { ShelfFooter(onReadiness) }
+            if (!phone.isEmpty || loaded.kinds.isNotEmpty()) item(key = "footer") { ShelfFooter(onReadiness) }
         }
     }
 }
