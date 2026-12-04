@@ -432,24 +432,47 @@ struct KeepOfferAlert: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task { guard let offers = core?.library.keepOffers else { return }; for await o in offers.offer { offer = o } }
-            .alert(title, isPresented: Binding(get: { offer != nil }, set: { if !$0, let o = offer { core?.library.keepOffers.answer(offer: o, keep: false) } })) {
-                if let o = offer {
-                    Button(L("Keep · \(QueueWords.bytes(o.bytes))")) { core?.library.keepOffers.answer(offer: o, keep: true) }
-                        .accessibilityIdentifier("gx-offer-keep")
-                    Button(L("Not now"), role: .cancel) { core?.library.keepOffers.answer(offer: o, keep: false) }
-                        .accessibilityIdentifier("gx-offer-later")
-                }
-            } message: {
-                if let o = offer {
-                    Text((o.kind == .map
-                          ? L("A kept map works with no signal: streets, paths and places near you.")
-                          : L("Medical articles you can read with no signal: illnesses, medicines, first aid.")) + "\n\n" + L("Asked once. Get more has it whenever you want it."))
-                }
+            // A sheet, not an alert, so Keep is a button like the article's Keep (Neal, 2026-12-04). Swiping it away is
+            // Not now: it's still the one answer.
+            .sheet(isPresented: Binding(get: { offer != nil }, set: { if !$0, let o = offer { answer(o, keep: false) } })) {
+                if let o = offer { KeepOfferSheet(offer: o) { keep in answer(o, keep: keep) } }
             }
     }
 
-    private var title: String {
-        guard let o = offer else { return "" }
-        return o.kind == .map ? L("Keep the map of \(o.title)?") : L("Keep \(o.title)?")
+    private func answer(_ o: KeepOffer, keep: Bool) {
+        offer = nil
+        core?.library.keepOffers.answer(offer: o, keep: keep)
+    }
+}
+
+/// Plan GX, G21/G22: the map or WikiMed offered once, with its size.
+private struct KeepOfferSheet: View {
+    let offer: KeepOffer
+    let answer: (Bool) -> Void
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(offer.kind == .map ? L("Keep the map of \(offer.title)?") : L("Keep \(offer.title)?"))
+                .font(Spectral.medium(22)).foregroundStyle(palette.onSurface)
+                .accessibilityAddTraits(.isHeader)
+            Text(offer.kind == .map
+                 ? L("A kept map works with no signal: streets, paths and places near you.")
+                 : L("Medical articles you can read with no signal: illnesses, medicines, first aid."))
+                .foregroundStyle(palette.onSurface)
+            Text(L("Asked once. Get more has it whenever you want it."))
+                .font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+            HStack(spacing: 12) {
+                Button(L("Keep · \(QueueWords.bytes(offer.bytes))")) { answer(true) }
+                    .buttonStyle(.bordered).tint(palette.primary).accessibilityIdentifier("gx-offer-keep")
+                Button(L("Not now")) { answer(false) }
+                    .accessibilityIdentifier("gx-offer-later")
+            }
+            .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(24)
+        .background(palette.surface)
+        .halfSheet([.medium])
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,7 +43,8 @@ fun KeepOfferDialog(offers: KeepOffers) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { offers.answer(o, keep = true) }, modifier = Modifier.testTag(KeepOfferTags.KEEP)) {
+            // A button like the article's Keep, not bare text (Neal, 2026-12-04).
+            OutlinedButton(onClick = { offers.answer(o, keep = true) }, modifier = Modifier.testTag(KeepOfferTags.KEEP)) {
                 Text(stringResource(R.string.gx_offer_keep, formatBytes(o.bytes)))
             }
         },
