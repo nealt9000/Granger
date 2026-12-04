@@ -152,7 +152,7 @@ class PackPointerFinder(
     private val topicSubjects: (suspend (SearchHit) -> List<String>)? = null,
 ) : PackPointerSource {
     override suspend fun pointers(query: String, topOnline: SearchHit?): List<PackPointer> {
-        val c = catalog.state.value.catalog ?: return emptyList()
+        val c = app.granger.offers.KeepOffers.catalogNow(catalog) ?: return emptyList()
         val zims = installed.first().mapTo(HashSet()) { it.name }
         val coming = downloads.records.first().filter { it.state == DownloadState.QUEUED || it.state == DownloadState.RUNNING }.mapTo(HashSet()) { it.itemId }
         val subjects = topOnline?.let { hit -> topicSubjects?.let { f -> runCatching { f(hit) }.getOrNull() } }.orEmpty()

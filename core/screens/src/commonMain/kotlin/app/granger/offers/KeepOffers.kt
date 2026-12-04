@@ -109,7 +109,7 @@ class KeepOffers(
     }
 
     private suspend fun find(kind: KeepOfferKind): KeepOffer? {
-        val c = catalog.state.value.catalog ?: return null
+        val c = catalogNow(catalog) ?: return null
         val zims = installed.first().mapTo(HashSet()) { it.name }
         val records = downloads.records.first()
         val lang = languages().firstOrNull()?.let(Languages::normalise)?.ifEmpty { null } ?: app.granger.core.catalog.ENGLISH
@@ -130,6 +130,15 @@ class KeepOffers(
     }
 
     companion object {
+        /** How long an offer or a pointer waits for the catalog to load (the iPhone loads it when asked). */
+        const val CATALOG_WAIT_MS = 5_000L
+
+        /** The catalog now, else asked for ([CatalogSource.load]) and waited for a moment; null when it doesn't come. */
+        suspend fun catalogNow(source: CatalogSource): Catalog? = source.state.value.catalog ?: run {
+            runCatching { source.load() }
+            kotlinx.coroutines.withTimeoutOrNull(CATALOG_WAIT_MS) { source.state.first { it.catalog != null }.catalog }
+        }
+
         /** An article title that reads as medical, by Search's lexicons (Plan SQ Decision 8). */
         fun looksMedical(title: String): Boolean = app.granger.core.research.Medical.looksMedical(title.replace('_', ' '))
 

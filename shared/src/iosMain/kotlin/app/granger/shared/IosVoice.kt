@@ -449,6 +449,8 @@ class IosVoice(
         root = { library.downloadRoot },
         wifiOnly = { library.wifiOnlyNow() },
         scope = scope,
+        // Plan GX, G20: a Spanish start is offered a Spanish voice, or told the iPhone's own reads.
+        language = { library.languagesNow().firstOrNull() ?: app.granger.core.catalog.ENGLISH },
     )
 
     // Books' contents for a restore with no reader open: remembered as the reader opens each book.

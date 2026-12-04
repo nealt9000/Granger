@@ -265,3 +265,109 @@ final class SearchExtrasUITests: XCTestCase {
         return dir
     }
 }
+
+/// Plan GX (G19, G21, G22, G23): the app points to what isn't kept. A test catalog (`-debugCatalog`, unsigned) holds a
+/// WikiMed, a Wiktionary and the United States' map; nothing is kept and Local only is on, so nothing is fetched.
+final class PointingUITests: XCTestCase {
+    override func setUp() { continueAfterFailure = false; CleanData.renew() }
+
+    private func entry(_ id: String, _ title: String, domain: String, zim: String, size: Int64, extra: String = "") -> String {
+        """
+        {"id": "\(id)", "title": "\(title)", "category": "test", "language": "eng", "sizeBytes": \(size),
+         "sha256": "\(String(repeating: "0", count: 64))", "urls": ["https://download.kiwix.org/zim/other/\(id)_2026-11.zim"],
+         "snapshotDate": "2026-11-01", "license": "CC0", "hasFulltextIndex": true, "zimUuid": "u-\(id)", "zimName": "\(zim)",
+         "domain": "\(domain)", "featured": true \(extra)}
+        """
+    }
+
+    private func launch(_ extra: [String] = []) throws -> XCUIApplication {
+        let json = """
+        {"formatVersion": 1, "generatedAt": "2026-12-04T00:00:00Z", "packs": [
+          \(entry("wikipedia_en_medicine_nopic", "WikiMed (no pictures)", domain: "medicine", zim: "wikipedia_en_medicine", size: 1_047_708_415, extra: ", \"flavour\": \"nopic\", \"family\": \"wikipedia\", \"subjectOf\": \"wikipedia_en\"")),
+          \(entry("wiktionary_en_all_nopic", "Wiktionary", domain: "reference", zim: "wiktionary_en_all", size: 9_156_000_000, extra: ", \"flavour\": \"nopic\"")),
+          \(entry("maps_en_united-states-of-america", "United States of America", domain: "maps", zim: "maps_en_united-states-of-america", size: 16_601_000_000, extra: ", \"family\": \"maps\""))
+        ]}
+        """
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("gx-catalog-\(UUID().uuidString.prefix(6)).json")
+        try json.write(to: file, atomically: true, encoding: .utf8)
+        let app = XCUIApplication()
+        app.launchArguments = CleanData.argsWithOffers + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en",
+                                                          "-AppleLocale", "en_US", "-debugCatalog", file.path] + extra
+        app.launch()
+        return app
+    }
+
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
+        return element.waitForExistence(timeout: 5)
+    }
+
+    private func openShelf(_ id: String, _ app: XCUIApplication) {
+        let tab = app.tabBars.buttons["Library"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20))
+        tab.tap()
+        let tile = app.buttons["lb-tile-\(id)"]
+        XCTAssertTrue(tile.waitForExistence(timeout: 30) && reveal(tile, in: app), "\(id)'s tile")
+        tile.tap()
+    }
+
+    /// G21: the first Maps & places visit offers the phone's country's map once, with its size; Not now is remembered.
+    /// G22: the first Medicine visit offers WikiMed once, with its size.
+    func testTheMapAndWikiMedAreOfferedOnceEach() throws {
+        let app = try launch()
+        openShelf("maps", app)
+        let keep = app.buttons["gx-offer-keep"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 20), "the map's offer")
+        XCTAssertTrue(app.staticTexts["Keep the map of United States of America?"].exists)
+        XCTAssertTrue(keep.label.hasPrefix("Keep · 16"), keep.label)
+        app.buttons["gx-offer-later"].tap()
+        XCTAssertFalse(keep.waitForExistence(timeout: 2))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        openShelf("maps", app)
+        XCTAssertFalse(keep.waitForExistence(timeout: 5), "answered: not asked again")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        openShelf("medicine", app)
+        XCTAssertTrue(keep.waitForExistence(timeout: 20), "WikiMed's offer")
+        XCTAssertTrue(app.staticTexts["Keep WikiMed?"].exists)
+        XCTAssertTrue(keep.label.hasPrefix("Keep · 1"), keep.label)
+        keep.tap()
+        XCTAssertFalse(keep.waitForExistence(timeout: 2))
+    }
+
+    /// G23: little kept, a medical search names WikiMed with its size, Read online and Keep; ✕ is remembered.
+    func testSearchNamesThePacksThatWouldAnswer() throws {
+        let app = try launch()
+        let tab = app.tabBars.buttons["Search"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20))
+        tab.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("asthma inhaler")
+        let pointer = app.descendants(matching: .any)["gx-pointer"].firstMatch
+        XCTAssertTrue(pointer.waitForExistence(timeout: 30) || reveal(pointer, in: app), "a pack that would answer")
+        XCTAssertTrue(app.staticTexts["WikiMed"].exists)
+        XCTAssertTrue(app.buttons["gx-pointer-read"].exists, "Read online: Kiwix hosts it")
+        XCTAssertTrue(app.buttons["gx-pointer-keep"].label.hasPrefix("Keep · 1"), app.buttons["gx-pointer-keep"].label)
+        app.buttons["gx-pointer-dismiss"].firstMatch.tap()
+        XCTAssertFalse(app.staticTexts["WikiMed"].waitForExistence(timeout: 3), "✕: gone")
+        field.tap()
+        field.typeText(" attack")
+        XCTAssertFalse(app.staticTexts["WikiMed"].waitForExistence(timeout: 10), "and not named again")
+    }
+
+    /// G19: the online Define sheet (opened directly, as a book's Define opens it) offers Wiktionary once, with its size.
+    func testTheOnlineDictionaryOffersWiktionaryOnce() throws {
+        let app = try launch(["-debugOnlineDefine", "casa"])
+        let keep = app.buttons["gx-define-keep"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 30), "the offer under the page")
+        XCTAssertTrue(app.staticTexts["Keep Wiktionary to look words up with no signal."].exists)
+        XCTAssertTrue(keep.label.hasPrefix("Keep · 9"), keep.label)
+        app.buttons["gx-define-later"].tap()
+        XCTAssertFalse(keep.waitForExistence(timeout: 2), "answered")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["gx-define-close"].waitForExistence(timeout: 30), "the sheet again")
+        XCTAssertFalse(keep.waitForExistence(timeout: 5), "not offered again")
+    }
+}

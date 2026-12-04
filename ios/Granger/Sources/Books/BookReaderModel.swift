@@ -553,16 +553,21 @@ final class BookReaderModel {
     // MARK: Define
 
     /// Define: the word's entry in a Wiktionary pack (opened by [openEntry]), else the system dictionary. What to say, if anything.
-    func define(_ text: String, core: Core, openEntry: (DictionaryEntry) -> Void) async -> String? {
+    /// With no Wiktionary kept and Granger online (Plan GX, G19), [openOnline] shows the word's online Wiktionary page.
+    func define(_ text: String, core: Core, openOnline: (OnlineDefinition) -> Void = { _ in }, openEntry: (DictionaryEntry) -> Void) async -> String? {
         let word = GrangerCore.Dictionary.shared.normalise(selection: text)
         guard !word.isEmpty else { return nil }
         let system = IosSystemDictionary()
-        guard let choice = try? await core.library.dictionaryChoice(systemDictionary: system.available()) else { return BookWords.lookupFailed(word) }
+        guard let choice = try? await core.library.dictionaryChoiceOnline(systemDictionary: system.available()) else { return BookWords.lookupFailed(word) }
         switch onEnum(of: choice) {
         case let .wiktionary(w):
             guard let entry = try? await core.library.define(packId: w.packId, word: word, bookLanguage: language) else { return BookWords.noWiktionaryEntry(word) }
             openEntry(entry)
             return entry.note?.words
+        case .online:
+            guard let url = URL(string: core.library.onlineDefineUrl(word: word, bookLanguage: language)) else { return BookWords.lookupFailed(word) }
+            openOnline(OnlineDefinition(word: word, url: url))
+            return nil
         case .processText:
             return system.define(text: word) ? nil : BookWords.noDictionary
         case .none:

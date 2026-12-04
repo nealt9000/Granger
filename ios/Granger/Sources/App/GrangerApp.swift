@@ -27,6 +27,8 @@ struct GrangerApp: App {
         #endif
         _voice = State(initialValue: VoiceCenter(core: core))
         // The rooms' one-line descriptions, bundled from Android's assets.
+        // Plan GX, G21: the phone's region, for the map offer.
+        core.library.gxCountryCode = Locale.current.region?.identifier ?? ""
         core.library.roomsJson = { (Bundle.main.url(forResource: "rooms", withExtension: "json")).flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "{}" }
         // Navigation titles in Spectral, as Android's top bars (Plan T1), scaled with Dynamic Type.
         let metrics = UIFontMetrics(forTextStyle: .largeTitle)
@@ -123,6 +125,9 @@ struct RootView: View {
     /// `-debugReportSheet YES`: the Report sheet over a made-up Ask reply (Ask is off on the iPhone, as in Android's release).
     #if DEBUG
     @State private var debugReport = UserDefaults.standard.bool(forKey: "debugReportSheet")
+    /// `-debugOnlineDefine <word>`: Plan GX G19's online Define sheet over the app, as a book's Define opens it.
+    @State private var debugDefine: OnlineDefinition? = UserDefaults.standard.string(forKey: "debugOnlineDefine")
+        .flatMap { w in URL(string: "https://en.m.wiktionary.org/wiki/\(w)#English").map { OnlineDefinition(word: w, url: $0) } }
     #endif
     @State private var onboarding = !UserDefaults.standard.bool(forKey: "onboarding.done") && !UserDefaults.standard.bool(forKey: "privacySeen")
 
@@ -140,7 +145,9 @@ struct RootView: View {
             .sheet(isPresented: $debugReport) {
                 ReportFlow(guess: false, sources: 2, report: DebugFeedback.sampleReport)
             }
+            .sheet(item: $debugDefine) { d in OnlineDefineSheet(definition: d) }
             #endif
+            .modifier(KeepOfferAlert(core: core))
             .fullScreenCover(isPresented: $onboarding) {
                 OnboardingScreen { readNow in
                     onboarding = false
@@ -177,7 +184,7 @@ struct RootView: View {
             }
         }
         // Plan LB F4b: the voice reads on in the iPhone's own meanwhile; Not now keeps it, Settings › Voice offers it later.
-        .alert(L("Granger's own voice"), isPresented: Binding(get: { voice?.startOffer != nil }, set: { if !$0, voice?.startOffer != nil { voice?.voice.startOffers.answer(voice: false, embedder: false) } })) {
+        .alert(L("Granger's own voice"), isPresented: Binding(get: { voice?.startOffer.map { !$0.phoneVoiceOnly } ?? false }, set: { if !$0, voice?.startOffer != nil { voice?.voice.startOffers.answer(voice: false, embedder: false) } })) {
             if let o = voice?.startOffer {
                 Button(L("Get the voice · \(QueueWords.bytes(o.voiceBytes))")) { voice?.voice.startOffers.answer(voice: true, embedder: false) }
                     .accessibilityIdentifier("lb-offer-voice")
@@ -193,6 +200,21 @@ struct RootView: View {
                 Text((o.embedder != nil
                       ? L("The Owl voice reads aloud more naturally than the phone's voice, and works without internet. Search by meaning can come with it: it finds articles by what they're about, offline.")
                       : L("The Owl voice reads aloud more naturally than the phone's voice, and works without internet.")) + "\n\n" + L("Settings › Voice offers it any time."))
+            }
+        }
+        // Plan GX, G20: a start in a language Granger has no voice for (Spanish today) is told once, plainly, that the
+        // iPhone's own voice reads; search by meaning comes with it where that runs.
+        .alert(L("Reading in the phone's voice"), isPresented: Binding(get: { voice?.startOffer?.phoneVoiceOnly ?? false }, set: { if !$0, voice?.startOffer != nil { voice?.voice.startOffers.answer(voice: false, embedder: false) } })) {
+            if let o = voice?.startOffer, let e = o.embedder {
+                Button(L("Get search by meaning · \(QueueWords.bytes(e.sizeBytes))")) { voice?.voice.startOffers.answer(voice: false, embedder: true) }
+                    .accessibilityIdentifier("gx-offer-embedder")
+            }
+            Button(L("OK"), role: .cancel) { voice?.voice.startOffers.answer(voice: false, embedder: false) }
+                .accessibilityIdentifier("gx-offer-phone-voice-ok")
+        } message: {
+            if let o = voice?.startOffer {
+                let name = Locale.current.localizedString(forLanguageCode: o.language) ?? o.language
+                Text(L("Granger has no voice in \(name) yet, so the phone's own voice reads aloud. You can change it in the phone's settings."))
             }
         }
     }
@@ -328,7 +350,7 @@ struct RootView: View {
                     case let .timeline(packId, p): TimelineScreen(packId: packId, path: p)
                     case .downloads: DownloadsScreen()
                     case .getMore: GetMoreScreen()
-                    case .outfitting: OutfittingScreen()
+                    case .outfitting: OutfittingScreen().onAppear { core?.library.keepOffers.outfittingOpened() } // Plan GX, G21
                     case .yourSources: YourSourcesScreen()
                     case let .packFiles(pack): PackFilesScreen(pack: pack)
                     case let .bookPack(pack): BookPackCollection(pack: pack)
@@ -346,7 +368,7 @@ struct RootView: View {
                     case let .search(query): SearchScreen(initial: query)
                     case let .bookAt(id, passage): BookReaderScreen(bookId: id, passage: passage)
                     case let .remoteCollection(packId): RemoteCollectionScreen(packId: packId)
-                    case let .shelf(id): ShelfScreen(shelfId: id)
+                    case let .shelf(id): ShelfScreen(shelfId: id).onAppear { core?.library.keepOffers.shelfOpened(shelfId: id) } // Plan GX, G21/G22
                     case .archive: ArchiveScreen()
                     case .voiceSettings: VoiceSettingsScreen()
                     case let .music(id): MusicScreen(collectionId: id)
@@ -401,3 +423,33 @@ private struct MiniPlayerAccessory: ViewModifier {
     }
 }
 
+/// Plan GX: the one-time offer of the region's map (G21) or WikiMed (G22), with its size (Android's `KeepOfferDialog`).
+/// Keep queues it; Not now is the answer too, and it's never asked again.
+struct KeepOfferAlert: ViewModifier {
+    let core: Core?
+    @State private var offer: KeepOffer?
+
+    func body(content: Content) -> some View {
+        content
+            .task { guard let offers = core?.library.keepOffers else { return }; for await o in offers.offer { offer = o } }
+            .alert(title, isPresented: Binding(get: { offer != nil }, set: { if !$0, let o = offer { core?.library.keepOffers.answer(offer: o, keep: false) } })) {
+                if let o = offer {
+                    Button(L("Keep · \(QueueWords.bytes(o.bytes))")) { core?.library.keepOffers.answer(offer: o, keep: true) }
+                        .accessibilityIdentifier("gx-offer-keep")
+                    Button(L("Not now"), role: .cancel) { core?.library.keepOffers.answer(offer: o, keep: false) }
+                        .accessibilityIdentifier("gx-offer-later")
+                }
+            } message: {
+                if let o = offer {
+                    Text((o.kind == .map
+                          ? L("A kept map works with no signal: streets, paths and places near you.")
+                          : L("Medical articles you can read with no signal: illnesses, medicines, first aid.")) + "\n\n" + L("Asked once. Get more has it whenever you want it."))
+                }
+            }
+    }
+
+    private var title: String {
+        guard let o = offer else { return "" }
+        return o.kind == .map ? L("Keep the map of \(o.title)?") : L("Keep \(o.title)?")
+    }
+}

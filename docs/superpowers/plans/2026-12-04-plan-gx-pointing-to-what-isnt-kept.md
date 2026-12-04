@@ -16,11 +16,11 @@ One shared engine, **`KeepOffers`** (core/screens `offers/KeepOffers.kt`), makes
 
 - **G19.** `Dictionary.choose` gains `online`: with no Wiktionary kept and Granger online (Reach: signal, Local only off), Define opens the word's page on the online Wiktionary (`DictionaryChoice.Online(url)`): the main knowledge language's Wiktionary (`en.m.wiktionary.org/wiki/<word>`, `es.m.wiktionary.org`), at the book language's section (Plan L3's anchor). Offline it falls back to the phone's dictionary as today. The page shows in a sheet in the app (Android a WebView dialog, iPhone a `WKWebView` sheet). The first time, the sheet carries the offer: "Keep Wiktionary to look words up without signal" with the pack's size, Keep and Not now (`KeepOffers.DICTIONARY`).
 - **G20.** `StartOffers` takes the main knowledge language. For Spanish it offers a catalog voice in Spanish (a Granger voice first) when there is one. When there's none it says so once, plainly: "Granger has no Spanish voice yet, so the phone's own voice reads aloud", with OK, plus the search-by-meaning model where that runs. English keeps the Owl offer.
-- **G21.** The phone's country's map (`OnboardingModel.suggestedRegion`) is offered once, the first time the Maps & places shelf or Outfitting opens. Those are the moments someone thinks about places and what's kept. Above 2 GB (onboarding's `PRESELECT_MAX_BYTES`) the size is said with the free space. No map for an unknown country.
+- **G21.** The phone's country's map (`OnboardingModel.suggestedRegion`) is offered once, the first time the Maps & places shelf or Outfitting opens. Those are the moments someone thinks about places and what's kept. The size is said (the US map is 16.6 GB). No map for an unknown country.
 - **G22.** WikiMed in the main knowledge language (the featured `nopic`, else the smallest medicine slice) is offered once: on the first Medicine shelf visit, or on the first article opened whose title reads as medical (`Medical.looksMedical`) or whose pack is on the Medicine shelf.
 - **G23.** A shared **`PackPointers`** names up to three packs that would answer a search when little was found in what's kept: fewer than three kept results across titles, articles, books and Best matches, counting none from Wikipedia online. The packs are matched from what's not kept or coming, in the main language (or many). In order:
   1. a medical query → the Medicine shelf's WikiMed;
-  2. the shelves of the subjects that the top online hit's topic record names (`health` → Medicine, `places` → Maps & travel's Wikivoyage, `science` → Science…), through the record read online (title → QID → record);
+  2. the subjects that the top online hit's topic record names, through the record read online (title → QID → record): `health` → WikiMed, `places` → Wikivoyage, `languages` → Wiktionary, `food` → the Food shelf's smallest featured pack;
   3. a query word naming a subject, a shelf or a pack (subjects' and shelves' names in English and Spanish, pack titles and the subject packs' names: "chemistry" → Wikipedia Chemistry);
   4. the main language's Wikipedia (its default slice) when no Wikipedia in that language is kept.
 
@@ -36,9 +36,11 @@ One shared engine, **`KeepOffers`** (core/screens `offers/KeepOffers.kt`), makes
 6. **G21's moment** is the first visit to the Maps & places shelf or Outfitting, whichever comes first. *Alternative:* a Home card.
 7. **G22's WikiMed is `nopic`** (1.0 GB English, 171 MB Spanish), the featured default.
 8. **G23's "little" is fewer than three kept results.** It names at most three packs; Read online is Kiwix's online library; ✕ is remembered per pack.
-9. **G23's topic-record step** costs one summaries call and one record read for the top online hit, only when the threshold is met and Granger is online. Without signal, steps 1, 3 and 4 still answer.
+9. **G23's topic-record step** costs one summaries call and one record read for the top online hit, only when the threshold is met and Granger is online. Without signal, steps 1, 3 and 4 still answer. Only subjects with a clear lead pack point anywhere (health, places, languages, food). Broad ones (science, history…) don't name an arbitrary pack; the word step catches "chemistry" and the like.
 10. **Offers show as a dialog** over the screen that raised them (as F4b's voice offer does), except G19's, which sits in the dictionary sheet.
-11. **LB2's files.** The shelf hook is one line where each phone's shelf route opens (Android `GrangerNavHost`, iPhone the shelf destination), not in `Shelves.kt` or `ShelfScreen.swift`, where possible.
+11. **LB2's files.** The shelf hook is one line where each phone's shelf route opens (Android `GrangerNavHost`, iPhone the shelf destination in `GrangerApp.swift`), not in `Shelves.kt` or `ShelfScreen.swift`. New Swift goes into existing files (`GrangerApp.swift`, `SearchScreen.swift`, `BookReaderScreen.swift`, `SearchExtrasUITests.swift`), so the Xcode project file doesn't change. New Android words are in their own `strings_offers.xml`.
+12. **Offers stay out of other tests.** `CleanData.args` marks the three offers answered, as F4b's voice offer is; Plan GX's own UITests use `CleanData.argsWithOffers`.
+13. **The iPhone's region** comes from Swift (`Locale.current.region`) into `IosLibrary.gxCountryCode`.
 
 ## Tasks
 

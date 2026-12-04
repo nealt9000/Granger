@@ -2,6 +2,7 @@ import GrangerCoreKit
 import ReadiumNavigator
 import ReadiumShared
 import SwiftUI
+import WebKit
 
 /// The e-book and PDF reader (Android's EbookReaderScreen, Plan I5 Task 5): the page, paginated, under bars that a page
 /// turn slides away and a tap brings back. Top: the title. Bottom: where you are ("Chapter · p. N of M") over a slider
@@ -18,6 +19,8 @@ struct BookReaderScreen: View {
     @Environment(RecentStore.self) private var recent
     @State private var model: BookReaderModel
     @State private var dragging: Double?
+    /// Plan GX, G19: the word on the online Wiktionary, shown over the book.
+    @State private var onlineDefinition: OnlineDefinition?
     @Environment(\.voice) private var voice
     private var readingThisBook: Bool { voice?.ui.now?.sourceKey == "book:\(bookId)" }
 
@@ -71,6 +74,7 @@ struct BookReaderScreen: View {
         .task(id: readingThisBook ? voice?.progress : nil) { if readingThisBook, let voice { await model.voiceMoved(voice) } }
         .onChange(of: scenePhase) { _, phase in if phase != .active { model.flush() } }
         .onDisappear { model.flush() }
+        .sheet(item: $onlineDefinition) { d in OnlineDefineSheet(definition: d) }
         .sheet(isPresented: panelBinding(.contents)) { ContentsPanel(model: model).presentationDetents([.large]) }
         .sheet(isPresented: panelBinding(.search)) { BookSearchPanel(model: model).presentationDetents([.large]) }
         .sheet(isPresented: panelBinding(.settings)) {
@@ -170,7 +174,7 @@ struct BookReaderScreen: View {
         case .define:
             guard let core else { return }
             Task {
-                let message = await model.define(text, core: core) { entry in
+                let message = await model.define(text, core: core, openOnline: { onlineDefinition = $0 }) { entry in
                     openRoute(.packReader(pack: entry.packId, path: entry.path, fragment: entry.anchor))
                 }
                 if let message { model.notice = message }
@@ -555,4 +559,75 @@ struct LinkPeekSheet: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("link-peek")
     }
+}
+
+// MARK: - Plan GX, G19: Define on the online Wiktionary
+
+/// What the online Define shows: [word]'s page at [url].
+struct OnlineDefinition: Identifiable {
+    let word: String
+    let url: URL
+    var id: String { url.absoluteString }
+}
+
+/// With no Wiktionary kept, Define shows the word's page on the online Wiktionary (Android's `OnlineDefineDialog`). The
+/// first time, it offers to keep Wiktionary with its size; Keep or Not now is the one answer.
+struct OnlineDefineSheet: View {
+    let definition: OnlineDefinition
+    @Environment(\.core) private var core
+    @Environment(\.palette) private var palette
+    @Environment(\.dismiss) private var dismiss
+    @State private var offer: KeepOffer?
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                WiktionaryPage(url: definition.url).accessibilityIdentifier("gx-define-page")
+                if let o = offer {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(L("Keep \(o.title) to look words up with no signal.")).foregroundStyle(palette.onSurface)
+                        HStack(spacing: 12) {
+                            Button(L("Keep · \(QueueWords.bytes(o.bytes))")) { answer(o, keep: true) }
+                                .buttonStyle(.borderedProminent).tint(palette.primary).accessibilityIdentifier("gx-define-keep")
+                            Button(L("Not now")) { answer(o, keep: false) }
+                                .buttonStyle(.bordered).accessibilityIdentifier("gx-define-later")
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(palette.surfaceVariant)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("gx-define-offer")
+                }
+            }
+            .navigationTitle(definition.word)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    VStack(spacing: 0) {
+                        Text(definition.word).font(.headline)
+                        Text("From Wiktionary online.").font(.caption2).foregroundStyle(palette.onSurfaceVariant)
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) { Button(L("Close")) { dismiss() }.accessibilityIdentifier("gx-define-close") }
+            }
+        }
+        .task { offer = try? await core?.library.dictionaryOffer() }
+    }
+
+    private func answer(_ o: KeepOffer, keep: Bool) {
+        core?.library.keepOffers.answer(offer: o, keep: keep)
+        offer = nil
+    }
+}
+
+/// The online Wiktionary page, in a plain web view.
+private struct WiktionaryPage: UIViewRepresentable {
+    let url: URL
+    func makeUIView(context: Context) -> WKWebView {
+        let view = WKWebView()
+        view.load(URLRequest(url: url))
+        return view
+    }
+    func updateUIView(_ view: WKWebView, context: Context) {}
 }

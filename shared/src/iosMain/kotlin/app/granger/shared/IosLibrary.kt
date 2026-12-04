@@ -587,6 +587,7 @@ class IosLibrary(
                 define = app.granger.search.WordEntry { word -> wordEntry(word) },
                 online = app.granger.search.OnlineSearch { q -> searchOnline(q) },
                 reachOnline = reach,
+                pointerSource = packPointers, // Plan GX, G23
             )
         }
     }
@@ -1899,6 +1900,65 @@ class IosLibrary(
     /** Explore's broad topics and the quilt read through the topic source. */
     suspend fun around(packId: String, path: String, plates: List<String>): app.granger.topic.QuiltAround =
         topics.around(packId, path, plates.map { packId to it })
+
+    // ---- Plan GX: pointing to what isn't kept (G19, G21, G22, G23). A block of its own, for an easy merge. ----
+
+    /** The phone's region ("PE"), set by Swift from `Locale.current.region`, for the map offer (G21); blank for none. */
+    var gxCountryCode: String = ""
+
+    /** What's offered once and what Search's pointers dismissed (Android's `keep_offers` preferences). */
+    private val gxDefaults get() = platform.Foundation.NSUserDefaults.standardUserDefaults
+
+    /**
+     * Plan GX: Wiktionary (G19), the region's map (G21) and WikiMed (G22), each offered once with its size, remembered
+     * whichever way it's answered. Swift shows [KeepOffers.offer] as an alert and calls [KeepOffers.shelfOpened] and
+     * [KeepOffers.outfittingOpened].
+     */
+    val keepOffers: app.granger.offers.KeepOffers by lazy {
+        app.granger.offers.KeepOffers(
+            prefs = object : app.granger.offers.KeepOfferPrefs {
+                override fun answered(kind: app.granger.offers.KeepOfferKind) = gxDefaults.boolForKey("gx.offered.${kind.key}")
+                override fun setAnswered(kind: app.granger.offers.KeepOfferKind) = gxDefaults.setBool(true, "gx.offered.${kind.key}")
+            },
+            catalog = catalogSource, installed = packLibrary.packs, downloads = downloads,
+            languages = { languages() }, countryCode = { gxCountryCode },
+            history = sessions.history,
+            root = { downloadRoot }, wifiOnly = { wifiOnlyNow() }, scope = scope,
+        )
+    }
+
+    /** Plan GX, G23: Search's pointers, the top online hit's subjects read from its topic record (Plan O6). */
+    val packPointers: app.granger.search.PackPointerFinder by lazy {
+        app.granger.search.PackPointerFinder(
+            catalog = catalogSource, installed = packLibrary.packs, downloads = downloads, languages = { languages() },
+            prefs = object : app.granger.search.PointerPrefs {
+                @Suppress("UNCHECKED_CAST")
+                override val dismissed: Set<String> get() = (gxDefaults.stringArrayForKey("gx.pointers.dismissed") as? List<String>).orEmpty().toSet()
+                override fun dismiss(key: String) = gxDefaults.setObject((dismissed + key).toList(), "gx.pointers.dismissed")
+            },
+            root = { downloadRoot }, wifiOnly = { wifiOnlyNow() },
+            topicSubjects = { hit ->
+                val lang = app.granger.core.online.OnlineWikipediaArchive.languageOf(hit.packId)
+                if (lang == null || !canFetchOnline()) emptyList() else kotlinx.coroutines.withContext(Dispatchers.Default) {
+                    client.summaries(lang, listOf(hit.path))[hit.path]?.qid?.let { remoteRecords.record(lang, it, hit.packId)?.subjects }.orEmpty()
+                }
+            },
+        )
+    }
+
+    /** G19: Define's choice with the online Wiktionary, while Granger can reach it, before the system dictionary. */
+    suspend fun dictionaryChoiceOnline(systemDictionary: Boolean): app.granger.ebook.DictionaryChoice =
+        app.granger.ebook.Dictionary.choose(packLibrary.packs.first(), systemDictionary, online = canFetchOnline())
+
+    /** G19: [word]'s page on the online Wiktionary for a book in [bookLanguage]. */
+    fun onlineDefineUrl(word: String, bookLanguage: String?): String =
+        app.granger.ebook.Dictionary.onlineUrl(app.granger.ebook.Dictionary.normalise(word), bookLanguage, languages())
+
+    /** G19: Wiktionary to offer in the online Define sheet; null once answered. */
+    suspend fun dictionaryOffer(): app.granger.offers.KeepOffer? = keepOffers.dictionaryOffer()
+
+    /** A pack's size as Swift shows it beside Keep. */
+    fun gxBytes(bytes: Long): String = app.granger.screens.bytesText(bytes)
 
     private fun <T : Any> owned(make: (CoroutineScope) -> T): Owned<T> {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
