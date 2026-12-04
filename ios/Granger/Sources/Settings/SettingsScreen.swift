@@ -9,6 +9,7 @@ struct SettingsScreen: View {
     @Environment(LibraryModel.self) private var library
     /// The app language row is read again on coming back from the system Settings (Plan I8 F12).
     @Environment(\.scenePhase) private var scenePhase
+    @State private var clearedRead = false
     @State private var clearedSearches = false
     @State private var savedBytes: Int64 = 0
     @State private var confirmClear = false
@@ -132,8 +133,10 @@ struct SettingsScreen: View {
                     recent.clear()
                     // Plan LB2: pack pages are in the library database's History.
                     Task { try? await core?.library.clearRead() }
+                    clearedRead = true
                 }
-                    .disabled(recent.entries.isEmpty)
+                    // Pack pages read aren't in `recent`, so the button stays live until it's used (LB2 leftover).
+                    .disabled(clearedRead)
                 Button(clearedSearches ? "Recent searches cleared" : "Clear recent searches", role: .destructive) {
                     // Recent searches live in the library database, as Android's (Plan I7 Task 7c).
                     Task { try? await core?.library.clearRecentSearches() }
