@@ -115,6 +115,8 @@ class SearchViewModel(
     private val reachOnline: Flow<Boolean> = emptyFlow(),
     /** Where the field's text is kept; a plain value when null (Android passes its Compose state). */
     fieldText: SearchFieldText? = null,
+    /** The packs that would answer a search that found little in what's kept (Plan GX, G23); null names none. */
+    private val pointerSource: PackPointerSource? = null,
 ) : ViewModel() {
     data class State(
         val query: String = "",
@@ -157,7 +159,11 @@ class SearchViewModel(
         val onlineTitles: List<SearchHit> = emptyList(),
         /** Wikipedia online's full-text hits, shown under the phone's in Articles. */
         val onlinePages: List<SearchHit> = emptyList(),
+        /** Packs that would answer the query (Plan GX, G23), when little was found in what's kept; under the results. */
+        val pointers: List<PackPointer> = emptyList(),
     ) {
+        /** Results found in what's kept: titles, articles and books (Wikipedia online's don't count). */
+        val keptResults: Int get() = titles.size + fullText.size + books.size
         /** The phone's titles, in words, so an online hit for an article already listed is dropped (the local copy wins). */
         private val localWords: Set<String>
             get() = (titles.flatMap { listOf(it) + it.also } + fullText).mapTo(HashSet()) { SearchLines.titleKey(it.title) }
@@ -232,6 +238,9 @@ class SearchViewModel(
 
     /** The running dictionary lookup for the Define card; a new query cancels it. */
     private var defineJob: kotlinx.coroutines.Job? = null
+
+    /** The running look for packs that would answer (Plan GX, G23); a new query cancels it. */
+    private var pointerJob: kotlinx.coroutines.Job? = null
     private val _state = MutableStateFlow(State(query = initialQuery))
     val state: StateFlow<State> = _state.asStateFlow()
 
@@ -285,6 +294,7 @@ class SearchViewModel(
                 bestJob?.cancel()
                 defineJob?.cancel()
                 onlineJob?.cancel()
+                pointerJob?.cancel()
                 // A refresh keeps the groups opened with Show all.
                 val again = q == lastText
                 lastText = q
@@ -294,6 +304,7 @@ class SearchViewModel(
                             titles = emptyList(), media = MediaResults(), fullText = emptyList(), books = emptyList(), searching = false,
                             best = emptyList(), bestLoading = false, bestWords = emptyList(), define = null, medical = false,
                             expanded = emptySet(), capped = emptySet(), onlineTitles = emptyList(), onlinePages = emptyList(),
+                            pointers = emptyList(),
                         )
                     }
                     return@collectLatest
@@ -309,7 +320,7 @@ class SearchViewModel(
                 }
                 // Wikipedia online (Plan O1 Task 7): asked beside the phone's search, never waited for. No signal or
                 // Local only answers nothing, and nothing is said (O3 adds its line).
-                if (!again) _state.update { it.copy(onlineTitles = emptyList(), onlinePages = emptyList()) }
+                if (!again) _state.update { it.copy(onlineTitles = emptyList(), onlinePages = emptyList(), pointers = emptyList()) }
                 online?.let { source ->
                     onlineJob = viewModelScope.launch {
                         val found = try { source.search(q) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
@@ -402,11 +413,44 @@ class SearchViewModel(
                         capped = it.capped.cap(SearchGroup.FULL_TEXT, allText.size),
                     )
                 }
+                // Little found in what's kept: the packs that would answer it (Plan GX, G23), once Wikipedia online has
+                // answered too, so its best title can name the topic.
+                pointerSource?.let { source ->
+                    if (PackPointers.little(_state.value.keptResults)) {
+                        val online = onlineJob
+                        pointerJob = viewModelScope.launch {
+                            online?.join()
+                            val found = try {
+                                source.pointers(q, _state.value.onlineTitles.firstOrNull())
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                emptyList()
+                            }
+                            if (query.value.text == q) _state.update { it.copy(pointers = found) }
+                        }
+                    } else {
+                        _state.update { it.copy(pointers = emptyList()) }
+                    }
+                }
                 // Typed and found nothing by its words: the library name it most likely meant, offered, never applied
                 // (Plan SQ Task 4.5). A spoken search has its own suggestion.
                 if (_state.value.keywordsFoundNothing && _state.value.didYouMean == null) suggestTyped(q)
             }
         }
+    }
+
+    /** ✕ on a pointer (Plan GX, G23): gone, and never named again. */
+    fun dismissPointer(pointer: PackPointer) {
+        pointerSource?.dismiss(pointer)
+        _state.update { it.copy(pointers = it.pointers - pointer) }
+    }
+
+    /** Keep on a pointer: the pack is queued, and the pointer goes. */
+    fun keepPointer(pointer: PackPointer) {
+        val source = pointerSource ?: return
+        _state.update { it.copy(pointers = it.pointers - pointer) }
+        viewModelScope.launch { source.keep(pointer) }
     }
 
     private suspend fun suggestTyped(q: String) {
