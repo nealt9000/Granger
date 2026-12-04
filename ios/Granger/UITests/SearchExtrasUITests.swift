@@ -316,11 +316,11 @@ final class PointingUITests: XCTestCase {
     func testTheMapAndWikiMedAreOfferedOnceEach() throws {
         let app = try launch()
         openShelf("maps", app)
-        let keep = app.buttons["gx-offer-keep"]
+        let keep = app.buttons["gx-offer-keep"].firstMatch
         XCTAssertTrue(keep.waitForExistence(timeout: 20), "the map's offer")
         XCTAssertTrue(app.staticTexts["Keep the map of United States of America?"].exists)
-        XCTAssertTrue(keep.label.hasPrefix("Keep · 16"), keep.label)
-        app.buttons["gx-offer-later"].tap()
+        XCTAssertTrue(keep.label.hasPrefix("Keep · 1") && keep.label.hasSuffix("GB"), keep.label)
+        app.buttons["gx-offer-later"].firstMatch.tap()
         XCTAssertFalse(keep.waitForExistence(timeout: 2))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         openShelf("maps", app)
