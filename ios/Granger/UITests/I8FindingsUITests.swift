@@ -165,7 +165,13 @@ final class I8FindingsUITests: XCTestCase {
         let pack = try env("GRANGER_TEST_GUTENBERG")
         let app = launch(["-debugPack", pack, "-appearance", "night"], online: false)
         app.tabBars.buttons["Library"].tap()
-        let stack = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'stack-' AND label CONTAINS 'Germanic'")).firstMatch
+        // Plan LB2: the pack's collection is on On this phone: in Your files without a catalog, else on Literature's shelf.
+        var stack = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'files-' AND label CONTAINS 'Germanic'")).firstMatch
+        let literature = app.buttons["phone-tile-literature"]
+        if !stack.waitForExistence(timeout: 10), literature.waitForExistence(timeout: 5) {
+            literature.tap()
+            stack = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'phone-collection-' AND label CONTAINS 'Germanic'")).firstMatch
+        }
         for _ in 0..<8 where !stack.waitForExistence(timeout: 3) { app.swipeUp() }
         XCTAssertTrue(stack.exists, "the pack's collection")
         stack.tap()
