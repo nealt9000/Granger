@@ -183,7 +183,8 @@ fun SearchScreen(
         val nothingFound = state.nothingFound
         Box(Modifier.padding(padding).fillMaxSize()) {
             if (state.searching) LinearProgressIndicator(Modifier.fillMaxWidth())
-            if (nothingFound) {
+            // With packs to point at (Plan GX, G23), "nothing found" heads the list instead, above them.
+            if (nothingFound && state.pointers.isEmpty()) {
                 Column(Modifier.align(Alignment.Center).padding(24.dp)) {
                     Text(stringResource(R.string.search_nothing_found))
                     onGetMore?.let { getMore ->
@@ -354,6 +355,10 @@ fun SearchScreen(
                         media { onOpenAudiobook(book.id) }
                     }
                 }
+                if (nothingFound && state.pointers.isNotEmpty()) {
+                    item(key = "nothing-found") { Text(stringResource(R.string.search_nothing_found), Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) }
+                }
+                packPointers(state.pointers, viewModel::keepPointer, viewModel::dismissPointer)
                 if (!nothingFound && state.query.isNotBlank() && !state.searching) {
                     SearchRows.titleOnly(state.titleOnly)?.let { note ->
                         item(key = "title-only") {

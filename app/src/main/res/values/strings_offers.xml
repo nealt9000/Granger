@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Plan GX: pointing to what isn't kept (G19–G23). Each offer is made once. -->
+    <string name="gx_offer_map_title">Keep the map of %1$s?</string>
+    <string name="gx_offer_map_body">A kept map works with no signal: streets, paths and places near you.</string>
+    <string name="gx_offer_medicine_title">Keep %1$s?</string>
+    <string name="gx_offer_medicine_body">Medical articles you can read with no signal: illnesses, medicines, first aid.</string>
+    <string name="gx_offer_keep">Keep · %1$s</string>
+    <string name="gx_offer_note">Asked once. Get more has it whenever you want it.</string>
+    <string name="gx_define_online_note">From Wiktionary online.</string>
+    <string name="gx_define_keep_line">Keep %1$s to look words up with no signal.</string>
+    <string name="gx_define_close">Close</string>
+    <string name="gx_voice_phone_title">Reading in the phone\'s voice</string>
+    <string name="gx_voice_phone_body">Granger has no voice in %1$s yet, so the phone\'s own voice reads aloud. You can change it in the phone\'s settings.</string>
+    <string name="gx_voice_phone_embedder">Get search by meaning · %1$s</string>
+    <string name="gx_ok">OK</string>
+    <string name="gx_pointers_title">These packs would answer this</string>
+    <string name="gx_pointers_line">Little of this is kept on the phone.</string>
+    <string name="gx_pointer_read_online">Read online</string>
+    <string name="gx_pointer_dismiss">Don\'t suggest %1$s again</string>
+</resources>

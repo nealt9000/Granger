@@ -122,6 +122,8 @@ fun EbookReaderScreen(
      * picks, at the book language's section; [packId] is the newest Wiktionary, used when nothing else is known).
      */
     onLookUp: suspend (packId: String, word: String, bookLanguage: String?) -> LookUp = { _, _, _ -> LookUp.NotFound },
+    /** Shows the word's page on the online Wiktionary (Plan GX, G19), when no Wiktionary is kept and Granger is online. */
+    onDefineOnline: (word: String, bookLanguage: String?) -> Unit = { _, _ -> },
     onBack: () -> Unit,
     /** Shows the rail tab [tabId] (an ebook's original pages, Plan IA). */
     onOpenTab: (tabId: Long) -> Unit = {},
@@ -147,6 +149,7 @@ fun EbookReaderScreen(
     val searchText by rememberUpdatedState(onSearchText)
     val research by rememberUpdatedState(onResearch)
     val lookUp by rememberUpdatedState(onLookUp)
+    val defineOnline by rememberUpdatedState(onDefineOnline)
     // Holds nothing of this composition: the menu reaches the view model through SelectionBridge, so it still
     // works inside a navigator that rotation restored.
     val config = remember { readerConfiguration() }
@@ -207,7 +210,7 @@ fun EbookReaderScreen(
                         SelectionAction.HIGHLIGHT -> viewModel.highlight(selection.locator, text)
                         SelectionAction.NOTE -> viewModel.note(selection.locator, text)
                         SelectionAction.DEFINE -> message = define(
-                            appContext, currentDictionary, text, state.publication?.metadata?.languages?.firstOrNull(), lookUp,
+                            appContext, currentDictionary, text, state.publication?.metadata?.languages?.firstOrNull(), lookUp, defineOnline,
                         )
                         SelectionAction.SEARCH -> searchText(text.take(200))
                         SelectionAction.READ_ALOUD -> viewModel.readFrom(selection.locator)
@@ -492,6 +495,7 @@ private suspend fun define(
     selection: String,
     bookLanguage: String?,
     lookUp: suspend (String, String, String?) -> LookUp,
+    online: (String, String?) -> Unit = { _, _ -> },
 ): String? {
     val word = Dictionary.normalise(selection)
     if (word.isEmpty()) return null
@@ -503,6 +507,7 @@ private suspend fun define(
                 LookUp.NotFound -> context.getString(R.string.ebook_no_wiktionary_entry, word)
             }
             DictionaryChoice.ProcessText -> if (Dictionary.startProcessText(context, selection)) null else context.getString(R.string.ebook_no_dictionary_app)
+            DictionaryChoice.Online -> { online(word, bookLanguage); null }
             DictionaryChoice.None -> null
         }
     } catch (e: CancellationException) {

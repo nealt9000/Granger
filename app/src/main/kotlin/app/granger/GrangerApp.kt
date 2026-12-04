@@ -1211,6 +1211,54 @@ class AppContainer(context: Context) {
             },
             wifiOnly = { downloadPrefs.wifiOnly },
             scope = appScope,
+            language = { knowledgeNow.value.firstOrNull() ?: app.granger.core.catalog.ENGLISH },
+        )
+    }
+
+    /** Where a pack an offer or a pointer keeps goes: the chosen volume, else the first (Plan GX). */
+    private fun offerRoot(): String? {
+        val list = volumes.list()
+        return (list.firstOrNull { it.root.path == downloadPrefs.volumePath }?.root ?: list.firstOrNull()?.root)?.path
+    }
+
+    /** Plan GX: what's offered once and what Search's pointers dismissed, kept together. */
+    private val offerPrefs by lazy { context.getSharedPreferences("keep_offers", Context.MODE_PRIVATE) }
+
+    /**
+     * Plan GX: Wiktionary (G19), the region's map (G21) and WikiMed (G22), each offered once with its size, remembered
+     * whichever way it's answered.
+     */
+    val keepOffers: app.granger.offers.KeepOffers by lazy {
+        app.granger.offers.KeepOffers(
+            prefs = object : app.granger.offers.KeepOfferPrefs {
+                override fun answered(kind: app.granger.offers.KeepOfferKind) = offerPrefs.getBoolean("offered_${kind.key}", false)
+                override fun setAnswered(kind: app.granger.offers.KeepOfferKind) { offerPrefs.edit().putBoolean("offered_${kind.key}", true).apply() }
+            },
+            catalog = catalog, installed = library.packs, downloads = downloads,
+            languages = { knowledgeNow.value }, countryCode = { java.util.Locale.getDefault().country },
+            history = sessions.history,
+            root = { offerRoot() }, wifiOnly = { downloadPrefs.wifiOnly }, scope = appScope,
+        )
+    }
+
+    /**
+     * Plan GX, G23: the packs that would answer a search that found little in what's kept. The top online hit's topic
+     * record (Plan O6) names its subjects: its QID from Wikipedia, its record from the catalog's records.
+     */
+    val packPointers: app.granger.search.PackPointerFinder by lazy {
+        app.granger.search.PackPointerFinder(
+            catalog = catalog, installed = library.packs, downloads = downloads, languages = { knowledgeNow.value },
+            prefs = object : app.granger.search.PointerPrefs {
+                override val dismissed: Set<String> get() = offerPrefs.getStringSet("pointers_dismissed", emptySet()).orEmpty()
+                override fun dismiss(key: String) { offerPrefs.edit().putStringSet("pointers_dismissed", dismissed + key).apply() }
+            },
+            root = { offerRoot() }, wifiOnly = { downloadPrefs.wifiOnly },
+            topicSubjects = if (!Features.ONLINE) null else { hit ->
+                val lang = app.granger.core.online.OnlineWikipediaArchive.languageOf(hit.packId)
+                if (lang == null || !reach.now.online) emptyList() else withContext(Dispatchers.IO) {
+                    wikimedia.summaries(lang, listOf(hit.path))[hit.path]?.qid?.let { remoteRecords.record(lang, it, hit.packId)?.subjects }.orEmpty()
+                }
+            },
         )
     }
 

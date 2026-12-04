@@ -904,8 +904,10 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
             false
         }
         try {
-            container.library.packs.collect {
-                value = Dictionary.choose(it, handler)
+            // Plan GX, G19: no Wiktionary kept, the online one while Granger can reach it.
+            val online = if (Features.ONLINE) container.reach.state.map { it.online } else kotlinx.coroutines.flow.flowOf(false)
+            kotlinx.coroutines.flow.combine(container.library.packs, online) { packs, on -> packs to on }.collect { (packs, on) ->
+                value = Dictionary.choose(packs, handler, online = on)
                 SelectionBridge.dictionaryAvailable = value != DictionaryChoice.None
             }
         } catch (e: CancellationException) {
@@ -970,6 +972,10 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
      * Opens [word]'s Wiktionary entry over the book, so Back returns to the page, at the section for the book's language
      * (Plan L3: the Wiktionary [Dictionary.choose] picks for a book in [bookLanguage]; [packId] when it picks none).
      */
+    /** Plan GX, G19: the word on the online Wiktionary, shown over the book (with the one-time offer to keep Wiktionary). */
+    var onlineDefinition by remember { mutableStateOf<app.granger.offers.OnlineDefinition?>(null) }
+    onlineDefinition?.let { d -> app.granger.offers.OnlineDefineDialog(d, container.keepOffers) { onlineDefinition = null } }
+
     suspend fun lookUpInWiktionary(packId: String, word: String, bookLanguage: String?): app.granger.ebook.LookUp {
         val found = Dictionary.entry(container.library, packId, word, bookLanguage, container.knowledgeNow.value)
             ?: return app.granger.ebook.LookUp.NotFound
@@ -1211,6 +1217,8 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
             composable<ShelfRoute> { backStackEntry ->
                 val id = backStackEntry.toRoute<ShelfRoute>().shelf
                 val shelf = app.granger.library.LibraryShelves.of(id) ?: app.granger.library.LibraryShelves.ALL.last()
+                // Plan GX: the first Maps & places visit offers the region's map (G21), the first Medicine visit WikiMed (G22).
+                LaunchedEffect(id) { container.keepOffers.shelfOpened(id) }
                 app.granger.library.ShelfScreen(
                     viewModel = viewModel(key = "shelf:$id") {
                         SourceViewModel(
@@ -1559,6 +1567,9 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                         nav.navigate(ResearchRoute.about(text, bookId, title, href, progression))
                     },
                     onLookUp = ::lookUpInWiktionary,
+                    onDefineOnline = { word, bookLanguage ->
+                        onlineDefinition = app.granger.offers.OnlineDefinition(word, Dictionary.onlineUrl(word, bookLanguage, container.knowledgeNow.value))
+                    },
                     onBack = { nav.popBackStack() },
                     onOpenTab = ::showTab,
                     onOpenBook = ::openLinkedBook,
@@ -1599,6 +1610,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                             online = if (Features.ONLINE) app.granger.search.OnlineSearch(container::searchOnline) else null,
                             reachOnline = container.reach.state.map { it.online },
                             fieldText = app.granger.search.ComposeSearchFieldText(),
+                            pointerSource = container.packPointers,
                         )
                     },
                     onOpenMatch = { match ->
@@ -2063,6 +2075,8 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                         onUpdate = { list -> scope.launch { container.updateKept(list) } },
                     ),
                 )
+                // Plan GX, G21: Outfitting's first visit offers the region's map.
+                LaunchedEffect(Unit) { container.keepOffers.outfittingOpened() }
                 ReadinessScreen(
                     viewModel = viewModel {
                         ReadinessViewModel(
