@@ -9,6 +9,8 @@ import app.granger.core.downloads.DownloadState
 import app.granger.core.downloads.Downloads
 import app.granger.core.downloads.EnqueueResult
 import app.granger.core.speech.InstalledVoices
+import app.granger.core.speech.TextLanguage
+import app.granger.core.speech.VoiceForText
 import app.granger.core.speech.Voice
 import app.granger.core.speech.VoiceId
 import kotlinx.coroutines.CoroutineDispatcher
@@ -34,10 +36,19 @@ interface VoicePrefs {
     val markSentence: StateFlow<Boolean>
     /** Read a Research answer aloud as it arrives (Plan V2); off by default (spec decision 2). */
     val speakAnswers: StateFlow<Boolean>
+    /**
+     * Plan G24: the phone's voice for Spanish text, picked in Settings › Voice's Spanish row; null is Automatic (the
+     * best offline Spanish voice, call 4). English text keeps [voiceId].
+     */
+    val spanishVoiceId: StateFlow<VoiceId?>
     fun setVoice(id: VoiceId?)
     fun setSpeed(speed: Float)
     fun setMarkSentence(on: Boolean)
     fun setSpeakAnswers(on: Boolean)
+    fun setSpanishVoice(id: VoiceId?)
+
+    /** The voice picked for text in [language] (a primary subtag); null for Automatic, and for a language without a row. */
+    fun textVoice(language: String): VoiceId? = if (language == TextLanguage.SPANISH) spanishVoiceId.value else null
 
     companion object {
         const val MIN_SPEED = 0.7f
@@ -67,7 +78,16 @@ data class VoiceSettingsUi(
     val speakAnswers: Boolean = false,
     /** Under 6 GB the Granger voices may stop partway (Plan E1 item 2): listed with a warning, not hidden. */
     val mayStop: Boolean = false,
+    /** Plan G24: the phone's offline Spanish voices, best first, for the Spanish text row's list. */
+    val spanishVoices: List<Voice> = emptyList(),
+    /** The Spanish voice picked; null for Automatic. */
+    val spanishChosen: VoiceId? = null,
+    /** The voice that reads Spanish text now; null when nothing here speaks Spanish (the chosen voice reads it then). */
+    val spanishReads: Voice? = null,
 ) {
+    /** The Spanish row says Automatic: nothing picked, or the picked voice is gone. */
+    val spanishAutomatic: Boolean get() = spanishVoices.none { it.id == spanishChosen }
+
     /**
      * The voices to list first and the ones behind "System voices": every Granger voice, plus the voice in use when it's
      * a system one ([chosen] if it's installed, else the first voice, which is what reads then); every other system
@@ -104,9 +124,10 @@ open class VoiceSettingsModel(
     private val notice = MutableStateFlow<UiText?>(null)
 
     val ui: StateFlow<VoiceSettingsUi> = combine(
-        installed.voices, prefs.voiceId, prefs.speed, combine(prefs.markSentence, prefs.speakAnswers) { mark, speak -> mark to speak },
+        combine(installed.voices, installed.others, prefs.spanishVoiceId) { voices, _, spanish -> voices to spanish },
+        prefs.voiceId, prefs.speed, combine(prefs.markSentence, prefs.speakAnswers) { mark, speak -> mark to speak },
         combine(catalog.state.map { it.catalog?.voices.orEmpty() }, downloads.records, notice) { entries, records, n -> Triple(entries, records, n) },
-    ) { voices, chosen, speed, (mark, speak), (entries, records, n) ->
+    ) { (voices, spanishChosen), chosen, speed, (mark, speak), (entries, records, n) ->
         val rows = entries.map { entry ->
             val versions = records.filter { it.itemId == entry.id }
             val active = versions.firstOrNull { it.state != DownloadState.INSTALLED }
@@ -118,7 +139,12 @@ open class VoiceSettingsModel(
                 error = active?.takeIf { it.state == DownloadState.FAILED }?.error,
             )
         }
-        VoiceSettingsUi(voices, chosen, speed, mark, rows, n, speakAnswers = speak, mayStop = lowMemory)
+        val spanish = installed.phoneVoicesIn(TextLanguage.SPANISH)
+        val reads = VoiceForText.pick(null, TextLanguage.SPANISH, installed.all, spanishChosen)?.voice
+        VoiceSettingsUi(
+            voices, chosen, speed, mark, rows, n, speakAnswers = speak, mayStop = lowMemory,
+            spanishVoices = spanish, spanishChosen = spanishChosen, spanishReads = reads,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VoiceSettingsUi())
 
     init {
@@ -126,6 +152,8 @@ open class VoiceSettingsModel(
     }
 
     fun choose(id: VoiceId?) = prefs.setVoice(id)
+    /** Plan G24: the voice for Spanish text; null for Automatic. */
+    fun chooseSpanish(id: VoiceId?) = prefs.setSpanishVoice(id)
     fun setSpeed(speed: Float) = prefs.setSpeed(speed)
     fun setMarkSentence(on: Boolean) = prefs.setMarkSentence(on)
     fun setSpeakAnswers(on: Boolean) = prefs.setSpeakAnswers(on)

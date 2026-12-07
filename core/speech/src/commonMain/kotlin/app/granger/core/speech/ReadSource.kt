@@ -15,6 +15,13 @@ interface ReadSource {
      */
     val remembered: Boolean get() = true
 
+    /**
+     * The text's language as a primary subtag ("es", "en"), from what the source already has (a pack's, a wiki's, a
+     * book's metadata); null when it doesn't know, and then [TextLanguage.guess] tries its first sentences (Plan G24).
+     * The player picks the voice from it ([VoiceForText]). Suspends because a book reads it from its file.
+     */
+    suspend fun language(): String? = null
+
     /** The section the address falls in (a chapter, a heading), for the notification; null when there is none. */
     suspend fun sectionTitle(at: ReadAddress): String? = null
 
@@ -71,7 +78,11 @@ class TextReadSource(
     override val title: String,
     text: String,
     override val remembered: Boolean = true,
+    /** Plan G24: the text's language when the caller knows it (an Ask reply is in the app's); null to guess. */
+    private val language: String? = null,
 ) : ReadSource {
+    override suspend fun language(): String? = language
+
     private val all: List<Utterance> = Utterances.fromBlocks(
         text.split(Regex("\\n\\s*\\n")).mapIndexed { i, para -> Block(i.toString(), BlockKind.PARAGRAPH, para) }.filter { it.text.isNotBlank() },
     ) { blockId, n -> ReadAddress.Text(key, blockId.toInt(), n) }

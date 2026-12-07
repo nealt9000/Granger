@@ -37,11 +37,12 @@ import kotlinx.coroutines.launch
 /**
  * What the voice is reading: [title] (an article, a book; [sourceKey] names it as the saved place does), at [sentence]
  * of [paragraph], in [section] when the source has sections. [ended]: the source ran out; play reads it again.
- * Android's `NowPlaying.Voice` without the music under it (Plan V2's mix comes with music, I6).
+ * Android's `NowPlaying.Voice` without the music under it (Plan V2's mix comes with music, I6). [readsIn] is the text's
+ * language when a voice other than the chosen one reads it for that language (Plan G24: "Spanish voice"); else null.
  */
 data class VoiceNow(
     val sourceKey: String, val title: String, val section: String?, val sentence: String, val paragraph: Int,
-    val speed: Float, val voiceId: VoiceId, val ended: Boolean = false,
+    val speed: Float, val voiceId: VoiceId, val ended: Boolean = false, val readsIn: String? = null,
 )
 
 /** The voice as the screens show it: what's loaded, whether it plays, the sleep timer. */
@@ -107,6 +108,8 @@ class VoicePlayer(
 
     private var source: ReadSource? = null
     private var voiceId: VoiceId? = null
+    /** Plan G24: the text's language while a voice picked for it reads (not the chosen one); null otherwise. */
+    private var readsIn: String? = null
     private var speed = 1f
     private var from: ReadAddress? = null
     private var section: String? = null
@@ -146,7 +149,8 @@ class VoicePlayer(
 
     /**
      * Reads [source] aloud from [from] (its start when null) with [voice], else the chosen voice, else the first one
-     * installed. Whatever was read is saved first. Nothing happens when no voice can speak (a notice says so).
+     * installed; a text in another language goes to a voice that speaks it (Plan G24, [InstalledVoices.forText]).
+     * Whatever was read is saved first. Nothing happens when no voice can speak (a notice says so).
      */
     fun readAloud(source: ReadSource, from: ReadAddress? = null, voice: VoiceId? = null) = submit {
         stopCurrent()
@@ -204,6 +208,7 @@ class VoicePlayer(
         if (source == null || voice == voiceId) return@submit
         if (voices.voices.value.none { it.id == voice }) return@submit
         val wasPlaying = _ui.value.playing
+        readsIn = null           // the listener's own pick reads on, whatever the text's language
         from = engine.progress.value?.address ?: from
         if (open) engine.stop()
         open = false
@@ -234,10 +239,14 @@ class VoicePlayer(
 
     private suspend fun load(src: ReadSource, at: ReadAddress?, wanted: VoiceId?, defaultSpeed: Float): Boolean {
         if (voices.voices.value.isEmpty()) voices.refresh()
-        val voice = voices.installed(wanted) ?: voices.preferred(prefs.voiceId.value)
+        val chosen = voices.installed(wanted) ?: voices.preferred(prefs.voiceId.value)
+        // Plan G24: per source, never mid-sentence (call 1); the text's language picks the voice when it isn't the chosen one's.
+        val pick = runCatching { voices.forText(chosen, src, at) }.getOrNull()
+        val voice = pick?.voice ?: chosen
         if (voice == null) { _notices.tryEmit(UiText.Res("player_voice_none")); return false }
         source = src
         voiceId = voice.id
+        readsIn = pick?.takeIf { it.forLanguage }?.language
         speed = defaultSpeed.coerceIn(VoicePrefs.MIN_SPEED, VoicePrefs.MAX_SPEED)
         from = at
         open = false
@@ -251,7 +260,7 @@ class VoicePlayer(
         val src = source ?: return
         if (!open) {
             val id = voiceId ?: return
-            val voice = voices.voices.value.firstOrNull { it.id == id } ?: voices.preferred(prefs.voiceId.value)?.also { voiceId = it.id } ?: return
+            val voice = voices.find(id) ?: voices.preferred(prefs.voiceId.value)?.also { voiceId = it.id; readsIn = null } ?: return
             val s = speech ?: try {
                 voices.open(voice)
             } catch (e: SpeechException) {
@@ -298,7 +307,7 @@ class VoicePlayer(
         cancelSleep()
         if (open) engine.stop()
         open = false; ended = false
-        source = null; speech = null; from = null; section = null
+        source = null; speech = null; from = null; section = null; readsIn = null
         onAudio(false)
     }
 
@@ -357,7 +366,7 @@ class VoicePlayer(
         val p = engine.progress.value
         _ui.value = VoiceUi(
             now = if (src == null || id == null) null else VoiceNow(
-                src.key, src.title, section, p?.utterance?.text.orEmpty(), p?.utterance?.paragraph ?: 0, speed, id, ended,
+                src.key, src.title, section, p?.utterance?.text.orEmpty(), p?.utterance?.paragraph ?: 0, speed, id, ended, readsIn,
             ),
             playing = open && engine.playing.value,
             sleepRemainingMs = if (sleepChapter == null) sleep.remainingMs else null,

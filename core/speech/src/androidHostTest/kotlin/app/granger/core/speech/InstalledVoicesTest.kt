@@ -126,6 +126,52 @@ class InstalledVoicesTest {
     }
 
     @Test
+    fun otherLanguagesAreKeptApartAndReadTheirOwnTexts() = runTest {
+        // Plan G24: the main list stays English; a Spanish text goes to the picked Spanish voice, else the best one.
+        val volume = tmp.newFolder("g24")
+        voiceDir(File(volume, "voices"), "vits-piper-en_GB-granger_owl-medium")
+        val spanish = Voice(VoiceId.System("com.google.android.tts", "es-us-x-sfb-local"), "sfb", "es-US")
+        val mexican = Voice(VoiceId.System("com.google.android.tts", "es-mx-x-mxa-local"), "mxa", "es-MX")
+        var picked: VoiceId? = null
+        var noted = false
+        val notes = NoVoiceNotes(object : NoVoiceNotePrefs {
+            override var noted: Boolean get() = noted; set(v) { noted = v }
+        })
+        val voices = InstalledVoices(
+            { listOf(File(volume, "voices").path) }, { listOf(systemVoice, spanish, mexican) }, noFactory, noFactory,
+            titles = ENGLISH, textVoice = { if (it == "es") picked else null }, noVoiceNotes = notes,
+        )
+        voices.refresh()
+        assertThat(voices.voices.value.map { it.id }).containsExactly(VoiceId.Granger("vits-piper-en_GB-granger_owl-medium"), systemVoice.id).inOrder()
+        assertThat(voices.others.value).containsExactly(spanish, mexican).inOrder()
+        assertThat(voices.phoneVoicesIn("es")).containsExactly(spanish, mexican).inOrder()
+        assertThat(voices.find(mexican.id)).isEqualTo(mexican)
+        val owl = voices.voices.value.first()
+        val text = TextReadSource("text:es", "Sol", "El sol es una estrella. La luz del sol llega a la Tierra en ocho minutos.")
+        assertThat(voices.forText(owl, text)!!.voice).isEqualTo(spanish)
+        picked = mexican.id
+        assertThat(voices.forText(owl, text)!!.voice).isEqualTo(mexican)
+        assertThat(voices.forText(owl, TextReadSource("text:en", "Sun", "The Sun is a star.", language = "en"))!!.voice).isEqualTo(owl)
+        assertThat(notes.note.value).isNull()
+    }
+
+    @Test
+    fun aSpanishTextWithNoSpanishVoiceIsReadByTheChosenOneWithTheNote() = runTest {
+        var noted = false
+        val notes = NoVoiceNotes(object : NoVoiceNotePrefs {
+            override var noted: Boolean get() = noted; set(v) { noted = v }
+        })
+        val voices = InstalledVoices({ emptyList() }, { listOf(systemVoice) }, noFactory, noFactory, noVoiceNotes = notes)
+        voices.refresh()
+        val text = TextReadSource("text:es", "Sol", "Hola.", language = "es")
+        // A restore only loads the place: no note.
+        assertThat(voices.forText(systemVoice, text, notify = false)!!.why).isEqualTo(VoiceForText.Why.NO_VOICE)
+        assertThat(notes.note.value).isNull()
+        assertThat(voices.forText(systemVoice, text)!!.voice).isEqualTo(systemVoice)
+        assertThat(notes.note.value).isEqualTo(NoVoiceNote("es", systemVoice.title))
+    }
+
+    @Test
     fun shortNamesComeFromTheDirectoryName() {
         assertThat(SherpaSpeech.shortName("vits-piper-en_US-ljspeech-medium")).isEqualTo("ljspeech")
         assertThat(SherpaSpeech.shortName("vits-piper-en_GB-alan-low")).isEqualTo("alan")

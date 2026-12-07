@@ -36,10 +36,12 @@ class VoiceSettingsViewModelTest {
         override val speed = MutableStateFlow(1f)
         override val markSentence = MutableStateFlow(true)
         override val speakAnswers = MutableStateFlow(false)
+        override val spanishVoiceId = MutableStateFlow<VoiceId?>(null)
         override fun setVoice(id: VoiceId?) { voiceId.value = id }
         override fun setSpeed(speed: Float) { this.speed.value = speed }
         override fun setMarkSentence(on: Boolean) { markSentence.value = on }
         override fun setSpeakAnswers(on: Boolean) { speakAnswers.value = on }
+        override fun setSpanishVoice(id: VoiceId?) { spanishVoiceId.value = id }
     }
 
     private val entry = VoiceEntry(
@@ -129,5 +131,37 @@ class VoiceSettingsViewModelTest {
         }
         assertThat(mayStop(low = true)).isTrue()
         assertThat(mayStop(low = false)).isFalse()
+    }
+
+    /** Plan G24: the Spanish text row: Automatic reads with the best Spanish voice, a pick reads with its own, none says so. */
+    @Test fun theSpanishRowShowsTheVoiceThatReadsSpanish() = runTest(main.dispatcher) {
+        val sfb = Voice(VoiceId.System("com.google.android.tts", "es-us-x-sfb-local"), "System voice sfb (es-US)", "es-US")
+        val eea = Voice(VoiceId.System("com.google.android.tts", "es-es-x-eea-local"), "System voice eea (es-ES)", "es-ES")
+        val installed = InstalledVoices({ emptyList() }, { listOf(systemVoice, sfb, eea) }, noFactory, noFactory, main.dispatcher)
+        val vm = VoiceSettingsViewModel(prefs, installed, catalog, downloads, FakeVolumes(emptyList()), downloadPrefs, this, main.dispatcher)
+        backgroundScope.launch { vm.ui.collect {} }
+        testScheduler.advanceUntilIdle()
+        var ui = vm.ui.value
+        assertThat(ui.voices.map { it.id }).containsExactly(systemVoice.id)     // the main list stays English
+        assertThat(ui.spanishVoices).containsExactly(sfb, eea).inOrder()
+        assertThat(ui.spanishAutomatic).isTrue()
+        assertThat(ui.spanishReads).isEqualTo(sfb)
+        vm.chooseSpanish(eea.id)
+        testScheduler.advanceUntilIdle()
+        ui = vm.ui.value
+        assertThat(prefs.spanishVoiceId.value).isEqualTo(eea.id)
+        assertThat(ui.spanishAutomatic).isFalse()
+        assertThat(ui.spanishReads).isEqualTo(eea)
+        assertThat(prefs.voiceId.value).isNull()                                // English text keeps its choice
+        vm.chooseSpanish(null)
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.ui.value.spanishAutomatic).isTrue()
+
+        val none = InstalledVoices({ emptyList() }, { listOf(systemVoice) }, noFactory, noFactory, main.dispatcher)
+        val vm2 = VoiceSettingsViewModel(prefs, none, catalog, downloads, FakeVolumes(emptyList()), downloadPrefs, this, main.dispatcher)
+        backgroundScope.launch { vm2.ui.collect {} }
+        testScheduler.advanceUntilIdle()
+        assertThat(vm2.ui.value.spanishVoices).isEmpty()
+        assertThat(vm2.ui.value.spanishReads).isNull()
     }
 }

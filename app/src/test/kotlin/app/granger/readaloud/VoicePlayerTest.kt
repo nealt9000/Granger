@@ -6,6 +6,9 @@ import app.granger.core.library.VoiceState
 import app.granger.core.player.SleepSetting
 import app.granger.core.player.voice.SpeechOutput
 import app.granger.core.speech.InstalledVoices
+import app.granger.core.speech.NoVoiceNote
+import app.granger.core.speech.NoVoiceNotePrefs
+import app.granger.core.speech.NoVoiceNotes
 import app.granger.core.speech.Pcm
 import app.granger.core.speech.ReadAddress
 import app.granger.core.speech.ReadChapter
@@ -64,10 +67,12 @@ class VoicePlayerTest {
         override val speed = MutableStateFlow(1f)
         override val markSentence = MutableStateFlow(true)
         override val speakAnswers = MutableStateFlow(false)
+        override val spanishVoiceId = MutableStateFlow<VoiceId?>(null)
         override fun setVoice(id: VoiceId?) { voiceId.value = id }
         override fun setSpeed(speed: Float) { this.speed.value = speed }
         override fun setMarkSentence(on: Boolean) {}
         override fun setSpeakAnswers(on: Boolean) {}
+        override fun setSpanishVoice(id: VoiceId?) { spanishVoiceId.value = id }
     }
 
     /** The voice_states table in memory; everything else the player never touches. */
@@ -101,9 +106,15 @@ class VoicePlayerTest {
     }
     private val text = "One two. Three four.\n\nFive six.\n\nSeven eight. Nine.\n\nTen."
 
-    private fun TestScope.player(rows: VoiceRows, out: FakeOutput, sources: Map<String, ReadSource> = emptyMap(), voices: List<Voice> = listOf(owl)): VoicePlayer {
-        val installed = InstalledVoices({ emptyList() }, { voices }, factory, factory, io = kotlinx.coroutines.Dispatchers.Unconfined)
-        return VoicePlayer(out, installed, Prefs(), rows, { key, _ -> sources[key] }, backgroundScope, { testScheduler.currentTime })
+    private fun TestScope.player(
+        rows: VoiceRows, out: FakeOutput, sources: Map<String, ReadSource> = emptyMap(), voices: List<Voice> = listOf(owl),
+        prefs: Prefs = Prefs(), notes: NoVoiceNotes? = null,
+    ): VoicePlayer {
+        val installed = InstalledVoices(
+            { emptyList() }, { voices }, factory, factory, io = kotlinx.coroutines.Dispatchers.Unconfined,
+            textVoice = { prefs.textVoice(it) }, noVoiceNotes = notes,
+        )
+        return VoicePlayer(out, installed, prefs, rows, { key, _ -> sources[key] }, backgroundScope, { testScheduler.currentTime })
     }
 
     private fun TestScope.settle(ms: Long = 60_000) { advanceTimeBy(ms); runCurrent() }
@@ -183,5 +194,47 @@ class VoicePlayerTest {
         p.readAloud(TextReadSource("text:t", "The text", text)); runCurrent()
         assertThat(p.ui.value.now).isNull()
         assertThat(notices).containsExactly(UiText.Res("player_voice_none"))
+    }
+
+    // ---- Plan G24: the voice follows the text's language ----
+
+    private val spanishBest = Voice(VoiceId.System("tts", "es-us-x-sfb-local"), "System voice sfb (es-US)", "es-US")
+    private val spanishOther = Voice(VoiceId.System("tts", "es-es-x-eea-local"), "System voice eea (es-ES)", "es-ES")
+    private val spanishText = "El sol es una estrella.\n\nLa luz del sol llega a la Tierra en ocho minutos y es muy fuerte."
+
+    @Test fun aSpanishTextIsReadByThePhonesSpanishVoiceAndSaysSo() = runTest {
+        val rows = VoiceRows(); val out = FakeOutput()
+        val p = player(rows, out, voices = listOf(owl, spanishBest, spanishOther))
+        p.readAloud(TextReadSource("text:es", "Sol", spanishText)); advanceTimeBy(300); runCurrent()
+        assertThat(speech!!.voice).isEqualTo(spanishBest)
+        assertThat(p.ui.value.now?.voiceId).isEqualTo(spanishBest.id)
+        assertThat(p.ui.value.now?.readsIn).isEqualTo("es")
+        // The next text, in English, goes back to the chosen voice.
+        p.readAloud(TextReadSource("text:en", "Sun", "The Sun is a star.", language = "en")); advanceTimeBy(300); runCurrent()
+        assertThat(speech!!.voice).isEqualTo(owl)
+        assertThat(p.ui.value.now?.readsIn).isNull()
+    }
+
+    @Test fun theSpanishVoicePickedInSettingsReadsSpanish() = runTest {
+        val rows = VoiceRows(); val out = FakeOutput()
+        val prefs = Prefs().apply { setSpanishVoice(spanishOther.id) }
+        val p = player(rows, out, voices = listOf(owl, spanishBest, spanishOther), prefs = prefs)
+        p.readAloud(TextReadSource("text:es", "Sol", spanishText, language = "es")); advanceTimeBy(300); runCurrent()
+        assertThat(speech!!.voice).isEqualTo(spanishOther)
+        assertThat(prefs.voiceId.value).isNull()     // the chosen voice in Settings stays as it was
+    }
+
+    @Test fun withNoSpanishVoiceTheChosenOneReadsAndTheNoteShowsOnce() = runTest {
+        val rows = VoiceRows(); val out = FakeOutput()
+        var noted = false
+        val notes = NoVoiceNotes(object : NoVoiceNotePrefs { override var noted: Boolean get() = noted; set(v) { noted = v } })
+        val p = player(rows, out, notes = notes)
+        p.readAloud(TextReadSource("text:es", "Sol", spanishText)); advanceTimeBy(300); runCurrent()
+        assertThat(speech!!.voice).isEqualTo(owl)
+        assertThat(p.ui.value.now?.readsIn).isNull()
+        assertThat(notes.note.value).isEqualTo(NoVoiceNote("es", owl.title))
+        notes.dismiss()
+        p.readAloud(TextReadSource("text:es2", "Luna", spanishText)); advanceTimeBy(300); runCurrent()
+        assertThat(notes.note.value).isNull()
     }
 }

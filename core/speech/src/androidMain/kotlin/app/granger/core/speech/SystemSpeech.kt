@@ -122,11 +122,15 @@ class SystemSpeech internal constructor(private val engine: TtsEngine, override 
 
         suspend fun engine(): TtsEngine = lock.withLock { engine ?: create().also { engine = it } }
 
-        /** The engine's offline English voices, as [Voice]s; empty when the engine won't start. */
+        /**
+         * The engine's offline voices, as [Voice]s, best first; empty when the engine won't start. Every language since
+         * Plan G24: [InstalledVoices] lists the English ones as today and keeps the rest (Spanish) for texts in them. A
+         * voice that needs the network is never listed (call 4: offline first).
+         */
         suspend fun voices(): List<Voice> {
             val e = runCatching { engine() }.getOrNull() ?: return emptyList()
             return e.voices()
-                .filter { it.offline && Locale.forLanguageTag(it.languageTag).language == Locale.ENGLISH.language }
+                .filter { it.offline && Locale.forLanguageTag(it.languageTag).language.isNotEmpty() }
                 .sortedWith(compareByDescending<TtsVoice> { it.quality }.thenBy { it.name })
                 .map { Voice(VoiceId.System(e.engineName, it.name), title(it.name, it.languageTag, titles), it.languageTag) }
         }

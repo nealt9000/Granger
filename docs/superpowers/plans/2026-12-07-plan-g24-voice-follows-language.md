@@ -69,7 +69,7 @@
 
 ## Tasks
 
-1. [ ] **Shared:**
+1. [x] **Shared:**
    - `ReadSource.language` and each shared source filling it;
    - `TextLanguage.guess`;
    - `VoiceForText`;
@@ -77,7 +77,14 @@
    - the "Spanish text" preference in `VoiceSettings`;
    - the one-time note's flag;
    - commonTest.
-2. [ ] **Android:**
+   - Done 2026-12-07: `ReadSource.language()` (null by default); `ArticleReadSource` from the ZIM's `Language` ("spa" → "es"; an online Wikipedia's is its wiki's), `EpubReadSource` from `dc:language`, `TextReadSource` / `StreamingTextReadSource` from what the caller passes. `TextLanguage` (core/speech): `primary`, `guess` (Spanish against English function words over the first 60 words; at least 3 hits and twice the other side, else null) and `of` (the source's own language first, call 3). `VoiceForText.pick` (chosen → Granger voice in the language → the phone's picked or best → chosen with `NO_VOICE`) and `NoVoiceNotes` (Spanish only, once). `InstalledVoices` keeps English in `voices` as today and the phone's other languages in `others`, with `find`, `phoneVoicesIn` and `forText`; it carries the Spanish pick (`textVoice`) and the note. `VoicePlayer` picks per source when reading starts; `VoiceNow.readsIn` / `NowPlaying.Voice.readsIn` name the language when a voice picked for it reads; `voiceLine` ("Reading · Act I · Spanish voice"). `VoicePrefs.spanishVoiceId` (null = Automatic) and `textVoice(language)`; `VoiceSettingsUi.spanishVoices / spanishChosen / spanishReads`, `chooseSpanish`. `VoiceForTextTest` (commonTest), `InstalledVoicesTest`, `SystemSpeechTest`.
+   - Builder's notes (closest sensible reading):
+     - `ReadSource.language` is a suspend function, `language()`, not a property: a book reads its `dc:language` from the file, which shouldn't happen on the caller's thread.
+     - A pack article's language comes from the ZIM's own `Language` metadata, which every Kiwix and Granger pack carries. `ArticleReadSource` takes an optional `packLanguage` for the catalog's, but no caller passes it yet: the reader opens archives, not catalog entries. A pack in several languages ("eng,spa") says nothing, and the guess decides.
+     - The Spanish pick and the one-time note live in `InstalledVoices` (`textVoice`, `noVoiceNotes`), so both players make the same one call (`forText`) and nothing new is threaded through their constructors.
+     - The guess waits at most half a second for a source that's still being written (an Ask reply); after that the language is unknown and the chosen voice reads.
+     - When the listener switches the voice in the player, that voice reads the rest of the text, whatever its language, and the line says nothing more.
+2. [x] **Android:**
    - `SystemSpeech` lists `es` voices;
    - `BookReadSource.language`;
    - the Settings row and picker;
@@ -85,6 +92,11 @@
    - the player's subtitle line;
    - strings in English and Spanish;
    - Robolectric tests.
+   - Done 2026-12-07: `SystemSpeech.Factory.voices()` lists the engine's offline voices in every language (still never a network voice, call 4); `BookReadSource.language()` from Readium's metadata; Ask replies carry the app's language. `PlayerEngine` picks the voice per source in `startVoice` (a restore loads the place without the note), names the language in `NowPlaying.Voice.readsIn`, and puts "Spanish voice" on the notification's line under the title after the section (`voiceWord`, from the app's strings through `MediaControllerPlayerHub` and `PlaybackService.Dependencies`). Settings › Voice: the "Spanish text" row under the voice list ("Automatic · ⟨voice⟩", the picked voice, or "No Spanish voice on this phone") and its list (Automatic, then the phone's Spanish voices). `NoVoiceNoteDialog` (MainActivity, after the first-read offer) with Get a voice (`ACTION_INSTALL_TTS_DATA`, else the TTS settings) and OK; the flag is `no_voice_noted` in `start_offers`. The mini player's line through `voiceLine`. Strings in `strings_g24.xml` (English and Spanish). Tests: `VoiceFollowsLanguageTest` (row, list, note, Get a voice), `VoicePlayerTest`, `PlayerEngineVoiceTest`, `VoiceSettingsViewModelTest`.
+   - Builder's notes:
+     - Android lists offline voices in every language, not only `en` and `es`: call 2 has a pack in another language read by the phone's voice for it, which needs that voice listed. The main list still shows English only; the Spanish row shows Spanish only.
+     - core/player can't reach the app's strings, so the notification's "Spanish voice" comes in as a function from the app (`voiceWord`), like `readingTitle`. A text in another language (call 2) says "Phone voice".
+     - The notification's line is set when reading starts (as its section is today), and the widget's line is unchanged: design 7 names the mini player and the notification, and the widget keeps a fixed list of saved words.
 3. [ ] **iPhone:**
    - the Spanish voices from AVSpeechSynthesisVoice;
    - the iPhone sources' language;

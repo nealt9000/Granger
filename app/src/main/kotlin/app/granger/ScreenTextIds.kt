@@ -93,6 +93,9 @@ object ScreenTextIds {
         "explore_subject_society" -> R.string.explore_subject_society
         "explore_subject_sports" -> R.string.explore_subject_sports
         "explore_subject_technology" -> R.string.explore_subject_technology
+        "g24_reading_with_voice" -> R.string.g24_reading_with_voice
+        "g24_voice_phone" -> R.string.g24_voice_phone
+        "g24_voice_spanish" -> R.string.g24_voice_spanish
         "home_feed_day" -> R.string.home_feed_day
         "home_feed_day_mentions" -> R.string.home_feed_day_mentions
         "home_feed_random_from" -> R.string.home_feed_random_from

@@ -41,6 +41,8 @@ sealed interface NowPlaying {
         val music: Music? = null, val musicPlaying: Boolean = false,
         /** The music under the voice's place within its track, for the Music tab. */
         val musicPositionMs: Long = 0L, val musicDurationMs: Long = 0L,
+        /** Plan G24: the text's language when a voice other than the chosen one reads it for that language; else null. */
+        val readsIn: String? = null,
     ) : NowPlaying
 }
 

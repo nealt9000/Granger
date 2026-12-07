@@ -10,7 +10,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * What can speak now, offline: the Granger voices unpacked under each volume's `voices/`, then the system engine's
- * offline English voices. [refresh] after a voice is downloaded or removed. The preferred voice is the one Settings
+ * offline English voices ([voices]); the phone's voices in other languages are kept apart in [others] (Plan G24), for
+ * texts in those languages ([forText]). [refresh] after a voice is downloaded or removed. The preferred voice is the one Settings
  * names if it is still here, else the first Granger voice by [rank], else the first system voice.
  *
  * Shared by both phones (Plan I5 Task 3): [voicesDirs] are absolute paths, read with [PiperVoices.list].
@@ -23,9 +24,39 @@ class InstalledVoices(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     /** How the Granger voices are named: Android passes `VoiceTitles.of(context)`. */
     private val titles: VoiceTitles = VoiceTitles.BARE,
+    /** Plan G24: the phone's voice picked in Settings for text in a language (Spanish); null for Automatic. */
+    private val textVoice: (language: String) -> VoiceId? = { null },
+    /** Plan G24: the one-time note when a Spanish text has no Spanish voice to read it; null for none. */
+    val noVoiceNotes: NoVoiceNotes? = null,
 ) {
     private val _voices = MutableStateFlow<List<Voice>>(emptyList())
     val voices: StateFlow<List<Voice>> = _voices.asStateFlow()
+
+    private val _others = MutableStateFlow<List<Voice>>(emptyList())
+    /** The phone's offline voices in languages other than English, best first (Plan G24); not in [voices]' list. */
+    val others: StateFlow<List<Voice>> = _others.asStateFlow()
+
+    /** [voices], then [others]. */
+    val all: List<Voice> get() = _voices.value + _others.value
+
+    /** The voice with [id], in any language; null when it isn't here. */
+    fun find(id: VoiceId?): Voice? = id?.let { i -> all.firstOrNull { it.id == i } }
+
+    /** The phone's voices for [language] (a primary subtag), best first: what Settings › Voice's Spanish row lists. */
+    fun phoneVoicesIn(language: String): List<Voice> =
+        all.filter { it.id is VoiceId.System && TextLanguage.primary(it.language) == language }
+
+    /**
+     * The voice for [source] ([VoiceForText]), with [chosen] the voice the player would read with: its language from the
+     * source or the guess ([TextLanguage.of]). [notify] lets a Spanish text with no Spanish voice show the one-time note
+     * (when reading starts, not for a restore that only loads the place).
+     */
+    suspend fun forText(chosen: Voice?, source: ReadSource, from: ReadAddress? = null, notify: Boolean = true): VoiceForText.Pick? {
+        val language = TextLanguage.of(source, from)
+        val pick = VoiceForText.pick(chosen, language, all, language?.let(textVoice))
+        if (notify && pick != null) noVoiceNotes?.picked(pick)
+        return pick
+    }
 
     suspend fun refresh(): List<Voice> {
         val local = withContext(io) {
@@ -37,8 +68,10 @@ class InstalledVoices(
             if (names.isEmpty()) listOf(Voice(VoiceId.Granger(voice.id), PiperVoices.title(voice.id, titles), "en-US"))
             else names.mapIndexed { i, name -> Voice(VoiceId.Granger(voice.id, i), PiperVoices.speakerTitle(name, titles), "en-US", speakers = names.size) }
         }
-        val remote = runCatching { systemVoices() }.getOrDefault(emptyList())
-        return (local + remote).also { _voices.value = it }
+        val (english, other) = runCatching { systemVoices() }.getOrDefault(emptyList())
+            .partition { TextLanguage.primary(it.language) == TextLanguage.ENGLISH }
+        _others.value = other
+        return (local + english).also { _voices.value = it }
     }
 
     /** The [wanted] voice; else, for a speaker the voice no longer has, the same voice's first speaker; else the first. */

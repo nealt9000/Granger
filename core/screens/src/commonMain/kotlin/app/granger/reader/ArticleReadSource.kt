@@ -31,8 +31,16 @@ class ArticleReadSource(
     val path: String,
     override val title: String,
     private val io: CoroutineDispatcher = app.granger.screens.ioDispatcher,
+    /** Plan G24: the pack's language when the caller has it from the catalog; else the ZIM's own ([languageOf]). */
+    private val packLanguage: String? = null,
 ) : ReadSource {
     override val key: String = ReadSourceKey.article(packId, path)
+
+    /**
+     * Plan G24: the pack's language (the catalog's when given, else the ZIM's `Language`, "spa" → "es"; an online
+     * Wikipedia's is its wiki's). A pack in several languages says nothing, and the voice guesses from the text.
+     */
+    override suspend fun language(): String? = languageOf(packLanguage ?: runCatching { archive.metadata.language }.getOrNull())
     private val lock = Mutex()
     private var loaded: List<Utterance>? = null
     private var sections: List<Section> = emptyList()
@@ -155,3 +163,7 @@ class ArticleReadSource(
 
 /** [bytes] in the charset [mimeType] names, else UTF-8: Android's `Charset.forName`, the iPhone's UTF-8 or Latin-1. */
 internal expect fun decodeHtml(bytes: ByteArray, mimeType: String): String
+
+/** One language from a pack's code ("spa", "en", "eng,spa"): its primary subtag, or null for none or several (Plan G24). */
+internal fun languageOf(code: String?): String? =
+    app.granger.core.catalog.Languages.codes(code.orEmpty()).singleOrNull()

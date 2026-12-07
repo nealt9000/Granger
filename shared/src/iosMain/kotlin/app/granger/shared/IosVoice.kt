@@ -157,9 +157,9 @@ internal fun floats(data: NSData): FloatArray {
 object IosSystemSpeech {
     const val ENGINE = "com.apple.speech"
 
-    fun voices(titles: VoiceTitles): List<Voice> {
+    fun voices(titles: VoiceTitles, english: Boolean = true): List<Voice> {
         val all = AVSpeechSynthesisVoice.speechVoices().filterIsInstance<AVSpeechSynthesisVoice>()
-        val listed = order(all.map { Listed(it.identifier, it.name, it.language, it.quality.toLong(), it.voiceTraits.toLong()) }, defaultId())
+        val listed = order(all.map { Listed(it.identifier, it.name, it.language, it.quality.toLong(), it.voiceTraits.toLong()) }, defaultId(), english)
         val byId = all.associateBy { it.identifier }
         return listed.mapNotNull { l -> byId[l.id]?.let { Voice(VoiceId.System(ENGINE, it.identifier), titles.system(it.name, it.language), it.language) } }
     }
@@ -169,10 +169,11 @@ object IosSystemSpeech {
 
     /**
      * The voices offered, in order (pure, for tests): English, no novelty or personal voice; [defaultId] first, then by
-     * quality, best first, then by name.
+     * quality, best first (premium, enhanced, then compact), then by name. With [english] false, every other language's
+     * voices in the same order (Plan G24: the Spanish ones read Spanish text).
      */
-    fun order(voices: List<Listed>, defaultId: String?): List<Listed> =
-        voices.filter { it.language.startsWith("en") && (it.traits and (NOVELTY or PERSONAL)) == 0L }
+    fun order(voices: List<Listed>, defaultId: String?, english: Boolean = true): List<Listed> =
+        voices.filter { it.language.startsWith("en") == english && (it.traits and (NOVELTY or PERSONAL)) == 0L }
             .sortedWith(compareByDescending<Listed> { it.id == defaultId }.thenByDescending { it.quality }.thenBy { it.name })
 
     /** The phone's default voice for English: for the phone's own language when that's English, else US English. */
@@ -368,22 +369,27 @@ class DefaultsVoicePrefs : VoicePrefs {
     private val rate = MutableStateFlow((if (d.objectForKey(KEY_SPEED) != null) d.doubleForKey(KEY_SPEED).toFloat() else 1f).coerceIn(VoicePrefs.MIN_SPEED, VoicePrefs.MAX_SPEED))
     private val mark = MutableStateFlow(if (d.objectForKey(KEY_MARK) != null) d.boolForKey(KEY_MARK) else true)
     private val speak = MutableStateFlow(d.boolForKey(KEY_SPEAK))
+    private val spanish = MutableStateFlow(d.stringForKey(KEY_SPANISH)?.let(VoiceId::decode))
 
     override val voiceId: StateFlow<VoiceId?> = voice
     override val speed: StateFlow<Float> = rate
     override val markSentence: StateFlow<Boolean> = mark
     override val speakAnswers: StateFlow<Boolean> = speak
+    override val spanishVoiceId: StateFlow<VoiceId?> = spanish
 
     override fun setVoice(id: VoiceId?) { if (id == null) d.removeObjectForKey(KEY_VOICE) else d.setObject(id.encode(), KEY_VOICE); voice.value = id }
     override fun setSpeed(speed: Float) { val s = speed.coerceIn(VoicePrefs.MIN_SPEED, VoicePrefs.MAX_SPEED); d.setDouble(s.toDouble(), KEY_SPEED); rate.value = s }
     override fun setMarkSentence(on: Boolean) { d.setBool(on, KEY_MARK); mark.value = on }
     override fun setSpeakAnswers(on: Boolean) { d.setBool(on, KEY_SPEAK); speak.value = on }
+    override fun setSpanishVoice(id: VoiceId?) { if (id == null) d.removeObjectForKey(KEY_SPANISH) else d.setObject(id.encode(), KEY_SPANISH); spanish.value = id }
 
     private companion object {
         const val KEY_VOICE = "voice.voiceId"
         const val KEY_SPEED = "voice.speed"
         const val KEY_MARK = "voice.markSentence"
         const val KEY_SPEAK = "voice.speakAnswers"
+        /** Plan G24: the voice for Spanish text; absent for Automatic. */
+        const val KEY_SPANISH = "voice.spanishVoiceId"
     }
 }
 
@@ -410,13 +416,27 @@ class IosVoice(
     /** The folder the queue unpacks voices into: Documents/.granger/voices. */
     val voicesDir: String get() = VoiceDownloads.voicesDir(library.downloadRoot)
 
+    /** Plan G24: the one-time note when a Spanish text has no Spanish voice (`g24.noVoiceNoted`, as the offers' flags). */
+    val noVoiceNotes = app.granger.core.speech.NoVoiceNotes(object : app.granger.core.speech.NoVoiceNotePrefs {
+        override var noted: Boolean
+            get() = NSUserDefaults.standardUserDefaults.boolForKey("g24.noVoiceNoted")
+            set(value) = NSUserDefaults.standardUserDefaults.setBool(value, "g24.noVoiceNoted")
+    })
+
     val installed = InstalledVoices(
         voicesDirs = { listOf(voicesDir) },
-        systemVoices = { IosSystemSpeech.voices(titles) },
+        // English for the main list; the other languages (Plan G24) for texts in them. A debug launch can hide the
+        // phone's other-language voices (`-g24.noOtherVoices YES`), for the no-Spanish-voice note's test.
+        systemVoices = {
+            IosSystemSpeech.voices(titles) +
+                (if (NSUserDefaults.standardUserDefaults.boolForKey("g24.noOtherVoices")) emptyList() else IosSystemSpeech.voices(titles, english = false))
+        },
         granger = IosPiperSpeech.Factory({ listOf(voicesDir) }, natives),
         system = IosSystemSpeech.factory,
         io = app.granger.screens.ioDispatcher,
         titles = titles,
+        textVoice = { prefs.textVoice(it) },
+        noVoiceNotes = noVoiceNotes,
     )
 
     /** The app's one audio graph (Plan I6 call 1): the voice and the media node mix in it. */

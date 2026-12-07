@@ -976,6 +976,7 @@ class IosPlayerHub(
                     music = music, musicPlaying = music != null && playing && !ended,
                     musicPositionMs = if (music != null) player.positionMs() else 0L,
                     musicDurationMs = music?.let { m -> player.durationMs(m.track.uri) ?: m.track.durationMs } ?: 0L,
+                    readsIn = vNow.readsIn,
                 ),
                 playing = v.playing, positionMs = 0L, durationMs = 0L, sleepRemainingMs = v.sleepRemainingMs,
             )

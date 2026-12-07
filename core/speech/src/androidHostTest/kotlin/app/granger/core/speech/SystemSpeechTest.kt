@@ -26,6 +26,8 @@ class SystemSpeechTest {
             TtsVoice("en-us-x-net", "en-US", offline = false, quality = 500),
             TtsVoice("fr-fr-x-local", "fr-FR", offline = true, quality = 400),
             TtsVoice("en-gb-x-gba-local", "en-GB", offline = true, quality = 300),
+            TtsVoice("es-us-x-sfb-local", "es-US", offline = true, quality = 300),
+            TtsVoice("es-es-x-net", "es-ES", offline = false, quality = 500),
         )
         override fun setVoice(name: String) = voices().any { it.name == name }.also { if (it) voice = name }
         override fun setSpeechRate(rate: Float) { this.rate = rate }
@@ -57,11 +59,14 @@ class SystemSpeechTest {
     }
 
     @Test
-    fun voicesAreOfflineEnglishOnlyBestQualityFirst() = runTest {
+    fun voicesAreOfflineInEveryLanguageBestQualityFirst() = runTest {
+        // Plan G24: Spanish (and any other language) is listed too; InstalledVoices keeps English apart for the main list.
         val factory = SystemSpeech.Factory({ FakeTts() }, tmp.root, ENGLISH)
-        assertThat(factory.voices().map { (it.id as VoiceId.System).name }).containsExactly("en-us-x-iom-local", "en-gb-x-gba-local").inOrder()
+        assertThat(factory.voices().map { (it.id as VoiceId.System).name })
+            .containsExactly("en-us-x-iom-local", "fr-fr-x-local", "en-gb-x-gba-local", "es-us-x-sfb-local").inOrder()
         assertThat(factory.voices().first().id).isEqualTo(VoiceId.System("com.example.tts", "en-us-x-iom-local"))
-        assertThat(factory.voices().map { it.title }).containsExactly("System voice iom (en-US)", "System voice gba (en-GB)").inOrder()
+        assertThat(factory.voices().map { it.title }.filter { "(en" in it }).containsExactly("System voice iom (en-US)", "System voice gba (en-GB)").inOrder()
+        assertThat(factory.voices().last().language).isEqualTo("es-US")
     }
 
     @Test

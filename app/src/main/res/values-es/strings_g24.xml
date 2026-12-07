@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g24_reading_with_voice">%1$s · %2$s</string>
+    <string name="g24_voice_spanish">Voz en español</string>
+    <string name="g24_voice_phone">Voz del teléfono</string>
+    <string name="g24_spanish_text">Texto en español</string>
+    <string name="g24_spanish_automatic">Automática · %1$s</string>
+    <string name="g24_spanish_none">No hay voz en español en este teléfono</string>
+    <string name="g24_spanish_pick_title">Voz para texto en español</string>
+    <string name="g24_automatic">Automática</string>
+    <string name="g24_automatic_summary">La mejor voz en español de este teléfono</string>
+    <string name="g24_note_title">No hay voz en español</string>
+    <string name="g24_note_body">Este teléfono no tiene voz en español, así que la lee %1$s. Agrega una en los ajustes del teléfono.</string>
+    <string name="g24_note_get">Obtener una voz</string>
+</resources>

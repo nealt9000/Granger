@@ -16,7 +16,11 @@ class StreamingTextReadSource(
     override val title: String,
     private val preface: String? = null,
     override val remembered: Boolean = true,
+    /** Plan G24: the reply's language (the app's, for an Ask reply); null to guess from its first sentences. */
+    private val language: String? = null,
 ) : ReadSource {
+    override suspend fun language(): String? = language
+
     @Volatile private var text = ""
     @Volatile private var complete = false
     @Volatile private var ready: List<Utterance> = emptyList()

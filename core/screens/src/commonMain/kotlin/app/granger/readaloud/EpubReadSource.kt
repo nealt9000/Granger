@@ -53,6 +53,12 @@ class EpubReadSource(
 ) : ReadSource {
     override val key: String = ReadSourceKey.book(bookId)
 
+    /** Plan G24: the book's `dc:language` (one language; a book in several says nothing and the voice guesses). */
+    override suspend fun language(): String? = withContext(io) {
+        val meta = (app.granger.core.books.EpubInspector.inspect(epubPath) as? app.granger.core.books.Inspection.Ok)?.meta
+        app.granger.reader.languageOf(meta?.language)
+    }
+
     private val lock = Mutex()
     private val spine: List<String> by lazy { EpubResources.spine(epubPath).orEmpty() }
     /** The hrefs locators carry, by spine position: the reader's own where it gave them, else the zip paths. */

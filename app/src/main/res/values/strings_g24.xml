@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Plan G24: the voice follows the text's language. -->
+    <!-- The mini player's line when a voice other than the chosen one reads, for the text's language: %1$s is "Reading · Act I", %2$s "Spanish voice". -->
+    <string name="g24_reading_with_voice">%1$s · %2$s</string>
+    <!-- Which voice reads, in the player's line and the notification: the phone's Spanish voice. -->
+    <string name="g24_voice_spanish">Spanish voice</string>
+    <!-- Which voice reads: the phone's voice for another language a pack is in. -->
+    <string name="g24_voice_phone">Phone voice</string>
+    <!-- Settings › Voice: the row that picks the voice for Spanish text. -->
+    <string name="g24_spanish_text">Spanish text</string>
+    <!-- The Spanish row's value with nothing picked: %1$s is the voice that reads then. -->
+    <string name="g24_spanish_automatic">Automatic · %1$s</string>
+    <string name="g24_spanish_none">No Spanish voice on this phone</string>
+    <!-- The Spanish list's title and its first choice. -->
+    <string name="g24_spanish_pick_title">Voice for Spanish text</string>
+    <string name="g24_automatic">Automatic</string>
+    <string name="g24_automatic_summary">The best Spanish voice on this phone</string>
+    <!-- The one-time note when a Spanish text is read and the phone has no Spanish voice. %1$s is the voice that reads it instead. -->
+    <string name="g24_note_title">No Spanish voice</string>
+    <string name="g24_note_body">This phone has no Spanish voice, so %1$s reads it. Add one in the phone\'s settings.</string>
+    <string name="g24_note_get">Get a voice</string>
+</resources>

@@ -452,6 +452,19 @@ fun voiceState(section: String?, ended: Boolean): UiText {
     }
 }
 
+/**
+ * Plan G24: [voiceState] naming the voice when one other than the chosen voice reads, for the text's language
+ * ("Reading · Act I · Spanish voice"); as [voiceState] otherwise. The mini player's line.
+ */
+fun voiceLine(voice: NowPlaying.Voice): UiText = voiceLine(voiceState(voice), voice.readsIn, voice.ended)
+
+fun voiceLine(state: UiText, readsIn: String?, ended: Boolean): UiText =
+    if (readsIn == null || ended) state else UiText.Res("g24_reading_with_voice", state, readsInWord(readsIn))
+
+/** "Spanish voice" for Spanish text; "Phone voice" for any other language the phone's voice reads (call 2). */
+fun readsInWord(language: String): UiText =
+    UiText.Res(if (language == app.granger.core.speech.TextLanguage.SPANISH) "g24_voice_spanish" else "g24_voice_phone")
+
 /** [positionMs] as a share of [durationMs], 0 to 1; 0 with no duration. */
 fun fraction(positionMs: Long, durationMs: Long): Float =
     if (durationMs <= 0L) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
