@@ -581,7 +581,21 @@ class AppContainer(context: Context) {
     val installedVoices: InstalledVoices by lazy {
         val dirs = { context.getExternalFilesDirs(null).filterNotNull().map { File(it, "voices") } }
         val system = SystemSpeech.Factory(context)
-        InstalledVoices({ dirs().map { it.path } }, { system.voices() }, SherpaSpeech.Factory(dirs), system, titles = app.granger.core.speech.VoiceTitles.of(context))
+        InstalledVoices(
+            { dirs().map { it.path } }, { system.voices() }, SherpaSpeech.Factory(dirs), system, titles = app.granger.core.speech.VoiceTitles.of(context),
+            // Plan G24: a Spanish text is read by the phone's Spanish voice (the one Settings picks, else the best).
+            textVoice = { voicePrefs.textVoice(it) }, noVoiceNotes = noVoiceNotes,
+        )
+    }
+
+    /** Plan G24: the one-time note when a Spanish text is read and the phone has no Spanish voice. */
+    val noVoiceNotes: app.granger.core.speech.NoVoiceNotes by lazy {
+        val prefs = context.getSharedPreferences("start_offers", Context.MODE_PRIVATE)
+        app.granger.core.speech.NoVoiceNotes(object : app.granger.core.speech.NoVoiceNotePrefs {
+            override var noted: Boolean
+                get() = prefs.getBoolean("no_voice_noted", false)
+                set(value) = prefs.edit().putBoolean("no_voice_noted", value).apply()
+        })
     }
 
     /**
@@ -641,6 +655,10 @@ class AppContainer(context: Context) {
             readSources = readSources,
             preferredVoice = { voicePrefs.voiceId.value },
             voiceSpeed = { voicePrefs.speed.value },
+            // Plan G24: the notification names the voice when the phone's Spanish voice reads a Spanish text.
+            voiceWord = { language ->
+                context.getString(if (language == app.granger.core.speech.TextLanguage.SPANISH) R.string.g24_voice_spanish else R.string.g24_voice_phone)
+            },
             // A tap on the notification or lock screen's player: Granger's running activity, at the Player (G18).
             openApp = { MainActivity.openPlayerIntent(it) },
         )

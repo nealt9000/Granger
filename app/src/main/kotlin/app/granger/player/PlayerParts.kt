@@ -61,7 +61,7 @@ internal data class NowInfo(val title: String, val subtitle: String, val coverPa
 internal fun nowInfo(now: NowPlaying): NowInfo? = when (now) {
     is NowPlaying.Music -> NowInfo(now.track.title, now.track.artists.ifBlank { now.track.albumArtists }, now.track.coverPath)
     is NowPlaying.Book -> NowInfo(now.book.title, chapterName(now).resolve(), now.book.coverPath)
-    is NowPlaying.Voice -> NowInfo(now.title, voiceState(now).resolve(), null)
+    is NowPlaying.Voice -> NowInfo(now.title, voiceLine(now).resolve(), null)
     NowPlaying.Idle -> null
 }
 

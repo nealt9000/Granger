@@ -58,13 +58,15 @@ internal class PlayerTestRig {
         preferredVoice: () -> VoiceId? = { null },
         /** Plan V2: lets the engine put music under the voice on a second test player. */
         musicUnder: Boolean = false,
+        /** Plan G24: the notification's words for a voice picked for the text's language. */
+        voiceWord: (String) -> String? = { null },
     ): PlayerEngine {
         val player = TestExoPlayerBuilder(context).setClock(clock).setMediaSourceFactory(TestSources(context)).build()
         return PlayerEngine(
             player = player, media = media, playback = playback, prefs = prefs, focus = FocusPolicy(focus),
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), writer = Dispatchers.Unconfined,
             random = Random(7), speechOutput = speechOutput, voices = voices, readSources = readSources, preferredVoice = preferredVoice,
-            readingTitle = { context.getString(R.string.player_reading_title, it) },
+            readingTitle = { context.getString(R.string.player_reading_title, it) }, voiceWord = voiceWord,
             musicUnderFactory = if (!musicUnder) null else ({
                 TestExoPlayerBuilder(context).setClock(clock).setMediaSourceFactory(TestSources(context)).build() to null
             }),

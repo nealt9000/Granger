@@ -120,6 +120,28 @@ class PlayerEngineVoiceTest {
         assertThat(e.voiceProgress.value?.utterance?.text).isAnyOf("Three four five.", "Six.")
     }
 
+    /** Plan G24: a Spanish text goes to the phone's Spanish voice, and the notification and the player say so. */
+    @Test fun aSpanishTextIsReadByTheSpanishVoiceAndTheNotificationSaysSo() {
+        val spanish = Voice(VoiceId.System("tts", "es-us-x-sfb-local"), "System voice sfb (es-US)", "es-US")
+        val withSpanish = InstalledVoices({ emptyList() }, { listOf(grangerVoice, spanish) }, factory, factory)
+        val e = rig.engine(focus = focus, speechOutput = output, voices = withSpanish, readSources = { key, _ -> sources[key] },
+            voiceWord = { if (it == "es") "Spanish voice" else null })
+        e.readAloud(source("text:es", "Sol", "El sol es una estrella. La luz del sol llega a la Tierra en ocho minutos."), null, null)
+        rig.idle(); e.untilReady(); speak(2)
+        val now = e.ui.value.now as NowPlaying.Voice
+        assertThat(now.voiceId).isEqualTo(spanish.id)
+        assertThat(now.readsIn).isEqualTo("es")
+        assertThat(speeches.last().voice).isEqualTo(spanish)
+        assertThat(e.player.currentMediaItem?.mediaMetadata?.artist?.toString()).isEqualTo("Spanish voice")
+        // An English text after it: the chosen voice again, nothing said.
+        e.readAloud(source(), null, null)
+        rig.idle(); e.untilReady(); speak(2)
+        val english = e.ui.value.now as NowPlaying.Voice
+        assertThat(english.voiceId).isEqualTo(grangerVoice.id)
+        assertThat(english.readsIn).isNull()
+        assertThat(e.player.currentMediaItem?.mediaMetadata?.artist).isNull()
+    }
+
     /**
      * Plan GB walkthrough: Listen tapped twice while the voice was still loading. Each play queued its own opening of the
      * speech engine; the second reopened the voice paused under a carrier already playing, so nothing was heard until

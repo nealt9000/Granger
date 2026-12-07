@@ -1,6 +1,7 @@
 package app.granger.settings
 
 import app.granger.resolve
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -53,6 +55,11 @@ object VoiceSettingsTags {
     const val MARK = "voice_mark"
     const val SPEAK_ANSWERS = "voice_speak_answers"
     const val MORE = "voice_more"
+    /** Plan G24: the Spanish text row, its list, and the list's rows. */
+    const val SPANISH = "voice_spanish"
+    const val SPANISH_LIST = "voice_spanish_list"
+    const val SPANISH_AUTOMATIC = "voice_spanish_automatic"
+    const val SPANISH_ROW = "voice_spanish_row"
 }
 
 /**
@@ -65,6 +72,7 @@ fun VoiceSettingsScreen(viewModel: VoiceSettingsViewModel, onBack: () -> Unit) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var showMore by rememberSaveable { mutableStateOf(false) }
+    var pickSpanish by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     LaunchedEffect(ui.notice) {
         val n = ui.notice ?: return@LaunchedEffect
@@ -110,6 +118,24 @@ fun VoiceSettingsScreen(viewModel: VoiceSettingsViewModel, onBack: () -> Unit) {
                         Text(stringResource(R.string.settings_voice_system_more, more.size))
                     }
                 }
+            }
+            // Plan G24: the voice for Spanish text (English text keeps the choice above).
+            item(key = "spanish") {
+                val reads = ui.spanishReads
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.g24_spanish_text)) },
+                    supportingContent = {
+                        Text(
+                            when {
+                                reads == null -> stringResource(R.string.g24_spanish_none)
+                                ui.spanishAutomatic -> stringResource(R.string.g24_spanish_automatic, reads.title)
+                                else -> reads.title
+                            },
+                        )
+                    },
+                    modifier = Modifier.clickable(enabled = ui.spanishVoices.isNotEmpty(), role = Role.Button) { pickSpanish = true }
+                        .testTag(VoiceSettingsTags.SPANISH),
+                )
             }
             item(key = "catalog") { Heading(stringResource(R.string.settings_voice_catalog)) }
             if (ui.mayStop && ui.catalog.isNotEmpty()) item(key = "may-stop") {
@@ -173,6 +199,43 @@ fun VoiceSettingsScreen(viewModel: VoiceSettingsViewModel, onBack: () -> Unit) {
             }
         }
     }
+    if (pickSpanish) {
+        SpanishVoiceDialog(ui, onPick = { viewModel.chooseSpanish(it); pickSpanish = false }, onDismiss = { pickSpanish = false })
+    }
+}
+
+/** Plan G24: Automatic, then the phone's offline Spanish voices; a tap picks and closes. */
+@Composable
+private fun SpanishVoiceDialog(ui: VoiceSettingsUi, onPick: (VoiceId?) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.g24_spanish_pick_title)) },
+        text = {
+            LazyColumn(Modifier.testTag(VoiceSettingsTags.SPANISH_LIST)) {
+                item(key = "automatic") {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.g24_automatic)) },
+                        supportingContent = { Text(stringResource(R.string.g24_automatic_summary)) },
+                        leadingContent = { RadioButton(selected = ui.spanishAutomatic, onClick = null) },
+                        modifier = Modifier.selectable(selected = ui.spanishAutomatic, role = Role.RadioButton) { onPick(null) }
+                            .testTag(VoiceSettingsTags.SPANISH_AUTOMATIC),
+                    )
+                }
+                items(ui.spanishVoices.size, key = { "es-${ui.spanishVoices[it].id.encode()}" }) { i ->
+                    val voice = ui.spanishVoices[i]
+                    val picked = !ui.spanishAutomatic && ui.spanishChosen == voice.id
+                    ListItem(
+                        headlineContent = { Text(voice.title) },
+                        supportingContent = { Text(stringResource(R.string.settings_voice_system, voice.language)) },
+                        leadingContent = { RadioButton(selected = picked, onClick = null) },
+                        modifier = Modifier.selectable(selected = picked, role = Role.RadioButton) { onPick(voice.id) }
+                            .testTag(VoiceSettingsTags.SPANISH_ROW),
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
+    )
 }
 
 @Composable

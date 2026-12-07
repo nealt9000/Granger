@@ -158,6 +158,7 @@ class MainActivity : FragmentActivity() {
                             openOnlineTitle = openOnline.value,
                         )
                         if (Features.READ_ALOUD) app.granger.voice.StartOfferDialog(container.startOffers)
+                        if (Features.READ_ALOUD) app.granger.voice.NoVoiceNoteDialog(container.noVoiceNotes, container.startOffers)
                         app.granger.offers.KeepOfferDialog(container.keepOffers)
                     }
                 }

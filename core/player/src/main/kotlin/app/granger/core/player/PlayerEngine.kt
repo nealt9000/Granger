@@ -114,6 +114,11 @@ class PlayerEngine(
     private val musicUnderFactory: (() -> Pair<ExoPlayer, ReplayGainProcessor?>)? = null,
     /** The voice's notification title for a source's title: "Reading · <title>" from [R.string.player_reading_title]. */
     private val readingTitle: (String) -> String = { it },
+    /**
+     * Plan G24: the words for the voice that reads a text in [language] when it isn't the chosen one ("Spanish voice"),
+     * for the notification's line under the title; null says nothing. The app passes its strings.
+     */
+    private val voiceWord: (language: String) -> String? = { null },
 ) : PlayerHub {
     private enum class Mode { NONE, MUSIC, BOOK, VOICE }
 
@@ -183,6 +188,8 @@ class PlayerEngine(
     private var voiceOpen = false                   // the speech engine is loaded and the source is queued
     private var voiceEnded = false
     private var voiceSection: String? = null
+    /** Plan G24: the text's language while a voice picked for it (not the chosen one) reads; null otherwise. */
+    private var voiceReadsIn: String? = null
 
     // The voice's End of chapter (Plan U2). [voiceSleepChapter] is the chapter of the source the timer waits for the
     // end of (-1: before the first chapter; null: no such timer). The voice stops at the real end: the read-aloud
@@ -885,6 +892,7 @@ class PlayerEngine(
         voiceOpen = false
         voiceSpeech = null
         voiceId = voice
+        voiceReadsIn = null      // the listener's own pick reads on, whatever the text's language (Plan G24)
         save(SaveReason.SEEK)
         refresh()
         if (wasPlaying) resume()
@@ -955,7 +963,7 @@ class PlayerEngine(
         saver.onEvent(SaveReason.STOP)                          // the voice's place
         if (voiceOpen) readAloud.stop()
         voiceOpen = false; voiceEnded = false
-        voiceSource = null; voiceSpeech = null; voiceFrom = null; voiceSection = null
+        voiceSource = null; voiceSpeech = null; voiceFrom = null; voiceSection = null; voiceReadsIn = null
         val position = p.currentPosition.coerceAtLeast(0L)
         val wasPlaying = p.playWhenReady && p.playbackState != Player.STATE_ENDED
         val byId = tracks
@@ -1046,7 +1054,7 @@ class PlayerEngine(
         if (mode == Mode.VOICE) {
             if (voiceOpen) readAloud.stop()
             voiceOpen = false; voiceEnded = false
-            voiceSource = null; voiceSpeech = null; voiceFrom = null; voiceSection = null
+            voiceSource = null; voiceSpeech = null; voiceFrom = null; voiceSection = null; voiceReadsIn = null
             if (!keepMusicUnder) releaseMusicUnder()
         }
         player.clearMediaItems()
@@ -1066,9 +1074,17 @@ class PlayerEngine(
     ): Boolean {
         val list = voices ?: return false
         if (list.voices.value.isEmpty()) list.refresh()
-        val voice = list.installed(wanted) ?: list.preferred(preferredVoice()) ?: run { Log.i(TAG, "Voice: nothing installed can speak"); return false }
+        val chosen = list.installed(wanted) ?: list.preferred(preferredVoice())
+        // Plan G24: the text's language picks the voice when the chosen one doesn't speak it (per source, call 1). A
+        // restore only loads the place, so it shows no note.
+        val pick = runCatching { list.forText(chosen, source, from, notify = play) }.getOrNull()
+        val voice = pick?.voice ?: chosen ?: run { Log.i(TAG, "Voice: nothing installed can speak"); return false }
+        if (pick != null && pick.why != app.granger.core.speech.VoiceForText.Why.CHOSEN) {
+            Log.i(VOICE_TAG, "Voice: ${source.key} is in ${pick.language}; ${voice.title} reads it (${pick.why})")
+        }
         voiceSource = source
         voiceId = voice.id
+        voiceReadsIn = pick?.takeIf { it.forLanguage }?.language
         voiceSpeed = speed.coerceIn(MIN_VOICE_SPEED, MAX_VOICE_SPEED)
         voiceFrom = from
         voiceOpen = false
@@ -1104,10 +1120,14 @@ class PlayerEngine(
     private fun carrier(source: ReadSource, section: String?): MediaSource {
         val item = MediaItem.Builder()
             .setMediaId("voice:${source.key}")
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(readingTitle(source.title)).setArtist(section).setAlbumTitle(source.title).build())
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(readingTitle(source.title)).setArtist(carrierLine(section)).setAlbumTitle(source.title).build())
             .build()
         return CarrierSource(item, CARRIER_US)
     }
+
+    /** The notification's line under the title: the section, then the voice when one picked for the text reads (Plan G24). */
+    private fun carrierLine(section: String?): String? =
+        listOfNotNull(section?.takeIf { it.isNotBlank() }, voiceReadsIn?.let(voiceWord)).joinToString(" · ").ifEmpty { null }
 
     /** Silence whose timeline window and media item are [item]'s, so `currentMediaItem` and the session see the voice's metadata. */
     private class CarrierSource(private val item: MediaItem, durationUs: Long) : WrappingMediaSource(SilenceMediaSource(durationUs)) {
@@ -1125,7 +1145,7 @@ class PlayerEngine(
         val source = voiceSource ?: return false
         val list = voices ?: return false
         val id = voiceId ?: return false
-        val voice = list.voices.value.firstOrNull { it.id == id } ?: list.preferred(preferredVoice())?.also { voiceId = it.id } ?: return false
+        val voice = list.find(id) ?: list.preferred(preferredVoice())?.also { voiceId = it.id; voiceReadsIn = null } ?: return false
         val speech = voiceSpeech ?: try {
             list.open(voice)
         } catch (e: SpeechException) {
@@ -1733,6 +1753,7 @@ class PlayerEngine(
                     musicPlaying = under != null && under.playWhenReady && under.playbackState != Player.STATE_ENDED,
                     musicPositionMs = under?.currentPosition?.coerceAtLeast(0L) ?: 0L,
                     musicDurationMs = under?.duration?.takeIf { it != C.TIME_UNSET && it > 0L } ?: underMusic?.track?.durationMs ?: 0L,
+                    readsIn = voiceReadsIn,
                 )
             }
             mode == Mode.MUSIC -> {

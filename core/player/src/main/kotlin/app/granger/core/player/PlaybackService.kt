@@ -90,6 +90,8 @@ class PlaybackService : MediaLibraryService() {
         val readSources: (suspend (key: String, title: String) -> ReadSource?)? = null,
         val preferredVoice: () -> VoiceId? = { null },
         val voiceSpeed: () -> Float = { 1f },
+        /** Plan G24: "Spanish voice" for the notification when the phone's Spanish voice reads; see [PlayerEngine]'s voiceWord. */
+        val voiceWord: (language: String) -> String? = { null },
         /**
          * What a tap on the notification or the lock screen's player opens (G18): the app's own intent, which brings
          * its existing activity forward at the Player. Null: the package's launch intent.
@@ -151,6 +153,7 @@ class PlaybackService : MediaLibraryService() {
             // Music under the voice (Plan V2) plays on a second player built like the first, with its own gain processor.
             musicUnderFactory = { ReplayGainProcessor().let { rg -> buildPlayer(this, rg) to rg } },
             readingTitle = { getString(R.string.player_reading_title, it) },
+            voiceWord = deps.voiceWord,
         )
         engine = e
         val power = getSystemService(android.os.PowerManager::class.java)

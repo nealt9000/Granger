@@ -42,6 +42,10 @@ class BookReadSource(
 ) : ReadSource {
     override val key: String = ReadSourceKey.book(bookId)
 
+    /** Plan G24: the book's language from its metadata (`dc:language`); null for none or several, and the voice guesses. */
+    override suspend fun language(): String? =
+        app.granger.core.catalog.Languages.codes(publication.metadata.languages.joinToString(",")).singleOrNull()
+
     private val lock = Mutex()
     private var iterator: Content.Iterator? = null
     private var startedAt: String? = null                // the element locator json the iterator was opened at (null: the start)

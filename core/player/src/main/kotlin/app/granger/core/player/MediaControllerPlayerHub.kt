@@ -58,6 +58,8 @@ class MediaControllerPlayerHub(
     readSources: (suspend (key: String, title: String) -> ReadSource?)? = null,
     preferredVoice: () -> VoiceId? = { null },
     voiceSpeed: () -> Float = { 1f },
+    /** Plan G24: the notification's words for a voice picked for the text's language; see [PlaybackService.Dependencies.voiceWord]. */
+    voiceWord: (language: String) -> String? = { null },
     /** What a tap on the notification or lock screen opens; see [PlaybackService.Dependencies.openApp]. */
     openApp: ((Context) -> android.content.Intent)? = null,
 ) : PlayerHub {
@@ -67,7 +69,7 @@ class MediaControllerPlayerHub(
 
     init {
         PlaybackService.install(
-            PlaybackService.Dependencies(media, playback, artwork, browse?.let(::LazyBrowseTree), voices, readSources, preferredVoice, voiceSpeed, openApp),
+            PlaybackService.Dependencies(media, playback, artwork, browse?.let(::LazyBrowseTree), voices, readSources, preferredVoice, voiceSpeed, voiceWord, openApp),
         )
         connect()
         scope.launch {
