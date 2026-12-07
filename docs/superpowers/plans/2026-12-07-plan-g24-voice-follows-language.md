@@ -113,3 +113,4 @@
    - `make_text_ids.py --check`;
    - a Pixel 6 debug check: a Spanish Wikipedia article and a Clásicos book read in the phone's Spanish voice; an English article in the Owl.
    - Then Neal's check, push, and release the core.
+   - Automated part done 2026-12-07: JVM suite (`test testAndroidHostTest jvmTest`) 4079 tests, 0 failures, 143 skipped (`PlayerEngineTest.chapterChangeUpdatesTheTitleWithoutRepreparing` timed out once in the full run and passed on its own); `:app:assembleDebug` OK; iPhone suite on the builder's Simulator: GrangerTests 71 (3 skipped, 0 failures), GrangerUITests 86 (2 skipped); four UI tests failed in the full run and passed on a rerun: three because the scratchpad's `knots.zim` and `gutenberg-pf.zim` fixtures had been cleared (restored with `tools/ios/test-fixtures.sh`), and Smoke's Ready offline (online, en:Moon). `make_text_ids.py --check` clean. The Pixel 6 check, Neal's check, the push and the core release are left.
