@@ -49,6 +49,18 @@ struct VoiceSettingsScreen: View {
                         Button("System voices (\(more.count))") { showMore = true }.accessibilityIdentifier("voice-more")
                     }
                 }
+                // Plan G24: the voice for Spanish text (English text keeps the choice above).
+                Section {
+                    NavigationLink { SpanishVoiceList(holder: holder) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Spanish text").foregroundStyle(palette.onSurface)
+                            Text(spanishLine(ui)).font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+                                .accessibilityIdentifier("voice-spanish-reads")
+                        }
+                    }
+                    .disabled(ui.spanishVoices.isEmpty)
+                    .accessibilityIdentifier("voice-spanish")
+                }
                 Section(header: Text("Granger voices")) {
                     if ui.catalog.isEmpty { Text("The catalog lists no voices yet.").foregroundStyle(palette.onSurfaceVariant) }
                     ForEach(ui.catalog, id: \.entry.id) { row in catalogRow(row, model: model) }
@@ -78,6 +90,12 @@ struct VoiceSettingsScreen: View {
         .navigationTitle("Voice")
         .navigationBarTitleDisplayMode(.inline)
         .task { if let voice { holder.start { voice.voice.settings() } } }
+    }
+
+    /// The Spanish row's value: the voice that reads Spanish text, "Automatic · …" with none picked, or that there's none.
+    private func spanishLine(_ ui: VoiceSettingsUi) -> String {
+        guard let reads = ui.spanishReads else { return L("No Spanish voice on this phone") }
+        return ui.spanishAutomatic ? L("Automatic · \(reads.title)") : reads.title
     }
 
     private func voiceRow(_ v: Voice, ui: VoiceSettingsUi, model: VoiceSettingsModel) -> some View {
@@ -120,5 +138,47 @@ struct VoiceSettingsScreen: View {
             }
             if let p = row.progress { ProgressView(value: Double(p.floatValue)) }
         }
+    }
+}
+
+/// Plan G24: Settings › Voice › Spanish text: Automatic (the best offline Spanish voice), then the iPhone's Spanish voices.
+private struct SpanishVoiceList: View {
+    let holder: VoiceSettingsHolder
+    @Environment(\.palette) private var palette
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Form {
+            if let ui = holder.ui, let model = holder.model {
+                Section {
+                    row(L("Automatic"), detail: L("The best Spanish voice on this phone"), picked: ui.spanishAutomatic) {
+                        model.chooseSpanish(id: nil)
+                    }
+                    .accessibilityIdentifier("voice-spanish-automatic")
+                    ForEach(ui.spanishVoices, id: \.self) { v in
+                        row(v.title, detail: L("System voice · \(v.language)"), picked: !ui.spanishAutomatic && ui.spanishChosen?.encode() == v.id.encode()) {
+                            model.chooseSpanish(id: v.id)
+                        }
+                        .accessibilityIdentifier("voice-spanish-row")
+                    }
+                }
+            }
+        }
+        .navigationTitle("Voice for Spanish text")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ title: String, detail: String, picked: Bool, choose: @escaping () -> Void) -> some View {
+        Button { choose(); dismiss() } label: {
+            HStack {
+                Image(systemName: picked ? "largecircle.fill.circle" : "circle").foregroundStyle(picked ? palette.primary : palette.onSurfaceVariant)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(palette.onSurface)
+                    Text(detail).font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+                }
+            }
+        }
+        .accessibilityAddTraits(picked ? .isSelected : [])
     }
 }

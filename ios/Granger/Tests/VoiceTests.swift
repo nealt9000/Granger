@@ -37,7 +37,7 @@ final class VoiceTests: XCTestCase {
     /// The system voices are listed as Android lists its engine's: English, each named with its language.
     func testSystemVoicesAreListed() {
         let titles = VoiceTitles(granger: "Granger voice (%1$s)", system: "System voice %1$s (%2$s)", systemDefault: "System voice default (%1$s)")
-        let voices = IosSystemSpeech.shared.voices(titles: titles)
+        let voices = IosSystemSpeech.shared.voices(titles: titles, english: true)
         for v in voices {
             XCTAssertTrue(v.language.hasPrefix("en"))
             XCTAssertTrue(v.title.hasPrefix("System voice "))
@@ -47,7 +47,7 @@ final class VoiceTests: XCTestCase {
     /// Plan I8 F4a: no novelty voice (Albert) and no Personal Voice is offered, and the phone's default English voice leads.
     func testSystemVoicesLeaveOutNoveltyAndLeadWithTheDefault() {
         let titles = VoiceTitles(granger: "Granger voice (%1$s)", system: "System voice %1$s (%2$s)", systemDefault: "System voice default (%1$s)")
-        let voices = IosSystemSpeech.shared.voices(titles: titles)
+        let voices = IosSystemSpeech.shared.voices(titles: titles, english: true)
         let ids = voices.compactMap { ($0.id as? VoiceIdSystem)?.name }
         for id in ids {
             let traits = AVSpeechSynthesisVoice(identifier: id)?.voiceTraits ?? []
@@ -68,8 +68,27 @@ final class VoiceTests: XCTestCase {
             IosSystemSpeech.Listed(id: id, name: id, language: lang, quality: quality, traits: traits)
         }
         let listed = [v("Albert", traits: 1), v("Mine", traits: 2), v("Ava", quality: 2), v("Samantha"), v("Zoe", quality: 3), v("Paulina", "es-MX")]
-        XCTAssertEqual(IosSystemSpeech.shared.order(voices: listed, defaultId: "Samantha").map(\.id), ["Samantha", "Zoe", "Ava"])
-        XCTAssertEqual(IosSystemSpeech.shared.order(voices: listed, defaultId: nil).map(\.id), ["Zoe", "Ava", "Samantha"])
-        XCTAssertEqual(IosSystemSpeech.shared.order(voices: listed, defaultId: "Albert").map(\.id), ["Zoe", "Ava", "Samantha"])
+        XCTAssertEqual(IosSystemSpeech.shared.order(voices: listed, defaultId: "Samantha", english: true).map(\.id), ["Samantha", "Zoe", "Ava"])
+        XCTAssertEqual(IosSystemSpeech.shared.order(voices: listed, defaultId: nil, english: true).map(\.id), ["Zoe", "Ava", "Samantha"])
+        XCTAssertEqual(IosSystemSpeech.shared.order(voices: listed, defaultId: "Albert", english: true).map(\.id), ["Zoe", "Ava", "Samantha"])
+    }
+
+    /// Plan G24: the other languages' voices, for texts in them: premium and enhanced first, no novelty or personal voice.
+    func testOtherLanguageVoicesForTextsInThem() {
+        func v(_ id: String, _ lang: String, quality: Int64 = 1, traits: Int64 = 0) -> IosSystemSpeech.Listed {
+            IosSystemSpeech.Listed(id: id, name: id, language: lang, quality: quality, traits: traits)
+        }
+        let listed = [v("Samantha", "en-US"), v("Paulina", "es-MX"), v("Monica", "es-ES", quality: 2), v("Jorge", "es-ES", quality: 3),
+                      v("Bad News", "es-ES", traits: 1), v("Thomas", "fr-FR")]
+        XCTAssertEqual(IosSystemSpeech.shared.order(voices: listed, defaultId: "Samantha", english: false).map(\.id), ["Jorge", "Monica", "Paulina", "Thomas"])
+        // The core keeps them apart from the English list, and a Spanish text goes to the best Spanish one (injected list:
+        // the Simulator may have none).
+        let owl = Voice(id: VoiceIdGranger(dir: "vits-piper-en_GB-granger_owl-medium", speaker: 0), title: "Owl", language: "en-GB", speakers: 1)
+        let jorge = Voice(id: VoiceIdSystem(engine: "com.apple.speech", name: "Jorge"), title: "Jorge", language: "es-ES", speakers: 1)
+        let paulina = Voice(id: VoiceIdSystem(engine: "com.apple.speech", name: "Paulina"), title: "Paulina", language: "es-MX", speakers: 1)
+        let pick = VoiceForText.shared.pick(chosen: owl, language: "es", voices: [owl, jorge, paulina], picked: paulina.id)
+        XCTAssertEqual(pick?.voice.title, "Paulina")
+        XCTAssertEqual(pick?.why, .phone)
+        XCTAssertEqual(VoiceForText.shared.pick(chosen: owl, language: "en", voices: [owl, jorge], picked: nil)?.voice.title, "Owl")
     }
 }

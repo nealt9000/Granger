@@ -35,6 +35,8 @@ final class VoiceCenter {
     /// Plan LB F4b: the one offer on the first read aloud with the iPhone's own voice (the Owl, and search by meaning's
     /// model with it where that runs); nil once answered.
     private(set) var startOffer: StartOffer?
+    /// Plan G24: the one-time note when a Spanish text is read and the iPhone has no Spanish voice; nil once answered.
+    private(set) var noVoiceNote: NoVoiceNote?
     private var tasks: [Task<Void, Never>] = []
 
     init(core: Core) {
@@ -64,6 +66,8 @@ final class VoiceCenter {
         tasks.append(Task { @MainActor [weak self] in for await l in player.lastRead { self?.lastRead = l } })
         let offers = voice.startOffers
         tasks.append(Task { @MainActor [weak self] in for await o in offers.offer { self?.startOffer = o } })
+        let notes = voice.noVoiceNotes
+        tasks.append(Task { @MainActor [weak self] in for await n in notes.note { self?.noVoiceNote = n } })
         tasks.append(Task { @MainActor [weak self] in for await n in player.notices { self?.notice = n.words } })
         tasks.append(Task { @MainActor [weak self] in for await m in hub.ui { self?.media = m; self?.updateNowPlaying(); self?.updateWidget() } })
         tasks.append(Task { @MainActor [weak self] in for await s in hub.saved { self?.saved = s; self?.updateWidget() } })
@@ -75,6 +79,16 @@ final class VoiceCenter {
         // UI tests and checks: `-debugVoice <voice folder on the Mac>` installs that unpacked catalog voice.
         if let from = UserDefaults.standard.string(forKey: "debugVoice"), FileManager.default.fileExists(atPath: from) {
             NSLog("debugVoice: %@", voice.debugInstallVoice(from: from) ? "installed" : "failed")
+        }
+        // `-debugReadText "<text>"` reads that text aloud at launch, its language guessed from its words (Plan G24's tests:
+        // a Spanish text with and without a Spanish voice).
+        if let text = UserDefaults.standard.string(forKey: "debugReadText"), !text.isEmpty {
+            let installed = voice.installed
+            Task { @MainActor in
+                _ = try? await installed.refresh()     // the voice -debugVoice just installed is listed first
+                player.readAloud(source: TextReadSource(key: "text:debug", title: String(text.prefix(24)), text: text, remembered: false, language: nil),
+                                 from: nil, voice: nil)
+            }
         }
         // `-debugPlay "<file>|tone:<seconds>"` plays those files as a queue (the music screens are Tasks 6 and 7).
         if let entries = DebugPlay.entries {
@@ -237,7 +251,9 @@ final class VoiceCenter {
             guard let now = ui.now else { return }
             info[MPMediaItemPropertyTitle] = L("Reading · \(now.title)")
             info[MPMediaItemPropertyAlbumTitle] = now.title
-            if let section = now.section, !section.isEmpty { info[MPMediaItemPropertyArtist] = section }
+            // Plan G24: the section, then the voice when one picked for the text's language reads ("Spanish voice").
+            let line = [now.section ?? "", now.readsIn.map(VoiceCenter.voiceWord) ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+            if !line.isEmpty { info[MPMediaItemPropertyArtist] = line }
             playing = ui.playing
             info[MPNowPlayingInfoPropertyPlaybackRate] = playing ? 1.0 : 0.0
         case .music(let m):
@@ -272,13 +288,21 @@ final class VoiceCenter {
     // MARK: What screens ask
 
     /// The mini player's state line, in Android's words: "Reading · Chapter 3", "Paused · Chapter 3", "Finished reading".
+    /// Plan G24: with " · Spanish voice" when the phone's Spanish voice reads a Spanish text rather than the chosen voice.
     var stateLine: String {
         guard let now = ui.now else { return "" }
+        let line: String
         if let s = now.section, !s.isEmpty {
-            return now.ended ? L("Finished reading · \(s)") : (ui.playing ? L("Reading · \(s)") : L("Paused · \(s)"))
+            line = now.ended ? L("Finished reading · \(s)") : (ui.playing ? L("Reading · \(s)") : L("Paused · \(s)"))
+        } else {
+            line = now.ended ? L("Finished reading") : (ui.playing ? L("Reading") : L("Paused"))
         }
-        return now.ended ? L("Finished reading") : (ui.playing ? L("Reading") : L("Paused"))
+        guard let lang = now.readsIn, !now.ended else { return line }
+        return "\(line) · \(VoiceCenter.voiceWord(lang))"
     }
+
+    /// Plan G24: which voice reads a text in [language] when it isn't the chosen one, in Android's words.
+    static func voiceWord(_ language: String) -> String { language == "es" ? L("Spanish voice") : L("Phone voice") }
 }
 
 private struct VoiceKey: EnvironmentKey {

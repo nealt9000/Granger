@@ -3065,6 +3065,26 @@
         }
       }
     },
+    "Automatic" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automática"
+          }
+        }
+      }
+    },
+    "Automatic · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automática · %@"
+          }
+        }
+      }
+    },
     "A–Z" : {
       "shouldTranslate" : false
     },
@@ -6881,6 +6901,26 @@
         }
       }
     },
+    "No Spanish voice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay voz en español"
+          }
+        }
+      }
+    },
+    "No Spanish voice on this phone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay voz en español en este teléfono"
+          }
+        }
+      }
+    },
     "No albums" : {
       "localizations" : {
         "es" : {
@@ -7977,6 +8017,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filosofía y religión"
+          }
+        }
+      }
+    },
+    "Phone voice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz del teléfono"
           }
         }
       }
@@ -9742,6 +9792,26 @@
         }
       }
     },
+    "Spanish text" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto en español"
+          }
+        }
+      }
+    },
+    "Spanish voice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz en español"
+          }
+        }
+      }
+    },
     "Speed" : {
       "localizations" : {
         "es" : {
@@ -10028,6 +10098,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La respuesta"
+          }
+        }
+      }
+    },
+    "The best Spanish voice on this phone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mejor voz en español de este teléfono"
           }
         }
       }
@@ -10604,6 +10684,16 @@
         }
       }
     },
+    "This phone has no Spanish voice, so %@ reads it. Add one in Settings › Accessibility › Read & Speak › Voices." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono no tiene voz en español, así que la lee %@. Agrega una en Ajustes › Accesibilidad › Leer y hablar › Voces."
+          }
+        }
+      }
+    },
     "This set is %@. Download it?" : {
       "localizations" : {
         "es" : {
@@ -10930,6 +11020,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voz y búsqueda por significado · %@"
+          }
+        }
+      }
+    },
+    "Voice for Spanish text" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz para texto en español"
           }
         }
       }

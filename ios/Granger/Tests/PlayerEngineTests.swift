@@ -79,7 +79,7 @@ final class PlayerEngineTests: XCTestCase {
         let full = AudioEngineSpikeTests.rms(samples(graph.renderOffline(frames: 22050))[2205...])
 
         let now = VoiceNow(sourceKey: "text:test", title: "Test", section: nil, sentence: "A sentence.", paragraph: 0, speed: 1,
-                           voiceId: VoiceIdGranger(dir: "owl", speaker: 0), ended: false)
+                           voiceId: VoiceIdGranger(dir: "owl", speaker: 0), ended: false, readsIn: nil)
         voiceUi.value = VoiceUi(now: now, playing: true, sleepRemainingMs: nil, sleepAtChapterEnd: false)
         try await waitUntil(5, "the music goes under the voice") { abs(hub.mediaVolume - PlayerSettingsKeys.shared.DEFAULT_MIX) < 0.001 }
         let under = AudioEngineSpikeTests.rms(samples(graph.renderOffline(frames: 22050))[2205...])

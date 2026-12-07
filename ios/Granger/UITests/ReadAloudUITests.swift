@@ -157,4 +157,94 @@ final class ReadAloudUITests: XCTestCase {
             XCTAssertFalse(app.buttons["mini-secondary"].label == "Back a sentence", "not the voice")
         }
     }
+
+    // MARK: Plan G24: the voice follows the text's language
+
+    private let spanishText = "El sol es una estrella. La luz del sol llega a la Tierra en unos ocho minutos y es muy fuerte. Las plantas la usan para crecer."
+
+    /// Clean data without the no-Spanish-voice note answered, for the note's own test.
+    private var argsWithNote: [String] {
+        var a = CleanData.args
+        if let i = a.firstIndex(of: "-g24.noVoiceNoted") { a.removeSubrange(i...(i + 1)) }
+        return a
+    }
+
+    private func openVoiceSettings(_ app: XCUIApplication) {
+        app.tabBars.buttons["Home"].tap()
+        let gear = app.navigationBars.buttons["Settings"]
+        XCTAssertTrue(gear.waitForExistence(timeout: 20), "Home's Settings button")
+        gear.tap()
+        let row = app.descendants(matching: .any)["settings-voice"].firstMatch
+        XCTAssertTrue(app.reveal(row), "Settings' Voice row")
+        row.tap()
+    }
+
+    /// No Spanish voice on the phone (hidden with `-g24.noOtherVoices`): the Owl reads the Spanish text, a note says so
+    /// once, and Settings' Spanish text row says there's none.
+    func testASpanishTextWithNoSpanishVoiceIsReadByTheChosenVoiceWithANoteOnce() throws {
+        let voice = try env("GRANGER_TEST_VOICE")
+        let app = XCUIApplication()
+        app.launchArguments = argsWithNote + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en",
+                                              "-voice.speed", "1.0", "-g24.noOtherVoices", "YES", "-debugVoice", voice, "-debugReadText", spanishText]
+        app.launch()
+        let note = app.alerts["No Spanish voice"]
+        XCTAssertTrue(note.waitForExistence(timeout: 30), "the note")
+        XCTAssertTrue(note.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Owl")).firstMatch.exists, "it names the voice that reads: \(note.debugDescription)")
+        XCTAssertTrue(note.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Read & Speak")).firstMatch.exists, "it says where to add one")
+        shot(app, "g24-no-voice-note")
+        note.buttons["OK"].tap()
+        XCTAssertTrue(note.waitForNonExistence(timeout: 5))
+        let line = app.staticTexts["mini-subtitle"]
+        XCTAssertTrue(line.waitForExistence(timeout: 20), "the mini player")
+        XCTAssertFalse(line.label.contains("Spanish voice"), "the chosen voice reads, so nothing more is said")
+        openVoiceSettings(app)
+        let reads = app.staticTexts["voice-spanish-reads"]
+        XCTAssertTrue(app.reveal(reads), "the Spanish text row")
+        XCTAssertEqual(reads.label, "No Spanish voice on this phone")
+        shot(app, "g24-settings-none")
+        app.terminate()
+
+        // Once: the next Spanish text says nothing.
+        let again = XCUIApplication()
+        again.launchArguments = app.launchArguments
+        again.launch()
+        XCTAssertTrue(again.staticTexts["mini-subtitle"].waitForExistence(timeout: 30), "reading again")
+        XCTAssertFalse(again.alerts["No Spanish voice"].waitForExistence(timeout: 5), "the note was shown once")
+    }
+
+    /// With the Simulator's Spanish voices: a Spanish text is read in the best one and the mini player says so; Settings'
+    /// Spanish text row says Automatic with that voice, and its list picks another. Skipped where the Simulator has none.
+    func testASpanishTextIsReadInTheSpanishVoiceAndSettingsPicksIt() throws {
+        let voice = try env("GRANGER_TEST_VOICE")
+        let app = launch(["-debugVoice", voice, "-debugReadText", spanishText])
+        let line = app.staticTexts["mini-subtitle"]
+        XCTAssertTrue(line.waitForExistence(timeout: 30), "the mini player")
+        sleep(2)
+        let heard = line.label
+        shot(app, "g24-spanish-voice-mini")
+        app.buttons["mini-play-pause"].tap()
+        openVoiceSettings(app)
+        let reads = app.staticTexts["voice-spanish-reads"]
+        XCTAssertTrue(app.reveal(reads), "the Spanish text row")
+        if reads.label == "No Spanish voice on this phone" {
+            XCTAssertFalse(heard.contains("Spanish voice"))
+            throw XCTSkip("this Simulator has no Spanish voice")
+        }
+        XCTAssertTrue(heard.contains("Spanish voice"), "the mini player names the Spanish voice: \(heard)")
+        XCTAssertTrue(reads.label.hasPrefix("Automatic · "), reads.label)
+        shot(app, "g24-settings-automatic")
+        app.buttons["voice-spanish"].tap()
+        XCTAssertTrue(app.buttons["voice-spanish-automatic"].waitForExistence(timeout: 10), "Automatic first")
+        let rows = app.buttons.matching(identifier: "voice-spanish-row")
+        XCTAssertGreaterThan(rows.count, 0, "the phone's Spanish voices")
+        shot(app, "g24-spanish-list")
+        let last = rows.element(boundBy: rows.count - 1)
+        let picked = last.staticTexts.firstMatch.label
+        last.tap()
+        XCTAssertTrue(reads.waitForExistence(timeout: 10), "back on Voice")
+        // A picked voice is named alone, without "Automatic".
+        expectation(for: NSPredicate(format: "label == %@", picked), evaluatedWith: reads)
+        waitForExpectations(timeout: 10)
+    }
 }
+

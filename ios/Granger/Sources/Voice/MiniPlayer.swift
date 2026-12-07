@@ -91,7 +91,7 @@ struct MiniPlayer: View {
     private func lines(_ title: String, _ subtitle: String, third: String?) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).accessibilityIdentifier("mini-title")
-            Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1).accessibilityIdentifier("mini-subtitle")
             if let third { Text(third).font(.caption2).foregroundStyle(.secondary).lineLimit(1).accessibilityIdentifier("mini-music") }
         }
     }

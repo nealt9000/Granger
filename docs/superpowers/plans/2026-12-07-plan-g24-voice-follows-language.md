@@ -97,13 +97,17 @@
      - Android lists offline voices in every language, not only `en` and `es`: call 2 has a pack in another language read by the phone's voice for it, which needs that voice listed. The main list still shows English only; the Spanish row shows Spanish only.
      - core/player can't reach the app's strings, so the notification's "Spanish voice" comes in as a function from the app (`voiceWord`), like `readingTitle`. A text in another language (call 2) says "Phone voice".
      - The notification's line is set when reading starts (as its section is today), and the widget's line is unchanged: design 7 names the mini player and the notification, and the widget keeps a fixed list of saved words.
-3. [ ] **iPhone:**
+3. [x] **iPhone:**
    - the Spanish voices from AVSpeechSynthesisVoice;
    - the iPhone sources' language;
    - the Settings row and picker;
    - the one-time note;
    - the mini player's line;
    - XCUITests.
+   - Done 2026-12-07: `IosSystemSpeech.voices(titles, english: false)` / `order(…, english: false)` give the other languages' voices (premium, enhanced, then compact; no novelty or Personal Voice), kept apart by `InstalledVoices`; `DefaultsVoicePrefs.spanishVoiceId` (`voice.spanishVoiceId`); the note's flag `g24.noVoiceNoted`. The iPhone's sources are the shared `ArticleReadSource` and `EpubReadSource`, so their language came with Task 1; `IosPlayerHub` carries `readsIn`. Settings › Voice: the Spanish text row (a link to the list: Automatic, then the iPhone's Spanish voices). The note is an alert after the first-read offer, naming Settings › Accessibility › Read & Speak › Voices. The mini player's line and Now Playing's line under the title add "Spanish voice". `CleanData.args` answers the note for the other UI tests. Tests: `VoiceTests.testOtherLanguageVoicesForTextsInThem` (injected list), `ReadAloudUITests.testASpanishTextWithNoSpanishVoiceIsReadByTheChosenVoiceWithANoteOnce` and `testASpanishTextIsReadInTheSpanishVoiceAndSettingsPicksIt`.
+   - Builder's notes:
+     - Two debug launch arguments for the UI tests: `-debugReadText "<text>"` reads a text aloud at launch (its language guessed), and `-g24.noOtherVoices YES` hides the iPhone's other-language voices, so the note's test doesn't depend on what the Simulator has. The builder's Simulator has Spanish voices, so the Spanish-voice test runs there (it skips on one without).
+     - The Spanish for the iPhone's path is "Ajustes › Accesibilidad › Leer y hablar › Voces"; the Spanish name iOS gives Read & Speak wasn't checked on a phone.
 4. [ ] **Check:**
    - the full JVM and iPhone suites;
    - `make_text_ids.py --check`;

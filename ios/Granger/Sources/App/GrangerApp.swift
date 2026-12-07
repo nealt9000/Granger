@@ -217,6 +217,15 @@ struct RootView: View {
                 Text(L("Granger has no voice in \(name) yet, so the phone's own voice reads aloud. You can change it in the phone's settings."))
             }
         }
+        // Plan G24: the first Spanish text read with no Spanish voice on the iPhone, once; it waits for the offer above.
+        .alert(L("No Spanish voice"), isPresented: Binding(get: { voice?.noVoiceNote != nil && voice?.startOffer == nil }, set: { if !$0, voice?.noVoiceNote != nil { voice?.voice.noVoiceNotes.dismiss() } })) {
+            Button(L("OK"), role: .cancel) { voice?.voice.noVoiceNotes.dismiss() }
+                .accessibilityIdentifier("g24-no-voice-ok")
+        } message: {
+            if let n = voice?.noVoiceNote {
+                Text(L("This phone has no Spanish voice, so \(n.voiceTitle) reads it. Add one in Settings › Accessibility › Read & Speak › Voices."))
+            }
+        }
     }
 
     /// The tab bar's taps (Android's rail: `popBackStack` to the tool's landing): the tapped tab at its start. Tabs
