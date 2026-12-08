@@ -1,5 +1,5 @@
 {
-  "about": "Plan KB2: the Kiwix packs shown as book collections through a .gbooks manifest, and how build.py reads each (extractor, filters, groups, title overrides). Gutenberg and nautilus packs carry their own lists and aren't here. `shelves` puts list-carrying book packs (content \"books\") on a Books shelf by name prefix (Plan KB2 Decision 4), and `providers` names who made them, by the same prefixes (a manifest pack's `provider` is its own). `notBooks` lists packs the audit or Neal judged not to be book collections, with why, so upkeep doesn't raise them as candidates. `subjects` (on a manifest pack) and `subjectsByPrefix` (list-carrying book packs, and bookSets by collection id) give Explore's subject ids (tools/subjects/subjects.json v1), 1–3, main first; Gutenberg LCC packs (gutenberg_en_lcc-<class>) get theirs from the class in catalog_gen.",
+  "about": "Plan KB2: the Kiwix packs shown as book collections through a .gbooks manifest, and how build.py reads each (extractor, filters, groups, title overrides). Gutenberg and nautilus packs carry their own lists and aren't here. `shelves` puts list-carrying book packs (content \"books\") on a Books shelf by name prefix (Plan KB2 Decision 4), and `providers` names who made them, by the same prefixes (a manifest pack's `provider` is its own). `notBooks` lists packs the audit or Neal judged not to be book collections, with why, so upkeep doesn't raise them as candidates. `subjects` (on a manifest pack) and `subjectsByPrefix` (list-carrying book packs, and bookSets by collection id) give Explore's subject ids (tools/subjects/subjects.json v1), 1–3, main first; Gutenberg LCC packs (gutenberg_en_lcc-<class>) get theirs from the class in catalog_gen. Plan LB3: `mindtouch` packs (LibreTexts, built by mindtouch2zim) list their textbooks, each a book made of the pack's pages (format \"pages\", schema 2).",
   "shelves": {
     "gutenberg_": "literature",
     "zimgit-": "manuals",
@@ -300,6 +300,110 @@
       "subjects": [
         "health"
       ]
+    },
+    "libretexts.org_en_bio": {
+      "extractor": "mindtouch",
+      "title": "Biology LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_biz": {
+      "extractor": "mindtouch",
+      "title": "Business LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_chem": {
+      "extractor": "mindtouch",
+      "title": "Chemistry LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_eng": {
+      "extractor": "mindtouch",
+      "title": "Engineering LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_geo": {
+      "extractor": "mindtouch",
+      "title": "Geosciences LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_human": {
+      "extractor": "mindtouch",
+      "title": "Humanities LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_k12": {
+      "extractor": "mindtouch",
+      "title": "K-12 Education LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_math": {
+      "extractor": "mindtouch",
+      "title": "Mathematics LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_med": {
+      "extractor": "mindtouch",
+      "title": "Medicine LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_phys": {
+      "extractor": "mindtouch",
+      "title": "Physics LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_socialsci": {
+      "extractor": "mindtouch",
+      "title": "Social Sciences LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_stats": {
+      "extractor": "mindtouch",
+      "title": "Statistics LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
+    },
+    "libretexts.org_en_workforce": {
+      "extractor": "mindtouch",
+      "title": "Workforce LibreTexts",
+      "noun": "books",
+      "provider": "LibreTexts",
+      "licence": "CC BY-NC-SA (mostly)",
+      "shelf": "learning"
     }
   }
 }

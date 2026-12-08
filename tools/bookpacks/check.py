@@ -26,7 +26,9 @@ import build  # noqa: E402
 
 COUNT_DRIFT = 0.10
 FILENAME_SHARE = 0.05
-FORMATS = {"pdf", "epub"}
+FORMATS = {"pdf", "epub", "pages"}
+PAGES_DRIFT = 0.10
+PAGE_SAMPLE = 60
 
 
 def problems_of(manifest, source=None):
@@ -42,18 +44,65 @@ def problems_of(manifest, source=None):
             out.append(f"{i['key']}: empty title")
         if i.get("format") not in FORMATS:
             out.append(f"{i['key']}: format {i.get('format')!r}")
+        if i.get("format") == "pages":
+            out += page_problems(i)
     for k in ("title", "noun"):
         if not manifest["collection"].get(k):
             out.append(f"collection lacks {k}")
-    if source is not None:
+    if source is not None and any(i.get("format") == "pages" for i in items):
+        out += page_source_problems(items, source)
+    if source is not None and any(i.get("format") in DOC_FORMATS for i in items):
         pack = build.Pack(source)
         try:
             for i in items:
+                if i.get("format") not in DOC_FORMATS:
+                    continue
                 e = pack.lookup(i["path"])
                 if e is None or e["mimeType"] not in build.DOC_MIMES:
                     out.append(f"{i['key']}: {i['path']} isn't a PDF/EPUB in {source}")
         finally:
             pack.close()
+    return out
+
+
+DOC_FORMATS = {"pdf", "epub"}
+
+
+def page_problems(item):
+    """A textbook made of pages (Plan LB3): it has pages, in order 0…n-1, each a page id and a title, no page twice."""
+    out = []
+    pages = item.get("pages") or []
+    if not pages:
+        return [f"{item['key']}: a textbook with no pages"]
+    if [p["ord"] for p in pages] != list(range(len(pages))):
+        out.append(f"{item['key']}: its pages aren't in order 0…{len(pages) - 1}")
+    ids = [p["pageId"] for p in pages]
+    if len(set(ids)) != len(ids):
+        out.append(f"{item['key']}: {len(ids) - len(set(ids))} pages twice")
+    if any(not (p.get("title") or "").strip() for p in pages):
+        out.append(f"{item['key']}: a page with no title")
+    if item.get("pageCount") not in (None, len(pages)):
+        out.append(f"{item['key']}: page_count {item.get('pageCount')} but {len(pages)} pages")
+    return out
+
+
+def page_source_problems(items, source, sample=PAGE_SAMPLE, seed=3):
+    """Each textbook's first page, and a sample of the rest, must have its `content/page_content_<id>.json` in [source]."""
+    import random
+    import zim_probe as zp  # on build's path
+    r = zp.Reader(source, budget=1 << 30)
+    out = []
+    try:
+        z = zp.Zim(r)
+        books = [i for i in items if i.get("format") == "pages" and i.get("pages")]
+        wanted = [(i["key"], i["pages"][0]) for i in books]
+        rest = [(i["key"], p) for i in books for p in i["pages"][1:]]
+        wanted += random.Random(seed).sample(rest, min(sample, len(rest)))
+        for key, p in wanted:
+            if z.find(f"content/page_content_{p['pageId']}.json") is None:
+                out.append(f"{key}: page {p['pageId']} ({p['title']!r}) isn't in {source}")
+    finally:
+        r.close()
     return out
 
 
@@ -71,9 +120,10 @@ def online_problems(manifest, url, sample=20, seed=20):
         uuid = r.raw(0, 24)[8:24].hex()
         if manifest.get("zimUuid") and uuid != manifest["zimUuid"]:
             return [f"the file at {url} has UUID {uuid}, the manifest {manifest['zimUuid']}"]
-        located = [i for i in manifest["items"] if "zimOffset" in i]
-        if len(located) < len(manifest["items"]):
-            out.append(f"{len(manifest['items']) - len(located)} items have no byte range")
+        docs = [i for i in manifest["items"] if i.get("format") in DOC_FORMATS]
+        located = [i for i in docs if "zimOffset" in i]
+        if len(located) < len(docs):
+            out.append(f"{len(docs) - len(located)} items have no byte range")
         for i in random.Random(seed).sample(located, min(sample, len(located))):
             if i.get("sha256"):
                 h = hashlib.sha256()
@@ -108,6 +158,12 @@ def drift_of(manifest, previous):
     def filename_share(items):
         return sum(1 for i in items if i.get("titleSource") == "filename") / max(1, len(items))
 
+    def page_count(items):
+        return sum(len(i.get("pages") or []) for i in items)
+
+    pages, prev_pages = page_count(manifest["items"]), page_count(previous["items"])
+    if prev_pages and abs(pages - prev_pages) / prev_pages > PAGES_DRIFT:
+        out.append(f"textbook pages {prev_pages} -> {pages}")
     share, prev_share = filename_share(manifest["items"]), filename_share(previous["items"])
     if share > FILENAME_SHARE and share > prev_share:
         out.append(f"titles from file names {prev_share:.0%} -> {share:.0%} (the pages may have changed shape)")

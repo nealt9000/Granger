@@ -36,6 +36,9 @@ import zim_probe as zp  # noqa: E402
 
 VERSION = 2          # builderVersion: bump when a builder fix changes what it writes
 SCHEMA_VERSION = 1   # the file layout (schema.md); the app's SidecarEntry.KNOWN["gbooks"]
+# Plan LB3: a manifest with textbooks made of pages (format "pages") is schema 2, so a phone that reads only schema 1
+# never fetches it: it would see a book collection with no books where the pack's own site was.
+PAGES_SCHEMA_VERSION = 2
 BUILDER = "tools/bookpacks/build.py"
 DOC_MIMES = {"application/pdf": "pdf", "application/epub+zip": "epub"}
 BUDGET = 1 << 30
@@ -730,7 +733,130 @@ def extract_nautilus(pack, cfg):
     return items
 
 
+# ---------- extractor: mindtouch (Plan LB3) ----------
+
+MT_SHARED = "content/shared.json"
+MT_FRONT = "00:_Front_Matter"
+MT_BACK = "zz:_Back_Matter"
+MT_SKIP = ("Under_Construction", "Sandboxes")
+MT_UNDER = "Bookshelves"
+MT_BOOK_PREFIX = re.compile(r"^Book:\s*", re.I)
+MT_AUTHOR = re.compile(r"\s*\(([^()]+)\)\s*$")
+
+
+def mt_title(raw):
+    """(title, author) of a textbook's root page: "Book: Digital Photography Basics (Politzer)" -> the title without
+    "Book:" and its "(Author)", and the author."""
+    t = MT_BOOK_PREFIX.sub("", (raw or "").strip())
+    m = MT_AUTHOR.search(t)
+    if m and m.start() > 0:
+        return t[:m.start()].strip(), m.group(1).strip()
+    return t, ""
+
+
+def mt_segment(path):
+    return path.rsplit("/", 1)[-1]
+
+
+def mindtouch_books(shared, cfg=None):
+    """
+    The textbooks of a mindtouch2zim pack's page tree (`content/shared.json`), as items with their reading order in
+    `pages`, and a report: {books, pages, skipped: [path…], courses: [path…], nestedOuter: [path…]}.
+
+    A textbook is a page with a `00:_Front_Matter` child. Only those under `Bookshelves/` count (call 2: Courses are
+    reported, not listed); trees under Under_Construction or Sandboxes are skipped; a book holding another book counts
+    as the inner one. Its reading order is its pages in the tree's order, Front Matter left out unless nothing else is
+    there, Back Matter last; depth 0 is a chapter, 1 a section, 2 or more a subsection.
+    """
+    cfg = cfg or {}
+    under = cfg.get("under", MT_UNDER)
+    skip = tuple(cfg.get("skip", MT_SKIP))
+    pages = [p for p in shared.get("pages", []) if isinstance(p, dict) and p.get("id") is not None]
+    by_path = {p["path"]: p for p in pages}
+    roots = [p["path"][:-len(MT_FRONT) - 1] for p in pages if p["path"].endswith("/" + MT_FRONT)]
+    report = {"books": 0, "pages": 0, "skipped": [], "courses": [], "nestedOuter": []}
+    candidates = []
+    for root in roots:
+        top = root.split("/", 1)[0]
+        if top in skip:
+            report["skipped"].append(root)
+        elif top != under:
+            report["courses"].append(root)
+        elif root in by_path:
+            candidates.append(root)
+    inner = set()
+    for a in candidates:
+        if any(b != a and b.startswith(a + "/") for b in candidates):
+            inner.add(a)
+    for a in sorted(inner):
+        report["nestedOuter"].append(a)
+    items = []
+    for root in candidates:
+        if root in inner:
+            continue
+        prefix = root + "/"
+        nested_roots = [b for b in candidates if b != root and b.startswith(prefix)]
+        front, body, back = [], [], []
+        for p in pages:
+            path = p["path"]
+            if not path.startswith(prefix) or any(path == b or path.startswith(b + "/") for b in nested_roots):
+                continue
+            rest = path[len(prefix):].split("/")
+            row = {"ord": 0, "depth": len(rest) - 1, "pageId": str(p["id"]), "title": (p.get("title") or "").strip()
+                   or mt_segment(path).replace("_", " "), "path": path}
+            (front if rest[0] == MT_FRONT else back if rest[0] == MT_BACK else body).append(row)
+        order = body + back if body else front + back
+        if not order:
+            report["skipped"].append(root)
+            continue
+        for n, r in enumerate(order):
+            r["ord"] = n
+        title, author = mt_title(by_path[root].get("title") or mt_segment(root).replace("_", " "))
+        parent = root.rsplit("/", 1)[0] if "/" in root else ""
+        group = "" if parent in ("", under) else (by_path.get(parent, {}).get("title") or
+                                                  mt_segment(parent).replace("_", " ")).strip()
+        items.append({"key": root, "path": root, "format": "pages", "title": title, "titleSource": "page",
+                      "author": author, "group": group, "bytes": 0, "pageCount": len(order),
+                      "rootId": str(by_path[root]["id"]), "pages": order})
+        report["books"] += 1
+        report["pages"] += len(order)
+    return items, report
+
+
+def build_mindtouch(name, src, cfg, previous=None):
+    """A mindtouch2zim pack's manifest (Plan LB3): its textbooks from `content/shared.json`, read by range."""
+    r = zp.Reader(src, BUDGET)
+    try:
+        z = zp.Zim(r)
+        e = z.find(MT_SHARED)
+        if e is None or "cluster" not in e:
+            raise SystemExit(f"{name}: no {MT_SHARED}: not built by mindtouch2zim, left alone")
+        shared = json.loads(z.content(e).decode("utf-8"))
+        if not isinstance(shared, dict) or not isinstance(shared.get("pages"), list):
+            raise SystemExit(f"{name}: {MT_SHARED} has no page list: not mindtouch2zim's layout, left alone")
+        items, report = mindtouch_books(shared, cfg)
+        md = z.metadata(("Title", "Date", "Language", "Creator", "Publisher", "Scraper"))
+        kept = keep_keys(items, previous)
+        return {
+            "kind": "gbooks", "version": VERSION, "zimName": name, "source": src,
+            "sourceDate": md.get("Date", ""), "entryCount": z.entry_count, "zimUuid": z.uuid,
+            "collection": {"title": cfg.get("title") or md.get("Title", name), "noun": cfg.get("noun", "books"),
+                           "provider": cfg.get("provider", md.get("Creator", "")), "licence": cfg.get("licence", ""),
+                           "shelf": cfg.get("shelf", ""), "online": shared.get("libraryOnlineUrl", "")},
+            "stats": {"items": len(items), "pages": report["pages"], "keysKept": kept, "pagesInTree": len(shared["pages"]),
+                      "skipped": report["skipped"], "courses": report["courses"],
+                      "nestedOuter": report["nestedOuter"], "scraper": md.get("Scraper", ""),
+                      "titleSources": dict(collections.Counter(i["titleSource"] for i in items)),
+                      "fetchedBytes": r.fetched, "requests": r.requests},
+            "items": items,
+        }
+    finally:
+        r.close()
+
+
 EXTRACTORS = {"kolibri": extract_kolibri, "zimit-index": extract_zimit_index, "nautilus": extract_nautilus}
+# Extractors that read the pack their own way, not through [Pack] (whose dirent scan a 4 GB site doesn't need).
+WHOLE_BUILDERS = {"mindtouch": build_mindtouch}
 
 
 def keep_keys(items, previous):
@@ -751,6 +877,8 @@ def keep_keys(items, previous):
 def build(name, src, cfg, previous=None, hash_docs=False, editions=None):
     """[hash_docs]: read every book whole for its sha256 (cheap for a local file or a small pack). [editions]:
     {item key: {url, sha256, bytes, title}} for the reading editions Granger made of items in this pack."""
+    if cfg["extractor"] in WHOLE_BUILDERS:
+        return WHOLE_BUILDERS[cfg["extractor"]](name, src, cfg, previous)
     pack = Pack(src)
     try:
         items = EXTRACTORS[cfg["extractor"]](pack, cfg)
@@ -797,7 +925,7 @@ def build(name, src, cfg, previous=None, hash_docs=False, editions=None):
 
 ITEM_COLUMNS = ("key", "path", "format", "title", "title_source", "author", "description", "licence", "language",
                 "group_name", "ord", "bytes", "pdf_kind", "part_of", "work_key", "work_title", "part_no", "qid",
-                "zim_offset", "sha256", "edition")
+                "zim_offset", "sha256", "edition", "page_count")
 
 
 def write_gbooks(manifest, out, source_name, source_sha256, now=None):
@@ -807,7 +935,9 @@ def write_gbooks(manifest, out, source_name, source_sha256, now=None):
     out.unlink(missing_ok=True)
     db = sqlite3.connect(out)
     try:
-        sidecar_meta.write_meta(db, "gbooks", SCHEMA_VERSION, pathlib.Path(source_name), BUILDER, VERSION,
+        has_pages = any(i.get("format") == "pages" for i in manifest["items"])
+        sidecar_meta.write_meta(db, "gbooks", PAGES_SCHEMA_VERSION if has_pages else SCHEMA_VERSION,
+                                pathlib.Path(source_name), BUILDER, VERSION,
                                 source_sha256=source_sha256, now=now)
         db.execute("CREATE TABLE collection(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         coll = dict(manifest["collection"], sourceDate=manifest.get("sourceDate", ""), zimName=manifest["zimName"],
@@ -820,7 +950,7 @@ def write_gbooks(manifest, out, source_name, source_sha256, now=None):
             title TEXT NOT NULL, title_source TEXT NOT NULL, author TEXT, description TEXT, licence TEXT,
             language TEXT, group_name TEXT NOT NULL DEFAULT '', ord INTEGER NOT NULL, bytes INTEGER NOT NULL,
             pdf_kind TEXT, part_of TEXT, work_key TEXT, work_title TEXT, part_no INTEGER, qid TEXT,
-            zim_offset INTEGER, sha256 TEXT, edition TEXT)""")
+            zim_offset INTEGER, sha256 TEXT, edition TEXT, page_count INTEGER)""")
         rows = []
         for n, i in enumerate(manifest["items"]):
             work = i.get("work") or {}
@@ -829,8 +959,15 @@ def write_gbooks(manifest, out, source_name, source_sha256, now=None):
                          i.get("group", ""), n, i["bytes"], i.get("pdfKind"), i.get("partOf"), work.get("key"),
                          work.get("title"), i.get("order") if (work or i.get("partOf")) else None, i.get("qid"),
                          i.get("zimOffset"), i.get("sha256"),
-                         json.dumps(i["edition"], ensure_ascii=False, sort_keys=True) if i.get("edition") else None))
+                         json.dumps(i["edition"], ensure_ascii=False, sort_keys=True) if i.get("edition") else None,
+                         i.get("pageCount")))
         db.executemany(f"INSERT INTO items VALUES ({','.join('?' * len(ITEM_COLUMNS))})", rows)
+        if has_pages:
+            db.execute("""CREATE TABLE pages(item_key TEXT NOT NULL, ord INTEGER NOT NULL, depth INTEGER NOT NULL,
+                page_id TEXT NOT NULL, title TEXT NOT NULL, path TEXT NOT NULL, PRIMARY KEY(item_key, ord))""")
+            db.executemany("INSERT INTO pages VALUES (?, ?, ?, ?, ?, ?)",
+                           [(i["key"], r["ord"], r["depth"], r["pageId"], r["title"], r["path"])
+                            for i in manifest["items"] if i.get("format") == "pages" for r in i["pages"]])
         db.commit()
         db.execute("VACUUM")
     finally:
@@ -869,7 +1006,16 @@ def read_gbooks(path):
                 item["sha256"] = r["sha256"]
             if r["edition"]:
                 item["edition"] = json.loads(r["edition"])
+            if r["page_count"] is not None:
+                item["pageCount"] = r["page_count"]
             items.append(item)
+        if "pages" in {t for t, in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}:
+            by_key = {i["key"]: i for i in items}
+            for key, ord_, depth, page_id, title, path in db.execute(
+                    "SELECT item_key, ord, depth, page_id, title, path FROM pages ORDER BY item_key, ord"):
+                if key in by_key:
+                    by_key[key].setdefault("pages", []).append(
+                        {"ord": ord_, "depth": depth, "pageId": page_id, "title": title, "path": path})
         return {"meta": meta, "zimName": coll.pop("zimName", ""), "sourceDate": coll.pop("sourceDate", ""),
                 "zimUuid": coll.pop("zimUuid", None),
                 "collection": coll, "items": items}

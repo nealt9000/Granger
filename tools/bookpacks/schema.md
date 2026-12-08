@@ -1,4 +1,4 @@
-# `.gbooks`: the book manifest sidecar (Plan KB2, schema 1)
+# `.gbooks`: the book manifest sidecar (Plan KB2, schema 1; Plan LB3, schema 2)
 
 A `.gbooks` file says which entries of one Kiwix pack are books and how to show them as a collection. It is a
 read-only SQLite file, named after its source (`<zim stem>.gbooks`, e.g. `irp.fas.org_en_military-medicine_2026-10.gbooks`).
@@ -27,7 +27,7 @@ CREATE TABLE groups(name TEXT PRIMARY KEY, ord INTEGER NOT NULL);
 CREATE TABLE items(
   key TEXT PRIMARY KEY,      -- stable across snapshots: a Kolibri node id, or the path without scheme or volatile query
   path TEXT NOT NULL,        -- the entry's path in the ZIM (namespace C), as libzim finds it
-  format TEXT NOT NULL,      -- pdf | epub
+  format TEXT NOT NULL,      -- pdf | epub | pages (Plan LB3: a textbook made of the pack's pages; see `pages` below)
   title TEXT NOT NULL,
   title_source TEXT NOT NULL,-- override | path | link | block | page | pdf | heading | filename (filename = weakest)
   author TEXT, description TEXT, licence TEXT,
@@ -44,10 +44,37 @@ CREATE TABLE items(
                              -- Null when it sits in a compressed cluster (none found in any book pack, 2026-11-20)
   sha256 TEXT,               -- Plan BK: of those bytes, when the builder read them (--hash); null for packs too big
                              -- to read whole (Survivor Library): the phone then checks zimUuid, length and magic bytes
-  edition TEXT               -- Plan BK: JSON {url, sha256, bytes, title} of the reading edition Granger made of this
+  edition TEXT,              -- Plan BK: JSON {url, sha256, bytes, title} of the reading edition Granger made of this
                              -- book (an EPUB on our release), or null
+  page_count INTEGER         -- Plan LB3: a `pages` textbook's number of pages (its rows in `pages`); null otherwise
+);
+
+-- Plan LB3: a `pages` textbook's reading order. Only in a manifest with textbooks (schema 2).
+CREATE TABLE pages(
+  item_key TEXT NOT NULL,    -- the textbook's items.key
+  ord INTEGER NOT NULL,      -- 0, 1, 2… in reading order
+  depth INTEGER NOT NULL,    -- 0 a chapter, 1 a section, 2 or more a subsection
+  page_id TEXT NOT NULL,     -- the page's id: its HTML is `htmlBody` in `content/page_content_<id>.json`
+  title TEXT NOT NULL,       -- as the pack titles it, numbers kept ("1.2: Microeconomics vs. Macroeconomics")
+  path TEXT NOT NULL,        -- its path in the pack's page tree (`content/shared.json`)
+  PRIMARY KEY(item_key, ord)
 );
 ```
+
+### Textbooks made of pages (Plan LB3, the `mindtouch` extractor)
+
+LibreTexts packs are built by `mindtouch2zim` as one-page sites: `content/shared.json` holds the page tree
+(`{rootPagePath, libraryOnlineUrl, pages: [{id, title, path}]}`, flat, in reading order) and each page's clean HTML is
+`htmlBody` in `content/page_content_<id>.json`. A textbook is a page with a `00:_Front_Matter` child, under
+`Bookshelves/` (Courses are reported, not listed; Under_Construction and Sandboxes are skipped; a book holding another
+book counts as the inner one). Its item has `format = "pages"`, `key` = `path` = its root page's path (stable across
+snapshots), `group_name` = the shelf above it ("Mathematics"; "" for a top-level book), `bytes` = 0, and its title
+without "Book:" and "(Author)" (the author goes into `author`). Front Matter is left out of its `pages`, unless nothing
+else is there; Back Matter comes last.
+
+A manifest with any `pages` item is written as **schema 2**: a phone that reads only schema 1 would ignore the unknown
+format, find no books, and show an empty collection where the pack's own site was. It skips a schema-2 sidecar in the
+catalog instead.
 
 ## Reading it on the phone (Plan KB2 Phase 2)
 
@@ -56,6 +83,9 @@ CREATE TABLE items(
   - items with `part_of` sit under their whole;
   - items sharing a `work_key` show as one row titled `work_title`, with parts in `part_no` order.
 - Sections come from `groups` in `ord` order. A collection with more than one `language` gets a language chip.
+- A `pages` textbook (Plan LB3) is `book:kiwix:<zimName>/<key>` too. Its pages open in the reader as
+  `index/page_<page_id>` (the pack's own stubs, which the phone renders from `page_content_<id>.json`), its contents as
+  `index/book_<root page id>`.
 
 ## Changing the schema
 

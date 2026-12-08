@@ -198,7 +198,7 @@ def test_every_configured_pack_names_a_known_extractor_and_shelf():
     cfg = json.loads((HERE / "book_packs.json").read_text(encoding="utf-8"))["packs"]
     assert cfg
     for name, pack in cfg.items():
-        assert pack["extractor"] in build.EXTRACTORS, name
+        assert pack["extractor"] in build.EXTRACTORS or pack["extractor"] in build.WHOLE_BUILDERS, name
         assert pack["shelf"] in {"literature", "children", "manuals", "learning"}, name
         assert pack.get("noun") in {"books", "documents"}, name
 
@@ -302,3 +302,97 @@ def test_attach_replaces_only_the_gbooks_sidecar_of_every_flavour_of_its_source(
     assert first[1]["url"] == "https://github.com/x/releases/download/bookpacks-1/" + out.name
     assert catalog["packs"][1]["sidecars"][0]["sha256"] == first[1]["sha256"]
     assert catalog["packs"][2]["sidecars"] == []
+
+
+# ---------- mindtouch (Plan LB3): LibreTexts packs as shelves of textbooks ----------
+
+MINDTOUCH_CFG = {"extractor": "mindtouch", "title": "Test LibreTexts", "noun": "books", "provider": "LibreTexts",
+                 "shelf": "learning"}
+
+
+@pytest.fixture(scope="module")
+def mindtouch(tmp_path_factory):
+    sys.path.insert(0, str(HERE.parent / "test-zim"))
+    import make_mindtouch_zim
+    zim = make_mindtouch_zim.build(tmp_path_factory.mktemp("mt") / "libretexts-test.zim")
+    return str(zim), build.build("libretexts.org_en_test", str(zim), MINDTOUCH_CFG)
+
+
+def test_textbooks_are_the_shelved_pages_with_front_matter(mindtouch):
+    _, m = mindtouch
+    assert [(i["title"], i["author"], i["group"], i["pageCount"]) for i in m["items"]] == [
+        ("Algebra", "", "Mathematics", 8),
+        ("Economics", "", "", 2),
+        ("Digital Photography Basics", "Politzer", "Photography", 2),   # the inner book, "Book:" and "(Author)" off
+    ]
+    assert all(i["format"] == "pages" and i["key"] == i["path"] for i in m["items"])
+    assert m["stats"]["skipped"] == ["Under_Construction/Draft_Book"]
+    assert m["stats"]["courses"] == ["Courses/Some_College"]
+    assert m["stats"]["nestedOuter"] == ["Bookshelves/Photography"]
+
+
+def test_reading_order_leaves_front_matter_out_and_back_matter_last(mindtouch):
+    _, m = mindtouch
+    algebra = by_key(m)["Bookshelves/Mathematics/Algebra"]
+    assert [(p["ord"], p["depth"], p["pageId"]) for p in algebra["pages"]] == [
+        (0, 0, "13"), (1, 1, "14"), (2, 1, "15"), (3, 2, "16"), (4, 0, "17"), (5, 1, "18"), (6, 0, "19"), (7, 1, "20")]
+    assert algebra["pages"][1]["title"] == "1.1: Integers"
+
+
+def test_a_book_with_only_front_matter_reads_its_front_matter():
+    shared = {"pages": [{"id": 1, "title": "Shelf", "path": "Bookshelves"},
+                        {"id": 2, "title": "Thin", "path": "Bookshelves/Thin"},
+                        {"id": 3, "title": "Front Matter", "path": "Bookshelves/Thin/00:_Front_Matter"},
+                        {"id": 4, "title": "TitlePage", "path": "Bookshelves/Thin/00:_Front_Matter/01:_TitlePage"}]}
+    items, report = build.mindtouch_books(shared)
+    assert [(p["pageId"], p["depth"]) for p in items[0]["pages"]] == [("3", 0), ("4", 1)]
+    assert report["books"] == 1
+
+
+def test_titles_lose_book_and_author_but_keep_numbers():
+    assert build.mt_title("Book: Physics - From Stargazers to Starships (CK-12)") == (
+        "Physics - From Stargazers to Starships", "CK-12")
+    assert build.mt_title("Engineering: An Introduction for High School") == (
+        "Engineering: An Introduction for High School", "")
+    assert build.mt_title("(Untitled)") == ("(Untitled)", "")
+
+
+def test_a_pack_not_built_by_mindtouch2zim_is_left_alone():
+    with pytest.raises(SystemExit, match="not built by mindtouch2zim"):
+        build.build("example.org_en_all", ZIMIT, MINDTOUCH_CFG)
+
+
+def test_textbooks_round_trip_through_the_sidecar_as_schema_2(mindtouch, tmp_path):
+    zim, m = mindtouch
+    out = tmp_path / "t.gbooks"
+    build.write_gbooks(m, out, "libretexts-test.zim", meta.sha256(zim))
+    back = build.read_gbooks(out)
+    assert back["meta"]["schemaVersion"] == "2"
+    assert [(i["key"], i["pageCount"], len(i["pages"])) for i in back["items"]] == [
+        (i["key"], i["pageCount"], len(i["pages"])) for i in m["items"]]
+    assert back["items"][0]["pages"][3] == {"ord": 3, "depth": 2, "pageId": "16", "title": "1.2.1: Mixed numbers",
+                                            "path": m["items"][0]["pages"][3]["path"]}
+    assert check.main([str(out), "--source", zim]) == 0
+
+
+def test_a_book_without_pages_still_writes_schema_1(zimit, tmp_path):
+    out = tmp_path / "z.gbooks"
+    build.write_gbooks(zimit, out, "zimit-books.zim", "0" * 64)
+    assert build.read_gbooks(out)["meta"]["schemaVersion"] == "1"
+
+
+def test_check_catches_broken_textbooks_and_page_drift(mindtouch):
+    zim, m = mindtouch
+    broken = copy.deepcopy(m)
+    algebra = broken["items"][0]
+    algebra["pages"][2]["ord"] = 9
+    algebra["pages"][3]["pageId"] = algebra["pages"][1]["pageId"]
+    algebra["pages"][4]["pageId"] = "9999"
+    problems = check.problems_of(broken, zim)
+    assert any("aren't in order" in p for p in problems)
+    assert any("pages twice" in p for p in problems)
+    assert any("page 9999" in p for p in problems)
+    fewer = copy.deepcopy(m)
+    fewer["items"][0]["pages"] = fewer["items"][0]["pages"][:2]
+    assert any("textbook pages 12 -> 6" in d for d in check.drift_of(fewer, m))
+    assert check.drift_of(m, m) == []

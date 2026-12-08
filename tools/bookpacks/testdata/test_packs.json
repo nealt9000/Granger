@@ -1,3 +1,4 @@
 {"packs": {
  "example.org_en_all": {"extractor": "zimit-index", "title": "Example Library", "noun": "books", "provider": "Example", "shelf": "manuals", "groupBy": "page", "groupPattern": "^Library-(?P<g>.+)$", "yearSuffix": true, "minBytes": 1500, "site": "Example Press"},
- "storybooks_mul_all": {"extractor": "kolibri", "title": "Example Storybooks", "noun": "books", "provider": "Example Storybooks", "licence": "CC BY", "shelf": "children"}}}
+ "storybooks_mul_all": {"extractor": "kolibri", "title": "Example Storybooks", "noun": "books", "provider": "Example Storybooks", "licence": "CC BY", "shelf": "children"},
+ "libretexts.org_en_test": {"extractor": "mindtouch", "title": "Test LibreTexts", "noun": "books", "provider": "LibreTexts", "licence": "CC BY-NC-SA", "shelf": "learning"}}}
