@@ -108,7 +108,7 @@ class BookVectors(
         for (part in chunks.chunked(batch)) {
             state.value = state.value.copy(done = vectors.size, total = chunks.size)
             val got = try {
-                embed(part.map { book.title to it.text })
+                embedBatch(book.title, part.map { it.text })
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -131,6 +131,52 @@ class BookVectors(
         }
         log("Book vectors: ${book.id} (${book.title}), ${chunks.size} chunks in ${clock() - started} ms")
         return true
+    }
+
+    /**
+     * One batch's vectors. When the batch fails, its chunks go one at a time, and a chunk that fails alone is cut down
+     * (to [SHORTEN] of its length, at a space, up to [SHORTEN_TRIES] times) and embedded by its start, as
+     * `tools/vectors/build.py` truncates at the model's length: the phone's embedder takes 1024 tokens, and a chunk
+     * of dense text (numbers, symbols, a PDF's leftovers) can pass that within the chunker's 2000 characters. Without
+     * this one long chunk failed the whole book, which then started again at every launch, holding the GPU each time.
+     * Null when there's no embedder; what still fails after the cuts is thrown.
+     */
+    private suspend fun embedBatch(title: String, texts: List<String>): List<FloatArray>? {
+        try {
+            return embed(texts.map { title to it })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (texts.size == 1 && texts[0].length < MIN_SHORTENED * 2) throw e
+        }
+        return texts.map { whole -> embedAlone(title, whole) ?: return null }
+    }
+
+    private suspend fun embedAlone(title: String, whole: String): FloatArray? {
+        var text = whole
+        var tries = 0
+        while (true) {
+            val got = try {
+                embed(listOf(title to text))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val shorter = shorten(text)
+                if (++tries > SHORTEN_TRIES || shorter == null) throw e
+                text = shorter
+                continue
+            } ?: return null
+            if (text.length < whole.length) log("Book vectors: a chunk of ${whole.length} characters embedded by its first ${text.length}")
+            return got.single()
+        }
+    }
+
+    /** [text] cut to [SHORTEN] of its length at the last space before it, or null when it's already short. */
+    private fun shorten(text: String): String? {
+        if (text.length < MIN_SHORTENED * 2) return null
+        val target = (text.length * SHORTEN).toInt()
+        val space = text.lastIndexOf(' ', target)
+        return text.substring(0, if (space > MIN_SHORTENED) space else target).trimEnd()
     }
 
     private fun chunks(book: Book): List<TextChunk> {
@@ -156,5 +202,8 @@ class BookVectors(
         /** The catalog's vectors' width (`tools/vectors/build.py --dims`), which the search scans together. */
         const val DIMS = 256
         private const val HEX = "0123456789abcdef"
+        private const val SHORTEN = 0.6
+        private const val SHORTEN_TRIES = 4
+        private const val MIN_SHORTENED = 100
     }
 }

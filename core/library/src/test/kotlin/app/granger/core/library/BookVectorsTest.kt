@@ -48,9 +48,12 @@ class BookVectorsTest {
     private val embedded = mutableListOf<Pair<String, String>>()
 
     /** Four dims: woods and wishes point one way, anything else another. */
-    private fun vectors(embedder: () -> String? = { sha }, available: Boolean = true) = BookVectors(
+    private fun vectors(embedder: () -> String? = { sha }, available: Boolean = true, maxChars: Int = Int.MAX_VALUE) = BookVectors(
         shelf, vectorsDir,
-        embed = { docs -> if (!available) null else docs.also { embedded += it }.map { (_, text) -> if ("woods" in text) floatArrayOf(0f, 0f, 1f, 0f) else floatArrayOf(1f, 0f, 0f, 0f) } },
+        embed = { docs ->
+            // The phone's embedder refuses an input past its length (LiteRT-LM: "Input sequence length … exceeds …").
+            if (docs.any { it.second.length > maxChars }) throw IllegalArgumentException("Input sequence length exceeds maximum supported signature length")
+            if (!available) null else docs.also { embedded += it }.map { (_, text) -> if ("woods" in text) floatArrayOf(0f, 0f, 1f, 0f) else floatArrayOf(1f, 0f, 0f, 0f) } },
         embedderSha = { embedder() }, io = dispatcher, batch = 2, dims = 4,
     )
 
@@ -120,5 +123,33 @@ class BookVectorsTest {
         assertThat(found.location).startsWith("page/")
         assertThat(found.heading).startsWith("p. ")
         assertThat(finder.mismatches.get()).isEqualTo(0)
+    }
+
+    @Test fun aChunkPastTheEmbeddersLengthIsEmbeddedByItsStartAndTheBookIsWritten() = test {
+        val id = importWalden()
+        val chunkLengths = mutableListOf<Int>()
+        val all = vectors(maxChars = Int.MAX_VALUE)
+        // Learn the chunks' lengths with an embedder that takes everything, then refuse the longest.
+        assertThat(all.embedPending()).isEqualTo(1)
+        chunkLengths += embedded.map { it.second.length }
+        val count = embedded.size
+        File(all.fileFor(id)!!).delete()
+        embedded.clear()
+
+        val limit = chunkLengths.max() - 1
+        val vectors = vectors(maxChars = limit)
+        assertThat(vectors.embedPending()).isEqualTo(1)
+        val file = VectorFile.open(vectors.fileFor(id)!!)!!
+        assertThat(file.header.count).isEqualTo(count)
+        file.close()
+        assertThat(embedded.all { it.second.length <= limit }).isTrue()
+        assertThat(vectors.embedPending()).isEqualTo(0)
+    }
+
+    @Test fun anEmbedderThatFailsWhateverTheLengthStillWritesNothing() = test {
+        val id = importWalden()
+        val vectors = vectors(maxChars = 10)
+        assertThat(vectors.embedPending()).isEqualTo(0)
+        assertThat(File(vectors.fileFor(id)!!).exists()).isFalse()
     }
 }
