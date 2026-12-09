@@ -1794,6 +1794,52 @@
         }
       }
     },
+    "%lld pages" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld page"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pages"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld páginas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld página"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld páginas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld parts" : {
       "localizations" : {
         "en" : {
@@ -2705,6 +2751,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitido"
+          }
+        }
+      }
+    },
+    "Already read" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya leído"
           }
         }
       }
@@ -3650,6 +3706,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar"
+          }
+        }
+      }
+    },
+    "Continue · {title}" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir · {title}"
           }
         }
       }
@@ -7751,6 +7817,16 @@
         }
       }
     },
+    "Open the pack's own site" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el sitio propio del paquete"
+          }
+        }
+      }
+    },
     "Open the spread" : {
       "localizations" : {
         "es" : {
@@ -8197,6 +8273,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Listas"
+          }
+        }
+      }
+    },
+    "Previous" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anterior"
           }
         }
       }
@@ -9858,6 +9944,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar desde un artículo"
+          }
+        }
+      }
+    },
+    "Start reading" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar a leer"
           }
         }
       }
@@ -11831,6 +11927,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "resaltado amarillo"
+          }
+        }
+      }
+    },
+    "{read} of {total} pages read" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{read} de {total} páginas leídas"
           }
         }
       }

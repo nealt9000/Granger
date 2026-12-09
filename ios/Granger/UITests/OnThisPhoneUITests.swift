@@ -121,3 +121,58 @@ final class OnThisPhoneUITests: XCTestCase {
                       "it reopens at the page")
     }
 }
+
+/// Plan LB3: a LibreTexts pack as a shelf of textbooks. The fixture (testdata/libretexts, `-debugPack` with its `.gbooks`
+/// beside it) holds Algebra (8 pages), Economics and a nested photography book. No network.
+final class LibreTextsUITests: XCTestCase {
+    override func setUp() { continueAfterFailure = false; CleanData.renew() }
+
+    private static let algebra = "book:kiwix:libretexts.org_en_test/Bookshelves/Mathematics/Algebra"
+
+    private func title(_ app: XCUIApplication, _ words: String) -> Bool {
+        app.navigationBars.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch.waitForExistence(timeout: 20)
+    }
+
+    /// A textbook's contents, its pages in the reader with Next, and its place: the contents say where to continue and
+    /// how much is read, and Library's Continue has the book.
+    func testATextbookReadsInTheReaderWithItsContentsAndPlace() throws {
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en",
+                                                "-debugPack", zim, "-debugPackPage", "index/book_13"]
+        app.launch()
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.waitForExistence(timeout: 30), "the contents in the reader")
+        XCTAssertTrue(web.staticTexts["0 of 8 pages read"].waitForExistence(timeout: 20), "how much is read")
+        XCTAssertTrue(web.links["2: Equations"].exists, "a chapter in the contents")
+        web.links["Start reading"].tap()
+        XCTAssertTrue(title(app, "1: Real Numbers"), "the first page, from the pack's clean HTML")
+        let next = web.links.matching(NSPredicate(format: "label CONTAINS 'Next'")).firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "Next at the page's foot")
+        next.tap()
+        XCTAssertTrue(title(app, "1.1: Integers"), "the next page in the book's order")
+        sleep(1)
+        let contents = web.links.matching(NSPredicate(format: "label CONTAINS 'Contents'")).firstMatch
+        XCTAssertTrue(contents.waitForExistence(timeout: 10), "the book's line at the top")
+        contents.tap()
+        XCTAssertTrue(web.staticTexts["1 of 8 pages read"].waitForExistence(timeout: 20), "the page left by Next is read")
+        XCTAssertTrue(web.links["Continue · 1.1: Integers"].exists, "Continue at the place")
+
+        let tab = app.tabBars.buttons["Library"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20), "the Library tab")
+        tab.tap()
+        for _ in 0..<5 where !app.navigationBars["Library"].waitForExistence(timeout: 2) {
+            let back = app.navigationBars.buttons.element(boundBy: 0)
+            if back.exists { back.tap() }
+        }
+        app.buttons["On this phone"].firstMatch.tap()
+        let book = app.buttons["reading-\(Self.algebra)"]
+        XCTAssertTrue(book.waitForExistence(timeout: 20), "the textbook under Continue, as a book")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'continue-page-'")).firstMatch.exists,
+                       "not as loose pack pages")
+        book.tap()
+        XCTAssertTrue(app.webViews.firstMatch.staticTexts["1 of 8 pages read"].waitForExistence(timeout: 20), "it opens at its contents")
+    }
+}

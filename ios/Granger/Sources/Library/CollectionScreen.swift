@@ -454,6 +454,8 @@ struct CollectionScreen: View {
 /// What a book's row says about its format, and why it can't be opened.
 enum BookLabels {
     static func format(_ book: Book) -> String? {
+        // A textbook (Plan LB3): "204 pages"; how far through it the reader is shows as for any book.
+        if book.format == .textbook { return L("\(Int(book.sizeBytes)) pages") }
         guard book.format == .pdf else { return nil }
         return book.searchable ? "PDF" : L("PDF · A scan: title only")
     }

@@ -7,7 +7,7 @@
     <string name="lb3_start">Empezar a leer</string>
     <string name="lb3_continue_at">Seguir · {title}</string>
     <string name="lb3_pages_read">{read} de {total} páginas leídas</string>
-    <string name="lb3_read">Leído</string>
+    <string name="lb3_read">Ya leído</string>
     <string name="lb3_own_site">Abrir el sitio propio del paquete</string>
     <plurals name="lb3_pages">
         <item quantity="one">%d página</item>

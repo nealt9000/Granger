@@ -384,7 +384,13 @@ struct RootView: View {
                     case .games: GamesScreen()
                     case let .quiz(subject): GamesScreen(subject: subject)
                     case let .quilt(lang, p): QuiltScreen(lang: lang, path: p)
-                    case let .book(id): BookReaderScreen(bookId: id)
+                    case let .book(id):
+                        // A LibreTexts textbook (Plan LB3) opens at its contents in its pack's reader.
+                        if let start = core?.library.textbookStart(bookId: id), start.count == 2 {
+                            ReaderScreen(lang: "en", path: start[1], fragment: nil, pack: start[0])
+                        } else {
+                            BookReaderScreen(bookId: id)
+                        }
                     case let .collection(id): CollectionScreen(collectionId: id)
                     case let .search(query): SearchScreen(initial: query)
                     case let .bookAt(id, passage): BookReaderScreen(bookId: id, passage: passage)

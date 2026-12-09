@@ -13,6 +13,7 @@
 #   voices/…owl-medium  the Owl Piper voice, unpacked (read aloud)
 #   audio/              a copy of testdata/audio (tags, chapters, gapless)
 #   ios-search/         a copy of testdata/ios-search: a test Wiktionary and two slices of a set (Search, Plan I7 Task 7b)
+#   libretexts/         a copy of testdata/libretexts: a tiny LibreTexts pack and its book manifest (textbooks, Plan LB3)
 #   embedder/           EmbeddingGemma 2 (search by meaning), 165 MB
 # About 270 MB in all. Run again to fill in anything missing; what's there and right is kept.
 #
@@ -50,4 +51,6 @@ rm -rf "$DIR/audio"
 cp -R "$ROOT/testdata/audio" "$DIR/audio"
 rm -rf "$DIR/ios-search"
 cp -R "$ROOT/testdata/ios-search" "$DIR/ios-search"
+rm -rf "$DIR/libretexts"
+cp -R "$ROOT/testdata/libretexts" "$DIR/libretexts"
 echo "fixtures in $DIR"

@@ -362,7 +362,7 @@ class IosLibrary(
             }.toMap()
         val dao = database.packDao()
         for (pack in packLibrary.packs.first()) {
-            val want = manifests[pack.filePath] ?: run {
+            val want = manifests[pack.filePath] ?: debugManifests[pack.filePath.substringAfterLast('/')] ?: run {
                 if (pack.status != app.granger.core.library.PackStatus.OK) return@run pack.bookManifest
                 // Gutenberg and nautilus packs are book packs by their scraper; only a plain Kiwix website can be a container.
                 if (pack.copy(bookManifest = null).isBookPack) return@run null
@@ -1270,7 +1270,7 @@ class IosLibrary(
         val read = history.mapTo(HashSet()) { it.packId }
         val mains = packs.filter { it.id in read && it.status == app.granger.core.library.PackStatus.OK }
             .mapNotNull { p -> runCatching { packLibrary.archive(p.id)?.mainPath }.getOrNull()?.let { p.id to it } }.toMap()
-        app.granger.library.OnThisPhone.pages(history, packs, mains)
+        app.granger.library.OnThisPhone.pages(history, packs, mains, textbookPages = true)
     }
 
     /** One collection's model ([collectionId] as the shelves name it: `c:<default key>` for an app-made one). */
@@ -1342,6 +1342,42 @@ class IosLibrary(
 
     /** Any source's archive: Wikipedia online by its language, else an installed pack. Blocking. */
     fun archive(packId: String): app.granger.core.zim.ZimArchive? = langOf(packId)?.let { wikipedia(it) } ?: packLibrary.archive(packId)
+
+    // ---- Plan LB3: LibreTexts packs as shelves of textbooks (Android's GrangerApp.textbookPages) ----
+
+    private val textbookPages = app.granger.core.library.TextbookPages(database, { packLibrary.archive(it) })
+        .also { app.granger.core.library.TextbookPages.shared = it }
+
+    /** The words the textbook pages carry, in the app's language (Swift sets them at start from its String Catalog). */
+    fun setTextbookWords(words: app.granger.core.library.TextbookWords) {
+        textbookPages.words = { words }
+    }
+
+    /**
+     * A textbook's page or contents made by the reader in place of the pack's entry at [path] (Plan LB3 design 5);
+     * null for any other path, so the pack's own entry is served. Blocking.
+     */
+    fun textbookItem(packId: String, path: String): app.granger.core.zim.ZimItem? = textbookPages.item(packId, path)
+
+    /** A textbook page's or contents' title for the reader's bar ("Algebra · 1.1: Integers"); null otherwise. Blocking. */
+    fun textbookTitle(packId: String, path: String): String? = textbookPages.titleOf(packId, path)
+
+    /** Whether [path] is a textbook's page or contents, which a link opens in the reader, not at a topic page. */
+    fun isTextbookPath(path: String): Boolean = app.granger.core.library.TextbookPaths.isTextbookPath(path)
+
+    /**
+     * Where opening the textbook [bookId] goes: `[pack id, contents path]` in the pack's reader; null when [bookId]
+     * isn't a textbook (it opens in the e-book reader) or its pack isn't here. Blocking.
+     */
+    fun textbookStart(bookId: String): List<String>? = kotlinx.coroutines.runBlocking {
+        app.granger.core.library.Textbooks(database).start(bookId)?.let { (pack, path) -> listOf(pack.id, path) }
+    }
+
+    /**
+     * DEBUG: book manifests for packs copied in by `-debugPack`, by the pack's file name (UI tests: the LibreTexts
+     * fixture, Plan LB3). Set before [refreshPacks]; never set in a release build.
+     */
+    var debugManifests: Map<String, String> = emptyMap()
 
     /** A pack's Wikipedia language (`wikipedia_en_top_maxi` → `en`), or an online source's; null for another pack. */
     fun languageOf(packId: String): String? = langOf(packId) ?: runBlockingPack(packId)?.name?.let { WIKIPEDIA_LANGUAGE.find(it)?.groupValues?.get(1) }

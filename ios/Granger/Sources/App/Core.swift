@@ -72,6 +72,20 @@ final class Core: PageSource {
             library.meaning.debugModelPath = model
         }
         #endif
+        library.setTextbookWords(words: Core.textbookWords())
+        #if DEBUG
+        // UI tests (Plan LB3): a `.gbooks` beside a `-debugPack` file is that pack's book manifest.
+        var manifests: [String: String] = [:]
+        for from in (UserDefaults.standard.string(forKey: "debugPack") ?? "").split(separator: "|").map(String.init) {
+            let gbooks = (from as NSString).deletingPathExtension + ".gbooks"
+            guard FileManager.default.fileExists(atPath: gbooks) else { continue }
+            let to = folder.appendingPathComponent("debug-" + (gbooks as NSString).lastPathComponent)
+            try? FileManager.default.removeItem(at: to)
+            try? FileManager.default.copyItem(atPath: gbooks, toPath: to.path)
+            manifests[(from as NSString).lastPathComponent] = to.path
+        }
+        library.debugManifests = manifests
+        #endif
         Core.shared = self
         NetworkPath.shared.changed = { [weak self] in self?.library.networkChanged() }
         library.startDownloads()
@@ -101,11 +115,24 @@ final class Core: PageSource {
         return url
     }
 
+    /// The words a textbook's pages carry (Plan LB3), from the String Catalog; `{title}`, `{read}` and `{total}` stay.
+    static func textbookWords() -> TextbookWords {
+        TextbookWords(
+            contents: L("Contents"), previous: L("Previous"), next: L("Next"), start: L("Start reading"),
+            continueAt: L("Continue · {title}"), pagesRead: L("{read} of {total} pages read"), read: L("Already read"),
+            ownSite: L("Open the pack's own site")
+        )
+    }
+
     /// The online source's pack id for [lang] (`wikipedia_en_online`).
     func pack(for lang: String) -> String { GrangerCoreEntry.shared.onlinePackId(lang: lang) }
 
     /// A page or picture for the reader: Wikipedia online's by language, a pack's from its archive (Plan I4 Task 5).
     func item(pack: String, path: String) -> (data: Data, mimeType: String)? {
+        // A LibreTexts textbook's page or contents, made from the pack's clean HTML (Plan LB3).
+        if let made = library.textbookItem(packId: pack, path: path) {
+            return (GrangerCoreEntry.shared.bytes(of: made.bytes), made.mimeType)
+        }
         let source: ZimArchive? = GrangerCoreEntry.shared.languageOfPack(packId: pack).map { wikipedia($0) } ?? library.archive(packId: pack)
         guard let item = source?.read(path: path) else { return nil }
         return (GrangerCoreEntry.shared.bytes(of: item.bytes), item.mimeType)

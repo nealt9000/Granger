@@ -109,7 +109,7 @@ data class TextbookWords(
     /** "{read} of {total} pages read". */
     val pagesRead: String = "{read} of {total} pages read",
     /** Said for a read page's mark. */
-    val read: String = "Read",
+    val read: String = "Already read",
     /** The link to the pack's own site. */
     val ownSite: String = "Open the pack's own site",
 )
@@ -244,6 +244,19 @@ class TextbookPages(
         val at = Textbooks.locateIn(pack, pageId) ?: return null
         return at.pages.getOrNull(at.index + 1)?.let { TextbookPaths.page(it.pageId) }
     }
+
+    /**
+     * The title of a textbook page or contents, as the page's own `<title>` says it ("Algebra · 1.1: Integers", "Algebra");
+     * null for any other path. Blocking: for a screen's bar before the page has loaded.
+     */
+    fun titleOf(packId: String, path: String): String? = runCatching {
+        if (!TextbookPaths.isTextbookPath(path)) return null
+        val pack = kotlinx.coroutines.runBlocking { db.packDao().get(packId) } ?: return null
+        val id = TextbookPaths.pageIdOf(path) ?: TextbookPaths.contentsIdOf(path) ?: return null
+        val at = Textbooks.locateIn(pack, id) ?: return null
+        val book = kotlinx.coroutines.runBlocking { db.bookDao().get(at.bookId) }?.title ?: return null
+        if (TextbookPaths.contentsIdOf(path) != null) book else "$book · ${at.page.title}"
+    }.getOrNull()
 
     private fun make(packId: String, path: String): ZimItem? {
         val pack = kotlinx.coroutines.runBlocking { db.packDao().get(packId) }?.takeIf { it.status == PackStatus.OK } ?: return null

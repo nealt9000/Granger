@@ -35,6 +35,14 @@ struct ReaderScreen: View {
     private var packId: String { pack ?? core?.pack(for: lang) ?? "" }
     private var readKey: String { "pack:\(packId)/\(path)" }
     private var readingThisPage: Bool { voice?.ui.now?.sourceKey == readKey }
+    /// Where a link to another page goes: Wikipedia's topic page, a pack article's topic page, or, for a LibreTexts
+    /// textbook's page or contents (Plan LB3), the reader, as a book turns its pages.
+    private func linkRoute(_ linkPack: String, _ p: String) -> Route {
+        guard pack != nil else { return .topic(lang: lang, path: p) }
+        if core?.library.isTextbookPath(path: p) == true { return .read(packId: linkPack, path: p) }
+        return .article(packId: linkPack, path: p)
+    }
+
     private var title: String { packTitle ?? GrangerCoreEntry.shared.titleOfKey(key: path) }
 
     var body: some View {
@@ -51,7 +59,7 @@ struct ReaderScreen: View {
                     onOpenArticle: { linkPack, p, _ in
                         // A pack's PDF or EPUB opens in Granger's reader (Plan I5 Task 5), not as an article.
                         if pack != nil, Self.isDocument(p) { openDocument(pack: linkPack, path: p); return }
-                        openRoute(pack == nil ? .topic(lang: lang, path: p) : .article(packId: linkPack, path: p))
+                        openRoute(linkRoute(linkPack, p))
                     },
                     // Recently open lists Wikipedia online's articles (a pack article's place there comes with the shelf, I5).
                     onLoaded: {
@@ -93,7 +101,7 @@ struct ReaderScreen: View {
         .task(id: pack) {
             guard let core, let pack else { return }
             let p = path
-            packTitle = await Task.detached { core.library.archive(packId: pack)?.entry(path: p)?.title }.value.flatMap { $0.isEmpty ? nil : $0 }
+            packTitle = await Task.detached { core.library.textbookTitle(packId: pack, path: p) ?? core.library.archive(packId: pack)?.entry(path: p)?.title }.value.flatMap { $0.isEmpty ? nil : $0 }
             // Plan LB2: a pack page goes into History, as Android's tabs put it there, for Home and Library Continue.
             try? await core.library.packPageOpened(packId: pack, path: p, title: title)
         }

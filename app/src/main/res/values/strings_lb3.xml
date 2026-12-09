@@ -13,7 +13,7 @@
     <!-- How much of a textbook is read: {read} and {total} are numbers (kept as they are). -->
     <string name="lb3_pages_read">{read} of {total} pages read</string>
     <!-- Said for the mark beside a read section. -->
-    <string name="lb3_read">Read</string>
+    <string name="lb3_read">Already read</string>
     <!-- The last line of a textbook's contents: the pack as its own website. -->
     <string name="lb3_own_site">Open the pack\'s own site</string>
     <!-- A textbook on its shelf: how many pages it has. -->
