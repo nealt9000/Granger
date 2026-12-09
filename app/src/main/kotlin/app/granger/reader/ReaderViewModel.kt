@@ -1,5 +1,7 @@
 package app.granger.reader
 
+import app.granger.core.library.TextbookPaths
+
 import app.granger.invoke
 import app.granger.R
 import app.granger.UiText
@@ -129,6 +131,11 @@ class ReaderViewModel(
         val found: String? = null,
         /** Explore connections (the map) is open over the topic page. */
         val mapShown: Boolean = false,
+        /**
+         * Plan LB3 design 7: the voice read on into the next page of a textbook, which the reader turns to as it
+         * follows; the screen loads this URL, then calls [turned].
+         */
+        val turnTo: String? = null,
     )
 
     /**
@@ -155,6 +162,9 @@ class ReaderViewModel(
     private val stackWrites = Mutex()
     private var source: ArticleReadSource? = null
     private var following = true
+
+    /** The textbook page the reader is turning to with the voice (Plan LB3), until it's visited. */
+    private var turning: String? = null
 
     /** The hand's scrolling since it last turned round or moved the chrome, in dp: down positive. */
     private var scrollRun = 0f
@@ -212,9 +222,17 @@ class ReaderViewModel(
                         val voice = ui.now as? NowPlaying.Voice
                         val pack = packId
                         val key = if (p != null && pack != null) ReadSourceKey.article(pack, p.path) else null
-                        val mine = voice != null && key != null && voice.sourceKey == key
-                        if (!mine) following = true
                         val address = progress?.address as? ReadAddress.Article
+                        // A textbook's voice runs on through its pages (Plan LB3): it's this page's while it reads here,
+                        // and the page turns to follow it into the next.
+                        val inBook = voice != null && pack != null && address != null && address.packId == pack &&
+                            TextbookPaths.isTextbookPath(address.path) && voice.sourceKey.startsWith(ReadSourceKey.article(pack, TextbookPaths.PAGE))
+                        if (inBook && following && address!!.path != p?.path && _state.value.turnTo == null && turning == null) {
+                            turning = address.path
+                            _state.update { it.copy(turnTo = ZimUrls.forEntry(pack!!, address.path)) }
+                        }
+                        val mine = voice != null && key != null && (voice.sourceKey == key || (inBook && address!!.path == p?.path))
+                        if (!mine) following = true
                         val reading = if (mine && progress != null && address != null && address.path == p?.path) {
                             Reading(address, if (progress.utterance.start == 0) progress.utterance.text.take(40) else "", progress.utterance.start, progress.utterance.end, following)
                         } else {
@@ -351,8 +369,11 @@ class ReaderViewModel(
         val pack = packId ?: return
         val zim = ZimUrls.parse(url)?.takeIf { it.packId == pack } ?: return
         if (zim.path == page.value?.path) return
-        // Following a link while the voice reads this page stops the voice (spec §4.1).
-        if (_state.value.readingThisPage) player?.stopVoice()
+        // Following a link while the voice reads this page stops the voice (spec §4.1); turning to the textbook page the
+        // voice read on into (Plan LB3) doesn't.
+        val turned = turning == zim.path
+        turning = null
+        if (_state.value.readingThisPage && !turned) player?.stopVoice()
         writeStack { sessions.pushPath(tabId, zim.path, titleFromPath(zim.path)) }
     }
 
@@ -416,6 +437,9 @@ class ReaderViewModel(
      */
     private fun <T> writeStack(write: suspend () -> T): Deferred<T> =
         appScope.async(start = CoroutineStart.UNDISPATCHED) { stackWrites.withLock { write() } }
+
+    /** The page turned to follow the voice ([State.turnTo]). */
+    fun turned() = _state.update { it.copy(turnTo = null) }
 
     fun savePosition(url: String?, scrollFraction: Float) {
         val pack = packId ?: return

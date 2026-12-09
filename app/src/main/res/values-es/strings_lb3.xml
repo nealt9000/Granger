@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plan LB3: LibreTexts packs as shelves of textbooks. -->
+<resources>
+    <string name="lb3_contents">Índice</string>
+    <string name="lb3_previous">Anterior</string>
+    <string name="lb3_next">Siguiente</string>
+    <string name="lb3_start">Empezar a leer</string>
+    <string name="lb3_continue_at">Seguir · {title}</string>
+    <string name="lb3_pages_read">{read} de {total} páginas leídas</string>
+    <string name="lb3_read">Leído</string>
+    <string name="lb3_own_site">Abrir el sitio propio del paquete</string>
+    <plurals name="lb3_pages">
+        <item quantity="one">%d página</item>
+        <item quantity="many">%d páginas</item>
+        <item quantity="other">%d páginas</item>
+    </plurals>
+</resources>

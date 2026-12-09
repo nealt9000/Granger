@@ -31,6 +31,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.granger.R
 import app.granger.core.library.Book
+import app.granger.core.library.pageCount
 import app.granger.core.library.isBookPack
 import app.granger.core.library.isPackBook
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -684,7 +685,13 @@ internal fun BookRow(book: Book, progress: Double?, onClick: () -> Unit, onLongC
         PackStatus.CORRUPT -> stringResource(R.string.library_damaged)
     }
     // Plan BK Task 6: a pack book with a reading edition is shown as the edition, which a tap opens.
-    val label = if (edition != null) stringResource(R.string.bk_reading_edition) else formatLabel(book)?.resolve()
+    val pages = book.pageCount
+    val label = when {
+        edition != null -> stringResource(R.string.bk_reading_edition)
+        // A textbook (Plan LB3): "204 pages", and how far through it the reader is at the end, as for any book.
+        pages != null -> androidx.compose.ui.res.pluralStringResource(R.plurals.lb3_pages, pages, pages)
+        else -> formatLabel(book)?.resolve()
+    }
     ShelfRow(
         title = edition ?: book.title,
         subtitle = if (edition != null) "" else book.author,

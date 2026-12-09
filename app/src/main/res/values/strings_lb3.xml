@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plan LB3: LibreTexts packs as shelves of textbooks. -->
+<resources>
+    <!-- A textbook's pages: the line back to its contents, at the top of each page. -->
+    <string name="lb3_contents">Contents</string>
+    <!-- At the foot of a textbook page: the page before and after, in the book's order. -->
+    <string name="lb3_previous">Previous</string>
+    <string name="lb3_next">Next</string>
+    <!-- A textbook's contents, not yet begun. -->
+    <string name="lb3_start">Start reading</string>
+    <!-- A textbook's contents, begun: {title} is the section to go back to (kept as it is). -->
+    <string name="lb3_continue_at">Continue · {title}</string>
+    <!-- How much of a textbook is read: {read} and {total} are numbers (kept as they are). -->
+    <string name="lb3_pages_read">{read} of {total} pages read</string>
+    <!-- Said for the mark beside a read section. -->
+    <string name="lb3_read">Read</string>
+    <!-- The last line of a textbook's contents: the pack as its own website. -->
+    <string name="lb3_own_site">Open the pack\'s own site</string>
+    <!-- A textbook on its shelf: how many pages it has. -->
+    <plurals name="lb3_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+</resources>

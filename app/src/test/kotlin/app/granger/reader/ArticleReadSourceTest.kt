@@ -42,6 +42,36 @@ class ArticleReadSourceTest {
         assertThat(source.key).isEqualTo("pack:p/Rosetta_Stone")
     }
 
+    @Test fun aTextbookPageReadsOnIntoTheNextPagesOfItsBook() = runTest {
+        // Plan LB3 design 7: Listen carries on into the next page, as a book reads on into its next chapter.
+        val pages = mapOf(
+            "index/page_1" to "<html><body><nav class=\"g-book-top\"><a>Algebra · Contents</a></nav><h1>1: One</h1><p>First page.</p><nav><a>Next</a></nav></body></html>",
+            "index/page_2" to "<html><body><h1>2: Two</h1><p>Second page.</p></body></html>",
+            "index/page_3" to "<html><body><h1>3: Three</h1><p>Third page.</p></body></html>",
+        )
+        val before = app.granger.core.library.TextbookPages.shared
+        app.granger.core.library.TextbookPages.shared = object : app.granger.core.library.TextbookSource {
+            override fun item(packId: String, path: String) =
+                pages[path]?.let { app.granger.core.zim.ZimItem(path, "text/html; charset=utf-8", it.toByteArray()) }
+            override fun nextPage(packId: String, path: String) =
+                path.removePrefix("index/page_").toInt().plus(1).takeIf { it <= 3 }?.let { "index/page_$it" }
+        }
+        try {
+            val book = ArticleReadSource(FakeZimArchive("lt", contents = emptyMap()), "lt", "index/page_1", "1: One", Dispatchers.Unconfined)
+            val first = book.utterances(null, 2)
+            // The book's line at the top and Previous/Next at the foot are left out.
+            assertThat(first.map { it.text }).containsExactly("1: One", "First page.").inOrder()
+            val on = book.utterances(first.last().address, 4)
+            assertThat(on.map { it.text }).containsExactly("First page.", "2: Two", "Second page.", "3: Three").inOrder()
+            assertThat((on[1].address as ReadAddress.Article).path).isEqualTo("index/page_2")
+            // The reader's own page still starts on its own blocks.
+            assertThat(book.firstAddress()!!.path).isEqualTo("index/page_1")
+            assertThat(book.utterances(on.last().address, 10).map { it.text }).containsExactly("3: Three", "Third page.").inOrder()
+        } finally {
+            app.granger.core.library.TextbookPages.shared = before
+        }
+    }
+
     @Test fun utterancesFromAnAddressAndSectionTitles() = runTest {
         val from = ReadAddress.Article("p", "Rosetta_Stone", "History", 0)
         assertThat(source.utterances(from, 2).map { it.text }).containsExactly("History", "Ptolemaic era.").inOrder()

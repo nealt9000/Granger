@@ -437,6 +437,13 @@ fun ReaderScreen(
                 if (cite == null) view.evaluateJavascript(ReadAloudScript.call("clearCite"), null)
                 else if (citedPage != null) view.evaluateJavascript(ReadAloudScript.call("cite", cite.blockId, cite.prefix, cite.start, cite.end), null)
             }
+            // A textbook's voice read on into its next page (Plan LB3): the reader turns to it.
+            val turnTo = state.turnTo
+            LaunchedEffect(turnTo, webView) {
+                if (turnTo == null || webView == null) return@LaunchedEffect
+                navigate(turnTo)
+                viewModel.turned()
+            }
             // The voice's sentence is marked in the page and scrolled into view while the page follows it.
             val reading = state.reading
             LaunchedEffect(reading, webView) {
