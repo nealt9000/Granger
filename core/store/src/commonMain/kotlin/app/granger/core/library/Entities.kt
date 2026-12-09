@@ -143,7 +143,14 @@ data class HistoryEntry(val packId: String, val path: String, val title: String,
 data class RecentSearch(@PrimaryKey val query: String, val searchedAt: Long)
 
 /** What a book file is; the reader, the inspector and the index each pick their path by it. */
-enum class BookFormat { EPUB, PDF }
+/**
+ * A book's file kind. [TEXTBOOK] (Plan LB3) has no file: it's a book made of a Kiwix pack's pages (a LibreTexts
+ * textbook), read in the article reader; its row's `filePath` is empty and its `sizeBytes` holds its page count.
+ */
+enum class BookFormat { EPUB, PDF, TEXTBOOK }
+
+/** A [BookFormat.TEXTBOOK]'s number of pages; null for a book with a file. */
+val Book.pageCount: Int? get() = if (format == BookFormat.TEXTBOOK) sizeBytes.toInt() else null
 
 /**
  * An e-book on the shelf. [sourceRef] is the catalog id, the import's sha256, the archive.org identifier (with `#pdf`

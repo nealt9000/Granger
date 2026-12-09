@@ -183,6 +183,10 @@ open class PackBooks(
      */
     suspend fun restore(book: Book): Boolean = withContext(io) {
         if (book.origin != origin) return@withContext false
+        // A textbook (Plan LB3) has nothing to copy: its pages are read from its pack.
+        if (book.format == BookFormat.TEXTBOOK) {
+            return@withContext db.packDao().getAll().any { mine(it) && it.status == PackStatus.OK && it.name == packNameOf(book) }
+        }
         val target = book.filePath
         if (Disk.isFile(target)) return@withContext true
         val path = book.sourceRef.substringAfter('/', "")
@@ -222,6 +226,7 @@ open class PackBooks(
                     ?.let { Cover(it.cover, it.coverExtension) }
                 BookFormat.PDF -> (PdfInspector.inspect(target, book.title) as? Inspection.Ok)
                     ?.let { Cover(pdfCovers.firstPage(target, COVER_HEIGHT_PX), "png") }
+                BookFormat.TEXTBOOK -> null
             }
             if (cover == null) {
                 Disk.delete(target)
@@ -320,7 +325,8 @@ open class PackBooks(
     }
 
     private fun newRow(id: String, ref: String, format: BookFormat, dir: String) = Book(
-        id = id, origin = origin, sourceRef = "", filePath = Disk.absolute(Disk.child(dir, source.fileName(ref, format))),
+        id = id, origin = origin, sourceRef = "",
+        filePath = if (format == BookFormat.TEXTBOOK) "" else Disk.absolute(Disk.child(dir, source.fileName(ref, format))),
         title = "", author = "", translator = "", date = "", language = "", subjects = "", description = "",
         coverPath = null, sizeBytes = 0L, status = PackStatus.OK, indexedAt = null, addedAt = now(), format = format,
     )

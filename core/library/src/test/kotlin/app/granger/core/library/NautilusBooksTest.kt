@@ -317,6 +317,7 @@ class NautilusBooksTest {
         val inspection = when (back.format) {
             BookFormat.EPUB -> EpubInspector.inspect(file, back.title)
             BookFormat.PDF -> app.granger.core.books.PdfInspector.inspect(file, back.title)
+            BookFormat.TEXTBOOK -> error("a document isn't a textbook")
         }
         assertThat(inspection).isInstanceOf(Inspection.Ok::class.java)
         assertThat(back.status).isEqualTo(PackStatus.OK)

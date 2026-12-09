@@ -229,7 +229,11 @@ open class PackLibrary(
     override suspend fun savePosition(packId: String, path: String, scrollFraction: Float) {
         val fraction = if (scrollFraction.isNaN()) 0f else scrollFraction.coerceIn(0f, 1f)
         positionDao.upsert(ReadingPosition(packId, path, fraction, now()))
+        textbooks.scrolled(packId, path, fraction)
     }
+
+    /** Plan LB3: a textbook's place follows how far down its pages the reader got. */
+    private val textbooks by lazy { Textbooks(db, now) }
 
     override suspend fun position(packId: String, path: String): Float? =
         positionDao.get(packId, path)?.scrollFraction

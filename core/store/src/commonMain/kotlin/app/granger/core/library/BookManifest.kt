@@ -30,6 +30,8 @@ data class ManifestItem(
     val sha256: String? = null,
     /** Plan BK: the reading edition Granger made of it, when there is one. */
     val edition: ManifestEdition? = null,
+    /** Plan LB3: a [BookFormat.TEXTBOOK]'s number of pages (its rows in the `pages` table); 0 for a file. */
+    val pageCount: Int = 0,
 )
 
 /**
@@ -91,11 +93,13 @@ data class ManifestCollection(
  */
 object BookManifest {
     const val KIND = "gbooks"
-    const val SCHEMA_VERSION = 1
+    /** Schema 2 (Plan LB3) adds textbooks made of the pack's pages: format `pages` and the `pages` table. */
+    const val SCHEMA_VERSION = 2
 
     private val verified = ConcurrentCache<String, Boolean>()
     private val titles = ConcurrentCache<String, String>()
     private val collections = ConcurrentCache<String, ManifestCollection>()
+    private val pageIndexes = ConcurrentCache<String, TextbookIndex>()
 
     /**
      * Whether the file at [path] is a book manifest this app reads, built from the pack file with sha256 [packSha256]. A
@@ -114,7 +118,7 @@ object BookManifest {
         val have = db.rawQuery("PRAGMA table_info(items)", null).use { c ->
             buildSet { while (c.moveToNext()) c.text(1)?.let(::add) }
         }
-        val extra = listOf("zim_offset", "sha256", "edition").joinToString("") { if (it in have) ", $it" else ", NULL" }
+        val extra = listOf("zim_offset", "sha256", "edition", "page_count").joinToString("") { if (it in have) ", $it" else ", NULL" }
         db.rawQuery(
             "SELECT key, path, format, title, author, description, language, group_name, ord, bytes, part_of, work_key, " +
                 "work_title, part_no$extra FROM items ORDER BY ord, key",
@@ -125,6 +129,7 @@ object BookManifest {
                     val format = when (c.text(2)?.lowercase()) {
                         "pdf" -> BookFormat.PDF
                         "epub" -> BookFormat.EPUB
+                        "pages" -> BookFormat.TEXTBOOK
                         else -> null
                     } ?: continue
                     add(
@@ -138,6 +143,7 @@ object BookManifest {
                             zimOffset = if (c.isNull(14)) null else c.getLong(14),
                             sha256 = c.text(15)?.ifBlank { null },
                             edition = ManifestEdition.parse(c.text(16)),
+                            pageCount = if (c.isNull(17)) 0 else c.getInt(17),
                         ),
                     )
                 }
@@ -169,6 +175,37 @@ object BookManifest {
             "SELECT key FROM items WHERE path = ? OR key = ? OR key = ? ORDER BY path = ? DESC LIMIT 1",
             arrayOf(entryPath, entryPath, bare, entryPath),
         ).use { c -> if (c.moveToFirst()) c.text(0) else null }
+    }
+
+    /**
+     * Plan LB3: the pages of the textbook [key] in the manifest at [path], in reading order; empty when it has none, null
+     * when the manifest can't be read.
+     */
+    fun pages(path: String, key: String): List<TextbookPage>? = textbookIndex(path)?.let { it.books[key].orEmpty() }
+
+    /**
+     * Plan LB3: every textbook's pages in the manifest at [path], by item key, and where each page sits; kept per file (a
+     * verified manifest never changes). Null when it can't be read; empty when it has no textbooks.
+     */
+    fun textbookIndex(path: String): TextbookIndex? {
+        pageIndexes[path]?.let { return it }
+        val read = open(path) { db ->
+            val tables = db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { c ->
+                buildSet { while (c.moveToNext()) c.text(0)?.let(::add) }
+            }
+            if ("pages" !in tables) return@open TextbookIndex(emptyMap())
+            val books = LinkedHashMap<String, MutableList<TextbookPage>>()
+            db.rawQuery("SELECT item_key, ord, depth, page_id, title, path FROM pages ORDER BY item_key, ord", null).use { c ->
+                while (c.moveToNext()) {
+                    val key = c.text(0) ?: continue
+                    books.getOrPut(key) { ArrayList() } +=
+                        TextbookPage(c.getInt(1), c.getInt(2), c.text(3).orEmpty(), c.text(4).orEmpty(), c.text(5).orEmpty())
+                }
+            }
+            TextbookIndex(books)
+        } ?: return null
+        pageIndexes[path] = read
+        return read
     }
 
     /** [collection] of the manifest at [path], kept per file (a verified manifest never changes; a new one has a new path). */

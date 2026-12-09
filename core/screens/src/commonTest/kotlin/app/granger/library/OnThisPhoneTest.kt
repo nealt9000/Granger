@@ -149,6 +149,20 @@ class OnThisPhoneTest {
         assertEquals(listOf(ContinueItem.Page("lt", "LibreTexts", "Chapter_3", "Chapter 3", 60)), pages)
     }
 
+    @Test fun aTextbookPacksPagesContinueAsTheBookNotAsPages() {
+        // Plan LB3: a LibreTexts pack with textbooks is a book pack; its textbook pages continue as the book.
+        val packs = listOf(pack("lt", title = "LibreTexts").copy(bookManifest = "/s/lt.gbooks"))
+        val history = listOf(
+            HistoryEntry("lt", "index/page_14", "Algebra · 1.1: Integers", 50),
+            HistoryEntry("lt", "index/book_13", "Algebra", 60),
+        )
+        assertEquals(emptyList(), OnThisPhone.pages(history, packs, emptyMap()))
+        // The iPhone's Home, which shows no books, keeps the latest one.
+        assertEquals(listOf("index/book_13"), OnThisPhone.pages(history, packs, emptyMap(), textbookPages = true).map { it.path })
+        // Without textbooks the same pages are its own.
+        assertEquals(listOf("index/book_13"), OnThisPhone.pages(history, listOf(pack("lt")), emptyMap()).map { it.path })
+    }
+
     @Test fun continueMixesBooksAndPagesNewestFirstUpToEight() {
         val reading = (1..6).map { book(BookOrigin.GRANGER, "b$it") }
         val done = book(BookOrigin.GRANGER, "done")

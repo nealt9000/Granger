@@ -382,9 +382,9 @@ data class SidecarEntry(
     companion object {
         /**
          * Kind -> the newest schema this app reads: the QID index (Plan LL0), the Classics' reference links (Plan LL1) and
-         * a Kiwix pack's book manifest (Plan KB2).
+         * a Kiwix pack's book manifest (Plan KB2; schema 2, Plan LB3, adds textbooks made of the pack's pages).
          */
-        val KNOWN: Map<String, Int> = mapOf("gqid" to 1, "glink" to 1, GBOOKS to 1)
+        val KNOWN: Map<String, Int> = mapOf("gqid" to 1, "glink" to 1, GBOOKS to 2)
 
         /** A Kiwix pack's book manifest (Plan KB2, `tools/bookpacks/schema.md`): it makes the pack a book collection. */
         const val GBOOKS = "gbooks"

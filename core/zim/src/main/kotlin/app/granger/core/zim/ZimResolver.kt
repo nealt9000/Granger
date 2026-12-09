@@ -52,10 +52,19 @@ class ZimResolver(
      * on (Plan O1 Task 3), as its reader URL. Null leaves the address external. Must not block.
      */
     private val inApp: (url: String) -> String? = { null },
+    /**
+     * A page the app makes itself in place of the pack's entry, or null for the entry: a textbook's page or contents in
+     * a LibreTexts pack (Plan LB3). May block, as [archiveFor] does.
+     */
+    private val pageOverride: (packId: String, path: String) -> ZimItem? = { _, _ -> null },
 ) {
     /** [rangeHeader] is the request's `Range` header, if any; only a streamed entry answers it. */
     fun response(url: String, rangeHeader: String? = null): ZimResponse {
         val zim = ZimUrls.parse(url) ?: return ZimResponse.Blocked
+        pageOverride(zim.packId, zim.path)?.let { made ->
+            val (mimeType, encoding) = splitMimeType(made.mimeType)
+            return ZimResponse.Content(mimeType, encoding, made.bytes)
+        }
         val archive = archiveFor(zim.packId) ?: return ZimResponse.NotFound
         // HTML is read whole: the reader patches it, and pages are small.
         archive.storedRange(zim.path)

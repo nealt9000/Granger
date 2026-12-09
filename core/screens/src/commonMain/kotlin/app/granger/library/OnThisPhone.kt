@@ -1,5 +1,7 @@
 package app.granger.library
 
+import app.granger.core.library.isBookPack
+
 import app.granger.UiText
 import app.granger.core.catalog.BookEntry
 import app.granger.core.catalog.BookSet
@@ -224,12 +226,23 @@ object OnThisPhone {
      * isn't the pack's main page ([mainPaths], by pack id) or an index page. Books, online sources and unknown packs
      * aren't pages.
      */
-    fun pages(history: List<HistoryEntry>, packs: List<Pack>, mainPaths: Map<String, String>): List<ContinueItem.Page> {
+    fun pages(
+        history: List<HistoryEntry>,
+        packs: List<Pack>,
+        mainPaths: Map<String, String>,
+        /**
+         * Plan LB3: whether a textbook's pages count. Library's Continue shows the textbook as a book, so leaves them out;
+         * the iPhone's Home, which shows no books, keeps them ("Algebra · 3.4: Solving Inequalities", the page's title).
+         */
+        textbookPages: Boolean = false,
+    ): List<ContinueItem.Page> {
         val byId = packs.filter { it.status == PackStatus.OK && !OnlineSources.isOnline(it.id) }.associateBy { it.id }
         val seen = HashSet<String>()
         return history.sortedByDescending { it.openedAt }.mapNotNull { h ->
             val pack = byId[h.packId] ?: return@mapNotNull null
             if (h.path.isEmpty() || h.packId in seen || h.path == mainPaths[h.packId] || IndexPages.isIndex(h.path)) return@mapNotNull null
+            // A textbook's pages (Plan LB3) continue as the book, from its place, not as loose pages of its pack.
+            if (!textbookPages && pack.isBookPack && app.granger.core.library.TextbookPaths.isTextbookPath(h.path)) return@mapNotNull null
             seen += h.packId
             ContinueItem.Page(h.packId, pack.title, h.path, h.title.ifBlank { h.path.substringAfterLast('/') }, h.openedAt)
         }

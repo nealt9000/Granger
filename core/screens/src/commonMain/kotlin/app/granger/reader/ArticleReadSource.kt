@@ -48,23 +48,63 @@ class ArticleReadSource(
     /** A section the Chapters sheet lists: its title and the index of its first utterance. */
     private class Section(val title: String, val start: Int)
 
-    private suspend fun all(): List<Utterance> = lock.withLock {
+    /**
+     * Plan LB3 design 7: the following pages of a textbook, appended as the voice reaches the end of what it has, so
+     * Listen carries on into the next page as a book reads on into its next chapter. Their addresses name their pages.
+     */
+    private val continued = ArrayList<Utterance>()
+    private var lastPage: String = path
+    private var ended = false
+
+    /** This page's utterances and the following pages' read so far. */
+    private suspend fun all(): List<Utterance> {
+        val own = own()
+        return lock.withLock { if (continued.isEmpty()) own else own + continued }
+    }
+
+    /** Appends the next page of the textbook; false at the end of the book, or for a page in none. */
+    private suspend fun extend(): Boolean {
+        val pages = app.granger.core.library.TextbookPages.shared ?: return false
+        if (ended || !app.granger.core.library.TextbookPaths.isTextbookPath(path)) return false
+        val from = lock.withLock { lastPage }
+        val next = withContext(io) { pages.nextPage(packId, from) }
+        if (next == null) {
+            ended = true
+            return false
+        }
+        val item = withContext(io) { pages.item(packId, next) }
+        val blocks = item?.let { blocksOf(decode(it.bytes, it.mimeType)).second }.orEmpty()
+        val list = Utterances.fromBlocks(blocks) { blockId, n -> ReadAddress.Article(packId, next, blockId, n) }
+        lock.withLock {
+            continued += list
+            lastPage = next
+        }
+        return true
+    }
+
+    private fun blocksOf(html: String): Pair<List<app.granger.core.research.ArticleBlock>, List<Block>> {
+        val article = ArticleText.blocks(html)
+        return article to article.map {
+            Block(
+                it.id,
+                when {
+                    it.isHeading -> BlockKind.HEADING
+                    it.isCode -> BlockKind.CODE
+                    it.isListItem -> BlockKind.LIST_ITEM
+                    else -> BlockKind.PARAGRAPH
+                },
+                it.text,
+            )
+        }
+    }
+
+    /** This page's utterances, read once. */
+    private suspend fun own(): List<Utterance> = lock.withLock {
         loaded ?: withContext(io) {
-            val item = archive.read(path)
+            // A textbook's page (Plan LB3) is read as the reader shows it, not as the pack's stub at that path.
+            val item = app.granger.core.library.TextbookPages.shared?.item(packId, path) ?: archive.read(path)
             val html = item?.let { decode(it.bytes, it.mimeType) }.orEmpty()
-            val article = ArticleText.blocks(html)
-            val blocks = article.map {
-                Block(
-                    it.id,
-                    when {
-                        it.isHeading -> BlockKind.HEADING
-                        it.isCode -> BlockKind.CODE
-                        it.isListItem -> BlockKind.LIST_ITEM
-                        else -> BlockKind.PARAGRAPH
-                    },
-                    it.text,
-                )
-            }
+            val (article, blocks) = blocksOf(html)
             val list = Utterances.fromBlocks(blocks) { blockId, n -> ReadAddress.Article(packId, path, blockId, n) }
             sections = sectionsOf(list, article.filter { it.isHeading }.associate { it.id to (it.tag[1] - '0') })
             list
@@ -92,8 +132,14 @@ class ArticleReadSource(
     }
 
     override suspend fun utterances(from: ReadAddress?, limit: Int): List<Utterance> {
-        val list = all()
+        var list = all()
         val start = if (from == null) 0 else indexOf(list, from) ?: return emptyList()
+        // A textbook's page runs on into its next pages (a few at a time: some are a heading and a line).
+        var more = 0
+        while (start + limit > list.size && more < MAX_PAGES_AHEAD && extend()) {
+            list = all()
+            more++
+        }
         return list.subList(start, minOf(list.size, start + limit))
     }
 
@@ -134,14 +180,14 @@ class ArticleReadSource(
     }
 
     /** The first utterance of the whole article, or null for an article with no readable text. */
-    suspend fun firstAddress(): ReadAddress.Article? = all().firstOrNull()?.address as? ReadAddress.Article
+    suspend fun firstAddress(): ReadAddress.Article? = own().firstOrNull()?.address as? ReadAddress.Article
 
     /**
      * The sentence at [offset] (a folded character offset) into block [blockId], or the block's first sentence; a
      * block the article doesn't have gives null.
      */
     suspend fun addressAt(blockId: String, offset: Int? = null): ReadAddress.Article? {
-        val inBlock = all().filter { (it.address as ReadAddress.Article).blockId == blockId }
+        val inBlock = own().filter { (it.address as ReadAddress.Article).blockId == blockId }
         if (inBlock.isEmpty()) return null
         val picked = if (offset == null) inBlock.first() else inBlock.lastOrNull { it.start <= offset } ?: inBlock.first()
         return picked.address as ReadAddress.Article
@@ -152,10 +198,13 @@ class ArticleReadSource(
         val a = address as? ReadAddress.Article ?: return null
         val exact = list.indexOfFirst { it.address == a }
         if (exact >= 0) return exact
-        return list.indexOfFirst { (it.address as ReadAddress.Article).blockId == a.blockId }.takeIf { it >= 0 }
+        return list.indexOfFirst { (it.address as ReadAddress.Article).let { b -> b.blockId == a.blockId && b.path == a.path } }.takeIf { it >= 0 }
     }
 
     companion object {
+        /** How many following pages one call for more utterances may read ahead (Plan LB3). */
+        private const val MAX_PAGES_AHEAD = 3
+
         /** A page's bytes as text, in the charset its MIME type names (UTF-8 when it names none or one the phone lacks). */
         fun decode(bytes: ByteArray, mimeType: String): String = decodeHtml(bytes, mimeType)
     }

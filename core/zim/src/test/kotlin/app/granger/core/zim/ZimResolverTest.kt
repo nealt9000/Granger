@@ -34,6 +34,18 @@ class ZimResolverTest {
         assertThat(png.encoding).isNull()
     }
 
+    @Test fun aPageTheAppMakesComesBeforeThePacksEntry() {
+        // Plan LB3: a textbook page is made by the app in place of the pack's stub at that path.
+        val made = ZimResolver(archiveFor = { id -> archive.takeIf { id == "p" } }, pageOverride = { pack, path ->
+            if (pack == "p" && path == "index/page_1") ZimItem(path, "text/html; charset=utf-8", "<p>made</p>".toByteArray()) else null
+        })
+        val page = made.response(ZimUrls.forEntry("p", "index/page_1")) as ZimResponse.Content
+        assertThat(String(page.bytes)).isEqualTo("<p>made</p>")
+        assertThat(page.mimeType).isEqualTo("text/html")
+        assertThat(page.encoding).isEqualTo("utf-8")
+        assertThat(made.response(ZimUrls.forEntry("x", "index/page_1"))).isEqualTo(ZimResponse.NotFound)
+    }
+
     @Test fun usesTheCharsetTheZimDeclares() {
         val page = content(ZimUrls.forEntry("p", "Photosynthesis"))
         assertThat(page.mimeType).isEqualTo("text/html")

@@ -78,6 +78,9 @@ class RoomReadingSessions(
 ) : ReadingSessions {
     private val dao = db.sessionDao()
 
+    /** Plan LB3: a textbook's place follows the pages shown. */
+    private val textbooks = Textbooks(db, now)
+
     override fun railTabs(limit: Int): Flow<List<ReadingTab>> = dao.observeRailTabs(limit)
 
     override val history: Flow<List<HistoryEntry>> = dao.observeHistory()
@@ -87,7 +90,15 @@ class RoomReadingSessions(
 
     override fun recentSearchRows(limit: Int): Flow<List<RecentSearch>> = dao.observeRecentSearches(limit)
 
-    override suspend fun openTab(packId: String, path: String, title: String): Long = db.inTransaction {
+    override suspend fun openTab(packId: String, path: String, title: String): Long {
+        // A textbook (Plan LB3) opens at its contents, in its pack's reader, not as a book file.
+        textbooks.start(packId)?.let { (pack, contents) -> return openTabAt(pack.id, contents, title) }
+        val id = openTabAt(packId, path, title)
+        textbooks.opened(packId, path)
+        return id
+    }
+
+    private suspend fun openTabAt(packId: String, path: String, title: String): Long = db.inTransaction {
         val time = now()
         dao.upsertHistory(HistoryEntry(packId, path, title, time))
         val existing = dao.railTabShowing(packId, path)
@@ -112,22 +123,26 @@ class RoomReadingSessions(
             dao.updateTab(tab.copy(packId = packId, path = path, title = title, openedAt = time))
             dao.upsertHistory(HistoryEntry(packId, path, title, time))
         }
+        textbooks.opened(packId, path)
     }
 
     override suspend fun pushPath(tabId: Long, path: String, title: String) {
-        db.inTransaction {
+        val packId = db.inTransaction {
             val time = now()
-            val tab = dao.tab(tabId) ?: return@inTransaction
+            val tab = dao.tab(tabId) ?: return@inTransaction null
             val stack = pathsOf(tab.backStack)
             val pushed = if (stack.lastOrNull() == path) stack else (stack + path).takeLast(MAX_BACK_STACK)
             dao.updateTab(tab.copy(path = path, title = title, openedAt = time, backStack = stackOf(pushed)))
             dao.upsertHistory(HistoryEntry(tab.packId, path, title, time))
+            tab.packId
         }
+        if (packId != null) textbooks.opened(packId, path)
     }
 
     override suspend fun recordPage(packId: String, path: String, title: String) {
         if (path.isEmpty()) return
         dao.upsertHistory(HistoryEntry(packId, path, title, now()))
+        textbooks.opened(packId, path)
     }
 
     override suspend fun popPath(tabId: Long): String? = db.inTransaction {

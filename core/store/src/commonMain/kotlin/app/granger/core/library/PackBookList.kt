@@ -127,7 +127,8 @@ object PackBookList {
                 title = item.title.ifBlank { BookFiles.titleOf(item.path) },
                 author = item.author,
                 format = item.format,
-                sizeBytes = item.bytes,
+                // A textbook (Plan LB3) has no file: its row's size is its page count (Book.pageCount).
+                sizeBytes = if (item.format == BookFormat.TEXTBOOK) item.pageCount.toLong() else item.bytes,
                 description = item.description,
                 language = item.language.ifBlank { null },
                 groupName = item.groupName,
