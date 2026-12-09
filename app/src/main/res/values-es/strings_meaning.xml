@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meaning_preparing_reader_count">Preparando la búsqueda por significado: %1$s (%2$d de %3$d). Las páginas pueden pasar más despacio hasta que termine.</string>
+    <string name="meaning_preparing_reader">Preparando la búsqueda por significado: %1$s. Las páginas pueden pasar más despacio hasta que termine.</string>
+    <string name="meaning_preparing_title">Preparando la búsqueda por significado: %1$s</string>
+    <string name="meaning_preparing_count">%1$d de %2$d · puede hacer más lenta la app</string>
+    <string name="meaning_preparing_slow">Puede hacer más lenta la app</string>
+    <plurals name="meaning_preparing_more">
+        <item quantity="one">%d libro más después</item>
+        <item quantity="many">%d libros más después</item>
+        <item quantity="other">%d libros más después</item>
+    </plurals>
+</resources>

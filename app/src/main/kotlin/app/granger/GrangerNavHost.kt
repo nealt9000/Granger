@@ -1202,6 +1202,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     onOpenPhoneShelf = { id -> nav.navigate(PhoneShelfRoute(id)) },
                     onOpenPage = { page -> scope.launch { showTab(container.sessions.openTab(page.packId, page.path, page.title)) } },
                     onOpenPack = ::openPackOrCollection,
+                    preparingMeaning = container.bookVectors.progress,
                 )
             }
             composable<PhoneShelfRoute> { backStackEntry ->
@@ -1573,6 +1574,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     onChromeVisibleChange = { visible -> shell.railVisible = visible },
                     showChromeRequest = showChromeRequest,
                     dictionary = dictionary,
+                    preparingMeaning = container.bookVectors.progress,
                     onSearchText = { text -> nav.navigate(SearchRoute(text)) },
                     onResearch = { text, bookId, title, href, progression ->
                         nav.navigate(ResearchRoute.about(text, bookId, title, href, progression))

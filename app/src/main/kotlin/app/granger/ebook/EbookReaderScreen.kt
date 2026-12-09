@@ -92,6 +92,8 @@ import org.readium.r2.shared.util.AbsoluteUrl
 /** Taps this far in from either side turn the page; taps between show or hide the chrome. */
 private const val EDGE_FRACTION = 0.2
 
+private val IDLE_MEANING = kotlinx.coroutines.flow.MutableStateFlow(app.granger.core.library.BookVectorsProgress())
+
 /** A locator change this soon after the voice's own jump is the jump, not the user. */
 private const val VOICE_LOG = "GrangerVoice"
 
@@ -129,6 +131,8 @@ fun EbookReaderScreen(
     onOpenTab: (tabId: Long) -> Unit = {},
     /** Opens this book again: it has just become an ebook (Read as ebook). */
     onReopen: () -> Unit = {},
+    /** Search by meaning being prepared for an added book, said under the page bar since it can slow the pages. */
+    preparingMeaning: kotlinx.coroutines.flow.StateFlow<app.granger.core.library.BookVectorsProgress> = IDLE_MEANING,
     /** Opens a reference link's article (Plan LL1) in the web reader; Back comes back to this place in the book. */
     onOpenArticle: (packId: String, path: String, title: String) -> Unit = { _, _, _ -> },
     /** Opens another book on the phone (a linked work's, Plan LL1 Task 9) at its saved place. */
@@ -137,6 +141,7 @@ fun EbookReaderScreen(
     onKeep: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val preparing by preparingMeaning.collectAsStateWithLifecycle()
     var navigator by remember { mutableStateOf<VisualNavigator?>(null) }
     // Decorations, the selection and page JavaScript are the EPUB navigator's only (Plan P2): null for a PDF.
     val epub = navigator as? EpubNavigatorFragment
@@ -431,7 +436,10 @@ fun EbookReaderScreen(
         if (state.error == null) {
             SlidingBar(state.chromeVisible, top = false) {
                 ReaderBottomBar(bars) {
-                    BookProgress(state.locator ?: state.initial, state.positionsCount, viewModel::goToProgression)
+                    androidx.compose.foundation.layout.Column {
+                        BookProgress(state.locator ?: state.initial, state.positionsCount, viewModel::goToProgression)
+                        app.granger.library.PreparingMeaningReaderLine(preparing)
+                    }
                 }
             }
         }

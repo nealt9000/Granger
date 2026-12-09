@@ -98,7 +98,10 @@ fun LibraryScreen(
     onOpenPage: (ContinueItem.Page) -> Unit = {},
     /** Plan LB2: a pack in Your files. */
     onOpenPack: (packId: String) -> Unit = {},
+    /** Search by meaning being prepared for an added book: said at the top of what's on the phone, as it can slow the app. */
+    preparingMeaning: kotlinx.coroutines.flow.StateFlow<app.granger.core.library.BookVectorsProgress>? = null,
 ) {
+    val preparing = preparingMeaning?.collectAsStateWithLifecycle()?.value ?: app.granger.core.library.BookVectorsProgress()
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
         onPauseOrDispose {}
@@ -131,7 +134,7 @@ fun LibraryScreen(
         ui, snackbar, onOpenCollection, onSearch, onReadiness,
         downloadsBadge, onDownloads, onGetMore, onImport = { picker.launch(IMPORT_TYPES) }, onOpenSource = onOpenSource,
         onOpenBook = onOpenBook, onOpenShelf = onOpenShelf, onSide = viewModel::setSide,
-        onOpenPhoneShelf = onOpenPhoneShelf, onOpenPage = onOpenPage, onOpenPack = onOpenPack,
+        onOpenPhoneShelf = onOpenPhoneShelf, onOpenPage = onOpenPage, onOpenPack = onOpenPack, preparing = preparing,
     )
 }
 
@@ -160,6 +163,7 @@ fun LibraryContent(
     onOpenPhoneShelf: (shelfId: String) -> Unit = {},
     onOpenPage: (ContinueItem.Page) -> Unit = {},
     onOpenPack: (packId: String) -> Unit = {},
+    preparing: app.granger.core.library.BookVectorsProgress = app.granger.core.library.BookVectorsProgress(),
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     // Kind row ids the user has collapsed; all start expanded.
@@ -208,6 +212,7 @@ fun LibraryContent(
                 return@LazyColumn
             }
             val phone = loaded.onPhone
+            if (preparing.title != null) item(key = "preparing-meaning") { PreparingMeaningLibraryRow(preparing) }
             if (phone.isEmpty && loaded.continuing.isEmpty() && loaded.kinds.none { it.id != BOOKS_KIND }) {
                 item(key = "empty") { NothingHere(onGetMore = { onSide(LibrarySide.GET_MORE) }, onImport = onImport.takeIf { Features.IMPORT }) }
             }

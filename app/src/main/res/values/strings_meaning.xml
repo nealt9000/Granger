@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- While search by meaning is being prepared for a book you added (its vectors made on the phone), which can slow the app. -->
+    <!-- The reader's line under the page bar: %1$s is the book's title, %2$d the parts done, %3$d all its parts. -->
+    <string name="meaning_preparing_reader_count">Preparing search by meaning: %1$s (%2$d of %3$d). Pages may turn slower until it\'s done.</string>
+    <!-- The same before the book's parts are counted: %1$s is the book's title. -->
+    <string name="meaning_preparing_reader">Preparing search by meaning: %1$s. Pages may turn slower until it\'s done.</string>
+    <!-- The Library's line: %1$s is the book's title. -->
+    <string name="meaning_preparing_title">Preparing search by meaning: %1$s</string>
+    <!-- Under it: %1$d parts done of %2$d. -->
+    <string name="meaning_preparing_count">%1$d of %2$d · may slow the app</string>
+    <!-- Under it, before the parts are counted. -->
+    <string name="meaning_preparing_slow">May slow the app</string>
+    <!-- Added after the count when more books wait: %d of them. -->
+    <plurals name="meaning_preparing_more">
+        <item quantity="one">%d more book after it</item>
+        <item quantity="other">%d more books after it</item>
+    </plurals>
+</resources>

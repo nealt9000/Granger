@@ -33,7 +33,7 @@ class LibraryScreenTest {
         ShelfCollection("c:gc", "Granger Classics", "literature", userCreated = false, defaultKey = "gc"), emptyList(), books = listOf(book("b")),
     )
 
-    private fun show(ui: LibraryUi, badge: Int = 0) = compose.setContent {
+    private fun show(ui: LibraryUi, badge: Int = 0, preparing: app.granger.core.library.BookVectorsProgress = app.granger.core.library.BookVectorsProgress()) = compose.setContent {
         LibraryContent(
             ui, SnackbarHostState(),
             onOpenCollection = { calls += "collection:$it" },
@@ -43,6 +43,7 @@ class LibraryScreenTest {
             onOpenShelf = { calls += "shelf:$it" },
             onSide = { calls += "side:$it" },
             onOpenPhoneShelf = { calls += "phone:$it" },
+            preparing = preparing,
             onOpenPage = { calls += "page:${it.packId}/${it.path}" },
             onOpenPack = { calls += "pack:$it" },
             onOpenBook = { calls += "book:${it.id}" },
@@ -159,5 +160,22 @@ class LibraryScreenTest {
         compose.onNodeWithTag(OtpTags.SHELF_LIST).performScrollToNode(androidx.compose.ui.test.hasTestTag(OtpTags.MORE_ON_SHELF))
         compose.onNodeWithTag(OtpTags.MORE_ON_SHELF).performClick()
         assertThat(calls).containsExactly("page:Moon", "collection:c:gc", "kept:Brú_na_Bóinne", "more:reference").inOrder()
+    }
+
+    @Test fun searchByMeaningBeingPreparedIsSaidWithItsCountAndThatItMaySlowTheApp() {
+        show(LibraryUi(emptyList(), emptyLibrary = false), preparing = app.granger.core.library.BookVectorsProgress("Linear B", 120, 271, 1))
+        compose.onNodeWithTag(PreparingMeaningTags.LIBRARY).assertIsDisplayed()
+        compose.onNodeWithText("Preparing search by meaning: Linear B").assertIsDisplayed()
+        compose.onNodeWithText("120 of 271 · may slow the app · 1 more book after it").assertIsDisplayed()
+    }
+
+    @Test fun nothingIsSaidWhenNoBookIsBeingPrepared() {
+        show(LibraryUi(emptyList(), emptyLibrary = false))
+        compose.onNodeWithTag(PreparingMeaningTags.LIBRARY).assertDoesNotExist()
+    }
+
+    @Test fun preparingIsNotSaidOnTheGetMoreSide() {
+        show(LibraryUi(emptyList(), emptyLibrary = false, side = LibrarySide.GET_MORE), preparing = app.granger.core.library.BookVectorsProgress("Linear B"))
+        compose.onNodeWithTag(PreparingMeaningTags.LIBRARY).assertDoesNotExist()
     }
 }
