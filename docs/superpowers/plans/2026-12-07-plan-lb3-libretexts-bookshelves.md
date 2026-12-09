@@ -79,7 +79,7 @@
 
 ## Tasks
 
-1. [ ] **Tools:**
+1. [x] **Tools:**
    - the `mindtouch` kind in `build.py`;
    - the `pages` table in schema.md;
    - check.py and upkeep;
@@ -87,25 +87,60 @@
    - the catalog changes, unsigned until release;
    - tests with a small fixture;
    - a short report per pack: books, pages, skipped trees, Courses.
-2. [ ] **Shared:**
+   - Done 2026-12-07: `build.py` kind `mindtouch` (`build_mindtouch`, `mindtouch_books`) reads `content/shared.json` by range (no dirent scan), lists the textbooks under `Bookshelves/` as `format = "pages"` items (key = path = root path, `page_count`, "Book:" and "(Author)" off) with their reading order in a new `pages` table; a manifest with textbooks is written as **schema 2** (see the note). `check.py` checks the pages (order, ids, titles, count) and, with `--source`, each book's first page and a sample of 60 others in the ZIM; drift counts textbook pages (>10%). Upkeep's dry rebuild goes through `build.build`, so it covers the kind. The 13 packs are in `book_packs.json`. Fixture: `tools/test-zim/make_mindtouch_zim.py` → `testdata/libretexts/libretexts-test.zim` + `.gbooks` (54 + 45 KB, committed). 44 bookpacks tests pass. Catalog untouched in git: the 13 sidecars are attached only to a local catalog in the scratchpad, signed with a throwaway key, for the Pixel check.
+   - Built 2026-12-07 into `vectors-work/bookpacks-2026-12-07/` (each `check.py` ok; `*.log` has the stats, `*.courses-unmatched.txt` the Courses):
+
+     | pack | books | pages | skipped trees | Courses | Courses without a same-titled bookshelf book | shelves | .gbooks |
+     |---|---|---|---|---|---|---|---|
+     | bio 2025-01 | 85 | 10,403 | 6 | 118 | 107 | 17 | 3.8 MB |
+     | biz 2026-01 | 121 | 11,804 | 8 | 144 | 127 | 23 | 4.2 MB |
+     | chem 2025-01 | 174 | 15,753 | 17 | 432 | 402 | 47 | 6.7 MB |
+     | eng 2025-01 | 191 | 12,936 | 10 | 50 | 47 | 33 | 5.8 MB |
+     | geo 2026-01 | 56 | 5,942 | 1 | 37 | 30 | 11 | 2.1 MB |
+     | human 2026-07 | 435 | 30,369 | 38 | 418 | 388 | 85 | 13.2 MB |
+     | k12 2026-01 | 29 | 3,700 | 4 | 0 | 0 | 5 | 1.0 MB |
+     | math 2026-01 | 159 | 11,477 | 4 | 280 | 261 | 31 | 4.2 MB |
+     | med 2025-01 | 104 | 10,541 | 11 | 78 | 74 | 15 | 3.8 MB |
+     | phys 2026-01 | 81 | 7,714 | 2 | 83 | 81 | 24 | 2.9 MB |
+     | socialsci 2025-01 | 292 | 21,660 | 36 | 264 | 231 | 62 | 9.5 MB |
+     | stats 2026-01 | 42 | 3,413 | 6 | 70 | 67 | 9 | 1.4 MB |
+     | workforce 2026-01 | 94 | 5,500 | 3 | 47 | 46 | 25 | 2.4 MB |
+
+   - Builder's notes:
+     - **Schema 2, not 1.** The old app does skip an unknown format, but then a LibreTexts pack with a schema-1 manifest would become a book collection with no books where its site was. So a manifest with textbooks is schema 2 (`PAGES_SCHEMA_VERSION`) and the app's `SidecarEntry.KNOWN["gbooks"]` and `BookManifest.SCHEMA_VERSION` are 2: old phones never fetch it and keep the site. Other book packs stay schema 1.
+     - **Courses (call 2):** ~1,860 Course books across 12 packs have no bookshelf book of the same title (the title match is rough: most are course remixes of bookshelf texts under another name). Too many to list here; the lists are beside the sidecars for Neal.
+     - Nested books (K-12 Photography) count as the inner one; Under_Construction and Sandboxes are skipped (also the nested "books" inside them).
+     - A title like "A World Perspective of Art Appreciation (Gustlin and Gustlin) 1.0" keeps its author in the title (the "(Author)" isn't last). Rare; a later builder fix.
+2. [x] **Shared:**
    - the gbooks reader for `format = pages` and the `pages` table;
    - the page-book model (contents, place, progress, read pages);
    - Continue and Finished;
    - the page source for the reader (local ZIM or online);
    - Listen across pages;
    - commonTest.
-3. [ ] **Android:**
+   - Done 2026-12-07: `BookFormat.TEXTBOOK` (no file: `filePath` "", `sizeBytes` = its page count, `Book.pageCount`); `BookManifest` reads `pages` items, `page_count` and the `pages` table (`textbookIndex`, `pages`). `Textbooks.kt`: `TextbookPages` makes a textbook's pages at the pack's own `index/page_<id>` (from `htmlBody`, scripts out, pictures and files pointed into the pack, `#/<path>` links to a book page kept in the reader as `page_<id>`, others to the pack's site, MathJax `tex-chtml` from the pack when the page has TeX, Granger's stylesheet, the book's line at the top, Previous/Next with the next title at the foot) and its contents at `index/book_<first page id>` (pages read, Start reading / Continue · ⟨section⟩, chapters with sections, a ✓ on read ones, the pack's own site last). `Textbooks` keeps the place in `book_positions` (locator `{"kind":"textbook","page","fraction","read":[…]}`): `ReadingSessions` calls it as pages open (Next past a page reads it), `PackLibrary.savePosition` as they scroll (the end reads it); progress = read/total, 1.0 only when every page is read (else ≤ 0.97, below Finished). `ReadingSessions.openTab` of a textbook opens its contents in its pack's tab. Library's Continue leaves a textbook's pages out (the book shows from its place); the iPhone's Home keeps them. Listen: `ArticleReadSource` reads a textbook page as the reader shows it and runs on into the next pages (3 ahead at a time). Tests: `TextbooksTest` (8), `OnThisPhoneTest`, `ZimResolverTest`, `ArticleReadSourceTest`.
+   - Builder's notes:
+     - **No migration (call 6).** The place, the read pages and the progress fit `book_positions`; DB stays 18.
+     - **The textbook screen is a reader page (design 4).** Its contents are `index/book_<id>` in Granger's reader, made in the shared core, so both phones show the same thing in the reader's theme, and the reader's top bar, Keep and Back work. No native textbook screen was added. Likewise the "Contents sheet" (design 5) is the book's line at the top of each page, back to that page.
+     - **Opening a textbook always shows its contents**, from the collection and from Continue (one tap to Continue · ⟨section⟩). The page's tab and History title is "⟨Book⟩ · ⟨page⟩", so Home's Continue (Android's tabs, the iPhone's pages) reads "Algebra · 3.4: Solving Inequalities".
+     - Pages outside any textbook in a textbook pack also read clean (search hits land on `index/page_<id>`), without the book's line.
+     - **Online (design 8) is not built**: a textbook reads only from a kept pack. Reading pages from library.kiwix.org needs an online pack archive the app doesn't have yet; left for a follow-up.
+3. [x] **Android:**
    - the collection and textbook screens;
    - the reader's page mode with Previous/Next and Contents;
    - MathJax from the pack;
    - links;
    - strings in English and Spanish;
    - Robolectric and Compose tests.
-4. [ ] **iPhone:**
+   - Done 2026-12-07: the collection is the existing book-pack collection (with "Open the pack's own pages"); a textbook row says "204 pages" and its percent read. `ZimResolver` takes the shared textbook pages before the pack's entry (`pageOverride`), so the reader shows them with its theme, text size, links and Keep. The reader turns to the next page as the voice reads on into it (`State.turnTo`; turning doesn't stop the voice). Words in `strings_lb3.xml` (values, values-es). `TextbookRowTest` (Compose).
+4. [x] **iPhone:**
    - the same screens and reader mode;
    - XCUITests on the builder's Simulator only, with a small LibreTexts-style fixture.
+   - Done 2026-12-07: `Core.item` serves the shared textbook pages (`IosLibrary.textbookItem`), so the pack reader shows them; `Route.book` of a textbook opens its contents in `ReaderScreen` (`textbookStart`); the collection row says "N pages"; the words come from the String Catalog (`Core.textbookWords`). `-debugPack` takes a `.gbooks` beside the pack as its manifest (DEBUG). `LibreTextsUITests` (in OnThisPhoneUITests.swift): contents → Start reading → Next → contents says 1 of 8 read and Continue · 1.1 → Library's Continue has the book, not loose pages → it reopens at its contents. Fixture in `tools/ios/test-fixtures.sh` (`libretexts/`), `GRANGER_TEST_LIBRETEXTS` in `tools/ios/test.sh`.
+   - Builder's note: on the iPhone the voice reads on into the next page, but the page doesn't turn with it yet (Android's does).
 5. [ ] **Check:**
    - the full JVM and iPhone suites;
    - `make_text_ids.py --check`;
    - a Pixel 6 debug check with K-12, using a local catalog.
    - Then Neal's check; the release of the 13 sidecars and the catalog signing; push; the core release.
+   - Automated part done 2026-12-09: full JVM 4,092 tests, 0 failures after a clean rerun (PlayerEngineTest's two timing tests failed once and passed on rerun; core/player untouched); `:app:assembleDebug` OK; iPhone unit tests 71 (3 skipped), 0 failures; iPhone UI tests every suite green (`LibreTextsUITests` included; run in two guarded passes after the first full run stalled; FeedbackUITests' Spanish spread and SmokeTests' Ready offline failed once and passed on rerun); `make_text_ids.py --check` clean; bookpacks 44 + upkeep 12 Python tests pass. Left: the Pixel 6 check with K-12 and a local catalog (scratchpad `lb3/local-catalog`, signed with a throwaway key), then Neal's check.
