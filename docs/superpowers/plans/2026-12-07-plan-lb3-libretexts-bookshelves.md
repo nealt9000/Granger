@@ -188,3 +188,8 @@
        - UI test classes that leave state (Spanish knowledge language, a test pack in Documents/Packs) now clear the app's data once more in `class tearDown` (`CleanData.leaveClean`).
        - `MeaningSearchTests` sets the library's languages to English for its test. It uses a copy of the fixture another test left behind, rather than adding a duplicate, and removes only its own copy.
      - *Tests:* `PackBookReadsTest.aTextbookPacksSchema2ListLoadsWithItsTextbooks`, plus four in `RemoteCollectionViewModelTest`: textbook rows with pages and the Keep ask; coming or here; no list keeps title, size and Retry; a collection opened before the catalog waits for it. Two in `LibreTextsUITests`: a collection before keeping lists textbooks with Keep; with no list it still offers Keep.
+     - *Run 2026-12-10:*
+       - Full JVM: 4,109 tests, 0 failures (143 skipped).
+       - iPhone unit tests: 71 (3 skipped), 0 failures. `MeaningSearchTests` passes after the UI runs.
+       - Guarded UI tests: `LibreTextsUITests` 6/6 (both new ones included); `OnThisPhoneUITests`, `SpanishUITests` and `LibraryShelvesUITests` 10/10. After the runs the app's data was clean: no pack in Documents/Packs and no knowledge languages left.
+       - `make_text_ids.py --check` is clean.
