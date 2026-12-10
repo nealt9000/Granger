@@ -12,6 +12,10 @@ The pack's row in book_packs.json names its extractor and settings:
   the link, the nearest heading plus a generic link text ("Special Forces Handbook · Part 1"), the PDF's own Title,
   and its file name. `titleSource` says which won, for grading and for the drift check.
 
+- `mindtouch`: a LibreTexts pack (mindtouch2zim): its textbooks from `content/shared.json`, the shelf books and the
+  Courses that pass the rule (schema.md), with a body check of 4-6 pages per Course (`--no-body-check` skips it;
+  `--elsewhere DIR` gives the other packs' built sidecars).
+
 Item keys are stable across snapshots: a Kolibri node id, or the file's path without scheme and query. With
 --previous, an item whose path moved keeps its old key when its title and size match.
 """
@@ -758,15 +762,39 @@ def mt_segment(path):
     return path.rsplit("/", 1)[-1]
 
 
-def mindtouch_books(shared, cfg=None):
+def _mt_rows(pages, root, nested_roots):
+    """(front, body, back): the pages of the book at [root] in tree order, books nested in it left out."""
+    prefix = root + "/"
+    front, body, back = [], [], []
+    for p in pages:
+        path = p["path"]
+        if not path.startswith(prefix) or any(path == b or path.startswith(b + "/") for b in nested_roots):
+            continue
+        rest = path[len(prefix):].split("/")
+        row = {"ord": 0, "depth": len(rest) - 1, "pageId": str(p["id"]), "title": (p.get("title") or "").strip()
+               or mt_segment(path).replace("_", " "), "path": path}
+        (front if rest[0] == MT_FRONT else back if rest[0] == MT_BACK else body).append(row)
+    return front, body, back
+
+
+def _mt_outer(roots):
+    """The roots that hold another root: a book holding another book counts as the inner one."""
+    return {a for a in roots if any(b != a and b.startswith(a + "/") for b in roots)}
+
+
+def mindtouch_books(shared, cfg=None, previous_keys=None):
     """
     The textbooks of a mindtouch2zim pack's page tree (`content/shared.json`), as items with their reading order in
-    `pages`, and a report: {books, pages, skipped: [path…], courses: [path…], nestedOuter: [path…]}.
+    `pages`, and a report: {books, pages, skipped: [path…], courses: [path…], nestedOuter: [path…], plus the Courses
+    rule's numbers (see [mt_courses])}.
 
-    A textbook is a page with a `00:_Front_Matter` child. Only those under `Bookshelves/` count (call 2: Courses are
-    reported, not listed); trees under Under_Construction or Sandboxes are skipped; a book holding another book counts
-    as the inner one. Its reading order is its pages in the tree's order, Front Matter left out unless nothing else is
-    there, Back Matter last; depth 0 is a chapter, 1 a section, 2 or more a subsection.
+    A textbook is a page with a `00:_Front_Matter` child. Those under `Bookshelves/` are the shelf books; trees under
+    Under_Construction or Sandboxes are skipped; a book holding another book counts as the inner one. Its reading order
+    is its pages in the tree's order, Front Matter left out unless nothing else is there, Back Matter last; depth 0 is
+    a chapter, 1 a section, 2 or more a subsection. Books under `Courses/` join after the shelf books when they pass
+    the Courses rule (round 2, Neal 2026-12-10); Workbench, Learning_Objects and Ancillary_Materials stay out.
+    [previous_keys]: with the body check off, a Course joins only when the previous manifest had it (upkeep's drift
+    check makes no body reads, so it keeps the release build's choice).
     """
     cfg = cfg or {}
     under = cfg.get("under", MT_UNDER)
@@ -774,37 +802,29 @@ def mindtouch_books(shared, cfg=None):
     pages = [p for p in shared.get("pages", []) if isinstance(p, dict) and p.get("id") is not None]
     by_path = {p["path"]: p for p in pages}
     roots = [p["path"][:-len(MT_FRONT) - 1] for p in pages if p["path"].endswith("/" + MT_FRONT)]
-    report = {"books": 0, "pages": 0, "skipped": [], "courses": [], "nestedOuter": []}
-    candidates = []
+    report = {"books": 0, "pages": 0, "skipped": [], "courses": [], "nestedOuter": [], "coursesConsidered": 0,
+              "coursesSmall": 0, "coursesOnShelves": 0, "coursesNotBooks": [], "coursesCopies": [],
+              "coursesNotBefore": 0}
+    candidates, course_roots = [], []
     for root in roots:
         top = root.split("/", 1)[0]
         if top in skip:
             report["skipped"].append(root)
         elif top != under:
             report["courses"].append(root)
+            if top == MT_COURSES and root in by_path:
+                course_roots.append(root)
         elif root in by_path:
             candidates.append(root)
-    inner = set()
-    for a in candidates:
-        if any(b != a and b.startswith(a + "/") for b in candidates):
-            inner.add(a)
+    inner = _mt_outer(candidates)
     for a in sorted(inner):
         report["nestedOuter"].append(a)
     items = []
     for root in candidates:
         if root in inner:
             continue
-        prefix = root + "/"
-        nested_roots = [b for b in candidates if b != root and b.startswith(prefix)]
-        front, body, back = [], [], []
-        for p in pages:
-            path = p["path"]
-            if not path.startswith(prefix) or any(path == b or path.startswith(b + "/") for b in nested_roots):
-                continue
-            rest = path[len(prefix):].split("/")
-            row = {"ord": 0, "depth": len(rest) - 1, "pageId": str(p["id"]), "title": (p.get("title") or "").strip()
-                   or mt_segment(path).replace("_", " "), "path": path}
-            (front if rest[0] == MT_FRONT else back if rest[0] == MT_BACK else body).append(row)
+        nested_roots = [b for b in candidates if b != root and b.startswith(root + "/")]
+        front, body, back = _mt_rows(pages, root, nested_roots)
         order = body + back if body else front + back
         if not order:
             report["skipped"].append(root)
@@ -820,11 +840,375 @@ def mindtouch_books(shared, cfg=None):
                       "rootId": str(by_path[root]["id"]), "pages": order})
         report["books"] += 1
         report["pages"] += len(order)
+    if cfg.get("courses", True) and course_roots:
+        courses, numbers = mt_courses(pages, by_path, course_roots, items, cfg, previous_keys)
+        report.update(numbers)
+        items += courses
+        report["books"] += len(courses)
+        report["pages"] += sum(c["pageCount"] for c in courses)
     return items, report
 
 
-def build_mindtouch(name, src, cfg, previous=None):
-    """A mindtouch2zim pack's manifest (Plan LB3): its textbooks from `content/shared.json`, read by range."""
+# ---------- Courses (Plan LB3 round 2): Course books that aren't remixes of the shelf books ----------
+
+MT_COURSES = "Courses"
+COURSES_GROUP = "Courses"
+LUMEN_GROUP = "Lumen Learning"
+LUMEN_SEGMENT = "Lumen_Learning"
+COURSE_MIN_PAGES = 20      # content pages: Front/Back Matter and generic titles left out
+COURSE_MAX_OVERLAP = 0.40  # share of those whose title a page of the pack's shelf books has
+COURSE_DUP = 0.80          # a Course whose titles sit this much inside a larger Course taken is a copy
+COURSE_GENERIC_BOOKS = 4   # a title found in this many shelf books is generic
+# The research's normalisation (vectors-work/bookpacks-2026-12-07/courses/courses-report.md): the number goes
+# ("1.2:", "Chapter 3:"), lower case, punctuation out.
+MT_NUM = re.compile(r"^\s*(?:(?:chapter|unit|module|lab|part|section|week|lecture|topic|lesson)\s+)?"
+                    r"[0-9A-Za-z]{0,3}(?:[.\-][0-9A-Za-z]+)*\s*[:.]\s+", re.I)
+MT_STOCK_TITLES = frozenset({
+    "introduction", "summary", "exercises", "key terms", "review questions", "references", "glossary", "homework",
+    "problems", "practice problems", "conclusion", "overview", "learning objectives", "end of chapter exercises",
+    "chapter review", "further reading", "readings", "discussion questions", "key concepts", "key takeaways",
+    "questions", "answers", "solutions", "assessment", "quiz", "review", "case study", "activities", "index",
+    "licensing", "detailed licensing"})
+# Not a book: LibreTexts meta, instructor material, scratch copies (Construction Guide, Remixer University, ADAPT…).
+MT_NOT_A_BOOK = re.compile(
+    r"instructor|construction guide|guide for libretexts|libretexts for new|remixer|sandbox|template|test ?book|"
+    r"\bcopy\b|\bdraft\b|\bold\b|syllabus|ancillar|\badapt\b|\bnot good\b", re.I)
+# A root named for what it holds takes its course's title ("Text" under "Chem 1402: General Chemistry 1").
+MT_GENERIC_ROOT = re.compile(r"(book: ?)?(text|textbook|chapters|readings|learning modules|content|course content|"
+                             r"course materials|modules|units|lecture notes|notes)", re.I)
+TERM_LEAD = re.compile(r"^[FSWU]\d{2}\s+(?=\S)")
+TERM_SEASON = r"(?:fall|spring|summer|winter|autumn)\s+(?:19|20)\d{2}"
+TERM_AT_START = re.compile(rf"^\s*{TERM_SEASON}\s*[:\-–—,]\s*", re.I)
+TERM_AT_END = re.compile(rf"(?:\s*[,:\-–—]\s*|\s+)[\(\[]?{TERM_SEASON}[\)\]]?\s*$", re.I)
+DANGLING = {"a", "an", "and", "the", "of", "for", "in", "on", "to", "at", "by", "with", "or", "&"}
+
+
+def mt_norm(title):
+    t = (title or "").strip()
+    for _ in range(2):
+        t2 = MT_NUM.sub("", t)
+        if t2 == t:
+            break
+        t = t2
+    t = t.lower().replace("&", " and ")
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
+
+
+def mt_term_stripped(title):
+    """[title] without the term it's named for ("S23 ", ", Fall 2024", "(Fall 2025)", "Spring 2024: ") where that
+    leaves a clean title (decision 4); the title as it was where stripping would leave nonsense."""
+    t = TERM_AT_END.sub("", TERM_AT_START.sub("", TERM_LEAD.sub("", title.strip()))).strip(" ,:;-–—")
+    words = re.findall(r"[A-Za-zÀ-ÿ0-9&]+", t)
+    if t == title.strip() or len(re.findall(r"[A-Za-zÀ-ÿ]", t)) < 4 or not words or words[-1].lower() in DANGLING \
+            or t.count("(") != t.count(")"):
+        return title.strip()
+    return t
+
+
+MT_LEAD_NUMBER = re.compile(r"^\d+(?:\.\d+)*\s*:\s*(?:Book\s*[-:]\s*)?(?=\S)", re.I)
+
+
+def mt_unnumbered(title):
+    """A Course book nested in a course's own chapters keeps that chapter's number and "Book-" in its title
+    ("11.2: Bioinorganic Chemistry (Bertini et al.)", "2: Book- Conceptual Physics (Crowell)"): they go, on the shelf."""
+    t = MT_LEAD_NUMBER.sub("", title)
+    return t if re.search(r"[A-Za-z]{2}", t) else title
+
+
+def _mt_specific(rows, generic):
+    """The normalised titles of [rows] that aren't generic, in order (a title may come twice)."""
+    out = []
+    for r in rows:
+        nt = mt_norm(r["title"])
+        if nt and nt not in generic:
+            out.append(nt)
+    return out
+
+
+def mt_courses(pages, by_path, course_roots, shelf_items, cfg, previous_keys=None):
+    """
+    The Course books that join the shelves (Plan LB3 round 2, Neal 2026-12-10), and the rule's numbers. A Course
+    joins when all of these hold:
+    - it has at least COURSE_MIN_PAGES content pages, Front/Back Matter and generic titles left out (stock titles, or a
+      title found in COURSE_GENERIC_BOOKS or more of the pack's shelf books);
+    - no more than COURSE_MAX_OVERLAP of those titles match a page of the pack's own shelf books;
+    - it isn't meta, instructor material or a scratch copy (title, course or institution);
+    - it isn't a COURSE_DUP copy of a larger Course already taken in the pack.
+    Display title: a root named "Text", "Chapters"… takes its course's title; "Book:" and "(Author)" go as for the
+    shelf books; a term ("S23 ", "Fall 2025") goes where that's clean. The institution is the author line. Courses
+    are one section, after the subjects, by title; Lumen Learning's books are a section of their own.
+    Items carry `_specific` (their titles, for the body check), dropped before writing.
+    """
+    shelf_books_of = collections.defaultdict(set)
+    for i in shelf_items:
+        for r in i["pages"]:
+            nt = mt_norm(r["title"])
+            if nt:
+                shelf_books_of[nt].add(i["key"])
+    generic = MT_STOCK_TITLES | {t for t, books in shelf_books_of.items() if len(books) >= COURSE_GENERIC_BOOKS}
+    min_pages = cfg.get("courseMinPages", COURSE_MIN_PAGES)
+    max_overlap = cfg.get("courseMaxOverlap", COURSE_MAX_OVERLAP)
+    numbers = {"coursesConsidered": 0, "coursesSmall": 0, "coursesOnShelves": 0, "coursesNotBooks": [],
+               "coursesCopies": [], "coursesNotBefore": 0}
+    outer = _mt_outer(course_roots)
+    passed = []
+    for root in course_roots:
+        if root in outer:
+            continue
+        numbers["coursesConsidered"] += 1
+        nested_roots = [b for b in course_roots if b != root and b.startswith(root + "/")]
+        front, body, back = _mt_rows(pages, root, nested_roots)
+        segs = root.split("/")
+        seg_titles = [((by_path.get("/".join(segs[:n + 1])) or {}).get("title") or segs[n].replace("_", " ")).strip()
+                      for n in range(len(segs))]
+        institution = seg_titles[1] if len(segs) > 2 else ""
+        course = seg_titles[2:-1]
+        raw = seg_titles[-1]
+        if MT_NOT_A_BOOK.search(" | ".join([raw, *course, institution])):
+            numbers["coursesNotBooks"].append(root)
+            continue
+        specific = _mt_specific(body, generic)
+        if len(specific) < min_pages:
+            numbers["coursesSmall"] += 1
+            continue
+        matched = sum(1 for t in specific if t in shelf_books_of)
+        if matched / len(specific) > max_overlap:
+            numbers["coursesOnShelves"] += 1
+            continue
+        if previous_keys is not None and root not in previous_keys:
+            numbers["coursesNotBefore"] += 1
+            continue
+        order = body + back if body else front + back
+        for n, r in enumerate(order):
+            r["ord"] = n
+        named = course[-1] if MT_GENERIC_ROOT.fullmatch(raw) and course else raw
+        # The term first, so "(Fall 2025)" isn't taken for an author.
+        title, author = mt_title(mt_term_stripped(mt_unnumbered(" ".join(named.split()))))
+        lumen = len(segs) > 1 and segs[1] == LUMEN_SEGMENT
+        if author and institution and author.lower() not in institution.lower():
+            author = f"{author} · {institution}"
+        else:
+            author = institution or author
+        passed.append({"key": root, "path": root, "format": "pages", "title": title, "titleSource": "page",
+                       "author": author, "group": LUMEN_GROUP if lumen else COURSES_GROUP, "bytes": 0,
+                       "pageCount": len(order), "rootId": str(by_path[root]["id"]), "pages": order,
+                       "_specific": specific, "_overlap": round(matched / len(specific), 3)})
+    # A Course mostly made of a larger Course's pages goes; the larger one stays.
+    taken = []
+    for c in sorted(passed, key=lambda c: (-len(c["_specific"]), int(c["rootId"]) if c["rootId"].isdigit() else 0)):
+        s = set(c["_specific"])
+        if any(len(s & set(t["_specific"])) / len(s) >= COURSE_DUP for t in taken):
+            numbers["coursesCopies"].append(c["key"])
+            continue
+        taken.append(c)
+    taken.sort(key=lambda c: (c["group"] != COURSES_GROUP, c["title"].casefold(), c["key"]))
+    return taken, numbers
+
+
+# ---------- the body check: is a Course's text mostly the shelf books' after all? ----------
+
+LT_ORIGIN = re.compile(r"\blt-([a-z0-9]+)-(\d+)\b")
+BODY_SAMPLE = 6        # pages read per Course (4 to 6: fewer when it has fewer)
+BODY_SHELF_MAX = 0.5   # a Course whose sampled text is more than half shelf pages goes
+NATIVE_SAME = 0.5      # a page written on the Course whose 5-grams sit this much in a same-titled shelf page is a copy
+
+
+class _Origins(html.parser.HTMLParser):
+    """Characters of text by where they came from: the nearest enclosing element's `lt-<library>-<page id>` class
+    (mindtouch2zim keeps it on transcluded text), or None for text written on the page itself."""
+    VOID = {"br", "img", "hr", "input", "meta", "link", "area", "base", "col", "embed", "source", "track", "wbr"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.chars = collections.Counter()
+        self.words = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.VOID:
+            return
+        m = LT_ORIGIN.search(dict(attrs).get("class") or "")
+        self.stack.append((tag, (m.group(1), m.group(2)) if m else None, tag in ("script", "style")))
+
+    def handle_endtag(self, tag):
+        for n in range(len(self.stack) - 1, -1, -1):
+            if self.stack[n][0] == tag:
+                del self.stack[n:]
+                return
+
+    def handle_data(self, data):
+        if any(s[2] for s in self.stack):
+            return
+        n = len(data.strip())
+        if not n:
+            return
+        self.chars[next((s[1] for s in reversed(self.stack) if s[1]), None)] += n
+        self.words += re.findall(r"[a-z0-9]+", data.lower())
+
+
+def text_origins(body):
+    """({origin or None: chars}, words) of a page's htmlBody."""
+    p = _Origins()
+    p.feed(body or "")
+    return p.chars, p.words
+
+
+def five_grams(words):
+    return {tuple(words[n:n + 5]) for n in range(len(words) - 4)}
+
+
+def body_sample(course, n=BODY_SAMPLE):
+    """Up to [n] of a Course's pages, spread through it: sections before chapters (they hold the text)."""
+    rows = [r for r in course["pages"] if not r["path"].split("/")[len(course["key"].split("/"))].startswith("zz:")]
+    sections = [r for r in rows if r["depth"] >= 1] or rows
+    if len(sections) <= n:
+        return sections
+    step = len(sections) / n
+    return [sections[int(step * k + step / 2)] for k in range(n)]
+
+
+def body_check(courses, lib, shelf_ids, shelf_titles, read_bodies, n=BODY_SAMPLE):
+    """
+    The Courses whose sampled text is more than half the shelf books' (decision 2), as {key: share}. For each Course,
+    [n] pages are read ([read_bodies]: page ids -> {id: htmlBody}); their text is traced by the `lt-<library>-<id>`
+    origin classes: text from a shelf page ([shelf_ids]: {(library, id)}, this pack's and any other's) counts as shelf
+    text. Text written on the Course page itself counts as shelf text too when its title matches a shelf page
+    ([shelf_titles]: normalised title -> that page's id, in this pack) and NATIVE_SAME of its 5-grams are in that page.
+    """
+    sample = {c["key"]: body_sample(c, n) for c in courses}
+    bodies = read_bodies(sorted({r["pageId"] for rows in sample.values() for r in rows}))
+    native, wanted = [], set()
+    shares, drop = {}, {}
+    per_course = {}
+    for c in courses:
+        shelf = total = 0
+        for r in sample[c["key"]]:
+            body = bodies.get(r["pageId"])
+            if body is None:
+                continue
+            chars, words = text_origins(body)
+            mine = shelf_here = 0
+            for origin, k in chars.items():
+                if origin is None or origin == (lib, r["pageId"]):
+                    mine += k
+                elif origin in shelf_ids:
+                    shelf_here += k
+            page_total = sum(chars.values())
+            total += page_total
+            shelf += shelf_here
+            twin = shelf_titles.get(mt_norm(r["title"]))
+            if twin and mine >= 200 and mine >= page_total / 2:
+                native.append((c["key"], r["pageId"], twin, mine, words))
+                wanted.add(twin)
+        per_course[c["key"]] = [shelf, total]
+    if native:
+        twins = read_bodies(sorted(wanted))
+        for key, _, twin, mine, words in native:
+            got = twins.get(twin)
+            if got is None:
+                continue
+            mine_grams = five_grams(words)
+            if mine_grams and len(mine_grams & five_grams(text_origins(got)[1])) / len(mine_grams) >= NATIVE_SAME:
+                per_course[key][0] += mine
+    for key, (shelf, total) in per_course.items():
+        shares[key] = round(shelf / total, 3) if total else 0.0
+        if total and shelf / total > BODY_SHELF_MAX:
+            drop[key] = shares[key]
+    return drop, shares
+
+
+def page_index(z, r):
+    """{page id: dirent} of every `content/page_content_<id>.json`, from one read of their dirents (back to back, in
+    path order, in the directory region), so a body check doesn't binary-search each page."""
+    lo, hi = z.lower_bound("C", "content/page_content_"), z.lower_bound("C", "content/page_content`")
+    if hi <= lo:
+        return {}
+    first, = struct.unpack("<Q", r.read(z.path_ptr + 8 * lo, 8))
+    last, = struct.unpack("<Q", r.read(z.path_ptr + 8 * (hi - 1), 8))
+    out, buf, pos = [], b"", 0
+    for chunk in r.stream(first, last + 4096, chunk=1 << 20):
+        buf += chunk
+        while len(out) < hi - lo and (got := _parse_dirent(buf, pos)) is not None:
+            e, pos = got
+            out.append(e)
+        buf, pos = buf[pos:], 0
+        if len(out) >= hi - lo:
+            break
+    good = len(out) == hi - lo and all(e["path"].startswith("content/page_content_") for e in out)
+    if not good:  # not back to back: one lookup per entry
+        out = [z.dirent(n) for n in range(lo, hi)]
+    index = {}
+    for e in out:
+        m = re.fullmatch(r"content/page_content_([A-Za-z0-9_-]+)\.json", e["path"])
+        if m and e.get("cluster") is not None:
+            index[m.group(1)] = e
+    return index
+
+
+def without_missing_pages(items, index):
+    """[items] without the pages [index] ([page_index]) doesn't hold, their order renumbered; a book left with no pages
+    goes. With an empty index (not read) nothing changes. Returns (items, {book key: [missing page ids]})."""
+    if not index:
+        return items, {}
+    out, missing = [], {}
+    for i in items:
+        gone = [p["pageId"] for p in i["pages"] if p["pageId"] not in index]
+        if gone:
+            missing[i["key"]] = gone
+            i["pages"] = [p for p in i["pages"] if p["pageId"] in index]
+            for n, p in enumerate(i["pages"]):
+                p["ord"] = n
+            i["pageCount"] = len(i["pages"])
+        if i["pages"]:
+            out.append(i)
+    return out, missing
+
+
+def load_elsewhere(folder, own_name):
+    """What the other mindtouch packs' built `.gbooks` in [folder] hold: {"shelfIds": {(library, page id)} of their
+    shelf books' pages, "courseKeys": {path} of the Courses they took}. [own_name]'s file is left out."""
+    import sqlite3
+    out = {"shelfIds": set(), "courseKeys": set(), "packs": []}
+    for f in sorted(pathlib.Path(folder).glob("*.gbooks")):
+        db = sqlite3.connect(f"file:{f}?mode=ro", uri=True)
+        try:
+            coll = dict(db.execute("SELECT key, value FROM collection"))
+            name = coll.get("zimName", "")
+            tables = {t for t, in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            if name == own_name or "pages" not in tables:
+                continue
+            lib = mt_library(name)
+            out["packs"].append(name)
+            for key, pid in db.execute("SELECT item_key, page_id FROM pages"):
+                if key.split("/", 1)[0] == MT_COURSES:
+                    continue
+                out["shelfIds"].add((lib, pid))
+            out["courseKeys"] |= {k for k, in db.execute("SELECT key FROM items") if k.split("/", 1)[0] == MT_COURSES}
+        finally:
+            db.close()
+    return out
+
+
+def courses_elsewhere(courses, elsewhere):
+    """The keys of [courses] another pack took too ([load_elsewhere]): off-subject Lumen books in Chemistry that their
+    own subject's pack has (decision 3)."""
+    return {c["key"] for c in courses if c["key"] in elsewhere["courseKeys"]}
+
+
+def mt_library(zim_name):
+    """The LibreTexts library a pack holds, as its `lt-<library>-<id>` classes name it: `chem` for
+    `libretexts.org_en_chem`."""
+    return zim_name.rsplit("_", 1)[-1]
+
+
+def build_mindtouch(name, src, cfg, previous=None, body_check_on=True, elsewhere=None):
+    """
+    A mindtouch2zim pack's manifest (Plan LB3): its textbooks from `content/shared.json`, read by range, and the Courses
+    that pass the rule. [body_check_on]: read 4–6 pages of each Course taken and drop those mostly made of shelf text
+    (decision 2; on for the release build, off for upkeep's drift check, which then keeps the previous choice).
+    [elsewhere]: [load_elsewhere] of the other packs: their shelf pages count as shelf text, and with the pack's
+    `coursesDropElsewhere` (Chemistry: decision 3) a Course another pack took is dropped here.
+    """
     r = zp.Reader(src, BUDGET)
     try:
         z = zp.Zim(r)
@@ -834,7 +1218,61 @@ def build_mindtouch(name, src, cfg, previous=None):
         shared = json.loads(z.content(e).decode("utf-8"))
         if not isinstance(shared, dict) or not isinstance(shared.get("pages"), list):
             raise SystemExit(f"{name}: {MT_SHARED} has no page list: not mindtouch2zim's layout, left alone")
-        items, report = mindtouch_books(shared, cfg)
+        previous_keys = None
+        if not body_check_on and previous is not None:
+            previous_keys = {i["key"] for i in previous["items"]}
+        items, report = mindtouch_books(shared, cfg, previous_keys)
+        # The page tree names some pages whose HTML the pack lacks (a few per pack, 2026-12-10): they leave the reading
+        # order, so the reader never opens a page that isn't there. One read of the page dirents tells.
+        index = page_index(z, r)
+        items, missing = without_missing_pages(items, index)
+        courses = [i for i in items if "_specific" in i]
+        report["coursesDroppedElsewhere"] = []
+        if courses and elsewhere and cfg.get("coursesDropElsewhere"):
+            gone = courses_elsewhere(courses, elsewhere)
+            report["coursesDroppedElsewhere"] = sorted(gone)
+            items = [i for i in items if i["key"] not in gone]
+            courses = [c for c in courses if c["key"] not in gone]
+        report["coursesDroppedBody"], report["courseShares"] = {}, {}
+        if courses and body_check_on:
+            lib = mt_library(name)
+            shelf = [i for i in items if "_specific" not in i]
+            shelf_ids = {(lib, p["pageId"]) for i in shelf for p in i["pages"]} | (elsewhere or {}).get("shelfIds", set())
+            books_of, shelf_titles = collections.defaultdict(set), {}
+            for i in shelf:
+                for p in i["pages"]:
+                    nt = mt_norm(p["title"])
+                    books_of[nt].add(i["key"])
+                    shelf_titles.setdefault(nt, p["pageId"])
+            # Only a specific title names a twin: not "Introduction", nor one found in several shelf books.
+            shelf_titles = {t: pid for t, pid in shelf_titles.items()
+                            if t and t not in MT_STOCK_TITLES and len(books_of[t]) < COURSE_GENERIC_BOOKS}
+
+            def read_bodies(ids):
+                got = {}
+                by_cluster = collections.defaultdict(list)
+                for pid in ids:
+                    d = index.get(pid)
+                    if d is not None:
+                        by_cluster[d["cluster"]].append((pid, d))
+                for c in sorted(by_cluster):
+                    blobs = z.blobs(c, sorted({d["blob"] for _, d in by_cluster[c]}))
+                    for pid, d in by_cluster[c]:
+                        try:
+                            got[pid] = json.loads(blobs[d["blob"]].decode("utf-8")).get("htmlBody", "")
+                        except ValueError:
+                            pass
+                return got
+
+            drop, shares = body_check(courses, lib, shelf_ids, shelf_titles, read_bodies)
+            report["coursesDroppedBody"], report["courseShares"] = drop, shares
+            items = [i for i in items if i["key"] not in drop]
+        for i in items:
+            i.pop("_specific", None)
+            i.pop("_overlap", None)
+        taken = [i for i in items if i["key"].split("/", 1)[0] == MT_COURSES]
+        report["books"] = len(items)
+        report["pages"] = sum(i["pageCount"] for i in items)
         md = z.metadata(("Title", "Date", "Language", "Creator", "Publisher", "Scraper"))
         kept = keep_keys(items, previous)
         return {
@@ -847,6 +1285,18 @@ def build_mindtouch(name, src, cfg, previous=None):
                       "skipped": report["skipped"], "courses": report["courses"],
                       "nestedOuter": report["nestedOuter"], "scraper": md.get("Scraper", ""),
                       "titleSources": dict(collections.Counter(i["titleSource"] for i in items)),
+                      "coursesTaken": len(taken), "coursePages": sum(i["pageCount"] for i in taken),
+                      "coursesLumen": sum(1 for i in taken if i["group"] == LUMEN_GROUP),
+                      "coursesConsidered": report.get("coursesConsidered", 0),
+                      "coursesSmall": report.get("coursesSmall", 0),
+                      "coursesOnShelves": report.get("coursesOnShelves", 0),
+                      "coursesNotBooks": report.get("coursesNotBooks", []),
+                      "coursesCopies": report.get("coursesCopies", []),
+                      "coursesNotBefore": report.get("coursesNotBefore", 0),
+                      "coursesDroppedElsewhere": report["coursesDroppedElsewhere"],
+                      "coursesDroppedBody": report["coursesDroppedBody"],
+                      "courseShares": report["courseShares"], "bodyCheck": bool(body_check_on and courses),
+                      "pagesMissing": missing,
                       "fetchedBytes": r.fetched, "requests": r.requests},
             "items": items,
         }
@@ -874,11 +1324,12 @@ def keep_keys(items, previous):
     return kept
 
 
-def build(name, src, cfg, previous=None, hash_docs=False, editions=None):
+def build(name, src, cfg, previous=None, hash_docs=False, editions=None, body_check=True, elsewhere=None):
     """[hash_docs]: read every book whole for its sha256 (cheap for a local file or a small pack). [editions]:
-    {item key: {url, sha256, bytes, title}} for the reading editions Granger made of items in this pack."""
+    {item key: {url, sha256, bytes, title}} for the reading editions Granger made of items in this pack.
+    [body_check], [elsewhere]: the mindtouch kind's Courses (see [build_mindtouch])."""
     if cfg["extractor"] in WHOLE_BUILDERS:
-        return WHOLE_BUILDERS[cfg["extractor"]](name, src, cfg, previous)
+        return WHOLE_BUILDERS[cfg["extractor"]](name, src, cfg, previous, body_check, elsewhere)
     pack = Pack(src)
     try:
         items = EXTRACTORS[cfg["extractor"]](pack, cfg)
@@ -1073,6 +1524,11 @@ def main(argv):
     ap.add_argument("--hash", action="store_true", help="read every book whole for its sha256 (local or small packs)")
     ap.add_argument("--editions", help="a JSON file {item key: {url, sha256, bytes, title}} of reading editions")
     ap.add_argument("--sample", type=int, default=0, help="print N random items for grading")
+    ap.add_argument("--no-body-check", action="store_true",
+                    help="mindtouch: take Courses by the title rule alone, without reading 4-6 of their pages each")
+    ap.add_argument("--elsewhere", help="mindtouch: a folder of the other LibreTexts packs' built .gbooks (their shelf "
+                                        "pages count as shelf text; a pack set to coursesDropElsewhere drops the "
+                                        "Courses they took)")
     a = ap.parse_args(argv)
     name = zim_name_of(a.src) if a.name == "auto" else a.name
     packs = json.loads(pathlib.Path(a.config).read_text(encoding="utf-8"))["packs"]
@@ -1087,7 +1543,9 @@ def main(argv):
             a.previous = str(fetch(published, tempfile.mkdtemp(prefix="gbooks-")))
     prev = read_gbooks(a.previous) if a.previous else None
     editions = json.loads(pathlib.Path(a.editions).read_text(encoding="utf-8")) if a.editions else None
-    m = build(name, a.src, cfg, prev, hash_docs=a.hash, editions=editions)
+    elsewhere = load_elsewhere(a.elsewhere, name) if a.elsewhere else None
+    m = build(name, a.src, cfg, prev, hash_docs=a.hash, editions=editions, body_check=not a.no_body_check,
+              elsewhere=elsewhere)
     out = pathlib.Path(a.out)
     if out.suffix == ".json":
         out.write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

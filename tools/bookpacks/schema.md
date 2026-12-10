@@ -66,11 +66,27 @@ CREATE TABLE pages(
 LibreTexts packs are built by `mindtouch2zim` as one-page sites: `content/shared.json` holds the page tree
 (`{rootPagePath, libraryOnlineUrl, pages: [{id, title, path}]}`, flat, in reading order) and each page's clean HTML is
 `htmlBody` in `content/page_content_<id>.json`. A textbook is a page with a `00:_Front_Matter` child, under
-`Bookshelves/` (Courses are reported, not listed; Under_Construction and Sandboxes are skipped; a book holding another
-book counts as the inner one). Its item has `format = "pages"`, `key` = `path` = its root page's path (stable across
+`Bookshelves/` (Under_Construction and Sandboxes are skipped; a book holding another book counts as the inner one), or
+under `Courses/` by the rule below. Its item has `format = "pages"`, `key` = `path` = its root page's path (stable across
 snapshots), `group_name` = the shelf above it ("Mathematics"; "" for a top-level book), `bytes` = 0, and its title
 without "Book:" and "(Author)" (the author goes into `author`). Front Matter is left out of its `pages`, unless nothing
 else is there; Back Matter comes last.
+
+**Courses (round 2, Neal 2026-12-10).** A textbook under `Courses/` joins after the shelf books when all of these hold:
+it has at least 20 content pages (Front/Back Matter and generic titles left out: stock titles like "Introduction", and
+titles found in 4 or more of the pack's shelf books); no more than 40% of those titles match a page of the pack's own
+shelf books (numbers, case and punctuation aside); it isn't meta, instructor material or a scratch copy (Construction
+Guide, Remixer University, ADAPT, Instructor, Copy, Draft, Old, Sandbox, Syllabus…); and it isn't an 80% copy of a
+larger Course already taken in the pack. The release build then reads 4–6 pages of each and drops a Course whose
+sampled text is more than half shelf pages (traced by mindtouch2zim's `lt-<library>-<page id>` classes, and by 5-gram
+overlap with a same-titled shelf page; `--no-body-check` turns it off; upkeep's drift check never reads bodies and keeps
+the Courses the previous manifest had). With `--elsewhere DIR` (the other packs' built `.gbooks`), their shelf pages
+count as shelf text too, and a pack set to `coursesDropElsewhere` (Chemistry) drops a Course another pack took.
+Workbench, Learning_Objects and Ancillary_Materials stay out. A Course's `group_name` is `Courses`, or `Lumen Learning`
+for Lumen's books; both come after the subjects, each sorted by title. Its `author` is its institution ("Smith · Some
+College" when the title names an author too). Its title: a root named "Text", "Chapters"… takes its course's title, a
+chapter number and "Book-" go from a nested one, and a term ("S23 ", ", Fall 2024", "(Fall 2025)") goes where that
+leaves a clean title. The phones show the `Courses` section in the app's language ("Cursos").
 
 A manifest with any `pages` item is written as **schema 2**: a phone that reads only schema 1 would ignore the unknown
 format, find no books, and show an empty collection where the pack's own site was. It skips a schema-2 sidecar in the

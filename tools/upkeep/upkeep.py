@@ -137,7 +137,8 @@ def _dry_rebuild(name, url, cfg, previous_url):
     import check as bookcheck
     previous = bookbuild.read_gbooks(bookbuild.fetch(previous_url, tempfile.mkdtemp(prefix="gbooks-"))) \
         if previous_url else None
-    manifest = bookbuild.build(name, url, cfg, previous)
+    # No body reads for a drift check: Courses the release build took are kept as they were (Plan LB3 round 2).
+    manifest = bookbuild.build(name, url, cfg, previous, body_check=False)
     return bookcheck.problems_of(manifest) + bookcheck.drift_of(manifest, previous), len(manifest["items"])
 
 

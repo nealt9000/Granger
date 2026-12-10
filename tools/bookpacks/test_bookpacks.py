@@ -396,3 +396,261 @@ def test_check_catches_broken_textbooks_and_page_drift(mindtouch):
     fewer["items"][0]["pages"] = fewer["items"][0]["pages"][:2]
     assert any("textbook pages 12 -> 6" in d for d in check.drift_of(fewer, m))
     assert check.drift_of(m, m) == []
+
+
+# ---------- Courses (Plan LB3 round 2): the rule, the body check, the other packs ----------
+
+def _tree(*books):
+    """A shared.json from (root, root title, [(chapter title, [section titles])], front?, back?) books: ids in order."""
+    pages, n = [], [100]
+
+    def add(title, path):
+        n[0] += 1
+        pages.append({"id": n[0], "title": title, "path": path})
+        return path
+
+    seen = set()
+    for root, title, chapters in books:
+        parts = root.split("/")
+        for k in range(1, len(parts)):
+            parent = "/".join(parts[:k])
+            if parent not in seen:
+                seen.add(parent)
+                add(parts[k - 1].replace("_", " "), parent)
+        add(title, root)
+        add("Front Matter", root + "/00:_Front_Matter")
+        add("TitlePage", root + "/00:_Front_Matter/01:_TitlePage")
+        for c, (chapter, sections) in enumerate(chapters, 1):
+            cp = add(f"{c}: {chapter}", f"{root}/{c:02d}:_{chapter.replace(' ', '_')}")
+            for s, section in enumerate(sections, 1):
+                add(f"{c}.{s}: {section}", f"{cp}/{c}.{s:02d}:_{section.replace(' ', '_')}")
+        add("Back Matter", root + "/zz:_Back_Matter")
+        add("Index", root + "/zz:_Back_Matter/10:_Index")
+    return {"pages": pages}
+
+
+def _titles(prefix, n):
+    return [f"{prefix} topic {k}" for k in range(n)]
+
+
+SHELF_ALGEBRA = ("Bookshelves/Mathematics/Algebra", "Algebra",
+                 [("Numbers", _titles("Algebra", 10)), ("Equations", _titles("Equation", 10))])
+
+
+def _course(path, title, sections, chapter="Unit"):
+    return (path, title, [(f"{chapter} {k}", sections[k * 10:(k + 1) * 10]) for k in range((len(sections) + 9) // 10)])
+
+
+def _courses(*courses, shelf=(SHELF_ALGEBRA,), cfg=None):
+    items, report = build.mindtouch_books(_tree(*shelf, *courses), cfg)
+    return [i for i in items if i["key"].startswith("Courses/")], report
+
+
+def test_an_original_course_joins_after_the_shelf_books_with_its_institution():
+    items, report = build.mindtouch_books(_tree(SHELF_ALGEBRA, _course(
+        "Courses/Some_College/Botany_101", "Botany 101", _titles("Botany", 30))))
+    assert [i["key"] for i in items] == ["Bookshelves/Mathematics/Algebra", "Courses/Some_College/Botany_101"]
+    course = items[1]
+    assert (course["title"], course["author"], course["group"], course["format"]) == (
+        "Botany 101", "Some College", "Courses", "pages")
+    # Front Matter out, Back Matter last, as for the shelf books: 3 chapters + 30 sections + 2 back.
+    assert course["pageCount"] == 35 and course["pages"][-1]["title"] == "Index"
+    assert report["coursesConsidered"] == 1 and report["books"] == 2
+
+
+def test_a_course_needs_twenty_content_pages_without_generic_titles():
+    generic = ["Introduction", "Exercises", "Summary", "Key Terms", "Glossary"] * 2
+    # 19 specific sections + 3 chapters named "Unit k" (specific) = 22: in. 14 + 10 generic + 2 = 16: out.
+    small, report = _courses(_course("Courses/A/Small", "Small", _titles("Small", 14) + generic))
+    assert small == [] and report["coursesSmall"] == 1
+    enough, _ = _courses(_course("Courses/A/Enough", "Enough", _titles("Enough", 18)))
+    assert [c["title"] for c in enough] == ["Enough"]
+
+
+def test_a_title_in_four_shelf_books_is_generic():
+    shelf = [(f"Bookshelves/S/Book_{k}", f"Book {k}", [("Basics", ["Shared Topic"] + _titles(f"B{k}", 5))])
+             for k in range(4)]
+    # 17 own titles + 2 chapters + "Shared Topic" three times: the shared one is generic, so 19 specific: out.
+    course = _course("Courses/A/C", "C", _titles("Own", 17) + ["Shared Topic"] * 3)
+    got, report = _courses(course, shelf=shelf)
+    assert got == [] and report["coursesSmall"] == 1
+
+
+def test_a_course_mostly_on_the_shelves_stays_out_and_forty_percent_is_in():
+    # 30 sections + 3 chapters = 33 specific; 13 of them shelf titles = 39%: in. 14 = 42%: out.
+    shelf_titles = _titles("Algebra", 10) + _titles("Equation", 10)
+    ok, _ = _courses(_course("Courses/A/Mixed", "Mixed", shelf_titles[:13] + _titles("Own", 17)))
+    assert [c["title"] for c in ok] == ["Mixed"]
+    over, report = _courses(_course("Courses/A/Remix", "Remix", shelf_titles[:14] + _titles("Own", 16)))
+    assert over == [] and report["coursesOnShelves"] == 1
+    # Numbers and case don't hide a match ("3.4: algebra TOPIC 1" is "Algebra topic 1").
+    assert build.mt_norm("3.4: algebra TOPIC 1") == build.mt_norm("1.2: Algebra topic 1") == "algebra topic 1"
+    assert build.mt_norm("Chapter 3: Cells & Tissues") == "cells and tissues"
+
+
+def test_meta_instructor_and_scratch_copies_are_not_books():
+    names = ["Construction Guide for LibreTexts", "Mastering ADAPT", "Instructor Resources", "Jen Test Copy",
+             "Draft Custom Version", "Old Textbook for Chemistry", "Participant Sandbox", "Course Syllabus",
+             "Database Design - NOT GOOD"]
+    courses = [_course(f"Courses/A/B{k}", n, _titles(f"N{k}", 30)) for k, n in enumerate(names)]
+    got, report = _courses(*courses, _course("Courses/Remixer_University/Guide", "Guide", _titles("R", 30)),
+                           _course("Courses/A/Adaptive_Optics", "Adaptive Optics", _titles("Optics", 30)))
+    assert [c["title"] for c in got] == ["Adaptive Optics"]   # "adapt" only as a word
+    assert len(report["coursesNotBooks"]) == len(names) + 1
+
+
+def test_a_copy_of_a_larger_course_goes():
+    big = _course("Courses/A/Nutrition", "Nutrition", _titles("Food", 40))
+    copy_ = _course("Courses/B/Nutrition_Again", "Nutrition (again)", _titles("Food", 30))
+    other = _course("Courses/C/Soils", "Soils", _titles("Food", 10) + _titles("Soil", 20))
+    got, report = _courses(copy_, big, other)
+    assert [c["title"] for c in got] == ["Nutrition", "Soils"]
+    assert report["coursesCopies"] == ["Courses/B/Nutrition_Again"]
+
+
+def test_course_titles_sections_and_order():
+    got, _ = _courses(
+        _course("Courses/UC_Davis/Chem_2A/Text", "Text", _titles("Gen chem", 25)),
+        _course("Courses/Lumen_Learning/Biology_for_Majors_I_(Lumen)", "Biology for Majors I (Lumen)", _titles("Bio", 25)),
+        _course("Courses/Lumen_Learning/Abnormal_Psychology", "Abnormal Psychology", _titles("Psy", 25)),
+        _course("Courses/Some_College/Zoology_(Smith)", "Book: Zoology (Smith)", _titles("Zoo", 25)),
+        _course("Courses/Some_College/ESL_304", "ESL 304: Intermediate High (Fall 2025)", _titles("ESL", 25)),
+    )
+    assert [(c["title"], c["author"], c["group"]) for c in got] == [
+        ("Chem 2A", "UC Davis", "Courses"),                      # a root named "Text" takes its course's title
+        ("ESL 304: Intermediate High", "Some College", "Courses"),
+        ("Zoology", "Smith · Some College", "Courses"),
+        ("Abnormal Psychology", "Lumen Learning", "Lumen Learning"),
+        ("Biology for Majors I", "Lumen Learning", "Lumen Learning"),  # "(Lumen)" is the institution already
+    ]
+
+
+@pytest.mark.parametrize("title,expected", [
+    ("S23 Chem 1403L: General Chemistry II Lab", "Chem 1403L: General Chemistry II Lab"),
+    ("CH 215: Chemistry of the Elements, Fall 2024", "CH 215: Chemistry of the Elements"),
+    ("Spring 2024: Physical Computing Class", "Physical Computing Class"),
+    ("CEEG 445: Environmental Engineering Chemistry (Fall 2021)", "CEEG 445: Environmental Engineering Chemistry"),
+    ("Fall 2025", "Fall 2025"),                                # nothing left: kept
+    ("Readings for Fall 2025", "Readings for Fall 2025"),      # "Readings for": kept
+    ("Fall 2025 Seminar Notes", "Fall 2025 Seminar Notes"),    # not at an edge with a separator: kept
+    ("Spring Wildflowers", "Spring Wildflowers"),
+])
+def test_a_term_goes_from_a_title_only_where_that_is_clean(title, expected):
+    assert build.mt_term_stripped(title) == expected
+
+
+@pytest.mark.parametrize("title,expected", [
+    ("11.2: Bioinorganic Chemistry (Bertini et al.)", "Bioinorganic Chemistry (Bertini et al.)"),
+    ("2: Book- Conceptual Physics (Crowell)", "Conceptual Physics (Crowell)"),
+    ("030.356 Advanced Inorganic Laboratory", "030.356 Advanced Inorganic Laboratory"),   # a course number, no colon
+    ("1: 2", "1: 2"),
+])
+def test_a_nested_course_book_loses_its_chapter_number(title, expected):
+    assert build.mt_unnumbered(title) == expected
+
+
+def test_workbench_learning_objects_and_ancillaries_stay_out():
+    got, report = _courses(*[_course(f"{top}/A/Book", "Book", _titles("W", 30))
+                             for top in ("Workbench", "Learning_Objects", "Ancillary_Materials")])
+    assert got == [] and report["coursesConsidered"] == 0
+    assert len(report["courses"]) == 3   # still reported
+
+
+def test_courses_can_be_turned_off_and_a_drift_check_keeps_the_previous_choice():
+    tree = _tree(SHELF_ALGEBRA, _course("Courses/A/One", "One", _titles("One", 25)),
+                 _course("Courses/A/Two", "Two", _titles("Two", 25)))
+    items, _ = build.mindtouch_books(tree, {"courses": False})
+    assert [i["key"] for i in items] == ["Bookshelves/Mathematics/Algebra"]
+    items, report = build.mindtouch_books(tree, None, previous_keys={"Bookshelves/Mathematics/Algebra", "Courses/A/Two"})
+    assert [i["key"] for i in items] == ["Bookshelves/Mathematics/Algebra", "Courses/A/Two"]
+    assert report["coursesNotBefore"] == 1
+
+
+def _body(*parts):
+    """An htmlBody of (text, origin) parts: origin "lib-id" puts the text in an `lt-lib-id` element."""
+    out = []
+    for text, origin in parts:
+        out.append(f'<p class="mt-include lt-{origin}">{text}</p>' if origin else f"<p>{text}</p>")
+    return '<div class="mt-section">' + "".join(out) + "</div>"
+
+
+def test_the_body_check_drops_a_course_mostly_made_of_shelf_pages():
+    tree = _tree(SHELF_ALGEBRA, _course("Courses/A/Remix", "Remix", _titles("R", 30)),
+                 _course("Courses/A/Own", "Own", _titles("O", 30)), _course("Courses/A/Twin", "Twin", _titles("T", 30)))
+    items, _ = build.mindtouch_books(tree)
+    courses = [i for i in items if "_specific" in i]
+    shelf = items[0]
+    shelf_ids = {("test", p["pageId"]) for p in shelf["pages"]}
+    copied_text = " ".join(f"word{k}" for k in range(120))
+    twin_id = shelf["pages"][1]["pageId"]
+    shelf_titles = {"twin page": twin_id}
+    by_key = {c["key"]: c for c in courses}
+    twin_course = by_key["Courses/A/Twin"]
+    for r in build.body_sample(twin_course):
+        r["title"] = "5.1: Twin page"   # each sampled page has a shelf twin
+    bodies = {twin_id: _body((copied_text, None))}
+    for r in build.body_sample(by_key["Courses/A/Remix"]):
+        bodies[r["pageId"]] = _body(("own words " * 10, None), ("shelf text " * 20, f"test-{shelf['pages'][2]['pageId']}"))
+    for r in build.body_sample(by_key["Courses/A/Own"]):
+        # A transclusion from a Course page or another library's unknown page isn't shelf text.
+        bodies[r["pageId"]] = _body(("written here " * 20, None), ("from a course " * 5, "test-99999"),
+                                    ("its own id " * 5, f"test-{r['pageId']}"))
+    for r in build.body_sample(twin_course):
+        bodies[r["pageId"]] = _body((copied_text, None))
+    asked = []
+
+    def read(ids):
+        asked.append(list(ids))
+        return {i: bodies[i] for i in ids if i in bodies}
+
+    drop, shares = build.body_check(courses, "test", shelf_ids, shelf_titles, read)
+    assert set(drop) == {"Courses/A/Remix", "Courses/A/Twin"}
+    assert shares["Courses/A/Own"] == 0.0 and shares["Courses/A/Remix"] > 0.5
+    assert len(asked[0]) == 3 * build.BODY_SAMPLE and asked[1] == [twin_id]   # 6 pages each, then the twin once
+
+
+def test_the_body_sample_spreads_through_the_sections():
+    items, _ = build.mindtouch_books(_tree(SHELF_ALGEBRA, _course("Courses/A/C", "C", _titles("C", 30))))
+    sample = build.body_sample(items[1])
+    assert len(sample) == 6 and all(r["depth"] == 1 for r in sample)
+    assert len({r["pageId"] for r in sample}) == 6 and sample[0]["title"] != sample[-1]["title"]
+
+
+def test_the_other_packs_give_shelf_pages_and_the_courses_they_took(tmp_path):
+    items, _ = build.mindtouch_books(_tree(SHELF_ALGEBRA, _course("Courses/Lumen_Learning/Spanish_101", "Spanish 101",
+                                                                  _titles("Hola", 25))))
+    for i in items:
+        i.pop("_specific", None), i.pop("_overlap", None)
+    m = {"zimName": "libretexts.org_en_human", "collection": {"title": "Humanities"}, "items": items}
+    build.write_gbooks(m, tmp_path / "libretexts.org_en_human_2026-07.gbooks", "h.zim", "0" * 64)
+    build.write_gbooks(dict(m, zimName="libretexts.org_en_chem"), tmp_path / "chem.gbooks", "c.zim", "0" * 64)
+    got = build.load_elsewhere(tmp_path, "libretexts.org_en_chem")
+    assert got["packs"] == ["libretexts.org_en_human"]
+    assert got["courseKeys"] == {"Courses/Lumen_Learning/Spanish_101"}
+    assert ("human", items[0]["pages"][0]["pageId"]) in got["shelfIds"]
+    assert not any(pid == items[1]["pages"][0]["pageId"] for _, pid in got["shelfIds"])   # a Course's pages aren't shelf
+    chem, _ = build.mindtouch_books(_tree(SHELF_ALGEBRA, _course("Courses/Lumen_Learning/Spanish_101", "Spanish 101",
+                                                                 _titles("Hola", 25)),
+                                          _course("Courses/A/Chem_Lab", "Chem Lab", _titles("Lab", 25))))
+    assert build.courses_elsewhere([c for c in chem if "_specific" in c], got) == {"Courses/Lumen_Learning/Spanish_101"}
+    assert build.mt_library("libretexts.org_en_socialsci") == "socialsci"
+
+
+def test_chemistry_drops_courses_its_subject_packs_took():
+    packs = json.loads((HERE / "book_packs.json").read_text())["packs"]
+    assert packs["libretexts.org_en_chem"].get("coursesDropElsewhere") is True
+    assert not any(c.get("coursesDropElsewhere") for n, c in packs.items() if n != "libretexts.org_en_chem")
+
+
+def test_pages_the_pack_lacks_leave_the_reading_order():
+    items, _ = build.mindtouch_books(_tree(SHELF_ALGEBRA, ("Bookshelves/S/Gone", "Gone", [("Only", [])])))
+    algebra, gone = items
+    have = {p["pageId"]: {} for p in algebra["pages"]}
+    lost = algebra["pages"][3]["pageId"]
+    del have[lost]
+    gone_ids = [p["pageId"] for p in gone["pages"]]
+    kept, missing = build.without_missing_pages(items, have)
+    assert [i["key"] for i in kept] == [algebra["key"]]          # a book with none of its pages goes
+    assert missing == {algebra["key"]: [lost], gone["key"]: gone_ids}
+    assert [p["ord"] for p in kept[0]["pages"]] == list(range(kept[0]["pageCount"])) and kept[0]["pageCount"] == 23
+    assert build.without_missing_pages(items, {}) == (items, {})   # not read: as it was

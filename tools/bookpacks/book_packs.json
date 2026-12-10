@@ -323,7 +323,8 @@
       "noun": "books",
       "provider": "LibreTexts",
       "licence": "CC BY-NC-SA (mostly)",
-      "shelf": "learning"
+      "shelf": "learning",
+      "coursesDropElsewhere": true
     },
     "libretexts.org_en_eng": {
       "extractor": "mindtouch",
