@@ -1,5 +1,7 @@
 package app.granger.reader
 
+import app.granger.core.library.TextbookPaths
+
 import app.granger.invoke
 import app.granger.resolve
 import androidx.compose.ui.res.stringResource
@@ -552,14 +554,27 @@ fun ReaderScreen(
                 )
             }
             when (state.panel) {
-                ReaderViewModel.Panel.CONTENTS -> WikiContentsPanel(
-                    sections = state.contents,
-                    onJump = { section ->
-                        webView?.evaluateJavascript(ReadAloudScript.call("jump", section.blockId, section.prefix), null)
-                        viewModel.open(null)
-                    },
-                    onDismiss = { viewModel.open(null) },
-                )
+                ReaderViewModel.Panel.CONTENTS -> {
+                    val book = state.book
+                    // A textbook's page lists its book's chapters and sections (Plan LB3 round 2); any other page its sections.
+                    if (book != null || (state.contents == null && state.page?.path?.let(TextbookPaths::isTextbookPath) == true)) {
+                        TextbookContentsPanel(
+                            book = book,
+                            onOpen = { row ->
+                                viewModel.open(null)
+                                viewModel.bookPageUrl(row)?.let { navigate(it) }
+                            },
+                            onDismiss = { viewModel.open(null) },
+                        )
+                    } else WikiContentsPanel(
+                        sections = state.contents,
+                        onJump = { section ->
+                            webView?.evaluateJavascript(ReadAloudScript.call("jump", section.blockId, section.prefix), null)
+                            viewModel.open(null)
+                        },
+                        onDismiss = { viewModel.open(null) },
+                    )
+                }
                 ReaderViewModel.Panel.TEXT -> WikiTextSheet(
                     prefs, viewModel::updatePrefs, onDismiss = { viewModel.open(null) },
                     showTopicSetting = Features.TOPIC_PAGE && viewModel.isWikipedia,

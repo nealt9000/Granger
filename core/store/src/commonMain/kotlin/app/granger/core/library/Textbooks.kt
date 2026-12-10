@@ -116,6 +116,49 @@ data class TextbookWords(
     val video: String = "Watch the video online",
 )
 
+/**
+ * One page in the reader's Contents for a textbook (Plan LB3 round 2, design 5): its title, depth (0 a chapter), whether
+ * it's read, and whether it's the page open (or, on the book's own contents, the page the reader is at).
+ */
+data class TextbookContentsRow(
+    val pageId: String,
+    val path: String,
+    val title: String,
+    val depth: Int,
+    val read: Boolean,
+    val current: Boolean,
+)
+
+/**
+ * A textbook's chapters and sections for the reader's Contents control on both phones (Plan LB3 round 2): the book's
+ * whole reading order, not the open page's headings. A tap on a row opens [TextbookContentsRow.path] in the reader.
+ */
+data class TextbookContents(val bookId: String, val bookTitle: String, val pagesRead: Int, val rows: List<TextbookContentsRow>) {
+    val total: Int get() = rows.size
+
+    /** The row of the page open (or the place), or -1. */
+    val currentIndex: Int get() = rows.indexOfFirst { it.current }
+
+    companion object {
+        /** [at]'s pages as Contents rows: [place]'s read pages ticked, [currentPageId] marked. */
+        fun of(at: TextbookAt, bookTitle: String, place: TextbookPlace, currentPageId: String?): TextbookContents {
+            val rows = at.pages.map { p ->
+                TextbookContentsRow(p.pageId, TextbookPaths.page(p.pageId), p.title, p.depth, p.pageId in place.read, p.pageId == currentPageId)
+            }
+            return TextbookContents(at.bookId, bookTitle, rows.count { it.read }, rows)
+        }
+    }
+}
+
+/** The sections a LibreTexts pack's Courses go under (Plan LB3 round 2, tools/bookpacks/build.py): named by the app. */
+object TextbookShelf {
+    /** Course books from many institutions, after the subjects ("Cursos" in Spanish). */
+    const val COURSES = "Courses"
+
+    /** Lumen Learning's books, a section of their own (a name: the same in every language). */
+    const val LUMEN = "Lumen Learning"
+}
+
 /** One textbook found for a page: its pack, its manifest, its key, its pages, and the page's place in them. */
 data class TextbookAt(val pack: Pack, val manifest: String, val key: String, val pages: List<TextbookPage>, val index: Int) {
     val bookId: String get() = BookIds.of(BookOrigin.KIWIX, "${pack.name}/$key")
@@ -157,6 +200,18 @@ class Textbooks(private val db: LibraryDatabase, private val now: () -> Long = :
         // last shown, and this one only keeps how far down it was when it's still that page.
         val place = if (old.pageId.isEmpty() || old.pageId == pageId) TextbookPlace(pageId, f, read) else old.copy(read = read)
         if (place != old) save(at, place)
+    }
+
+    /**
+     * The reader's Contents for page or contents [path] of pack [packId] (Plan LB3 round 2): its textbook's chapters and
+     * sections, read ones ticked, the open page marked (on the book's contents, the place); null for a path in no book.
+     */
+    suspend fun contents(packId: String, path: String): TextbookContents? {
+        val pageId = TextbookPaths.pageIdOf(path)
+        val at = locate(packId, pageId ?: TextbookPaths.contentsIdOf(path) ?: return null) ?: return null
+        val place = place(at.bookId)
+        val title = dao.get(at.bookId)?.title ?: at.key.substringAfterLast('/').replace('_', ' ')
+        return TextbookContents.of(at, title, place, pageId ?: place.pageId.ifEmpty { null })
     }
 
     /** Book [bookId]'s place, when it's a textbook. */

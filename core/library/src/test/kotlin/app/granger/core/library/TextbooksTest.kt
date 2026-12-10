@@ -182,6 +182,29 @@ class TextbooksTest {
         assertThat(html.split("<ol").size).isEqualTo(html.split("</ol>").size)
     }
 
+    /** Plan LB3 round 2: the reader's Contents control on a textbook page lists the book, not the page's headings. */
+    @Test fun theReadersContentsListTheBooksPagesWithReadAndCurrentMarked() = test {
+        install()
+        val library = PackLibrary(db, { app.granger.core.zim.ZimOpenResult.Failed("unused") }, { emptyList() }, dispatcher, { clock })
+        textbooks.opened("u-lt", "index/page_14")
+        textbooks.scrolled("u-lt", "index/page_14", 1f)
+        textbooks.opened("u-lt", "index/page_15")
+        val onPage = library.textbookContents("u-lt", "index/page_15#frag")!!
+        assertThat(onPage.bookId).isEqualTo(algebra)
+        assertThat(onPage.bookTitle).isEqualTo("Algebra")
+        assertThat(onPage.rows.map { "${"  ".repeat(it.depth)}${it.title}${if (it.read) " ✓" else ""}${if (it.current) " <" else ""}" }).containsExactly(
+            "1: Real Numbers", "  1.1: Integers ✓", "  1.2: Fractions <", "    1.2.1: Mixed numbers", "2: Equations",
+            "  2.1: Linear equations", "Back Matter", "  Index",
+        ).inOrder()
+        assertThat(onPage.rows[1].path).isEqualTo("index/page_14")
+        assertThat(Triple(onPage.pagesRead, onPage.total, onPage.currentIndex)).isEqualTo(Triple(1, 8, 2))
+        // On the book's own contents the place is marked; a page in no book, and any other path, has none.
+        assertThat(library.textbookContents("u-lt", "index/book_13")!!.currentIndex).isEqualTo(2)
+        assertThat(library.textbookContents("u-lt", "index/page_50")).isNull()
+        assertThat(library.textbookContents("u-lt", "index.html")).isNull()
+        assertThat(library.textbookContents("u-other", "index/page_14")).isNull()
+    }
+
     @Test fun theWordsFollowTheAppLanguageAsEachPageIsMade() = test {
         install()
         var language = "en"

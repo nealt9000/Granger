@@ -29,6 +29,22 @@ class TextbookRowTest {
         compose.onNodeWithText("12%").assertIsDisplayed()
     }
 
+    /** Round 2: a LibreTexts pack's Courses section is named in the app's language; Lumen Learning and subjects as they are. */
+    @Test fun theCoursesSectionIsNamedInEnglish() {
+        val names = mutableListOf<String>()
+        compose.setContent { names += listOf(sectionLabel("Courses"), sectionLabel("Lumen Learning"), sectionLabel("Mathematics")) }
+        compose.waitForIdle()
+        org.junit.Assert.assertEquals(listOf("Courses", "Lumen Learning", "Mathematics"), names.take(3))
+    }
+
+    @Config(qualifiers = "es")
+    @Test fun theCoursesSectionIsNamedInSpanish() {
+        val names = mutableListOf<String>()
+        compose.setContent { names += listOf(sectionLabel("Courses"), sectionLabel("Lumen Learning")) }
+        compose.waitForIdle()
+        org.junit.Assert.assertEquals(listOf("Cursos", "Lumen Learning"), names.take(2))
+    }
+
     @Test fun oneTextbookPageIsOnePage() {
         compose.setContent { GrangerTheme { BookRow(algebra.copy(sizeBytes = 1), progress = null, onClick = {}, onLongClick = {}) } }
         compose.onNodeWithText("1 page").assertIsDisplayed()

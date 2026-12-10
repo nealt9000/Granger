@@ -333,9 +333,6 @@
     "%@ · %@" : {
       "shouldTranslate" : false
     },
-    "%@ · %d" : {
-      "shouldTranslate" : false
-    },
     "%@ · %d items" : {
       "localizations" : {
         "en" : {
@@ -4012,12 +4009,32 @@
         }
       }
     },
+    "Courses" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursos"
+          }
+        }
+      }
+    },
     "Create" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crear"
+          }
+        }
+      }
+    },
+    "Current page" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página actual"
           }
         }
       }

@@ -505,6 +505,14 @@ private fun GutenbergHead(header: GutenbergHeader) {
 }
 
 /**
+ * A manifest section's name as shown: the LibreTexts Courses section (Plan LB3 round 2) in the app's language ("Cursos");
+ * every other section as its pack names it.
+ */
+@Composable
+internal fun sectionLabel(name: String): String =
+    if (name == app.granger.core.library.TextbookShelf.COURSES) stringResource(R.string.lb3_courses_section) else name
+
+/**
  * A section's header in a manifest collection (Plan KB2 Task 2.3), read by TalkBack as a heading. A long section is
  * folded behind it: then it's a button, "Course materials · 643", with its state (expanded or collapsed).
  */
@@ -514,7 +522,7 @@ private fun SectionHeaderRow(header: SectionRow.Header, onToggle: () -> Unit) {
     val colour = MaterialTheme.colorScheme.primary
     if (!header.foldable) {
         Text(
-            header.name,
+            sectionLabel(header.name),
             style = style,
             color = colour,
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
@@ -535,7 +543,7 @@ private fun SectionHeaderRow(header: SectionRow.Header, onToggle: () -> Unit) {
             .semantics(mergeDescendants = true) { heading(); stateDescription = state },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.library_dotted, header.name, count), style = style, color = colour, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.library_dotted, sectionLabel(header.name), count), style = style, color = colour, modifier = Modifier.weight(1f))
         Icon(if (header.expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = colour)
     }
 }

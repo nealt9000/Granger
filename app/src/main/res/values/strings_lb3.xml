@@ -23,4 +23,8 @@
         <item quantity="one">%d page</item>
         <item quantity="other">%d pages</item>
     </plurals>
+    <!-- Round 2: the reader's Contents on a textbook page, said for the page open. -->
+    <string name="lb3_current_page">Current page</string>
+    <!-- Round 2: a LibreTexts pack's section of Course books from many colleges, after its subjects. -->
+    <string name="lb3_courses_section">Courses</string>
 </resources>

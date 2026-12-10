@@ -119,6 +119,11 @@ class ReaderViewModel(
         val panel: Panel? = null,
         /** The page's sections for Contents: null until read (or when there's no page). */
         val contents: List<ArticleSection>? = null,
+        /**
+         * On a textbook's page or contents (Plan LB3 round 2, design 5), Contents lists the book's chapters and sections
+         * instead of the page's headings: null until read, and on any other page.
+         */
+        val book: app.granger.core.library.TextbookContents? = null,
         /** What goes under the article shown (Plan LL1 Task 9); null while unread, or when there's nothing to show. */
         val footer: app.granger.ebook.ArticleFooter? = null,
         /** The footer's full sheet is open. */
@@ -352,6 +357,7 @@ class ReaderViewModel(
             val same = it.page?.path == shown.path
             it.copy(
                 url = url, page = shown, cite = it.cite.takeIf { citedPath != null }, contents = it.contents.takeIf { _ -> it.page == shown },
+                book = it.book.takeIf { _ -> it.page == shown },
                 footer = it.footer.takeIf { same }, footerOpen = it.footerOpen && same,
             )
         }
@@ -530,15 +536,32 @@ class ReaderViewModel(
     fun open(panel: Panel?) {
         if (panel != null) searchJob?.cancel()
         _state.update { if (panel == null) it.copy(panel = null) else it.copy(panel = panel, chromeVisible = true, findQuery = null, packSearch = null) }
-        if (panel != Panel.CONTENTS || _state.value.contents != null) return
+        if (panel != Panel.CONTENTS) return
         val pack = packId ?: return
         val p = page.value ?: return
+        // A textbook's page or contents lists its book (Plan LB3 round 2), read afresh each time: pages read since change it.
+        if (TextbookPaths.isTextbookPath(p.path)) {
+            viewModelScope.launch {
+                val book = runCatching { library.textbookContents(pack, p.path) }.getOrNull()
+                if (page.value != p) return@launch
+                if (book != null) _state.update { it.copy(book = book) } else loadSections(pack, p)
+            }
+            return
+        }
+        loadSections(pack, p)
+    }
+
+    private fun loadSections(pack: String, p: Page) {
+        if (_state.value.contents != null) return
         val archive = archive ?: return
         viewModelScope.launch {
             val sections = runCatching { sourceFor(pack, p, archive).contents() }.getOrDefault(emptyList())
             if (page.value == p) _state.update { it.copy(contents = sections) }
         }
     }
+
+    /** The URL of a textbook page picked in Contents, to load in the reader; null without a pack. */
+    fun bookPageUrl(row: app.granger.core.library.TextbookContentsRow): String? = packId?.let { ZimUrls.forEntry(it, row.path, null) }
 
     fun startFind() {
         searchJob?.cancel()

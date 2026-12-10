@@ -237,4 +237,7 @@ open class PackLibrary(
 
     override suspend fun position(packId: String, path: String): Float? =
         positionDao.get(packId, path)?.scrollFraction
+
+    override suspend fun textbookContents(packId: String, path: String): TextbookContents? =
+        if (TextbookPaths.isTextbookPath(path)) textbooks.contents(packId, path) else null
 }

@@ -159,6 +159,11 @@ class FakeLibrary : Library {
     }
 
     override suspend fun position(packId: String, path: String) = positions[packId to path]
+
+    /** Plan LB3 round 2: each textbook page's Contents, by (pack, path without its fragment). */
+    val textbooks = mutableMapOf<Pair<String, String>, app.granger.core.library.TextbookContents>()
+
+    override suspend fun textbookContents(packId: String, path: String) = textbooks[packId to path.substringBefore('#')]
 }
 
 /** In-memory [ReadingSessions]; tabs and history keep whatever order tests put them in. */

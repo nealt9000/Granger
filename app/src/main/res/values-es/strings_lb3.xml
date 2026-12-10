@@ -15,4 +15,8 @@
         <item quantity="many">%d páginas</item>
         <item quantity="other">%d páginas</item>
     </plurals>
+    <!-- Round 2: the reader's Contents on a textbook page, said for the page open. -->
+    <string name="lb3_current_page">Página actual</string>
+    <!-- Round 2: a LibreTexts pack's section of Course books from many colleges, after its subjects. -->
+    <string name="lb3_courses_section">Cursos</string>
 </resources>

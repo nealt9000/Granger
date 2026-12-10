@@ -50,7 +50,7 @@ struct RemoteCollectionScreen: View {
                     Text(BkWords.noList).foregroundStyle(palette.onSurfaceVariant)
                 }
                 if let k = ui.keeping {
-                    Text(L("Keeping \(k.name) · \(Int(k.done)) of \(Int(k.total))")).font(.callout.weight(.medium)).foregroundStyle(palette.primary)
+                    Text(L("Keeping \(sectionLabel(k.name)) · \(Int(k.done)) of \(Int(k.total))")).font(.callout.weight(.medium)).foregroundStyle(palette.primary)
                 }
                 let folding = ui.veryLarge && ui.filter.isEmpty && ui.sections.filter { !$0.name.isEmpty }.count > 1
                 ForEach(ui.sections, id: \.name) { section in
@@ -162,7 +162,7 @@ struct RemoteCollectionScreen: View {
 
     private var sectionAskTitle: String {
         guard let ask = holder.ui?.sectionAsk else { return "" }
-        return L("Keep all \(Int(ask.count)) books in \(ask.name)?")
+        return L("Keep all \(Int(ask.count)) books in \(sectionLabel(ask.name))?")
     }
 
     /// A section's head: its name, and on a very large pack its count and size (the count alone when the pack lists no
@@ -171,7 +171,7 @@ struct RemoteCollectionScreen: View {
         if section.name.isEmpty {
             EmptyView()
         } else if !ui.veryLarge {
-            Text(section.name).font(Spectral.medium(16)).foregroundStyle(palette.tertiary)
+            Text(verbatim: sectionLabel(section.name)).font(Spectral.medium(16)).foregroundStyle(palette.tertiary)
         } else {
             let n = section.rows.count
             let sizes = section.rows.map { $0.edition != nil && $0.editionBytes > 0 ? $0.editionBytes : $0.bytes }
@@ -181,7 +181,7 @@ struct RemoteCollectionScreen: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(section.name).font(.body).foregroundStyle(palette.onSurface)
+                            Text(verbatim: sectionLabel(section.name)).font(.body).foregroundStyle(palette.onSurface)
                             Text(sizes.contains { $0 <= 0 } ? L("\(n) books") : L("\(n) books · \(QueueWords.bytes(sizes.reduce(0, +)))"))
                                 .font(.caption).foregroundStyle(palette.onSurfaceVariant)
                         }

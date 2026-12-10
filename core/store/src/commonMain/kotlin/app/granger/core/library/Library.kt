@@ -39,6 +39,12 @@ interface Library {
     suspend fun position(packId: String, path: String): Float?
 
     /**
+     * The reader's Contents on a textbook's page or contents (Plan LB3 round 2): the book's chapters and sections, with
+     * read ones and the open page marked; null for any other page.
+     */
+    suspend fun textbookContents(packId: String, path: String): TextbookContents? = null
+
+    /**
      * Deletes the pack's file, its entry, bookmarks and reading positions. False only when the file
      * exists and can't be deleted; an unknown id is already gone, so it returns true.
      */

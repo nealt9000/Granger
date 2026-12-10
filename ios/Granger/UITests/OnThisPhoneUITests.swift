@@ -208,6 +208,41 @@ final class LibreTextsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Text settings"].exists, "in the reader")
     }
 
+    /// The reader's Contents on a textbook page lists the book (Plan LB3 round 2, Neal's Pixel: it showed nothing, or
+    /// only the page open): chapters and sections, the read page ticked, the page open marked; a tap opens that page.
+    func testTheReadersContentsListTheBook() throws {
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en",
+                                                "-debugPack", zim, "-debugPackPage", "index/book_13"]
+        app.launch()
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.links["Start reading"].waitForExistence(timeout: 30), "the contents in the reader")
+        web.links["Start reading"].tap()
+        XCTAssertTrue(title(app, "1: Real Numbers"), "the first page")
+        let next = web.links.matching(NSPredicate(format: "label CONTAINS 'Next'")).firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "Next at the page's foot")
+        next.tap()
+        XCTAssertTrue(title(app, "1.1: Integers"), "the next page")
+        sleep(1)
+        let button = app.buttons["reader-contents"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 10) && button.isEnabled, "the reader's Contents")
+        button.tap()
+        let here = app.buttons["textbook-row-14"]
+        XCTAssertTrue(here.waitForExistence(timeout: 20), "the book's sections in the sheet")
+        XCTAssertEqual(here.value as? String, "Current page", "the page open is marked")
+        XCTAssertEqual(app.buttons["textbook-row-13"].value as? String, "Already read", "the page left by Next is ticked")
+        XCTAssertTrue(app.staticTexts["1 of 8 pages read"].exists, "how much is read")
+        XCTAssertTrue(app.buttons["textbook-row-20"].exists || app.buttons["textbook-row-17"].exists, "the rest of the book")
+        let chapter = app.buttons["textbook-row-17"]
+        XCTAssertTrue(chapter.waitForExistence(timeout: 5), "a later chapter")
+        chapter.tap()
+        XCTAssertTrue(title(app, "2: Equations"), "a tap opens that page in the reader")
+        XCTAssertFalse(app.otherElements["textbook-contents"].exists, "and closes the sheet")
+    }
+
     /// In Spanish, a textbook's own words are Spanish: its contents and its pages' foot (Plan LB3 round 1).
     func testATextbookSpeaksTheAppLanguage() throws {
         guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
@@ -224,5 +259,11 @@ final class LibreTextsUITests: XCTestCase {
         let next = web.links.matching(NSPredicate(format: "label CONTAINS 'Siguiente'")).firstMatch
         XCTAssertTrue(next.waitForExistence(timeout: 10), "Siguiente at the page's foot")
         XCTAssertTrue(web.links.matching(NSPredicate(format: "label CONTAINS 'Índice'")).firstMatch.exists, "the book's line, in Spanish")
+        // The reader's Contents (round 2), in Spanish too.
+        app.buttons["reader-contents"].firstMatch.tap()
+        let here = app.buttons["textbook-row-13"]
+        XCTAssertTrue(here.waitForExistence(timeout: 20), "the book in the reader's Contents")
+        XCTAssertEqual(here.value as? String, "Página actual", "the page open, in Spanish")
+        XCTAssertTrue(app.staticTexts["0 de 8 páginas leídas"].exists, "how much is read, in Spanish")
     }
 }

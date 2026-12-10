@@ -289,7 +289,7 @@ struct CollectionScreen: View {
             if h.foldable {
                 Button { holder.model?.toggleSection(name: h.name) } label: {
                     HStack {
-                        Text("\(h.name) · \(h.count)").font(Spectral.medium(18)).foregroundStyle(palette.primary)
+                        Text(verbatim: "\(sectionLabel(h.name)) · \(h.count)").font(Spectral.medium(18)).foregroundStyle(palette.primary)
                         Spacer()
                         Image(systemName: h.expanded ? "chevron.up" : "chevron.down").foregroundStyle(palette.primary)
                     }
@@ -298,7 +298,7 @@ struct CollectionScreen: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityValue(h.expanded ? "Expanded" : "Collapsed")
             } else {
-                Text(h.name).font(Spectral.medium(18)).foregroundStyle(palette.primary)
+                Text(verbatim: sectionLabel(h.name)).font(Spectral.medium(18)).foregroundStyle(palette.primary)
                     .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
             }
         case let .work(w):
@@ -583,4 +583,10 @@ struct BookPackCollection: View {
             looked = true
         }
     }
+}
+
+/// A manifest section's name as shown: the LibreTexts Courses section (Plan LB3 round 2) in the app's language
+/// ("Cursos"); every other section as its pack names it ("Lumen Learning", "Mathematics").
+func sectionLabel(_ name: String) -> String {
+    name == TextbookShelf.shared.COURSES ? L("Courses") : name
 }

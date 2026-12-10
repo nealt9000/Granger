@@ -20,6 +20,8 @@ struct ReaderScreen: View {
     @State private var controller = PageController()
     @State private var chrome = true
     @State private var showContents = false
+    /// On a textbook's page or contents (Plan LB3 round 2), Contents lists the book, read afresh as it opens.
+    @State private var book: TextbookContents?
     @State private var showText = false
     /// What the library holds about the article (Plan LL1 Task 9): its book, In your books, the author's books.
     @State private var footer: ArticleFooter?
@@ -47,6 +49,8 @@ struct ReaderScreen: View {
     }
 
     private var title: String { packTitle ?? GrangerCoreEntry.shared.titleOfKey(key: path) }
+    /// A LibreTexts textbook's page or contents (Plan LB3): its Contents is the book's.
+    private var isTextbook: Bool { pack != nil && core?.library.isTextbookPath(path: path) == true }
 
     var body: some View {
         Group {
@@ -115,9 +119,10 @@ struct ReaderScreen: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 listenButton
-                Button { showContents = true } label: { Image(systemName: "list.bullet") }
+                Button { openContents() } label: { Image(systemName: "list.bullet") }
                     .accessibilityLabel("Contents")
-                    .disabled(model.headings.isEmpty)
+                    .accessibilityIdentifier("reader-contents")
+                    .disabled(model.headings.isEmpty && !isTextbook)
                 Button { controller.find() } label: { Image(systemName: "magnifyingglass") }
                     .accessibilityLabel("Find in page")
                 Button { showText = true } label: { Image(systemName: "textformat.size") }
@@ -126,11 +131,20 @@ struct ReaderScreen: View {
             }
         }
         .sheet(isPresented: $showContents) {
-            ContentsSheet(headings: model.headings) { anchor in
-                showContents = false
-                controller.scroll(to: anchor)
+            if let book {
+                // The book's chapters and sections (Plan LB3 round 2): a tap opens that page in the reader, as a link does.
+                TextbookContentsSheet(book: book) { row in
+                    showContents = false
+                    openRoute(.read(packId: packId, path: row.path, fragment: nil))
+                }
+                .halfSheet([.medium, .large])
+            } else {
+                ContentsSheet(headings: model.headings) { anchor in
+                    showContents = false
+                    controller.scroll(to: anchor)
+                }
+                .halfSheet([.medium, .large])
             }
-            .halfSheet([.medium, .large])
         }
         .sheet(isPresented: $showText) {
             TextSizeSheet().halfSheet([.height(330)])
@@ -170,6 +184,65 @@ private final class TrackingSource: PageSource {
             if first { onPage(String(decoding: got.data, as: UTF8.self)) }
         }
         return got
+    }
+}
+
+/// A textbook's Contents (Plan LB3 round 2; Android's TextbookContentsPanel): the book's chapters and sections, a ✓ on
+/// the read ones, the page open marked and scrolled to. The page's own headings aren't listed: its pages are the sections.
+struct TextbookContentsSheet: View {
+    let book: TextbookContents
+    let onPick: (TextbookContentsRow) -> Void
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { proxy in
+                List {
+                    Section {
+                        ForEach(book.rows, id: \.pageId) { row in
+                            Button { onPick(row) } label: {
+                                HStack(spacing: 8) {
+                                    Text(row.title)
+                                        .font(row.depth == 0 ? Spectral.medium(17) : .body)
+                                        .fontWeight(row.current ? .bold : nil)
+                                        .foregroundStyle(palette.onSurface)
+                                        .multilineTextAlignment(.leading)
+                                    Spacer(minLength: 0)
+                                    if row.read { Text(verbatim: "✓").foregroundStyle(palette.primary) }
+                                }
+                                .padding(.leading, CGFloat(min(Int(row.depth), 3)) * 14)
+                            }
+                            .listRowBackground(row.current ? palette.secondaryContainer : palette.surface)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(row.title)
+                            .accessibilityValue(Self.state(row))
+                            .accessibilityAddTraits(row.current ? [.isButton, .isSelected] : .isButton)
+                            .accessibilityIdentifier("textbook-row-\(row.pageId)")
+                            .id(row.pageId)
+                        }
+                    } header: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: book.bookTitle).font(Spectral.medium(18)).foregroundStyle(palette.primary).textCase(nil)
+                            Text(L("{read} of {total} pages read").replacingOccurrences(of: "{read}", with: "\(book.pagesRead)")
+                                .replacingOccurrences(of: "{total}", with: "\(book.total)"))
+                                .font(.footnote).foregroundStyle(palette.onSurfaceVariant).textCase(nil)
+                        }
+                    }
+                }
+                .onAppear {
+                    let i = Int(book.currentIndex)
+                    if i >= 0 { proxy.scrollTo(book.rows[i].pageId, anchor: .center) }
+                }
+            }
+            .accessibilityIdentifier("textbook-contents")
+            .navigationTitle("Contents")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    /// What VoiceOver says after a row's title: the page open, and read.
+    static func state(_ row: TextbookContentsRow) -> String {
+        [row.current ? L("Current page") : nil, row.read ? L("Already read") : nil].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
@@ -222,6 +295,17 @@ struct TextSizeSheet: View {
 }
 
 extension ReaderScreen {
+    /// Contents: on a textbook's page, its book's chapters and sections (Plan LB3 round 2), read as the sheet opens so
+    /// the pages read since show; on any other page (or a textbook pack's page in no book), the page's sections.
+    func openContents() {
+        guard isTextbook, let core, let pack else { book = nil; showContents = true; return }
+        let p = path
+        Task { @MainActor in
+            book = try? await core.library.textbookContents(packId: pack, path: p)
+            if book != nil || !model.headings.isEmpty { showContents = true }
+        }
+    }
+
     /// Listen (Android's VoiceButton): start on this page, else pause or resume the voice reading it.
     @ViewBuilder var listenButton: some View {
         if readingThisPage, let voice {

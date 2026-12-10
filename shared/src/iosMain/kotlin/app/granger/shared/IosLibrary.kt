@@ -1365,6 +1365,13 @@ class IosLibrary(
     /** A textbook page's or contents' title for the reader's bar ("Algebra · 1.1: Integers"); null otherwise. Blocking. */
     fun textbookTitle(packId: String, path: String): String? = textbookPages.titleOf(packId, path)
 
+    /**
+     * The reader's Contents on a textbook's page or contents (Plan LB3 round 2): the book's chapters and sections, read
+     * ones and the page open marked, as Android's reader shows them; null for any other page.
+     */
+    suspend fun textbookContents(packId: String, path: String): app.granger.core.library.TextbookContents? =
+        kotlinx.coroutines.withContext(app.granger.screens.ioDispatcher) { packLibrary.textbookContents(packId, path) }
+
     /** Whether [path] is a textbook's page or contents, which a link opens in the reader, not at a topic page. */
     fun isTextbookPath(path: String): Boolean = app.granger.core.library.TextbookPaths.isTextbookPath(path)
 

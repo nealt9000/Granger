@@ -154,7 +154,7 @@ fun RemoteCollectionScreen(
             ui.keeping?.let { k ->
                 item(key = "keeping") {
                     Text(
-                        stringResource(R.string.lb_section_progress, k.name, k.done, k.total), style = MaterialTheme.typography.labelLarge,
+                        stringResource(R.string.lb_section_progress, sectionLabel(k.name), k.done, k.total), style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     )
                 }
@@ -185,7 +185,7 @@ fun RemoteCollectionScreen(
                     if (ui.veryLarge) SectionHead(section, keep, open = !folding || section.name in opened, keeping = ui.keeping != null,
                         onToggle = { if (folding) opened = if (section.name in opened) opened - section.name else opened + section.name },
                         onKeepAll = { viewModel.askKeepSection(section.name) })
-                    else GroupLabel(section.name)
+                    else GroupLabel(sectionLabel(section.name))
                 }
                 if (folding && section.name.isNotBlank() && section.name !in opened) continue
                 itemsIndexed(section.rows, key = { _, r -> "row:${r.key}" }) { i, row ->
@@ -247,7 +247,7 @@ fun RemoteCollectionScreen(
     ui.sectionAsk?.let { ask ->
         AlertDialog(
             onDismissRequest = { viewModel.answerSection(false) },
-            title = { Text(pluralStringResource(R.plurals.lb_section_ask_title, ask.count, ask.count, ask.name)) },
+            title = { Text(pluralStringResource(R.plurals.lb_section_ask_title, ask.count, ask.count, sectionLabel(ask.name))) },
             text = { Text(ask.bytes?.let { stringResource(R.string.lb_section_ask_size, formatBytes(it)) } ?: stringResource(R.string.lb_section_ask_no_size)) },
             confirmButton = { TextButton(onClick = { viewModel.answerSection(true) }) { Text(stringResource(R.string.lb_keep_all)) } },
             dismissButton = { TextButton(onClick = { viewModel.answerSection(false) }) { Text(stringResource(R.string.bk_cancel)) } },
@@ -364,7 +364,7 @@ private fun SectionHead(section: RemoteSection, keep: app.granger.library.Sectio
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(section.name, style = MaterialTheme.typography.bodyLarge)
+            Text(sectionLabel(section.name), style = MaterialTheme.typography.bodyLarge)
             val n = section.rows.size
             val bytes = section.rows.map { if (it.edition != null && it.editionBytes > 0) it.editionBytes else it.bytes }
             Text(
