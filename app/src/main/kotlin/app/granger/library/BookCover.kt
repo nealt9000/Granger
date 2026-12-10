@@ -7,8 +7,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,10 +35,7 @@ val LocalPackCovers = staticCompositionLocalOf<suspend (Book) -> String?> { { nu
 @Composable
 fun BookCover(book: Book, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.aspectRatio(2f / 3f).clip(RoundedCornerShape(6.dp))) {
-        val packCovers = LocalPackCovers.current
-        val path by produceState(book.coverPath, book.id, book.coverPath) {
-            if (value == null) value = withContext(Dispatchers.IO) { packCovers(book) }
-        }
+        val path = rememberCoverPath(book)
         val cover = rememberRailCover(path, maxWidth)
         if (cover != null) {
             Image(cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -45,6 +43,23 @@ fun BookCover(book: Book, modifier: Modifier = Modifier) {
             MediaTile(book.title, kind = null)
         }
     }
+}
+
+/**
+ * The cover file to show for [book]: its own, else the pack's ([LocalPackCovers]), else null for the [MediaTile].
+ *
+ * Kept per book (Plan LB3 round 2, Neal's Pixel 2026-12-10): `produceState` remembers its value without keys, so when a
+ * slot moved on to another book (Continue's large tile, as a textbook became the newest) the earlier book's cover
+ * stayed, and a textbook, which has no cover, showed another item's picture.
+ */
+@Composable
+internal fun rememberCoverPath(book: Book): String? {
+    val packCovers = LocalPackCovers.current
+    val path = remember(book.id, book.coverPath) { mutableStateOf(book.coverPath) }
+    LaunchedEffect(book.id, book.coverPath) {
+        if (path.value == null) path.value = withContext(Dispatchers.IO) { packCovers(book) }
+    }
+    return path.value
 }
 
 /** What a book's cell says about its format: nothing for an e-book; "PDF", and whether a scan can't be searched. */

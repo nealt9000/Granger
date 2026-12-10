@@ -4,8 +4,9 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
@@ -64,8 +65,10 @@ internal object RailCovers {
 @Composable
 internal fun rememberRailCover(path: String?, size: Dp): ImageBitmap? {
     val px = with(LocalDensity.current) { size.roundToPx() }
-    val cover by produceState<ImageBitmap?>(null, path, px) {
-        value = if (path == null) null else withContext(Dispatchers.IO) { RailCovers.load(path, px)?.asImageBitmap() }
+    // Keyed, so a new path never shows the last one's picture while it loads (Plan LB3 round 2).
+    val cover = remember(path, px) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(path, px) {
+        cover.value = if (path == null) null else withContext(Dispatchers.IO) { RailCovers.load(path, px)?.asImageBitmap() }
     }
-    return cover
+    return cover.value
 }

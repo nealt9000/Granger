@@ -25,6 +25,9 @@ struct BookCoverView: View {
             .clipShape(RoundedRectangle(cornerRadius: 6))
             .accessibilityHidden(true)
             .task(id: "\(book.id)|\(book.coverPath ?? "")") {
+                // Plan LB3 round 2: a view moved on to another book drops the last one's picture at once (a textbook
+                // has no cover, and showed the previous item's until, or unless, its own load finished).
+                image = nil
                 guard let core else { return }
                 image = await CoverImages.load(book, core: core)
             }

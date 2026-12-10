@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -130,9 +131,10 @@ internal fun ContinueRow(items: List<ContinueItem>, onOpenBook: (Book) -> Unit, 
     Column(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp).testTag(OtpTags.CONTINUE), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Eyebrow(stringResource(R.string.home_continue), Modifier.semantics { heading() })
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ContinueCard(items[0], Modifier.width(150.dp), large = true, open)
+            // Each card keyed by its item, so a slot never carries one item's state (its cover) to the next.
+            key(items[0].key) { ContinueCard(items[0], Modifier.width(150.dp), large = true, open) }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                for (it in items.drop(1).take(2)) ContinueCard(it, Modifier.width(92.dp), large = false, open)
+                for (it in items.drop(1).take(2)) key(it.key) { ContinueCard(it, Modifier.width(92.dp), large = false, open) }
             }
         }
         if (items.size > 3) LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

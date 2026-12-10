@@ -66,7 +66,8 @@ struct ContinueView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Eyebrow(text: L("Continue")).accessibilityAddTraits(.isHeader)
                 HStack(alignment: .top, spacing: 12) {
-                    card(items[0], width: 150, large: true)
+                    // Keyed by its item, so the large tile never keeps an earlier item's state (its cover).
+                    card(items[0], width: 150, large: true).id(items[0].key)
                     VStack(spacing: 12) { ForEach(items.dropFirst().prefix(2), id: \.key) { card($0, width: 92, large: false) } }
                 }
                 if items.count > 3 {
