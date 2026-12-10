@@ -74,6 +74,7 @@ internal object RemoteTags {
     fun section(name: String) = "lb_section_$name"
     fun keepAll(name: String) = "lb_keep_all_$name"
     const val KEPT = "lb_kept_from_pack"
+    const val RETRY = "bk_retry"
 }
 
 /** A collection big enough to want a find field. */
@@ -96,15 +97,17 @@ fun RemoteCollectionScreen(
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    var confirmPack by remember { mutableStateOf(false) }
     LaunchedEffect(viewModel) {
         viewModel.event.collect { e ->
             when (e) {
                 is RemoteEvent.Open -> onOpenBook(e.bookId, e.title)
                 is RemoteEvent.Say -> snackbar.showSnackbar(e.text.resolve(context))
+                RemoteEvent.AskKeepPack -> confirmPack = true
+                RemoteEvent.OpenInstalled -> onOpenInstalled()
             }
         }
     }
-    var confirmPack by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
     // A very large pack's sections open one at a time (Plan LB call 10); a search opens them all.
@@ -164,7 +167,11 @@ fun RemoteCollectionScreen(
             }
             if (ui.noList) {
                 item(key = "no-list") {
-                    Text(stringResource(R.string.bk_no_list), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.bk_no_list), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // Plan LB3 round 3: offline, or the list didn't come; Keep the whole collection stays above.
+                        TextButton(onClick = viewModel::retry, modifier = Modifier.testTag(RemoteTags.RETRY)) { Text(stringResource(R.string.common_retry)) }
+                    }
                 }
             }
             if (ui.total >= FILTER_FROM) {
@@ -191,7 +198,7 @@ fun RemoteCollectionScreen(
                 itemsIndexed(section.rows, key = { _, r -> "row:${r.key}" }) { i, row ->
                     GroupedItem(i, section.rows.size) {
                         BookLine(
-                            row, enabled = ui.online || row.mark != null, onOpen = { viewModel.open(row) }, onKeep = { viewModel.keep(row) },
+                            row, enabled = ui.online || row.mark != null || row.textbook, onOpen = { viewModel.open(row) }, onKeep = { viewModel.keep(row) },
                             onOriginal = { viewModel.openOriginal(row) },
                             // Keep, two ways (Plan LB): the whole pack beside this book, with its size.
                             packBytes = ui.packBytes.takeIf { !ui.packHere && !ui.packQueued && it > 0 }, onKeepPack = { confirmPack = true },
@@ -299,7 +306,8 @@ private fun Head(ui: RemoteCollectionUi, onOpenInstalled: () -> Unit, onKeepPack
             TextButton(onClick = onOpenInstalled) { Text(stringResource(R.string.bk_open_collection)) }
         } else if (ui.packQueued) {
             Text(stringResource(R.string.bk_keep_collection_queued), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        } else if (ui.packBytes > 0 && !ui.veryLarge) {
+        } else if (ui.packBytes > 0 && (!ui.veryLarge || ui.noList)) {
+            // Plan LB3 round 3: with no list there's nothing else to do here, so even a very large pack offers it (asking first).
             Button(onClick = onKeepPack, modifier = Modifier.testTag(RemoteTags.KEEP_COLLECTION)) {
                 Text(stringResource(R.string.bk_keep_collection, formatBytes(ui.packBytes)))
             }
@@ -317,7 +325,7 @@ private fun BookLine(
     Box {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                .combinedClickable(enabled = enabled && (row.readable || row.mark != null || row.editionId != null), onClick = onOpen, onLongClick = { menu = true })
+                .combinedClickable(enabled = enabled && (row.readable || row.mark != null || row.editionId != null || row.textbook), onClick = onOpen, onLongClick = { menu = true })
                 .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
                 .testTag(RemoteTags.row(row.key)),
             verticalAlignment = Alignment.CenterVertically,
@@ -327,7 +335,13 @@ private fun BookLine(
                 Text(row.edition ?: row.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                 // A reading edition says so, with its own size; the scan's maker and size are the original's.
-                val meta = if (row.edition != null) {
+                val meta = if (row.textbook) {
+                    // Plan LB3 round 3: a textbook reads from the kept pack; before that, a tap offers to keep it.
+                    listOfNotNull(
+                        row.author.takeIf { it.isNotBlank() }, pluralStringResource(R.plurals.lb3_pages, row.pages, row.pages),
+                        if (row.mark == null) stringResource(R.string.lb3_keep_to_read) else null,
+                    ).joinToString(" · ")
+                } else if (row.edition != null) {
                     listOfNotNull(stringResource(R.string.bk_reading_edition), row.editionBytes.takeIf { it > 0 }?.let(::formatBytes)).joinToString(" · ")
                 } else {
                     listOfNotNull(row.author.takeIf { it.isNotBlank() }, formatBytes(row.bytes)).joinToString(" · ")

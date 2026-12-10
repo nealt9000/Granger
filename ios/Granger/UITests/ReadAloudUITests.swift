@@ -5,6 +5,8 @@ import XCTest
 /// (TEST_RUNNER_GRANGER_TEST_VOICE: the catalog's Owl zip unpacked), the book through `-debugBook`
 /// (GRANGER_TEST_EPUB) and the article's pack through `-debugPack` (GRANGER_TEST_ZIM); skipped without them.
 final class ReadAloudUITests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private func env(_ key: String) throws -> String {

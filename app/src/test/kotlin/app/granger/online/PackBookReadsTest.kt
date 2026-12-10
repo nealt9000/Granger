@@ -178,4 +178,28 @@ class PackBookReadsTest {
         assertThat(reads().collection(pack(listBytes), canFetch = false)).isNull()
         assertThat(asked).isEmpty()
     }
+
+    /**
+     * Plan LB3 round 3: a LibreTexts pack's list (schema 2: textbooks, `format = pages`, with a `pages` table) loads
+     * before the pack is kept, its textbooks by section with their page counts; the fixture build.py made.
+     */
+    @Test fun aTextbookPacksSchema2ListLoadsWithItsTextbooks() = runTest {
+        listBytes = File("../testdata/libretexts/libretexts-test.gbooks").readBytes()
+        val zimSha = "9a985b40452459664258b254f2b1225861c04266770d41b784236603c6fcdb86"
+        val pack = PackEntry(
+            id = "libretexts.org_en_test", title = "Test LibreTexts", category = "Science & Math", language = "en", sizeBytes = 215_000_000,
+            sha256 = zimSha, urls = listOf("https://download.kiwix.org/zim/libretexts/libretexts.org_en_test_2026-01.zim"), snapshotDate = "2026-01-16",
+            license = "", hasFulltextIndex = false, zimUuid = "f6c49019-26e1-822c-ef82-42f8591299d6", zimName = "libretexts.org_en_test",
+            sidecars = listOf(SidecarEntry(SidecarEntry.GBOOKS, listUrl, sha(listBytes), listBytes.size.toLong(), 2)),
+        )
+        val remote = reads().collection(pack, canFetch = true)!!
+        assertThat(asked).containsExactly("GET $listUrl")
+        assertThat(remote.collection.title).isEqualTo("Test LibreTexts")
+        assertThat(remote.collection.groups).containsExactly("Mathematics", "Photography").inOrder()
+        assertThat(remote.items.map { it.format }.toSet()).containsExactly(app.granger.core.library.BookFormat.TEXTBOOK)
+        val algebra = remote.items.first { it.key == "Bookshelves/Mathematics/Algebra" }
+        assertThat(algebra.pageCount).isEqualTo(8)
+        assertThat(algebra.groupName).isEqualTo("Mathematics")
+        assertThat(algebra.zimOffset).isNull()   // a textbook isn't read by range: it reads from the kept pack
+    }
 }

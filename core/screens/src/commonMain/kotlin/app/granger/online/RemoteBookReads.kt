@@ -15,6 +15,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
@@ -231,4 +232,17 @@ class RemoteBookReads(
             return item.sha256 == null || runCatching { FileHashes.sha256(file).equals(item.sha256, ignoreCase = true) }.getOrDefault(false)
         }
     }
+}
+
+/**
+ * The catalog pack [id], waiting up to [waitMillis] for the catalog when it isn't loaded yet (Plan LB3 round 3): a book
+ * pack's collection opened before the catalog is in (a cold start onto the screen) would otherwise find no pack and no
+ * list. Asks [source] to load it first. Null when the catalog doesn't come or doesn't name it.
+ */
+suspend fun catalogPack(source: app.granger.core.catalog.CatalogSource, id: String, waitMillis: Long = 20_000L): PackEntry? {
+    val now = source.state.value.catalog ?: run {
+        runCatching { source.load() }
+        kotlinx.coroutines.withTimeoutOrNull(waitMillis) { source.state.first { it.catalog != null }.catalog }
+    }
+    return now?.packs?.firstOrNull { it.id == id }
 }

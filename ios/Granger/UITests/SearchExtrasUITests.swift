@@ -5,6 +5,8 @@ import XCTest
 /// Wiktionary (GRANGER_TEST_SEARCH), and an album's media card in Best matches that opens the album at its song (the
 /// gapless pair from GRANGER_TEST_AUDIO, imported as from Files). Skipped without the fixtures.
 final class SearchExtrasUITests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private func env(_ key: String) throws -> String {
@@ -269,6 +271,8 @@ final class SearchExtrasUITests: XCTestCase {
 /// Plan GX (G19, G21, G22, G23): the app points to what isn't kept. A test catalog (`-debugCatalog`, unsigned) holds a
 /// WikiMed, a Wiktionary and the United States' map; nothing is kept and Local only is on, so nothing is fetched.
 final class PointingUITests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private func entry(_ id: String, _ title: String, domain: String, zim: String, size: Int64, extra: String = "") -> String {

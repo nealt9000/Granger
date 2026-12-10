@@ -1132,9 +1132,13 @@ class AppContainer(context: Context) {
 
     /** Plan BK: the catalog pack [packEntryId]'s collection, read online (or from Saved for now); null without one. */
     suspend fun remoteCollection(packEntryId: String): app.granger.online.RemoteCollection? {
-        val entry = catalog.state.value.catalog?.packs?.firstOrNull { it.id == packEntryId } ?: return null
+        val entry = remotePackEntry(packEntryId) ?: return null
         return packBookReads.collection(entry, canFetchOnline())
     }
+
+    /** The catalog pack [packEntryId], waiting for the catalog on a cold start onto its collection (Plan LB3 round 3). */
+    suspend fun remotePackEntry(packEntryId: String): app.granger.core.catalog.PackEntry? =
+        app.granger.online.catalogPack(catalog, packEntryId)
 
     /**
      * Plan BK: opens the book [key] of the catalog pack [packEntryId] without the pack: read from the pack file by range

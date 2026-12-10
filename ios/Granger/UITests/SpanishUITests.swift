@@ -4,6 +4,8 @@ import XCTest
 /// The first test finds Spanish words where they matter; the walk takes a screenshot of every screen into GRANGER_SHOTS
 /// (when set) for a person to look at. Pack and book fixtures as the other tests (GRANGER_TEST_ZIM, GRANGER_TEST_EPUB).
 final class SpanishUITests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private static let spanish = ["-AppleLanguages", "(es)", "-AppleLocale", "es_419"]

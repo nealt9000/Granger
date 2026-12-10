@@ -351,6 +351,11 @@ struct RootView: View {
             homePath = [.source(scope: scope, domain: nil, family: nil, bookSet: nil)]
             return
         }
+        // `-debugRemoteCollection <catalog pack id>`: that book pack's collection before it's kept (Plan LB3 round 3).
+        if homePath.isEmpty, let packId = UserDefaults.standard.string(forKey: "debugRemoteCollection") {
+            homePath = [.remoteCollection(packId: packId)]
+            return
+        }
         guard homePath.isEmpty, let spec = UserDefaults.standard.string(forKey: "debugOpen") else { return }
         let parts = spec.split(separator: ":", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { return }

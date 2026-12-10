@@ -2,6 +2,8 @@ import XCTest
 
 /// Plan I8 Task 1, Neal's Simulator findings, round 1: each fix walked as Neal found it.
 final class I8FindingsUITests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private func env(_ key: String) throws -> String {

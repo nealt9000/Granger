@@ -47,7 +47,11 @@ struct RemoteCollectionScreen: View {
                 if ui.loading {
                     HStack { Spacer(); ProgressView(); Spacer() }
                 } else if ui.noList {
-                    Text(BkWords.noList).foregroundStyle(palette.onSurfaceVariant)
+                    // Plan LB3 round 3: offline, or the list didn't come; Keep the whole collection stays in the header.
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(BkWords.noList).foregroundStyle(palette.onSurfaceVariant)
+                        Button("Retry") { model.retry() }.accessibilityIdentifier("bk-retry")
+                    }
                 }
                 if let k = ui.keeping {
                     Text(L("Keeping \(sectionLabel(k.name)) · \(Int(k.done)) of \(Int(k.total))")).font(.callout.weight(.medium)).foregroundStyle(palette.primary)
@@ -90,6 +94,9 @@ struct RemoteCollectionScreen: View {
                 switch onEnum(of: event) {
                 case let .open(o): openRoute(.book(id: o.bookId))
                 case let .say(s): notice = s.text.words
+                // Plan LB3 round 3: a textbook reads from the kept pack, so its tap offers to keep it, or opens it once here.
+                case .askKeepPack: confirmPack = true
+                case .openInstalled: openInstalled()
                 }
             }
         }
@@ -205,6 +212,14 @@ struct RemoteCollectionScreen: View {
     private var openingTitle: String { holder.ui?.opening.map { BkWords.opening($0.title) } ?? "" }
     private var bigTitle: String { holder.ui?.bigAsk.map { BkWords.bigTitle($0.bytes) } ?? "" }
 
+    /// The installed pack's own collection, once the whole collection is on this phone.
+    private func openInstalled() {
+        Task {
+            guard let core, let pack = try? await core.library.installedPackOf(packEntryId: packId) else { return }
+            if let id = try? await core.library.bookPackCollection(packId: pack) { openRoute(.collection(id: id)) }
+        }
+    }
+
     @ViewBuilder private func header(_ ui: RemoteCollectionUi) -> some View {
         Section {
             VStack(alignment: .leading, spacing: 6) {
@@ -222,16 +237,12 @@ struct RemoteCollectionScreen: View {
                     HStack {
                         Text("On this phone").font(.callout.weight(.medium)).foregroundStyle(palette.primary)
                         Spacer()
-                        Button(BkWords.openCollection) {
-                            Task {
-                                guard let core, let pack = try? await core.library.installedPackOf(packEntryId: packId) else { return }
-                                if let id = try? await core.library.bookPackCollection(packId: pack) { openRoute(.collection(id: id)) }
-                            }
-                        }
+                        Button(BkWords.openCollection) { openInstalled() }
                     }
                 } else if ui.packQueued {
                     Text(BkWords.collectionQueued).font(.callout.weight(.medium)).foregroundStyle(palette.primary)
-                } else if !ui.veryLarge {
+                } else if ui.packBytes > 0 && (!ui.veryLarge || ui.noList) {
+                    // With no list there's nothing else to do here, so even a very large pack offers it (asking first).
                     Button(BkWords.keepCollection(ui.packBytes)) { confirmPack = true }
                         .buttonStyle(.bordered)
                         .accessibilityIdentifier("bk-keep-collection")
@@ -256,7 +267,7 @@ struct RemoteCollectionScreen: View {
                 }
             }
         }
-        .disabled(!enabled || (!row.readable && row.editionId == nil && row.mark == nil))
+        .disabled(!enabled || (!row.readable && row.editionId == nil && row.mark == nil && !row.textbook))
         .contextMenu {
             if row.editionId != nil { Button(BkWords.originalScan) { model.openOriginal(row: row) }.disabled(!row.readable) }
             if kept { Button(BkWords.keptOnPhone) {}.disabled(true) } else { Button(BkWords.keepBook) { model.keep(row: row) } }
@@ -267,6 +278,8 @@ struct RemoteCollectionScreen: View {
     }
 
     private func meta(_ row: RemoteBookRow, kept: Bool, saved: Bool) -> String {
+        // Plan LB3 round 3: a textbook says its pages and, before the pack is kept, that keeping it is how to read it.
+        if row.textbook { return [L("\(Int(row.pages)) pages"), row.mark == nil ? L("Keep the pack to read it") : nil].compactMap { $0 }.joined(separator: " · ") }
         if row.edition != nil { return [BkWords.readingEdition, row.editionBytes > 0 ? QueueWords.bytes(row.editionBytes) : nil].compactMap { $0 }.joined(separator: " · ") }
         let size = QueueWords.bytes(row.bytes)
         if kept { return L("\(size) · On this phone") }

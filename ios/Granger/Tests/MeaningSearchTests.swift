@@ -16,17 +16,28 @@ final class MeaningSearchTests: XCTestCase {
         let meaning = core.library.meaning
         XCTAssertTrue(meaning.on, "the Simulator has the memory Android's rule asks for")
 
-        let to = core.packsFolder.appendingPathComponent("meaning-test.zim")
-        if !FileManager.default.fileExists(atPath: to.path) { try FileManager.default.copyItem(atPath: zim, toPath: to.path) }
-        try await core.library.refreshPacks()
-        let packs = try await core.library.packs.first(where: { _ in true }) ?? []
-        let pack = try XCTUnwrap(packs.first { $0.filePath == to.path && $0.status == .ok }, "the test pack listed")
+        // Plan LB3 round 3: the English test pack is searched whatever languages a UI test left in the host app's prefs.
+        let languages = LibraryGate.shared.languages
+        LibraryGate.shared.languages = ["en"]
+        // A copy of the fixture a UI test left in Documents/Packs (`-debugPack`) would make this one a duplicate: it is
+        // used as the test pack instead, and only a copy made here is removed after.
+        let fm = FileManager.default
+        let left = core.packsFolder.appendingPathComponent((zim as NSString).lastPathComponent)
+        let own = core.packsFolder.appendingPathComponent("meaning-test.zim")
+        let to = fm.fileExists(atPath: left.path) ? left : own
+        if to == left { try? fm.removeItem(at: own) }   // an earlier run's copy, else the duplicate again
+        let copied = !fm.fileExists(atPath: to.path)
+        if copied { try fm.copyItem(atPath: zim, toPath: to.path) }
         defer {
+            LibraryGate.shared.languages = languages
             meaning.debugModelPath = nil
             meaning.debugVectors = []
             meaning.release()
-            try? FileManager.default.removeItem(at: to)
+            if copied { try? fm.removeItem(at: to) }
         }
+        try await core.library.refreshPacks()
+        let packs = try await core.library.packs.first(where: { _ in true }) ?? []
+        let pack = try XCTUnwrap(packs.first { $0.filePath == to.path && $0.status == .ok }, "the test pack listed")
 
         meaning.debugModelPath = model
         let out = FileManager.default.temporaryDirectory.appendingPathComponent("meaning-test.gvec").path

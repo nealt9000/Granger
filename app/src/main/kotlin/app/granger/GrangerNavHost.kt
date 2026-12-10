@@ -1283,6 +1283,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                                 }
                             },
                             background = container.appScope,
+                            entry = { container.remotePackEntry(packId) },
                         )
                     },
                     onBack = { nav.popBackStack() },

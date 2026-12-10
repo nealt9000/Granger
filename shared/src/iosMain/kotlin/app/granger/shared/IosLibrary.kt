@@ -834,8 +834,23 @@ class IosLibrary(
 
     /** The online bookshelf's requests: Ktor on Darwin with Granger's User-Agent, refused while the gate is shut. */
     private val bookHttp: app.granger.online.PackBookHttp by lazy {
-        app.granger.online.KtorPackBookHttp(GrangerCoreEntry.userAgent(appVersion), gateOpen)
+        val real = app.granger.online.KtorPackBookHttp(GrangerCoreEntry.userAgent(appVersion), gateOpen)
+        object : app.granger.online.PackBookHttp by real {
+            override suspend fun fetch(url: String, to: String): Boolean {
+                val local = debugListDir?.let { "$it/${url.substringAfterLast('/')}" }?.takeIf(::isFile) ?: return real.fetch(url, to)
+                return runCatching {
+                    SystemFileSystem.source(kotlinx.io.files.Path(local)).buffered().use { i -> SystemFileSystem.sink(kotlinx.io.files.Path(to)).buffered().use { o -> i.transferTo(o) } }
+                    true
+                }.getOrDefault(false)
+            }
+        }
     }
+
+    /**
+     * Tests (`-debugListDir <folder on the Mac>`, Plan LB3 round 3): a book pack's list whose file name is in this folder
+     * is read from there, not fetched, even with the network gate shut, so a UI test opens a pack's collection offline.
+     */
+    var debugListDir: String? = null
 
     /**
      * Files a finished book download (Android's fileBookRecord): an archive.org text with its sidecar's details (a
@@ -922,9 +937,13 @@ class IosLibrary(
 
     /** The catalog pack [packEntryId]'s collection, read online (or from Saved for now); null without one. */
     suspend fun remoteCollection(packEntryId: String): app.granger.online.RemoteCollection? {
-        val entry = catalog?.packs?.firstOrNull { it.id == packEntryId } ?: return null
-        return packBookReads.collection(entry, canFetchOnline())
+        val entry = remotePackEntry(packEntryId) ?: return null
+        return packBookReads.collection(entry, canFetchOnline() || debugListDir != null)
     }
+
+    /** The catalog pack [packEntryId], waiting for the catalog on a cold start onto its collection (Plan LB3 round 3). */
+    private suspend fun remotePackEntry(packEntryId: String): app.granger.core.catalog.PackEntry? =
+        catalog?.packs?.firstOrNull { it.id == packEntryId } ?: app.granger.online.catalogPack(catalogSource, packEntryId)
 
     /**
      * Opens the book [key] of the catalog pack [packEntryId] without the pack: read by range into Saved for now, as the
@@ -998,6 +1017,7 @@ class IosLibrary(
             // Plan LB: the very large pack's … menu says the free space; a section's Keep all goes on after leaving.
             freeBytes = { freeBytes() },
             background = scope,
+            entry = { remotePackEntry(packEntryId) },
         )
     }
 

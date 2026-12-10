@@ -1,8 +1,11 @@
+import CryptoKit
 import XCTest
 
 /// Plan LB2: Library's two sides. A test catalog (`-debugCatalog`, unsigned) lists the test pack (based.cooking) on Food,
 /// water & survival; `-debugPack` puts it on the phone and `-debugPackPage` reads one of its pages. No network.
 final class OnThisPhoneUITests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private static let packId = "66400cc6-9505-f370-89ac-7a801f583cd8"
@@ -125,6 +128,8 @@ final class OnThisPhoneUITests: XCTestCase {
 /// Plan LB3: a LibreTexts pack as a shelf of textbooks. The fixture (testdata/libretexts, `-debugPack` with its `.gbooks`
 /// beside it) holds Algebra (8 pages), Economics and a nested photography book. No network.
 final class LibreTextsUITests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private static let algebra = "book:kiwix:libretexts.org_en_test/Bookshelves/Mathematics/Algebra"
@@ -265,5 +270,88 @@ final class LibreTextsUITests: XCTestCase {
         XCTAssertTrue(here.waitForExistence(timeout: 20), "the book in the reader's Contents")
         XCTAssertEqual(here.value as? String, "Página actual", "the page open, in Spanish")
         XCTAssertTrue(app.staticTexts["0 de 8 páginas leídas"].exists, "how much is read, in Spanish")
+    }
+
+    // ---- Plan LB3 round 3: a LibreTexts pack's collection before the pack is kept (Neal: Statistics dead-ended).
+
+    /// A test catalog naming the fixture pack on Science with its textbook list; the list is read from [listDir]'s copy
+    /// (`-debugListDir`) when given, else it can't be had (Local only).
+    private func launchCollection(_ zim: String, listFromFixture: Bool) throws -> XCUIApplication {
+        let dir = (zim as NSString).deletingLastPathComponent
+        let list = try Data(contentsOf: URL(fileURLWithPath: dir + "/libretexts-test.gbooks"))
+        let listSha = SHA256.hash(data: list).map { String(format: "%02x", $0) }.joined()
+        let json = """
+        {"formatVersion": 1, "generatedAt": "2026-12-10T00:00:00Z", "packs": [
+          {"id": "libretexts.org_en_test", "title": "Test LibreTexts", "description": "Test courses and bookshelves", "category": "Science & Math",
+           "language": "en", "sizeBytes": 215779148, "sha256": "9a985b40452459664258b254f2b1225861c04266770d41b784236603c6fcdb86",
+           "urls": ["https://download.kiwix.org/zim/libretexts/libretexts.org_en_test_2026-01.zim"], "snapshotDate": "2026-01-16",
+           "license": "CC BY-NC-SA", "hasFulltextIndex": false, "zimUuid": "f6c49019-26e1-822c-ef82-42f8591299d6", "zimName": "libretexts.org_en_test",
+           "domain": "science", "featured": false,
+           "sidecars": [{"kind": "gbooks", "url": "https://example.invalid/libretexts-test.gbooks", "sha256": "\(listSha)", "sizeBytes": \(list.count), "schemaVersion": 2}]}
+        ]}
+        """
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("lt-catalog-\(UUID().uuidString.prefix(6)).json")
+        try json.write(to: file, atomically: true, encoding: .utf8)
+        let app = XCUIApplication()
+        app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en",
+                                                "-debugCatalog", file.path] + (listFromFixture ? ["-debugListDir", dir] : [])
+        app.launch()
+        let tab = app.tabBars.buttons["Library"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20), "the Library tab")
+        tab.tap()
+        let science = app.buttons["lb-tile-science"]
+        for _ in 0..<6 where !(science.exists && science.isHittable) { app.swipeUp() }
+        XCTAssertTrue(science.waitForExistence(timeout: 20), "the Science shelf")
+        science.tap()
+        let pack = app.buttons["lb-pack-libretexts.org_en_test"]
+        XCTAssertTrue(pack.waitForExistence(timeout: 20), "the LibreTexts pack on its shelf")
+        XCTAssertTrue(pack.label.contains("Browse"), pack.label)
+        pack.tap()
+        return app
+    }
+
+    private func keepAsked(_ app: XCUIApplication) -> Bool {
+        let alert = app.alerts.firstMatch
+        guard alert.waitForExistence(timeout: 10), alert.buttons["Keep"].exists else { return false }
+        alert.buttons["Cancel"].tap()
+        return true
+    }
+
+    /// The pack's textbooks by section, each with its page count and that keeping the pack is how to read it; a tap on
+    /// one asks to keep the pack (reading before keeping isn't built), and Keep the whole collection says its size.
+    func testAPacksCollectionBeforeItsKeptListsItsTextbooksAndOffersKeep() throws {
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+        }
+        let app = try launchCollection(zim, listFromFixture: true)
+        let algebra = app.buttons["bk-row-Bookshelves/Mathematics/Algebra"]
+        XCTAssertTrue(algebra.waitForExistence(timeout: 30), "a textbook row")
+        XCTAssertTrue(algebra.label.contains("8 pages"), algebra.label)
+        XCTAssertTrue(algebra.label.contains("Keep the pack to read it"), algebra.label)
+        XCTAssertTrue(app.staticTexts["Mathematics"].exists, "its section")
+        XCTAssertTrue(app.buttons["bk-row-Bookshelves/Photography/Book:_Digital_Photography_Basics_(Politzer)"].exists, "a textbook in another section")
+        let keep = app.buttons["bk-keep-collection"]
+        XCTAssertTrue(keep.exists, "Keep the whole collection")
+        XCTAssertTrue(keep.label.hasPrefix("Keep the whole collection · ") && !keep.label.hasSuffix(" 0 B"), keep.label)
+        algebra.tap()
+        XCTAssertTrue(keepAsked(app), "a textbook's tap asks to keep the pack")
+        keep.tap()
+        XCTAssertTrue(keepAsked(app), "Keep the whole collection asks first")
+    }
+
+    /// With no list (Local only here), the screen isn't a dead end: it says so, offers Retry, and still keeps the whole
+    /// collection with its size from the catalog.
+    func testWithNoListTheCollectionStillOffersKeep() throws {
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+        }
+        let app = try launchCollection(zim, listFromFixture: false)
+        XCTAssertTrue(app.staticTexts["This collection's list isn't online. Keep the whole collection to read it."].waitForExistence(timeout: 30), "no list")
+        XCTAssertTrue(app.buttons["bk-retry"].exists, "Retry")
+        let keep = app.buttons["bk-keep-collection"]
+        XCTAssertTrue(keep.exists, "Keep the whole collection, still")
+        XCTAssertTrue(keep.label.hasPrefix("Keep the whole collection · ") && !keep.label.hasSuffix(" 0 B"), keep.label)
+        keep.tap()
+        XCTAssertTrue(keepAsked(app), "it asks first")
     }
 }

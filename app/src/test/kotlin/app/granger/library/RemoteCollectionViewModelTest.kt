@@ -18,6 +18,7 @@ import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -243,5 +244,94 @@ class RemoteCollectionViewModelTest {
         val rows = vm.ui.value.sections.flatMap { it.rows }
         assertThat(rows.map { it.edition ?: it.title }).containsExactly("Complete Guide to Home Canning", "Another book").inOrder()
         assertThat(vm.ui.value.total).isEqualTo(2)
+    }
+
+    // ---- Plan LB3 round 3: a LibreTexts pack's collection before it's kept, and no dead end without a list.
+
+    private val stats = pack.copy(id = "libretexts.org_en_stats", title = "Statistics LibreTexts", sizeBytes = 215_779_148, zimName = "libretexts.org_en_stats")
+
+    private fun textbook(key: String, title: String, group: String, pages: Int) = ManifestItem(
+        key = key, path = key, format = BookFormat.TEXTBOOK, title = title, author = "OpenStax", description = "", language = "",
+        groupName = group, ord = 0, bytes = 0, partOf = null, workKey = null, workTitle = null, partNo = null,
+        zimOffset = null, sha256 = null, edition = null, pageCount = pages,
+    )
+
+    private val textbooks = listOf(
+        textbook("Bookshelves/Introductory_Statistics/Intro_1e", "Introductory Statistics 1e", "Introductory Statistics", 204),
+        textbook("Courses/Lumen_Learning/Stats", "Concepts in Statistics", "Lumen Learning", 120),
+        textbook("Courses/Cerritos/Stats", "Elementary Statistics", "Courses", 88),
+    )
+    private val statsRemote by lazy {
+        RemoteCollection(stats, tmp.newFile(), ManifestCollection("Statistics LibreTexts", "books", "LibreTexts", listOf("Introductory Statistics", "Courses", "Lumen Learning")), textbooks)
+    }
+
+    private fun textbookVm(load: suspend () -> RemoteCollection?, queued: Boolean = false, here: Boolean = false) = RemoteCollectionViewModel(
+        load = load, books = books, read = { key, _ -> reads += key; null }, keepBook = { true }, keepPack = { true },
+        packQueued = MutableStateFlow(queued), capBytes = { 300L * 1024 * 1024 }, online = { true }, io = main.dispatcher,
+        packHere = MutableStateFlow(here), entry = { stats },
+    )
+
+    /** The next thing the screen is told (events are a channel: read here rather than by a collector). */
+    private suspend fun next(vm: RemoteCollectionViewModel) = kotlinx.coroutines.withTimeout(5_000) { vm.event.first() }
+
+    @Test fun aTextbookPacksTextbooksListBySectionWithTheirPagesAndATapOffersToKeepThePack() = runTest(main.dispatcher) {
+        val vm = textbookVm({ statsRemote })
+        backgroundScope.launch { vm.ui.collect {} }
+        advanceUntilIdle()
+        val ui = vm.ui.value
+        assertThat(ui.sections.map { it.name }).containsExactly("Introductory Statistics", "Courses", "Lumen Learning").inOrder()
+        val intro = ui.sections.first().rows.single()
+        assertThat(intro.textbook).isTrue()
+        assertThat(intro.pages).isEqualTo(204)
+        assertThat(ui.packBytes).isEqualTo(215_779_148)
+        vm.open(intro)
+        assertThat(next(vm)).isEqualTo(RemoteEvent.AskKeepPack)
+        assertThat(reads).isEmpty()                                  // no online read that would fail
+        vm.keep(intro)                                               // Keep this book on a textbook: the pack too
+        assertThat(next(vm)).isEqualTo(RemoteEvent.AskKeepPack)
+    }
+
+    @Test fun aTextbookOnceThePackIsComingOrHereSaysSoOrOpensIt() = runTest(main.dispatcher) {
+        val coming = textbookVm({ statsRemote }, queued = true)
+        backgroundScope.launch { coming.ui.collect {} }
+        advanceUntilIdle()
+        coming.open(coming.ui.value.sections.first().rows.single())
+        assertThat(next(coming)).isEqualTo(RemoteEvent.Say(app.granger.UiText.Res("bk_keep_collection_queued")))
+
+        val here = textbookVm({ statsRemote }, here = true)
+        backgroundScope.launch { here.ui.collect {} }
+        advanceUntilIdle()
+        here.open(here.ui.value.sections.first().rows.single())
+        assertThat(next(here)).isEqualTo(RemoteEvent.OpenInstalled)
+    }
+
+    @Test fun withNoListTheScreenKeepsThePacksTitleAndSizeSoKeepStaysAndRetryLoadsIt() = runTest(main.dispatcher) {
+        var list: RemoteCollection? = null
+        val vm = textbookVm({ list })
+        backgroundScope.launch { vm.ui.collect {} }
+        advanceUntilIdle()
+        val none = vm.ui.value
+        assertThat(none.noList).isTrue()
+        assertThat(none.loading).isFalse()
+        assertThat(none.title).isEqualTo("Statistics LibreTexts")
+        assertThat(none.packBytes).isEqualTo(215_779_148)   // Keep the whole collection · 216 MB
+        assertThat(none.veryLarge).isFalse()
+        list = statsRemote
+        vm.retry()
+        advanceUntilIdle()
+        assertThat(vm.ui.value.noList).isFalse()
+        assertThat(vm.ui.value.total).isEqualTo(3)
+    }
+
+    @Test fun aCollectionOpenedBeforeTheCatalogIsInWaitsForIt() = runTest {
+        // The cause of round 3's dead end: opened straight onto the screen, the catalog wasn't in yet, so no pack, no list.
+        val state = MutableStateFlow(app.granger.core.catalog.CatalogState())
+        val source = object : app.granger.core.catalog.CatalogSource {
+            override val state = state
+            override suspend fun load() { launch { kotlinx.coroutines.delay(500); state.value = app.granger.core.catalog.CatalogState(app.granger.core.catalog.Catalog(1, "", packs = listOf(stats))) } }
+            override suspend fun refresh() {}
+        }
+        assertThat(app.granger.online.catalogPack(source, stats.id)?.title).isEqualTo("Statistics LibreTexts")
+        assertThat(app.granger.online.catalogPack(source, "not.there")).isNull()
     }
 }

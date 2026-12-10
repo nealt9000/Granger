@@ -67,6 +67,8 @@ final class Core: PageSource {
         #if DEBUG
         // `-debugBestDelay <ms>`: Best matches wait first, so a test sees "Looking through your library…".
         library.debugBestDelayMs = Int64(UserDefaults.standard.integer(forKey: "debugBestDelay"))
+        // `-debugListDir <folder on the Mac>`: book packs' lists read from there, not fetched (Plan LB3 round 3's UI tests).
+        library.debugListDir = UserDefaults.standard.string(forKey: "debugListDir")
         // `-debugEmbedder <model on the Mac>`: that embedder in place of an installed one (Plan I8 G4's UI test).
         if let model = UserDefaults.standard.string(forKey: "debugEmbedder"), FileManager.default.fileExists(atPath: model) {
             library.meaning.debugModelPath = model

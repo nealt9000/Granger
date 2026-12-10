@@ -3,6 +3,8 @@ import XCTest
 /// The walkthrough the app must always pass (Plan I2 Task 7 grows it with each plan). Needs the internet (Wikipedia).
 /// Each test pins the settings it relies on through launch arguments (they shadow what a previous test saved).
 final class SmokeTests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     func testLaunchesWithTabs() {

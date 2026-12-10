@@ -6,6 +6,8 @@ import XCTest
 /// LibriVox from `-debugLibriVoxStub` (one stub book answered from a folder of tones, the queue copying them from
 /// there: no network). Never real recordings.
 final class AudiobookUITests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private func env(_ key: String) throws -> String {

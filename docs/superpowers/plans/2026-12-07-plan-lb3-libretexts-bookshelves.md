@@ -175,3 +175,16 @@
        | stats_2026-01 | 42 / 3,413 | 60 | 8 / 27 / 1 / 2 | 9 | 0 | 13 (1) | 1,404 | 1.4 → 1.9 | 11 |
        | workforce_2026-01 | 94 / 5,500 | 37 | 8 / 11 / 0 / 1 | 2 | 0 | 15 (0) | 1,417 | 2.4 → 2.9 | 5 |
        | **all** | 1859 / 151,070 | 1753 | 296 / 871 / 16 / 54 | 105 | 11 | 395 (75) | 42,239 | 61.0 → 76.2 | |
+   - **Round 3 (2026-12-10)**, from Neal's iPhone check: Statistics from the Get more side said "This collection's list isn't online. Keep the whole collection to read it." with no way to keep it.
+     - *Cause.* The collection's list loads once, when the screen opens, from the catalog pack in memory. Opened before the catalog is in (reproduced on the builder's Simulator by opening the screen straight after launch), it finds no pack, so no list and no request. With the catalog in, the same Simulator (also with a copy of Neal's app data) loaded Statistics' list from the local server: 55 textbooks under their sections, Courses and Lumen Learning included. Neal's own run left no trace (no request, no `.part` file, no log), so the exact trigger there is not proved; going offline for a moment also gives no list. Two more faults were in the same place:
+       - With no list, the screen had no catalog size to offer: the iPhone showed "Keep the whole collection · 0 B", and Android showed no Keep at all.
+       - Textbook rows said "0 B · online" and were greyed out. A tap did nothing, because they have no byte range to read.
+     - *Fixes (shared, both phones):*
+       - `catalogPack` waits up to 20 s for the catalog, asking it to load, before looking up the pack (`IosLibrary.remoteCollection`, `GrangerApp.remoteCollection`).
+       - With no list, `RemoteCollectionViewModel` takes the title, size, very-large flag, pack pages and About from the catalog entry (`entry`). The header then offers "Keep the whole collection · ⟨size⟩", even over the very large line, with the usual confirmation (free space asked first when very large). Retry loads the list again.
+       - A textbook row says "⟨n⟩ pages · Keep the pack to read it" (new words, English and Spanish). A tap or Keep this book on it asks to keep the whole pack (`RemoteEvent.AskKeepPack`); while the pack is coming it says so; once it's here, the installed collection opens (`OpenInstalled`). Textbooks stay out of a section's Keep all.
+       - DEBUG on the iPhone: `-debugRemoteCollection <pack id>` opens a pack's collection, and `-debugListDir <folder>` reads book lists from a folder (for UI tests).
+     - *Test clean-ups:*
+       - UI test classes that leave state (Spanish knowledge language, a test pack in Documents/Packs) now clear the app's data once more in `class tearDown` (`CleanData.leaveClean`).
+       - `MeaningSearchTests` sets the library's languages to English for its test. It uses a copy of the fixture another test left behind, rather than adding a duplicate, and removes only its own copy.
+     - *Tests:* `PackBookReadsTest.aTextbookPacksSchema2ListLoadsWithItsTextbooks`, plus four in `RemoteCollectionViewModelTest`: textbook rows with pages and the Keep ask; coming or here; no list keeps title, size and Retry; a collection opened before the catalog waits for it. Two in `LibreTextsUITests`: a collection before keeping lists textbooks with Keep; with no list it still offers Keep.

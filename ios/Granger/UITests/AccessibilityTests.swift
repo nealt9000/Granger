@@ -6,6 +6,8 @@ import XCTest
 /// GRANGER_SHOTS set, every issue found (clipping included, which doesn't fail the test) is written to
 /// `accessibility-<size>.txt` there, and each screen's screenshot beside it.
 final class AccessibilityTests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = true; CleanData.renew() }
 
     private var found: [String] = []

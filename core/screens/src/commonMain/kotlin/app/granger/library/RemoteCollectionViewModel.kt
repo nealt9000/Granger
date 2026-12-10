@@ -43,7 +43,15 @@ data class RemoteBookRow(
     val editionBytes: Long = 0,
     /** Whether it can be read online: the list says where its bytes are. */
     val readable: Boolean,
-)
+    /** A textbook's page count (Plan LB3); 0 for a file. */
+    val pages: Int = 0,
+) {
+    /**
+     * A textbook (Plan LB3) has no file to read by range: it reads from the kept pack only (design 8, online, isn't
+     * built), so a tap on it offers to keep the pack.
+     */
+    val textbook: Boolean get() = format == BookFormat.TEXTBOOK
+}
 
 /** A section of the collection, in the list's order; [name] blank for the books before the first section. */
 data class RemoteSection(val name: String, val rows: List<RemoteBookRow>)
@@ -97,6 +105,10 @@ data class SectionProgress(val name: String, val done: Int, val total: Int)
 sealed interface RemoteEvent {
     data class Open(val bookId: String, val title: String) : RemoteEvent
     data class Say(val text: UiText) : RemoteEvent
+    /** A textbook tapped before its pack is kept (Plan LB3 round 3): ask to keep the whole pack, as Keep does. */
+    data object AskKeepPack : RemoteEvent
+    /** A textbook tapped once its pack is here: the installed pack's own collection opens. */
+    data object OpenInstalled : RemoteEvent
 }
 
 /**
@@ -124,6 +136,11 @@ class RemoteCollectionViewModel(
     private val freeBytes: () -> Long? = { null },
     /** Where a section's books are kept, one by one, so leaving the screen doesn't stop it (the app's scope); null keeps them here. */
     private val background: kotlinx.coroutines.CoroutineScope? = null,
+    /**
+     * The pack's catalog entry, for the screen when its list can't be had (Plan LB3 round 3): its title and size, so
+     * Keep the whole collection is still offered; null when the catalog doesn't name it.
+     */
+    private val entry: suspend () -> app.granger.core.catalog.PackEntry? = { null },
 ) : ViewModel() {
     private val remote = MutableStateFlow<RemoteCollection?>(null)
     private val state = MutableStateFlow(RemoteCollectionUi(online = online()))
@@ -159,8 +176,9 @@ class RemoteCollectionViewModel(
             .map { (name, list) -> RemoteSection(name, list) }
         val veryLarge = LibraryShelves.isVeryLarge(r.pack.sizeBytes)
         // Keep all for each named section (builder's call 10), on a very large pack that isn't here.
+        // A textbook isn't kept on its own (it reads from the kept pack), so it's never in a section's Keep all.
         val keeps = if (!veryLarge || here) emptyMap() else {
-            val all = rows.groupBy { groupOf[it.key].orEmpty() }
+            val all = rows.filterNot { it.textbook }.groupBy { groupOf[it.key].orEmpty() }
             all.filterKeys { it.isNotBlank() }.mapValues { (name, list) -> SectionKeep.of(name, list) }
         }
         s.copy(
@@ -174,10 +192,37 @@ class RemoteCollectionViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RemoteCollectionUi(online = online()))
 
     init {
+        fetch()
+    }
+
+    /**
+     * Reads the list. When it can't be had (offline with none saved, no list in the catalog, or one that doesn't check
+     * out), the screen keeps the catalog's title and size, so Keep the whole collection is still there (Plan LB3 round 3).
+     */
+    private fun fetch() {
         viewModelScope.launch {
             val got = runCatching { load() }.getOrNull()
-            if (got == null) state.value = state.value.copy(loading = false, noList = true) else remote.value = got
+            if (got != null) {
+                state.value = state.value.copy(noList = false)
+                remote.value = got
+                return@launch
+            }
+            val pack = runCatching { entry() }.getOrNull()
+            state.value = state.value.copy(
+                loading = false, noList = true, online = online(),
+                title = pack?.title ?: state.value.title, provider = pack?.provider ?: state.value.provider,
+                packBytes = pack?.sizeBytes ?: state.value.packBytes,
+                veryLarge = pack != null && LibraryShelves.isVeryLarge(pack.sizeBytes), freeBytes = freeBytes(),
+                previewUrl = pack?.let { app.granger.sources.KiwixList.previewUrl(it) }, about = pack?.description.orEmpty(),
+            )
         }
+    }
+
+    /** Try again, when the list couldn't be had (Retry). */
+    fun retry() {
+        if (remote.value != null || state.value.loading) return
+        state.value = state.value.copy(loading = true, noList = false)
+        fetch()
     }
 
     fun setFilter(text: String) {
@@ -187,6 +232,10 @@ class RemoteCollectionViewModel(
     /** Taps a book: its reading edition when there is one, else the book, asking first when it's big and not here yet. */
     fun open(row: RemoteBookRow, thenKeep: Boolean = false) {
         if (state.value.opening != null) return
+        if (row.textbook) {
+            textbook()
+            return
+        }
         val edition = row.editionId
         if (edition != null && !thenKeep) {
             openEdition(row, edition)
@@ -222,6 +271,10 @@ class RemoteCollectionViewModel(
     /** Keep this book: a reading edition is the catalog book's download; a pack book is read first, then kept on its own. */
     fun keep(row: RemoteBookRow) {
         if (row.mark is Availability.OnPhone) return
+        if (row.textbook) {
+            textbook()
+            return
+        }
         row.editionId?.let { id ->
             viewModelScope.launch { say(if (keepEdition(id)) KEPT else COULDNT_KEEP) }
             return
@@ -282,6 +335,21 @@ class RemoteCollectionViewModel(
         }
     }
 
+    /**
+     * A textbook's tap (Plan LB3 round 3): reading one before the pack is kept isn't built (design 8), so it offers to
+     * keep the whole pack; once the pack is coming it says so, and once it's here its own collection opens.
+     */
+    private fun textbook() {
+        val now = ui.value
+        viewModelScope.launch {
+            when {
+                now.packHere -> events.send(RemoteEvent.OpenInstalled)
+                now.packQueued -> say(QUEUED)
+                else -> events.send(RemoteEvent.AskKeepPack)
+            }
+        }
+    }
+
     fun keepWholeCollection() {
         viewModelScope.launch { if (!keepPack()) say(COULDNT_KEEP) }
     }
@@ -308,6 +376,7 @@ class RemoteCollectionViewModel(
         key = item.key, bookId = r.bookId(item), title = item.workTitle ?: item.title, author = item.author,
         bytes = item.bytes, format = item.format, mark = mark, edition = item.edition?.title, readable = item.zimOffset != null,
         editionId = item.edition?.id?.takeIf { it.isNotBlank() }, editionBytes = item.edition?.bytes ?: 0,
+        pages = if (item.format == BookFormat.TEXTBOOK) item.pageCount else 0,
     )
 
     companion object {
@@ -317,6 +386,7 @@ class RemoteCollectionViewModel(
         private val KEPT = UiText.Res("bk_kept_notice")
         private val COULDNT_KEEP = UiText.Res("bk_couldnt_keep")
         private val COULDNT_OPEN = UiText.Res("bk_couldnt_open")
+        private val QUEUED = UiText.Res("bk_keep_collection_queued")
 
         /** A reading edition's library id: the Granger book its catalog id names. */
         fun editionBookId(editionId: String) = app.granger.core.library.BookIds.of(app.granger.core.library.BookOrigin.GRANGER, editionId)

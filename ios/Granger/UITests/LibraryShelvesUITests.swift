@@ -3,6 +3,8 @@ import XCTest
 /// Plan LB: Library's shelves. A test catalog (`-debugCatalog`, unsigned) puts a featured pack on Medicine & first aid,
 /// an untagged game wiki on Games & hobbies and a 220 GB pack on Food, water & survival; no network.
 final class LibraryShelvesUITests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private func shot(_ app: XCUIApplication, _ name: String) {

@@ -5783,6 +5783,16 @@
         }
       }
     },
+    "Keep the pack to read it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda el paquete para leerlo"
+          }
+        }
+      }
+    },
     "Keep the rest" : {
       "localizations" : {
         "es" : {

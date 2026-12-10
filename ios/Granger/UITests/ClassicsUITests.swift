@@ -5,6 +5,8 @@ import XCTest
 /// the test pack (GRANGER_TEST_ZIM); the "archive.org" PDF is made on the phone by `-debugArchiveSample` and filed as a
 /// finished archive.org download would be. archive.org's own screen is opened with Local only on.
 final class ClassicsUITests: XCTestCase {
+    /// Plan LB3 round 3: the next run (the unit tests' host is this app) doesn't inherit this class's data.
+    override class func tearDown() { CleanData.leaveClean(); super.tearDown() }
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private func env(_ key: String) throws -> String {

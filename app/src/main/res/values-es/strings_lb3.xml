@@ -19,4 +19,6 @@
     <string name="lb3_current_page">Página actual</string>
     <!-- Round 2: a LibreTexts pack's section of Course books from many colleges, after its subjects. -->
     <string name="lb3_courses_section">Cursos</string>
+    <!-- Round 3: a textbook on a pack's collection before the pack is kept (it reads only from the kept pack). -->
+    <string name="lb3_keep_to_read">Guarda el paquete para leerlo</string>
 </resources>

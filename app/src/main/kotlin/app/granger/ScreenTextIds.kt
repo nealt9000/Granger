@@ -53,6 +53,7 @@ object ScreenTextIds {
         "audiobooks_unknown_author" -> R.string.audiobooks_unknown_author
         "bk_couldnt_keep" -> R.string.bk_couldnt_keep
         "bk_couldnt_open" -> R.string.bk_couldnt_open
+        "bk_keep_collection_queued" -> R.string.bk_keep_collection_queued
         "bk_kept_notice" -> R.string.bk_kept_notice
         "common_pause" -> R.string.common_pause
         "common_play" -> R.string.common_play
