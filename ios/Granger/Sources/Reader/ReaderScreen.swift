@@ -36,10 +36,13 @@ struct ReaderScreen: View {
     private var readKey: String { "pack:\(packId)/\(path)" }
     private var readingThisPage: Bool { voice?.ui.now?.sourceKey == readKey }
     /// Where a link to another page goes: Wikipedia's topic page, a pack article's topic page, or, for a LibreTexts
-    /// textbook's page or contents (Plan LB3), the reader, as a book turns its pages.
-    private func linkRoute(_ linkPack: String, _ p: String) -> Route {
+    /// textbook's page or contents (Plan LB3), the reader, as a book turns its pages. Any link from a textbook's page
+    /// or contents stays in the reader too, its fragment kept: "Open the pack's own site" and a link to a page outside
+    /// the books (`../index.html#/<path>`) open the pack's site there, as Android loads them in place (round 1).
+    private func linkRoute(_ linkPack: String, _ p: String, _ fragment: String?) -> Route {
         guard pack != nil else { return .topic(lang: lang, path: p) }
-        if core?.library.isTextbookPath(path: p) == true { return .read(packId: linkPack, path: p) }
+        let textbook = core?.library.isTextbookPath(path: p) == true || core?.library.isTextbookPath(path: path) == true
+        if textbook { return .read(packId: linkPack, path: p, fragment: fragment) }
         return .article(packId: linkPack, path: p)
     }
 
@@ -56,10 +59,10 @@ struct ReaderScreen: View {
                     // Plan I8 G1: a new page comes with the bars, so its Back is there (a tap that opened it in a
                     // pack's script-drawn list also hid them).
                     onPageChanged: { if !chrome { withAnimation(.easeInOut(duration: 0.2)) { chrome = true } } },
-                    onOpenArticle: { linkPack, p, _ in
+                    onOpenArticle: { linkPack, p, fragment in
                         // A pack's PDF or EPUB opens in Granger's reader (Plan I5 Task 5), not as an article.
                         if pack != nil, Self.isDocument(p) { openDocument(pack: linkPack, path: p); return }
-                        openRoute(linkRoute(linkPack, p))
+                        openRoute(linkRoute(linkPack, p, fragment))
                     },
                     // Recently open lists Wikipedia online's articles (a pack article's place there comes with the shelf, I5).
                     onLoaded: {

@@ -11200,6 +11200,16 @@
         }
       }
     },
+    "Watch the video online" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver el video en línea"
+          }
+        }
+      }
+    },
     "Ways on" : {
       "localizations" : {
         "es" : {

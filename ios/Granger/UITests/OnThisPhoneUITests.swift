@@ -175,4 +175,54 @@ final class LibreTextsUITests: XCTestCase {
         book.tap()
         XCTAssertTrue(app.webViews.firstMatch.staticTexts["1 of 8 pages read"].waitForExistence(timeout: 20), "it opens at its contents")
     }
+
+    /// Every row of a textbook's contents opens its page in the reader, a tap beside its words as well as on them: a
+    /// section, then a chapter (Plan LB3 round 1: a tap on the empty part of a row did nothing).
+    func testARowInTheContentsOpensItsPage() throws {
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en",
+                                                "-debugPack", zim, "-debugPackPage", "index/book_13"]
+        app.launch()
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.waitForExistence(timeout: 30), "the contents in the reader")
+        let section = web.links["1.1: Integers"]
+        XCTAssertTrue(section.waitForExistence(timeout: 20), "a section in the contents")
+        // Beside the short title, near the row's right end, where the reader's own taps don't reach.
+        web.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: web.frame.width * 0.85, dy: section.frame.midY - web.frame.minY)).tap()
+        XCTAssertTrue(title(app, "1.1: Integers"), "the section's page")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let chapter = app.webViews.firstMatch.links["2: Equations"]
+        XCTAssertTrue(chapter.waitForExistence(timeout: 20), "back at the contents")
+        chapter.tap()
+        XCTAssertTrue(title(app, "2: Equations"), "the chapter's page")
+        // The pack's own site opens in the reader too (not at a topic page), with its Listen and text size.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let site = app.webViews.firstMatch.links["Open the pack's own site"]
+        XCTAssertTrue(site.waitForExistence(timeout: 20), "the own-site link")
+        site.tap()
+        XCTAssertTrue(title(app, "Test LibreTexts"), "the pack's site")
+        XCTAssertTrue(app.buttons["Text settings"].exists, "in the reader")
+    }
+
+    /// In Spanish, a textbook's own words are Spanish: its contents and its pages' foot (Plan LB3 round 1).
+    func testATextbookSpeaksTheAppLanguage() throws {
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = CleanData.args + ["-AppleLanguages", "(es)", "-AppleLocale", "es_419", "-onboarding.done", "YES", "-privacySeen", "YES",
+                                                "-localOnly", "YES", "-wikiLanguage", "en", "-debugPack", zim, "-debugPackPage", "index/book_13"]
+        app.launch()
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.staticTexts["0 de 8 páginas leídas"].waitForExistence(timeout: 30), "how much is read, in Spanish")
+        web.links["Empezar a leer"].tap()
+        XCTAssertTrue(title(app, "1: Real Numbers"), "the first page")
+        let next = web.links.matching(NSPredicate(format: "label CONTAINS 'Siguiente'")).firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "Siguiente at the page's foot")
+        XCTAssertTrue(web.links.matching(NSPredicate(format: "label CONTAINS 'Índice'")).firstMatch.exists, "the book's line, in Spanish")
+    }
 }

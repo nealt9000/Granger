@@ -9,6 +9,7 @@
     <string name="lb3_pages_read">{read} de {total} páginas leídas</string>
     <string name="lb3_read">Ya leído</string>
     <string name="lb3_own_site">Abrir el sitio propio del paquete</string>
+    <string name="lb3_video">Ver el video en línea</string>
     <plurals name="lb3_pages">
         <item quantity="one">%d página</item>
         <item quantity="many">%d páginas</item>

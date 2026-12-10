@@ -72,7 +72,7 @@ final class Core: PageSource {
             library.meaning.debugModelPath = model
         }
         #endif
-        library.setTextbookWords(words: Core.textbookWords())
+        library.setTextbookWords(words: { Core.textbookWords() })
         #if DEBUG
         // UI tests (Plan LB3): a `.gbooks` beside a `-debugPack` file is that pack's book manifest.
         var manifests: [String: String] = [:]
@@ -116,11 +116,12 @@ final class Core: PageSource {
     }
 
     /// The words a textbook's pages carry (Plan LB3), from the String Catalog; `{title}`, `{read}` and `{total}` stay.
+    /// Read as each page is made (round 1), off the main thread.
     static func textbookWords() -> TextbookWords {
         TextbookWords(
             contents: L("Contents"), previous: L("Previous"), next: L("Next"), start: L("Start reading"),
             continueAt: L("Continue · {title}"), pagesRead: L("{read} of {total} pages read"), read: L("Already read"),
-            ownSite: L("Open the pack's own site")
+            ownSite: L("Open the pack's own site"), video: L("Watch the video online")
         )
     }
 

@@ -176,10 +176,24 @@ class TextbooksTest {
         html = pages.item("u-lt", "index/book_13")!!.bytes.decodeToString()
         assertThat(html).contains("1 of 8 pages read")
         assertThat(html).contains("href=\"page_14\">Continue · 1.1: Integers")
-        assertThat(html).contains("g-section g-read g-here\"><a href=\"page_14\">1.1: Integers</a>")
+        assertThat(html).contains("g-section g-read g-here\"><a href=\"page_14\">1.1: Integers<span class=\"g-mark\"")
         // Chapters hold their sections; a subsection sits inside its section.
         assertThat(html).contains("<li class=\"g-section\"><a href=\"page_15\">1.2: Fractions</a><ol><li class=\"g-section\"><a href=\"page_16\">")
         assertThat(html.split("<ol").size).isEqualTo(html.split("</ol>").size)
+    }
+
+    @Test fun theWordsFollowTheAppLanguageAsEachPageIsMade() = test {
+        install()
+        var language = "en"
+        val pages = TextbookPages(db, { archives[it] }) {
+            if (language == "es") TextbookWords(next = "Siguiente", start = "Empezar a leer", contents = "Índice") else TextbookWords()
+        }
+        assertThat(pages.item("u-lt", "index/page_14")!!.bytes.decodeToString()).contains("Next ›")
+        assertThat(pages.item("u-lt", "index/book_13")!!.bytes.decodeToString()).contains(">Start reading<")
+        // A change of language, with no restart: the next page made, or the same one made again, carries the new words.
+        language = "es"
+        assertThat(pages.item("u-lt", "index/page_14")!!.bytes.decodeToString()).contains("Siguiente ›")
+        assertThat(pages.item("u-lt", "index/book_13")!!.bytes.decodeToString()).contains(">Empezar a leer<")
     }
 
     @Test fun placesAndWordsRoundTrip() {

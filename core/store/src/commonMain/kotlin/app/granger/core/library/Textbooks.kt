@@ -112,6 +112,8 @@ data class TextbookWords(
     val read: String = "Already read",
     /** The link to the pack's own site. */
     val ownSite: String = "Open the pack's own site",
+    /** The link in place of an embedded video, which can't play offline. */
+    val video: String = "Watch the video online",
 )
 
 /** One textbook found for a page: its pack, its manifest, its key, its pages, and the page's place in them. */
@@ -302,7 +304,7 @@ object TextbookHtml {
             (Json.parseToJsonElement(raw).jsonObject["htmlBody"] as? JsonPrimitive)?.content
         }.getOrNull() ?: return null
         val title = at?.page?.title ?: archive.entry(TextbookPaths.page(pageId))?.title?.takeIf { it.isNotBlank() } ?: ""
-        val cleaned = rewriteLinks(withoutScripts(body), index)
+        val cleaned = rewriteLinks(withoutFrames(withoutScripts(body), words), index)
         val maths = hasMaths(cleaned) && archive.entry(MATHJAX) != null
         return buildString {
             // The tab, History and Continue take the page's title: in a textbook, "Algebra · 3.4: Solving Inequalities".
@@ -349,9 +351,11 @@ object TextbookHtml {
             }
             val isRead = p.pageId in place.read
             append("<li class=\"").append(if (d == 0) "g-chapter" else "g-section").append(if (isRead) " g-read" else "")
+            // The whole row is the link (a block), not only its words: a tap beside a short title opens it too.
             append(if (p.pageId == place.pageId) " g-here" else "").append("\"><a href=\"page_").append(p.pageId).append("\">")
-            append(escape(p.title)).append("</a>")
+            append(escape(p.title))
             if (isRead) append("<span class=\"g-mark\" role=\"img\" aria-label=\"").append(escape(words.read)).append("\"> ✓</span>")
+            append("</a>")
             depth = d
             open = true
         }
@@ -413,6 +417,59 @@ object TextbookHtml {
         }
         out.append(body, from, body.length)
         return out.toString()
+    }
+
+    /**
+     * [body] without its `<iframe>` elements: an embedded video can't play offline, so one with an address becomes a
+     * plain link to it ([TextbookWords.video]), and an empty one (mindtouch2zim leaves `<iframe style="display: none;">`
+     * after the video's picture) goes. HTML has no self-closing iframe: everything after an unclosed `<iframe …>` or
+     * `<iframe …/>` would be its hidden fallback, the foot's Previous and Next with it, so only the tag goes there.
+     */
+    fun withoutFrames(body: String, words: TextbookWords): String {
+        var at = body.indexOf("<iframe", ignoreCase = true)
+        if (at < 0) return body
+        val out = StringBuilder(body.length)
+        var from = 0
+        while (at >= 0) {
+            out.append(body, from, at)
+            val tagEnd = body.indexOf('>', at)
+            if (tagEnd < 0) return out.toString()
+            val tag = body.substring(at, tagEnd + 1)
+            val close = if (tag.endsWith("/>")) -1 else body.indexOf("</iframe", tagEnd, ignoreCase = true)
+            from = if (close < 0) tagEnd + 1 else body.indexOf('>', close).let { if (it < 0) body.length else it + 1 }
+            val src = attributeValue(tag, "src")
+            if (src != null && (src.startsWith("https://") || src.startsWith("http://") || src.startsWith("//"))) {
+                val href = if (src.startsWith("//")) "https:$src" else src
+                out.append("<p class=\"g-video\"><a href=\"").append(href).append("\">▶ ").append(escape(words.video)).append("</a></p>")
+            }
+            at = body.indexOf("<iframe", from, ignoreCase = true)
+        }
+        out.append(body, from, body.length)
+        return out.toString()
+    }
+
+    /** The value of attribute [name] in the start tag [tag], quoted either way; null when it has none. */
+    private fun attributeValue(tag: String, name: String): String? {
+        var i = 0
+        while (true) {
+            i = tag.indexOf(name, i, ignoreCase = true)
+            if (i < 0) return null
+            val before = tag.getOrNull(i - 1)
+            var j = i + name.length
+            while (j < tag.length && tag[j] == ' ') j++
+            if (before != null && before.isWhitespace() && j < tag.length && tag[j] == '=') {
+                j++
+                while (j < tag.length && tag[j] == ' ') j++
+                val q = tag.getOrNull(j) ?: return null
+                return if (q == '"' || q == '\'') {
+                    val end = tag.indexOf(q, j + 1)
+                    if (end < 0) null else tag.substring(j + 1, end)
+                } else {
+                    tag.substring(j).takeWhile { !it.isWhitespace() && it != '>' && it != '/' }
+                }
+            }
+            i += name.length
+        }
     }
 
     /**
@@ -507,7 +564,8 @@ object TextbookHtml {
     private const val CSS = """
 .g-book-top { display: block; font-size: .9em; margin: 14px 0 0; }
 .g-book-top a { color: var(--g-ink2); }
-.g-book-nav { display: flex; gap: 12px; margin: 2.5em 0 1.5em; padding-top: 1em; border-top: 1px solid var(--g-line); }
+.g-book-nav { display: flex; gap: 12px; margin: 2.5em 0 1.5em; padding-top: 1em; border-top: 1px solid var(--g-line);
+  clear: both; position: relative; z-index: 1; background: var(--g-paper); }
 .g-book-nav > * { flex: 1; min-width: 0; }
 .g-book-nav a { display: block; padding: 10px 12px; border: 1px solid var(--g-line); border-radius: 8px; background: var(--g-rail); }
 .g-book-nav a.g-next { text-align: right; }
@@ -516,12 +574,16 @@ object TextbookHtml {
 a.g-start { display: inline-block; padding: 10px 18px; margin: .8em 0 .4em; border-radius: 8px; background: var(--g-link); color: var(--g-paper) !important; }
 ol.g-toc, ol.g-toc ol { list-style: none; padding-left: 0; }
 ol.g-toc ol { padding-left: 1.1em; }
-ol.g-toc li { margin: .45em 0; }
+ol.g-toc li { margin: 0; }
+ol.g-toc li > a { display: block; padding: .5em 0; min-height: 1.4em; }
 ol.g-toc li.g-chapter > a { font-family: serif; font-size: 1.1em; }
 ol.g-toc li.g-here > a { font-weight: bold; }
 .g-mark { color: var(--g-link); }
 .g-site { margin-top: 2em; font-size: .9em; }
 .g-page .mt-section > span:empty { display: none; }
 .g-page figure { display: table; max-width: 100%; }
+.g-page .mt-video-widget, .g-page .mt-video-widget > div { width: auto !important; max-width: 100%; height: auto !important;
+  padding-bottom: 0 !important; position: static !important; }
+.g-page .zim-removed-video img { display: block; max-width: 100%; height: auto; }
 """
 }

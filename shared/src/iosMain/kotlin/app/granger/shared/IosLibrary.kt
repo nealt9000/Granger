@@ -1348,9 +1348,12 @@ class IosLibrary(
     private val textbookPages = app.granger.core.library.TextbookPages(database, { packLibrary.archive(it) })
         .also { app.granger.core.library.TextbookPages.shared = it }
 
-    /** The words the textbook pages carry, in the app's language (Swift sets them at start from its String Catalog). */
-    fun setTextbookWords(words: app.granger.core.library.TextbookWords) {
-        textbookPages.words = { words }
+    /**
+     * The words the textbook pages carry, in the app's language: Swift gives how to read them from its String Catalog,
+     * and they're read as each page is made (Plan LB3 round 1), not once at start.
+     */
+    fun setTextbookWords(words: () -> app.granger.core.library.TextbookWords) {
+        textbookPages.words = words
     }
 
     /**

@@ -704,13 +704,17 @@ class AppContainer(context: Context) {
     /** Each installed pack's set and rank from the catalog, for Search and Ask's slice dedupe (Plan WF Decision 6). */
     val packSlices: app.granger.core.library.PackSlices = app.granger.sources.CatalogPackSlices { catalog.state.value.catalog }
     val search: LibrarySearch = ZimLibrarySearch(library, bookIndex, bookshelf = bookshelf, slices = packSlices, languages = { knowledgeNow.value.toSet() })
-    /** Plan LB3: a LibreTexts pack's textbook pages and contents, made by the reader from the pack's clean HTML. */
+    /**
+     * Plan LB3: a LibreTexts pack's textbook pages and contents, made by the reader from the pack's clean HTML. The words
+     * are read from the application's resources as each page is made, so they follow a change of app language.
+     */
     val textbookPages = app.granger.core.library.TextbookPages(libraryDb, library::archive) {
         app.granger.core.library.TextbookWords(
             contents = context.getString(R.string.lb3_contents), previous = context.getString(R.string.lb3_previous),
             next = context.getString(R.string.lb3_next), start = context.getString(R.string.lb3_start),
             continueAt = context.getString(R.string.lb3_continue_at), pagesRead = context.getString(R.string.lb3_pages_read),
             read = context.getString(R.string.lb3_read), ownSite = context.getString(R.string.lb3_own_site),
+            video = context.getString(R.string.lb3_video),
         )
     }.also { app.granger.core.library.TextbookPages.shared = it }
     val resolver = ZimResolver(library::archive, library::cachedArchive, inApp = { onlineSources.inApp(it) }, pageOverride = textbookPages::item)
