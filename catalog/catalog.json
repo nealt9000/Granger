@@ -25321,7 +25321,16 @@
       "domain": "science",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_bio_2025-01.gbooks",
+          "sha256": "1e3c62b7a460e1dca6d6e1521d789101c6e90defbf08ebfec6916a3a93d52606",
+          "sizeBytes": 4861952,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "libretexts.org_en_biz",
@@ -25345,7 +25354,16 @@
       "domain": "reference",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_biz_2026-01.gbooks",
+          "sha256": "a6c6925c0f6654c667065024c061754a014c814bae5bb780aa4bb2fb4486e909",
+          "sizeBytes": 5668864,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "libretexts.org_en_chem",
@@ -25369,7 +25387,16 @@
       "domain": "science",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_chem_2025-01.gbooks",
+          "sha256": "7e6c8cb978ea42031127cb494961e222837c75ab7fbb04630e42fda38aae566d",
+          "sizeBytes": 9244672,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "mspeekenbrink_en_all",
@@ -25416,7 +25443,16 @@
       "domain": "making",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_eng_2025-01.gbooks",
+          "sha256": "76fe0814943f6432519ae174d8bf3197e426d989432b1bb8b99e5864f180dfa5",
+          "sizeBytes": 6156288,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "encyclopedie-environnement.org_en_all",
@@ -25464,7 +25500,16 @@
       "domain": "science",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_geo_2026-01.gbooks",
+          "sha256": "c38b601e06547f78d162004e1a5d3603196b33598a66b79ea636f6df43457616",
+          "sizeBytes": 2228224,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "libretexts.org_en_human",
@@ -25488,7 +25533,16 @@
       "domain": "reference",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_human_2026-07.gbooks",
+          "sha256": "42f291f965fdf5c851aa94d3f200a6d5cc3ae8dd20978836609f6c7a3fc2a90a",
+          "sizeBytes": 16973824,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "libretexts.org_en_k12",
@@ -25512,7 +25566,16 @@
       "domain": "science",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_k12_2026-01.gbooks",
+          "sha256": "0368303620fad061c00b07758b3e7ac95983085acd25c37bd286f5cfacf42552",
+          "sizeBytes": 970752,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "learningstatistics_en_all",
@@ -25605,7 +25668,16 @@
       "domain": "science",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_math_2026-01.gbooks",
+          "sha256": "72450d2a1b6806fc2dc90d01c624af602701ad102bef63b1026504edc29bf5ae",
+          "sizeBytes": 5107712,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "libretexts.org_en_med",
@@ -25629,7 +25701,16 @@
       "domain": "medicine",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_med_2025-01.gbooks",
+          "sha256": "4ced9af3a5b63f220e17a172a5ada212de3b19d7bb90e9d91e4415dbbe1278b6",
+          "sizeBytes": 4710400,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "ncase.me_en_all",
@@ -25747,7 +25828,16 @@
       "domain": "science",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_phys_2026-01.gbooks",
+          "sha256": "d7b1eb294dbaf6c0722d3517b6b22d1891b964803d557a87becd01d07c03b6d3",
+          "sizeBytes": 3813376,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "planetmath.org_en_all",
@@ -25864,7 +25954,16 @@
       "domain": "reference",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_socialsci_2025-01.gbooks",
+          "sha256": "73807f0f4110085d07b52d071b6a2389e0aaddca8b92bd11ec5d33b5c8b091cd",
+          "sizeBytes": 11657216,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "lost-stats.github.io_en_all",
@@ -25911,7 +26010,16 @@
       "domain": "science",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_stats_2026-01.gbooks",
+          "sha256": "f3ed188c04fde6618c3ac845646113e0714cd4a76ff0763864821bd0bdc833f4",
+          "sizeBytes": 1916928,
+          "schemaVersion": 2
+        }
+      ]
     },
     {
       "id": "stacks.math.columbia.edu_en_all",
@@ -26004,7 +26112,16 @@
       "domain": "reference",
       "content": "",
       "flavour": "",
-      "nonCommercial": true
+      "nonCommercial": true,
+      "sidecars": [
+        {
+          "kind": "gbooks",
+          "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_workforce_2026-01.gbooks",
+          "sha256": "4dca4818d6e6a6fd8faf1f0c558415bfc3e3ae8d786e521a531c119802f368ce",
+          "sizeBytes": 2904064,
+          "schemaVersion": 2
+        }
+      ]
     }
   ],
   "models": [
