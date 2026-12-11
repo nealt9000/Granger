@@ -96,7 +96,7 @@ class PublishedCatalogTest {
         // English (and multilingual) packs; the Spanish ones are checked below (Plan L3).
         val english = catalog.packs.filterNot { it.language == "es" || it.language == "sw" }
         val books = english.filter { it.isBookPack }
-        assertThat(books).hasSize(55)
+        assertThat(books).hasSize(68)
         assertThat(books.count { it.family == "gutenberg" }).isEqualTo(41)
         assertThat(catalog.packs.filter { it.family == "gutenberg" }.all { it.isBookPack }).isTrue()
         assertThat(books.filter { it.family != "gutenberg" }.map { it.zimName }).containsExactly(
@@ -106,6 +106,11 @@ class PublishedCatalogTest {
             // Plan KB2: book manifests, content blank.
             "irp.fas.org_en_military-medicine", "smbc-comics.com_en_all", "jeffe.cs.illinois.edu_en_all",
             "milneopentextbooks.org_en_all", "survivorlibrary.com_en_all",
+            // Plan LB3: the LibreTexts packs, with their textbook lists.
+            "libretexts.org_en_bio", "libretexts.org_en_biz", "libretexts.org_en_chem", "libretexts.org_en_eng",
+            "libretexts.org_en_geo", "libretexts.org_en_human", "libretexts.org_en_k12", "libretexts.org_en_math",
+            "libretexts.org_en_med", "libretexts.org_en_phys", "libretexts.org_en_socialsci", "libretexts.org_en_stats",
+            "libretexts.org_en_workforce",
         )
         assertThat(catalog.packs.filter { it.flavour.isNotEmpty() }.all { it.id == "${it.zimName}_${it.flavour}" }).isTrue()
         assertThat(english.groupingBy { it.flavour }.eachCount())

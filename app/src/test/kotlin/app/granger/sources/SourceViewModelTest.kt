@@ -1190,13 +1190,15 @@ class SourceViewModelTest {
         val published = publishedCatalog()
         catalog.mutable.value = CatalogState(catalog = published)
         val nautilus = published.packs.filter { it.isBookPack && !isGutenberg(it) }.map { it.id }
-        // 9 nautilus packs, and Plan KB2's 5 manifest packs (content blank, a gbooks sidecar).
-        assertThat(nautilus).hasSize(14)
+        // 9 nautilus packs, Plan KB2's 5 manifest packs (content blank, a gbooks sidecar) and Plan LB3's 13 LibreTexts.
+        assertThat(nautilus).hasSize(27)
+        assertThat(nautilus.filter { it.startsWith("libretexts.org_") }).hasSize(13)
         assertThat(nautilus.filter { it.startsWith("prunelle_") }).hasSize(3)
         // Plan BK: every one of them carries a gbooks list now, the nautilus packs too (to read their books online).
         assertThat(published.packs.filter { id -> id.id in nautilus && id.sidecars.any { it.kind == "gbooks" } }.map { it.id })
             .containsExactlyElementsIn(nautilus)
-        assertThat(published.packs.filter { it.content.isBlank() && it.sidecars.any { s -> s.kind == "gbooks" } }.map { it.zimName }).containsExactly(
+        assertThat(published.packs.filter { it.content.isBlank() && it.sidecars.any { s -> s.kind == "gbooks" } }.map { it.zimName }
+            .filterNot { it.startsWith("libretexts.org_") }).containsExactly(
             "irp.fas.org_en_military-medicine", "smbc-comics.com_en_all", "jeffe.cs.illinois.edu_en_all",
             "milneopentextbooks.org_en_all", "survivorlibrary.com_en_all",
         )
@@ -1248,8 +1250,13 @@ class SourceViewModelTest {
         assertThat(children.first().title).isEqualTo("African Storybook · English")
         assertThat(children.first().meta.en()).endsWith(" · African Storybook Initiative")
         assertThat(children.drop(1).map { it.meta.en()!!.substringAfter(" · ") }.distinct()).containsExactly("From Kiwix · Prunelle")
-        assertThat(ui.sections.single { it.title == "learning" }.rows.map { it.title })
+        // Plan LB3: the 13 LibreTexts packs carry textbook lists, so they're book packs on Learning, "From Kiwix · LibreTexts".
+        val learning = ui.sections.single { it.title == "learning" }.rows
+        assertThat(learning.map { it.title }.filterNot { it.endsWith(" LibreTexts") })
             .containsExactly("Algorithms", "Milne Open Textbooks").inOrder()
+        assertThat(learning.filter { it.title.endsWith(" LibreTexts") }).hasSize(13)
+        assertThat(learning.filter { it.title.endsWith(" LibreTexts") }.map { it.meta.en()!!.substringAfter(" · ") }.distinct())
+            .containsExactly("From Kiwix · LibreTexts")
         // Searching: one section of matches from every book source, Granger's books first.
         val vm = viewModel(CatalogScope.BOOKS)
         vm.setQuery("hamlet")

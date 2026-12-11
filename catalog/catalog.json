@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-02T20:52:36Z",
+  "generatedAt": "2026-12-11T12:31:16Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -25330,7 +25330,9 @@
           "sizeBytes": 4861952,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "libretexts.org_en_biz",
@@ -25363,7 +25365,9 @@
           "sizeBytes": 5668864,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "libretexts.org_en_chem",
@@ -25396,7 +25400,9 @@
           "sizeBytes": 9244672,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "mspeekenbrink_en_all",
@@ -25452,7 +25458,9 @@
           "sizeBytes": 6156288,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "encyclopedie-environnement.org_en_all",
@@ -25509,7 +25517,9 @@
           "sizeBytes": 2228224,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "libretexts.org_en_human",
@@ -25542,7 +25552,9 @@
           "sizeBytes": 16973824,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "libretexts.org_en_k12",
@@ -25575,7 +25587,9 @@
           "sizeBytes": 970752,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "learningstatistics_en_all",
@@ -25677,7 +25691,9 @@
           "sizeBytes": 5107712,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "libretexts.org_en_med",
@@ -25710,7 +25726,9 @@
           "sizeBytes": 4710400,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "ncase.me_en_all",
@@ -25837,7 +25855,9 @@
           "sizeBytes": 3813376,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "planetmath.org_en_all",
@@ -25963,7 +25983,9 @@
           "sizeBytes": 11657216,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "lost-stats.github.io_en_all",
@@ -26019,7 +26041,9 @@
           "sizeBytes": 1916928,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     },
     {
       "id": "stacks.math.columbia.edu_en_all",
@@ -26121,7 +26145,9 @@
           "sizeBytes": 2904064,
           "schemaVersion": 2
         }
-      ]
+      ],
+      "shelf": "learning",
+      "provider": "LibreTexts"
     }
   ],
   "models": [
