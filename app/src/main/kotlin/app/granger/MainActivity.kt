@@ -208,6 +208,8 @@ class MainActivity : FragmentActivity() {
         container.sessionMarker.markDirty()
         // A model release asked for mid-turn when the app was last hidden no longer applies.
         container.modelManager.appReturned()
+        // The catalog, asked for again when due (Get more's shelves, snapshots and sidecars stay current).
+        container.refreshCatalogIfDue()
     }
 
     override fun onResume() {

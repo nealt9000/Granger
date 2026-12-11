@@ -748,6 +748,19 @@ class AppContainer(context: Context) {
         includeVectors = meaningSearch,
     )
 
+    /**
+     * A newer catalog, asked for by itself (on start, then when the cached one is 12 hours old), so new shelves,
+     * snapshots and sidecars arrive without opening Everything by kind. The gate keeps Local only honest anyway.
+     */
+    private val catalogRefresh = app.granger.core.catalog.CatalogRefresh()
+
+    fun refreshCatalogIfDue() {
+        val canFetch = networkGate.open && canFetchOnline()
+        if (catalogRefresh.due(System.currentTimeMillis(), canFetch, catalog.state.value.fetchedAt)) {
+            appScope.launch { runCatching { catalog.refresh() } }
+        }
+    }
+
     val archiveClient = ArchiveOrgClient(http, archiveUserAgent)
     val librivoxClient = LibriVoxClient(http, archiveUserAgent)
     val archivePrefs: ArchivePrefs = if (Features.ARCHIVE_WAIVER) SharedArchivePrefs(context) else FixedFilterArchivePrefs
