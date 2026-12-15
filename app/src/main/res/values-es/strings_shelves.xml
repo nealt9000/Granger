@@ -46,6 +46,7 @@
     <string name="lb_shelf_packs_count">Paquetes · %1$d</string>
     <string name="lb_kept">Guardado</string>
     <string name="lb_open">Abrir</string>
+    <string name="lb_online">En línea</string>
     <string name="lb_browse">Explorar</string>
     <string name="lb_coming">En camino</string>
     <string name="lb_very_large">muy grande</string>

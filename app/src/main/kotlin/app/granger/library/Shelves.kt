@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -223,7 +225,11 @@ fun ShelfScreen(viewModel: SourceViewModel, shelf: ShelfDef, actions: ShelfActio
             if (ui.grangerOwn.isNotEmpty()) {
                 item(key = "granger-head") { Eyebrow(stringResource(R.string.lb_granger_books), Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)) }
                 items(ui.grangerOwn, key = { "granger:${it.id}" }) { row ->
-                    PackLine(row.title, row.meta?.resolve().orEmpty(), trailing = stringResource(R.string.lb_open), tag = LbTags.pack(row.id)) {
+                    val kept = row.status.kept
+                    PackLine(
+                        row.title, row.meta?.resolve().orEmpty(), trailing = stringResource(if (kept) R.string.lb_kept else R.string.lb_open),
+                        tag = LbTags.pack(row.id), look = if (kept) TrailingLook.Kept else TrailingLook.Quiet,
+                    ) {
                         row.opensSet?.let(actions.onOpenSet) ?: row.opensScope?.let(actions.onOpenScope)
                     }
                 }
@@ -328,14 +334,18 @@ private val ItemStatus.coming: Boolean get() = this is ItemStatus.Queued || this
 @Composable
 private fun ShelfPackRow(row: ItemRow, actions: ShelfActions, onSheet: () -> Unit) {
     val browse = row.packId == null && actions.canBrowse(row.id)
-    val trailing = when {
-        row.opensFamily != null -> stringResource(R.string.lb_open)
-        row.status.kept || row.packId != null -> stringResource(R.string.lb_kept)
-        row.status.coming -> stringResource(R.string.lb_coming)
-        browse || LibraryShelves.isVeryLarge(row.sizeBytes) -> stringResource(R.string.lb_browse)
-        else -> stringResource(R.string.lb_open)
+    // Neal 2026-12-15: whether a pack is on this phone reads at a glance down a long shelf. Kept is the one marked
+    // (a check, the accent colour); what isn't here says so quietly: Online, or Browse when its book list can be looked
+    // through (the tertiary colour still marks a very large one).
+    val (trailing, look) = when {
+        row.opensFamily != null -> stringResource(R.string.lb_open) to TrailingLook.Quiet
+        row.status.kept || row.packId != null -> stringResource(R.string.lb_kept) to TrailingLook.Kept
+        row.status.coming -> stringResource(R.string.lb_coming) to TrailingLook.Coming
+        browse || LibraryShelves.isVeryLarge(row.sizeBytes) ->
+            stringResource(R.string.lb_browse) to if (browse && LibraryShelves.isVeryLarge(row.sizeBytes)) TrailingLook.Accent else TrailingLook.Quiet
+        else -> stringResource(R.string.lb_online) to TrailingLook.Quiet
     }
-    PackLine(row.title, lineOf(row), trailing, tag = LbTags.pack(row.id), accent = browse && LibraryShelves.isVeryLarge(row.sizeBytes)) {
+    PackLine(row.title, lineOf(row), trailing, tag = LbTags.pack(row.id), look = look) {
         val family = row.opensFamily
         val pack = row.packId
         when {
@@ -347,8 +357,11 @@ private fun ShelfPackRow(row: ItemRow, actions: ShelfActions, onSheet: () -> Uni
     }
 }
 
+/** How a row's trailing word looks: Kept stands out, Coming in the accent colour, the rest quiet. */
+private enum class TrailingLook { Kept, Coming, Accent, Quiet }
+
 @Composable
-private fun PackLine(title: String, line: String, trailing: String, tag: String, accent: Boolean = false, onClick: () -> Unit) {
+private fun PackLine(title: String, line: String, trailing: String, tag: String, look: TrailingLook = TrailingLook.Quiet, onClick: () -> Unit) {
     Column {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp).testTag(tag),
@@ -358,10 +371,15 @@ private fun PackLine(title: String, line: String, trailing: String, tag: String,
                 Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, fontSize = 14.5.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(
-                trailing, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = if (accent) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-            )
+            val color = when (look) {
+                TrailingLook.Kept, TrailingLook.Coming -> MaterialTheme.colorScheme.primary
+                TrailingLook.Accent -> MaterialTheme.colorScheme.tertiary
+                TrailingLook.Quiet -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (look == TrailingLook.Kept) Icon(Icons.Filled.Check, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+                Text(trailing, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = color)
+            }
         }
         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.surfaceVariant)
     }

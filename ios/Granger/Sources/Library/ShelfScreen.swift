@@ -178,7 +178,7 @@ struct ShelfScreen: View {
                     if let set = row.opensSet { openRoute(.source(scope: CatalogScope.bookSet.name, domain: nil, family: nil, bookSet: set)) }
                     else if let s = row.opensScope { openRoute(.source(scope: s.name, domain: nil, family: nil, bookSet: nil)) }
                 } label: {
-                    line(row.title, row.meta?.words ?? "", trailing: L("Open"))
+                    line(row.title, row.meta?.words ?? "", trailing: row.status.isKept ? L("Kept") : L("Open"), look: row.status.isKept ? .kept : .quiet)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("lb-pack-\(row.id)")
@@ -248,12 +248,13 @@ struct ShelfScreen: View {
     private func packRow(_ row: ItemRow) -> some View {
         let browse = row.packId == nil && core?.library.canBrowseOnline(packEntryId: row.id) == true
         let big = LibraryShelves.shared.isVeryLarge(bytes: row.sizeBytes)
-        let trailing: String = {
-            if row.opensFamily != nil { return L("Open") }
-            if row.status.isKept || row.packId != nil { return L("Kept") }
-            if row.status.isComing { return L("Coming") }
-            if browse || big { return L("Browse") }
-            return L("Open")
+        // Neal 2026-12-15: whether a pack is on this phone reads at a glance down a long shelf (Android's ShelfPackRow).
+        let (trailing, look): (String, TrailingLook) = {
+            if row.opensFamily != nil { return (L("Open"), .quiet) }
+            if row.status.isKept || row.packId != nil { return (L("Kept"), .kept) }
+            if row.status.isComing { return (L("Coming"), .coming) }
+            if browse || big { return (L("Browse"), browse && big ? .accent : .quiet) }
+            return (L("Online"), .quiet)
         }()
         return Button {
             if let family = row.opensFamily { openRoute(.source(scope: CatalogScope.kiwix.name, domain: nil, family: family, bookSet: nil)) }
@@ -261,7 +262,7 @@ struct ShelfScreen: View {
             else if browse { openRoute(.remoteCollection(packId: row.id)) }
             else { sheet = row }
         } label: {
-            line(row.title, lineOf(row), trailing: trailing, accent: browse && big)
+            line(row.title, lineOf(row), trailing: trailing, look: look)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("lb-pack-\(row.id)")
@@ -278,7 +279,10 @@ struct ShelfScreen: View {
         return parts.joined(separator: " · ")
     }
 
-    private func line(_ title: String, _ sub: String, trailing: String, accent: Bool = false) -> some View {
+    /// How a row's trailing word looks: Kept stands out, Coming in the accent colour, the rest quiet.
+    private enum TrailingLook { case kept, coming, accent, quiet }
+
+    private func line(_ title: String, _ sub: String, trailing: String, look: TrailingLook = .quiet) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -286,7 +290,12 @@ struct ShelfScreen: View {
                     if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(palette.onSurfaceVariant).lineLimit(1) }
                 }
                 Spacer()
-                Text(trailing).font(.caption.weight(.semibold)).foregroundStyle(accent ? palette.tertiary : palette.primary)
+                let color = look == .accent ? palette.tertiary : (look == .quiet ? palette.onSurfaceVariant : palette.primary)
+                HStack(spacing: 4) {
+                    if look == .kept { Image(systemName: "checkmark").font(.caption.weight(.bold)).accessibilityHidden(true) }
+                    Text(trailing).font(.caption.weight(.semibold))
+                }
+                .foregroundStyle(color)
             }
             .padding(.horizontal, 16).padding(.vertical, 9).frame(minHeight: 56)
             .contentShape(Rectangle())

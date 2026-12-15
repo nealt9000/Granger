@@ -50,6 +50,8 @@
     <string name="lb_shelf_packs_count">Packs · %1$d</string>
     <string name="lb_kept">Kept</string>
     <string name="lb_open">Open</string>
+    <!-- A pack that isn't on this phone, on a shelf's row: tapping offers Look through it online or Keep. -->
+    <string name="lb_online">Online</string>
     <string name="lb_browse">Browse</string>
     <string name="lb_coming">Coming</string>
     <!-- A very large pack's row: "Pre-industrial know-how · 220 GB · very large". -->

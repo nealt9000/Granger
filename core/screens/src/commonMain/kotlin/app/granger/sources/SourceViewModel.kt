@@ -1060,9 +1060,16 @@ class SourceViewModel(
                     .map { (collection, books) ->
                     val name = current.presets.firstOrNull { it.id == collection }?.title(phoneLanguage())?.substringBefore(':')?.trim()
                         ?.ifEmpty { null } ?: collection
+                    // Neal 2026-12-15: what's on this phone shows on the row, as a set's does, so a long shelf reads at a glance.
+                    val here = books.count { status(it) in installedStates }
                     ItemRow(
-                        "scope:${CatalogScope.GRANGER}:$collection", name, UiText.Raw(""), UiText.Raw(""), 0L, ItemStatus.NotInstalled, null,
-                        opensScope = CatalogScope.GRANGER, meta = UiText.Plural("common_books", books.size, books.size),
+                        "scope:${CatalogScope.GRANGER}:$collection", name, UiText.Raw(""), UiText.Raw(""), 0L,
+                        if (here == books.size) ItemStatus.Installed else ItemStatus.NotInstalled, null,
+                        opensScope = CatalogScope.GRANGER,
+                        meta = KiwixList.dotted(listOfNotNull(
+                            UiText.Plural("common_books", books.size, books.size),
+                            if (here > 0) UiText.Plural("sources_on_this_phone", here, here) else null,
+                        )),
                     )
                 } + current.bookSets
                     // Book sets on their subject's shelf (Plan LB2 call 5), as Books by kind shows them; the reading
@@ -1072,7 +1079,7 @@ class SourceViewModel(
                     .map { set ->
                         ItemRow(
                             "set:${set.id}", set.title(phoneLanguage()), UiText.Raw(""), UiText.Raw(set.description), 0L,
-                            ItemStatus.NotInstalled, null,
+                            if (set.books.all { status(it) in installedStates }) ItemStatus.Installed else ItemStatus.NotInstalled, null,
                             opensSet = set.id,
                             meta = BookShelves.setMeta(set, set.books.count { status(it) in installedStates }),
                         )
