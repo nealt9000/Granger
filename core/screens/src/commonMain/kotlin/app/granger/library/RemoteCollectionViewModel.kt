@@ -16,6 +16,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -96,6 +98,8 @@ data class RemoteCollectionUi(
     val sectionAsk: SectionKeep? = null,
     /** A section being kept, book by book. */
     val keeping: SectionProgress? = null,
+    /** Sections whose Keep all was said yes to while another was being kept: they follow, in order. */
+    val queued: List<String> = emptyList(),
 )
 
 /** A section being kept (builder's call 10): [done] of [total] books. */
@@ -299,7 +303,7 @@ class RemoteCollectionViewModel(
     /** A section's Keep all: asks first, with the count and, when known, the size (builder's call 10). */
     fun askKeepSection(name: String) {
         val offer = ui.value.sectionKeeps[name]?.takeIf { it.count > 0 } ?: return
-        if (state.value.keeping != null) return
+        if (state.value.keeping?.name == name || name in state.value.queued) return
         state.value = state.value.copy(sectionAsk = offer)
     }
 
@@ -316,8 +320,34 @@ class RemoteCollectionViewModel(
         val rows = ui.value.sections.flatMap { it.rows }.associateBy { it.key }
         val todo = ask.keys.mapNotNull { rows[it] }
         if (todo.isEmpty()) return
-        state.value = state.value.copy(keeping = SectionProgress(ask.name, 0, todo.size))
+        // Tester feedback 2026-12-14: say at once that it's begun, and let other sections queue behind it, so a tap
+        // never only greys the buttons out.
         (background ?: viewModelScope).launch {
+            val first = sectionLock.withLock {
+                sectionQueue.addLast(ask.name to todo)
+                val idle = !sectionsRunning
+                sectionsRunning = true
+                state.update { if (idle) it.copy(keeping = SectionProgress(ask.name, 0, todo.size)) else it.copy(queued = it.queued + ask.name) }
+                idle
+            }
+            say(UiText.Plural(if (first) "lb_section_keeping" else "lb_section_queued", todo.size, todo.size))
+            if (first) runSections()
+        }
+    }
+
+    private val sectionLock = kotlinx.coroutines.sync.Mutex()
+    private val sectionQueue = ArrayDeque<Pair<String, List<RemoteBookRow>>>()
+    private var sectionsRunning = false
+
+    /** Keeps the queued sections one after another, each book on its own, then says how each went. */
+    private suspend fun runSections() {
+        while (true) {
+            val (name, todo) = sectionLock.withLock {
+                sectionQueue.removeFirstOrNull().also {
+                    if (it == null) { sectionsRunning = false; state.update { s -> s.copy(keeping = null) } }
+                    else state.update { s -> s.copy(keeping = SectionProgress(it.first, 0, it.second.size), queued = s.queued - it.first) }
+                }
+            } ?: break
             var failed = 0
             todo.forEachIndexed { i, row ->
                 val ok = runCatching {
@@ -328,9 +358,8 @@ class RemoteCollectionViewModel(
                     }
                 }.getOrDefault(false)
                 if (!ok) failed++
-                state.value = state.value.copy(keeping = SectionProgress(ask.name, i + 1, todo.size))
+                state.update { it.copy(keeping = SectionProgress(name, i + 1, todo.size)) }
             }
-            state.value = state.value.copy(keeping = null)
             say(if (failed == 0) UiText.Plural("lb_section_kept", todo.size, todo.size) else COULDNT_KEEP)
         }
     }

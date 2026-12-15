@@ -91,6 +91,19 @@
         <item quantity="one">Kept %1$d book.</item>
         <item quantity="other">Kept %1$d books.</item>
     </plurals>
+    <!-- Said at once when Keep all is answered yes (tester feedback 2026-12-14). -->
+    <plurals name="lb_section_keeping">
+        <item quantity="one">Keeping %1$d book. It keeps coming if you leave this screen.</item>
+        <item quantity="other">Keeping %1$d books. They keep coming if you leave this screen.</item>
+    </plurals>
+    <plurals name="lb_section_queued">
+        <item quantity="one">%1$d book will follow the section being kept now.</item>
+        <item quantity="other">%1$d books will follow the section being kept now.</item>
+    </plurals>
+    <!-- On the section's own row while it's kept: "3 of 41". -->
+    <string name="lb_section_done_of">%1$d of %2$d</string>
+    <!-- On a section's row that waits for another to finish. -->
+    <string name="lb_section_waiting">Waiting</string>
     <!-- Keeping a whole pack over the very large line asks first. -->
     <string name="lb_big_ask_title">Keep the whole pack?</string>
     <!-- "Survivor Library is 220 GB. This phone has 41 GB free." -->

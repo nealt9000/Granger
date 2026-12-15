@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -27,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,6 +75,7 @@ internal object RemoteTags {
     const val MENU_KEEP_PACK = "lb_menu_keep_pack"
     fun section(name: String) = "lb_section_$name"
     fun keepAll(name: String) = "lb_keep_all_$name"
+    fun keeping(name: String) = "lb_keeping_$name"
     const val KEPT = "lb_kept_from_pack"
     const val RETRY = "bk_retry"
 }
@@ -189,7 +192,8 @@ fun RemoteCollectionScreen(
             for (section in ui.sections) {
                 val keep = ui.sectionKeeps[section.name]
                 if (section.name.isNotBlank()) item(key = "label:${section.name}") {
-                    if (ui.veryLarge) SectionHead(section, keep, open = !folding || section.name in opened, keeping = ui.keeping != null,
+                    if (ui.veryLarge) SectionHead(section, keep, open = !folding || section.name in opened,
+                        progress = ui.keeping?.takeIf { it.name == section.name }, waiting = section.name in ui.queued,
                         onToggle = { if (folding) opened = if (section.name in opened) opened - section.name else opened + section.name },
                         onKeepAll = { viewModel.askKeepSection(section.name) })
                     else GroupLabel(sectionLabel(section.name))
@@ -371,7 +375,10 @@ private fun BookLine(
  * no sizes), Keep all, and, while sections fold, a tap opens or closes it.
  */
 @Composable
-private fun SectionHead(section: RemoteSection, keep: app.granger.library.SectionKeep?, open: Boolean, keeping: Boolean, onToggle: () -> Unit, onKeepAll: () -> Unit) {
+private fun SectionHead(
+    section: RemoteSection, keep: app.granger.library.SectionKeep?, open: Boolean, progress: app.granger.library.SectionProgress?, waiting: Boolean,
+    onToggle: () -> Unit, onKeepAll: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).combinedClickable(onClick = onToggle).padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)
             .testTag(RemoteTags.section(section.name)),
@@ -387,10 +394,25 @@ private fun SectionHead(section: RemoteSection, keep: app.granger.library.Sectio
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (keep != null && keep.count > 0) {
-            androidx.compose.material3.OutlinedButton(onClick = onKeepAll, enabled = !keeping, modifier = Modifier.testTag(RemoteTags.keepAll(section.name))) {
+        // Tester feedback 2026-12-14: the section being kept shows its own progress where Keep all was; one waiting says
+        // so; the rest keep their Keep all, which queues behind it.
+        when {
+            progress != null -> Row(
+                Modifier.testTag(RemoteTags.keeping(section.name)).semantics(mergeDescendants = true) {},
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CircularProgressIndicator(
+                    progress = { if (progress.total > 0) progress.done.toFloat() / progress.total else 0f },
+                    modifier = Modifier.size(18.dp), strokeWidth = 2.dp,
+                )
+                Text(stringResource(R.string.lb_section_done_of, progress.done, progress.total), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
+            waiting -> Text(stringResource(R.string.lb_section_waiting), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag(RemoteTags.keeping(section.name)))
+            keep != null && keep.count > 0 -> androidx.compose.material3.OutlinedButton(onClick = onKeepAll, modifier = Modifier.testTag(RemoteTags.keepAll(section.name))) {
                 Text(stringResource(R.string.lb_keep_all))
             }
+            keep != null && section.rows.isNotEmpty() -> Text(stringResource(R.string.lb_kept), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
         Icon(
             if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,

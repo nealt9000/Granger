@@ -172,10 +172,10 @@ class RemoteCollectionViewModelTest {
         RemoteCollection(survivor, tmp.newFile(), ManifestCollection("Survivor Library", "books", "", listOf("Medicine", "Blacksmithing")), sections)
     }
 
-    private fun bigVm() = RemoteCollectionViewModel(
+    private fun bigVm(gate: kotlinx.coroutines.CompletableDeferred<Unit>? = null) = RemoteCollectionViewModel(
         load = { bigRemote },
         books = books,
-        read = { key, _ -> reads += key; bigRemote.bookId(sections.first { it.key == key }) },
+        read = { key, _ -> gate?.await(); reads += key; bigRemote.bookId(sections.first { it.key == key }) },
         keepBook = { id -> keptBooks += id; true },
         keepPack = { true },
         packQueued = MutableStateFlow(false),
@@ -212,7 +212,44 @@ class RemoteCollectionViewModelTest {
         assertThat(reads).containsExactly("m1", "m2").inOrder()
         assertThat(keptBooks).containsExactly("book:kiwix:survivorlibrary.com_en_all/m1", "book:kiwix:survivorlibrary.com_en_all/m2").inOrder()
         assertThat(vm.ui.value.keeping).isNull()
-        assertThat((events.last() as RemoteEvent.Say).text).isEqualTo(app.granger.UiText.Plural("lb_section_kept", 2, 2))
+        testScheduler.runCurrent() // the event collector is background work, which advanceUntilIdle leaves
+        assertThat(events.map { (it as RemoteEvent.Say).text }).containsExactly(
+            app.granger.UiText.Plural("lb_section_keeping", 2, 2), app.granger.UiText.Plural("lb_section_kept", 2, 2),
+        ).inOrder()
+    }
+
+    /** Tester feedback 2026-12-14: a second section's Keep all queues behind the first instead of being greyed out. */
+    @Test fun aSecondKeepAllQueuesBehindTheFirst() = runTest(main.dispatcher) {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val vm = bigVm(gate)
+        val events = mutableListOf<RemoteEvent>()
+        backgroundScope.launch { vm.ui.collect {} }
+        backgroundScope.launch { vm.event.collect { events += it } }
+        advanceUntilIdle()
+        vm.askKeepSection("Medicine")
+        vm.answerSection(keep = true)
+        advanceUntilIdle()
+        assertThat(vm.ui.value.keeping).isEqualTo(SectionProgress("Medicine", 0, 2))
+        vm.askKeepSection("Medicine") // already being kept: no second question
+        advanceUntilIdle()
+        assertThat(vm.ui.value.sectionAsk).isNull()
+        vm.askKeepSection("Blacksmithing")
+        advanceUntilIdle()
+        assertThat(vm.ui.value.sectionAsk!!.name).isEqualTo("Blacksmithing")
+        vm.answerSection(keep = true)
+        advanceUntilIdle()
+        assertThat(vm.ui.value.queued).containsExactly("Blacksmithing")
+        assertThat(reads).isEmpty()
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertThat(reads).containsExactly("m1", "m2", "s1").inOrder()
+        assertThat(vm.ui.value.keeping).isNull()
+        assertThat(vm.ui.value.queued).isEmpty()
+        testScheduler.runCurrent()
+        assertThat(events.map { (it as RemoteEvent.Say).text }).containsExactly(
+            app.granger.UiText.Plural("lb_section_keeping", 2, 2), app.granger.UiText.Plural("lb_section_queued", 1, 1),
+            app.granger.UiText.Plural("lb_section_kept", 2, 2), app.granger.UiText.Plural("lb_section_kept", 1, 1),
+        ).inOrder()
     }
 
     @Test fun noToKeepAllKeepsNothingAndASmallPackHasNoKeepAll() = runTest(main.dispatcher) {

@@ -83,6 +83,18 @@
         <item quantity="many">Se guardaron %1$d libros.</item>
         <item quantity="other">Se guardaron %1$d libros.</item>
     </plurals>
+    <plurals name="lb_section_keeping">
+        <item quantity="one">Guardando %1$d libro. Sigue llegando aunque salgas de esta pantalla.</item>
+        <item quantity="many">Guardando %1$d libros. Siguen llegando aunque salgas de esta pantalla.</item>
+        <item quantity="other">Guardando %1$d libros. Siguen llegando aunque salgas de esta pantalla.</item>
+    </plurals>
+    <plurals name="lb_section_queued">
+        <item quantity="one">%1$d libro se guardará después de la sección que se está guardando.</item>
+        <item quantity="many">%1$d libros se guardarán después de la sección que se está guardando.</item>
+        <item quantity="other">%1$d libros se guardarán después de la sección que se está guardando.</item>
+    </plurals>
+    <string name="lb_section_done_of">%1$d de %2$d</string>
+    <string name="lb_section_waiting">En espera</string>
     <string name="lb_big_ask_title">¿Guardar todo el paquete?</string>
     <string name="lb_big_ask_body">%1$s ocupa %2$s. Este teléfono tiene %3$s libres.</string>
 
