@@ -198,10 +198,26 @@ struct RemoteCollectionScreen: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityValue(folding ? (open ? "Expanded" : "Collapsed") : "")
-                if let keep = ui.sectionKeeps[section.name], keep.count > 0 {
-                    Button(L("Keep all")) { holder.model?.askKeepSection(name: section.name) }
-                        .buttonStyle(.bordered).disabled(ui.keeping != nil)
-                        .accessibilityIdentifier("lb-keep-all-\(section.name)")
+                // Tester feedback 2026-12-14: the section being kept shows its own progress where Keep all was; one
+                // waiting says so; the rest keep their Keep all, which queues behind it.
+                if let k = ui.keeping, k.name == section.name {
+                    HStack(spacing: 8) {
+                        ProgressView(value: k.total > 0 ? Double(k.done) / Double(k.total) : 0).progressViewStyle(.circular).controlSize(.small)
+                        Text(L("\(Int(k.done)) of \(Int(k.total))")).font(.callout.weight(.medium)).foregroundStyle(palette.primary)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("lb-keeping-\(section.name)")
+                } else if ui.queued.contains(section.name) {
+                    Text(L("Waiting")).font(.callout.weight(.medium)).foregroundStyle(palette.onSurfaceVariant)
+                        .accessibilityIdentifier("lb-keeping-\(section.name)")
+                } else if let keep = ui.sectionKeeps[section.name] {
+                    if keep.count > 0 {
+                        Button(L("Keep all")) { holder.model?.askKeepSection(name: section.name) }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("lb-keep-all-\(section.name)")
+                    } else if !section.rows.isEmpty {
+                        Text(L("Kept")).font(.caption.weight(.semibold)).foregroundStyle(palette.primary)
+                    }
                 }
             }
             .textCase(nil)

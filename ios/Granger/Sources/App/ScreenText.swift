@@ -837,7 +837,9 @@ enum ScreenText {
     static let enPlurals: [String: [String: String]] = [
         "common_books": ["one": "%d book", "other": "%d books"],
         "lb2_articles": ["one": "%1$d article", "other": "%1$d articles"],
+        "lb_section_keeping": ["one": "Keeping %1$d book. It keeps coming if you leave this screen.", "other": "Keeping %1$d books. They keep coming if you leave this screen."],
         "lb_section_kept": ["one": "Kept %1$d book.", "other": "Kept %1$d books."],
+        "lb_section_queued": ["one": "%1$d book will follow the section being kept now.", "other": "%1$d books will follow the section being kept now."],
         "library_already_there": ["one": "%d was already in My books.", "other": "%d were already in My books."],
         "library_books_counted": ["one": "%1$s book", "other": "%1$s books"],
         "library_documents": ["one": "%1$s document", "other": "%1$s documents"],
@@ -878,7 +880,9 @@ enum ScreenText {
     static let esPlurals: [String: [String: String]] = [
         "common_books": ["many": "%d libros", "one": "%d libro", "other": "%d libros"],
         "lb2_articles": ["many": "%1$d artículos", "one": "%1$d artículo", "other": "%1$d artículos"],
+        "lb_section_keeping": ["many": "Guardando %1$d libros. Siguen llegando aunque salgas de esta pantalla.", "one": "Guardando %1$d libro. Sigue llegando aunque salgas de esta pantalla.", "other": "Guardando %1$d libros. Siguen llegando aunque salgas de esta pantalla."],
         "lb_section_kept": ["many": "Se guardaron %1$d libros.", "one": "Se guardó %1$d libro.", "other": "Se guardaron %1$d libros."],
+        "lb_section_queued": ["many": "%1$d libros se guardarán después de la sección que se está guardando.", "one": "%1$d libro se guardará después de la sección que se está guardando.", "other": "%1$d libros se guardarán después de la sección que se está guardando."],
         "library_already_there": ["many": "%d ya estaban en Mis libros.", "one": "%d ya estaba en Mis libros.", "other": "%d ya estaban en Mis libros."],
         "library_books_counted": ["many": "%1$s libros", "one": "%1$s libro", "other": "%1$s libros"],
         "library_documents": ["many": "%1$s documentos", "one": "%1$s documento", "other": "%1$s documentos"],
