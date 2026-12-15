@@ -10,6 +10,7 @@ import app.granger.core.library.QidIndexes
 import kotlinx.coroutines.CoroutineScope
 import app.granger.screens.ioDispatcher
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -18,7 +19,9 @@ import kotlinx.coroutines.sync.withLock
  * together. A book's link is drawn only when an installed Wikipedia has its article, found through the QID indexes in
  * Wander's order, whole encyclopedias in the library's languages first (Decision 6), so every link drawn opens. The
  * other way round, an article's footer asks [index], every installed Classic's links in one file, kept in step with
- * the installed books. Blocking reads; called on IO. Shared since Plan I5 Task 2 (the iPhone's reader reads the same files).
+ * the installed books. Blocking reads, so each entry moves to IO itself: the topic page called the footer on the main
+ * thread, and the mention index's copy there held it past Android's 5 s input limit (ANR, Pixel 7, 1905, 2026-12-14).
+ * Shared since Plan I5 Task 2 (the iPhone's reader reads the same files).
  */
 class ReferenceLinksSource(
     /** Each installed Classic's links file by bookshelf id, with the sha256 of the EPUB it must be built from. */
@@ -69,8 +72,9 @@ class ReferenceLinksSource(
     }
 
     /** The shelf's books with a Wikidata work (from their links files), for a subject's In your books (Plan EX Task 3). */
-    suspend fun booksWithWorks(): List<Pair<LibraryBook, Long>> =
+    suspend fun booksWithWorks(): List<Pair<LibraryBook, Long>> = withContext(ioDispatcher) {
         synced().works().mapNotNull { (id, work) -> bookOf(id)?.let { it to work } }
+    }
 
     /** [index] brought into step with the installed links files (a no-op when they haven't changed). */
     private suspend fun synced(): MentionIndex {
@@ -80,7 +84,9 @@ class ReferenceLinksSource(
         return index
     }
 
-    override suspend fun mentions(bookId: String, level: LinkLevel): List<BookMention> {
+    override suspend fun mentions(bookId: String, level: LinkLevel): List<BookMention> = withContext(ioDispatcher) { mentionsHere(bookId, level) }
+
+    private suspend fun mentionsHere(bookId: String, level: LinkLevel): List<BookMention> {
         if (level == LinkLevel.OFF) return emptyList()
         background?.launch(ioDispatcher) { synced() }
         val file = linksFiles()[bookId] ?: return emptyList()
@@ -105,7 +111,10 @@ class ReferenceLinksSource(
 
     override suspend fun footer(packId: String, path: String): ArticleFooter = footer(packId, path, null, null)
 
-    override suspend fun footer(packId: String, path: String, languages: Set<String>?, first: String?): ArticleFooter {
+    override suspend fun footer(packId: String, path: String, languages: Set<String>?, first: String?): ArticleFooter =
+        withContext(ioDispatcher) { footerHere(packId, path, languages, first) }
+
+    private suspend fun footerHere(packId: String, path: String, languages: Set<String>?, first: String?): ArticleFooter {
         val all = indexes()
         // A Wikipedia pack without its own index finds the page by title in another of its language.
         val qid = all.qidOf(packId, path)
