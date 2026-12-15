@@ -848,6 +848,20 @@ class SourceViewModelTest {
         assertThat(shelfViewModel("reference", listOf("es", "en")).ui.value.sections.single().rows.map { it.id }).containsExactly("ref_es", "ref_en").inOrder()
     }
 
+    /** Neal 2026-12-15: Granger's own books on a shelf say how many are on this phone, and are Kept once all are. */
+    @Test fun grangersBooksOnAShelfSayWhatsOnThisPhone() = runTest(main.dispatcher) {
+        catalog.mutable.value = CatalogState(catalog = catalogOf(books = listOf(bookEntry("emma"), bookEntry("hamlet"))))
+        val book = app.granger.core.downloads.ItemKind.BOOK
+        fun row() = shelfViewModel("literature").ui.value.grangerOwn.single()
+        assertThat(row().status).isEqualTo(ItemStatus.NotInstalled)
+        assertThat(row().meta!!.en()).isEqualTo("2 books")
+        downloads.list.value = listOf(record("emma", DownloadState.INSTALLED, kind = book))
+        assertThat(row().status).isEqualTo(ItemStatus.NotInstalled)
+        assertThat(row().meta!!.en()).isEqualTo("2 books · 1 on this phone")
+        downloads.list.value = listOf("emma", "hamlet").map { record(it, DownloadState.INSTALLED, kind = book) }
+        assertThat(row().status).isEqualTo(ItemStatus.Installed)
+    }
+
     @Test fun anUntaggedPackIsOnGamesAndAGamesShelfNeedsNoReadinessDomain() = runTest(main.dispatcher) {
         val bulba = kiwix("bulbapedia", "Games & Hobbies")
         catalog.mutable.value = CatalogState(catalog = domainCatalog.copy(packs = domainCatalog.packs + bulba))
