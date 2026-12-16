@@ -18,6 +18,7 @@ models/
 !tools/catalog-gen/testdata/probe-test.zim
 !testdata/ios-search/*.zim
 !testdata/libretexts/*.zim
+!tools/bookpacks/testdata/*.zim
 # Python tooling caches
 __pycache__/
 tools/catalog-gen/.pytest_cache/

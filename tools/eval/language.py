@@ -8,7 +8,7 @@ import re
 import unicodedata
 from pathlib import Path
 
-KT = Path(__file__).resolve().parents[2] / "core/research/src/main/kotlin/app/granger/core/research"
+KT = Path(__file__).resolve().parents[2] / "core/research/src/commonMain/kotlin/app/granger/core/research"
 EN, ES = "en", "es"
 ENGLISH_ONLY = (EN,)
 

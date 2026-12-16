@@ -28,7 +28,7 @@ def test_int8_scores_track_float_scores():
     assert np.argmax(s8) == np.argmax(d @ q)
 
 
-FIXTURE = Path(__file__).resolve().parents[3] / "core/vectors/src/test/resources/tiny.gvec"
+FIXTURE = Path(__file__).resolve().parents[3] / "core/vectors/src/jvmTest/resources/tiny.gvec"
 
 
 def tiny():

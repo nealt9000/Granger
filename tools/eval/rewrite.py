@@ -22,7 +22,7 @@ import language
 
 HERE = Path(__file__).resolve().parent
 RUNS = HERE / "runs"
-KEYWORDS_KT = HERE.parents[1] / "core/research/src/main/kotlin/app/granger/core/research/Keywords.kt"
+KEYWORDS_KT = HERE.parents[1] / "core/research/src/commonMain/kotlin/app/granger/core/research/Keywords.kt"
 MEDICAL_ES_KT = KEYWORDS_KT.with_name("MedicalEs.kt")
 LABELS = HERE / "sets" / "medical-labels.jsonl"
 MODEL = "google/embeddinggemma-2"

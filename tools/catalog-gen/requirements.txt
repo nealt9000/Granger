@@ -1,3 +1,4 @@
 cryptography==50.0.2
 pytest==8.4.2
 zstandard==0.25.0
+libzim==3.13.1
