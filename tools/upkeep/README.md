@@ -44,6 +44,7 @@ Each run writes `~/granger-upkeep/<date>/`:
 | `snapshot-held-sidecar` | needs Neal | rebuild-sidecar |
 | `snapshot-forced` | needs Neal | rebuild-vectors / rebuild-timeindex (the old file is gone, so the pack moved anyway) |
 | `derived-dropped` | needs Neal | rebuild-vectors / rebuild-timeindex / rebuild-sidecar |
+| `pack-withdrawn` | review | replace-or-drop (Kiwix took it off its catalog; it stays listed while its file answers) |
 | `pack-removed` | needs Neal | replace-or-drop |
 | `dead-link` | needs Neal | replace-or-drop |
 | `candidate-dead-link` | needs Neal | replace-or-drop |
@@ -131,7 +132,8 @@ A new pack, or a new snapshot, looks like a bundle of books by its file counts (
 
 A link is dead or a pack has left Kiwix. List the pack, which presets and readiness lists name it
 (`grep -n <id> tools/catalog-gen/curated.json tools/catalog-gen/pack_sets.json`), and any newer pack of the same
-family in Kiwix. Propose a replacement or a removal. Neal decides.
+family in Kiwix. Propose a replacement or a removal. Neal decides. To let a withdrawn pack go, add its id to
+`kiwix.dropped` in `curated.json` and take its curated row out, if it has one.
 
 ### budget-call
 

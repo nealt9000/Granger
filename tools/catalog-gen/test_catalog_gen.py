@@ -1979,3 +1979,57 @@ def test_faith_and_philosophy_takes_the_scripture_and_philosophy_volumes():
     faith = next(u for u in curated["onboarding"]["useCases"] if u["id"] == "faith")
     assert faith["items"][:2] == ["@granger-classics/scripture", "@granger-classics/philosophy"]
     assert faith["languages"]["es"]["items"][:2] == ["@clasicos-granger/ensayo", "@clasicos-granger/historia"]
+
+
+# Plan TD (2026-12-16): one pack Kiwix relabels or withdraws must not stop the build, or take the pack off phones.
+def _kiwix_previous(pid, zim=None, **extra):
+    return {"id": pid, "zimName": zim or pid, "title": pid, "category": "Reference", "snapshotDate": "2026-08-20",
+            "sha256": "old", "sizeBytes": 1000, "urls": [f"https://download.kiwix.org/zim/x/{pid}_2026-08.zim",
+                                                         f"https://ftpmirror.your.org/pub/kiwix/zim/x/{pid}_2026-08.zim"], **extra}
+
+
+def _build_kiwix(tmp_path, xml, previous, curated_names=(), status=lambda u: 200, **kiwix_row):
+    (tmp_path / "families.json").write_text(json.dumps({"families": FAMILIES}))
+    curated = {"kiwix": {"languages": ["eng"], "families": "families.json", **kiwix_row},
+               "packs": [{"name": n, "category": "Reference", "license": "CC BY-SA 4.0"} for n in curated_names],
+               "models": [], "presets": [{"id": "start", "title": "Start", "items": list(curated_names)}]}
+    holds, report = [], []
+    out = cg.build(curated, feed_fetch(xml), root=tmp_path, previous={"packs": previous}, status=status, holds=holds,
+                   report=report)
+    return {p["id"]: p for p in out["packs"]}, holds, "\n".join(report)
+
+
+def test_a_flavour_kiwix_adds_to_a_known_pack_doesnt_change_its_id(tmp_path):
+    xml = feed(feed_entry("wikipedia_en_100", "full"), feed_entry("wikipedia_en_history", "full"))
+    packs, holds, _ = _build_kiwix(tmp_path, xml, [_kiwix_previous("wikipedia_en_100"), _kiwix_previous("wikipedia_en_history")],
+                                   ["wikipedia_en_100"])
+    assert sorted(packs) == ["wikipedia_en_100", "wikipedia_en_history"]  # curated and bulk alike, neither listed twice
+    assert packs["wikipedia_en_100"]["urls"][0].endswith("wikipedia_en_100_full_2026-10-01.zim") and holds == []
+
+
+def test_settle_flavours_leaves_unclear_names_as_kiwix_has_them():
+    two = [{"name": "wikipedia_en_x", "flavour": "maxi"}, {"name": "wikipedia_en_x", "flavour": "nopic"}]
+    assert cg.settle_flavours(two, {"wikipedia_en_x"}) == two
+    new = [{"name": "wikipedia_en_y", "flavour": "full"}]
+    assert cg.settle_flavours(new, set()) == new  # a pack no phone knows takes Kiwix's name
+    assert cg.settle_flavours(new, {"wikipedia_en_y", "wikipedia_en_y_full"}) == new
+
+
+def test_a_withdrawn_pack_stays_while_its_file_answers(tmp_path):
+    previous = [_kiwix_previous("wikipedia_en_gone"), _kiwix_previous("wikipedia_en_bulk")]
+    packs, holds, report = _build_kiwix(tmp_path, feed(feed_entry("wikipedia_en_a")), previous, ["wikipedia_en_gone"],
+                                        status=lambda u: 404 if "your.org" in u else 200)
+    assert sorted(packs) == ["wikipedia_en_a", "wikipedia_en_bulk", "wikipedia_en_gone"]
+    assert packs["wikipedia_en_gone"]["sha256"] == "old"
+    assert packs["wikipedia_en_gone"]["urls"] == ["https://download.kiwix.org/zim/x/wikipedia_en_gone_2026-08.zim"]  # the dead mirror goes
+    assert [(h["ids"], h["reasons"], h["held"]) for h in holds] == [
+        (["wikipedia_en_gone"], ["withdrawn"], True), (["wikipedia_en_bulk"], ["withdrawn"], True)]
+    assert "wikipedia_en_bulk: not in Kiwix's catalog; kept at 2026-08-20" in report
+
+
+def test_a_withdrawn_pack_goes_when_its_file_is_gone_or_neal_drops_it(tmp_path):
+    previous = [_kiwix_previous("wikipedia_en_gone"), _kiwix_previous("wikipedia_en_let_go")]
+    packs, holds, _ = _build_kiwix(tmp_path, feed(feed_entry("wikipedia_en_a")), previous,
+                                   status=lambda u: 404 if "gone" in u else 200, dropped=["wikipedia_en_let_go"])
+    assert sorted(packs) == ["wikipedia_en_a"]
+    assert [(h["ids"], h["held"]) for h in holds] == [(["wikipedia_en_gone"], False)]

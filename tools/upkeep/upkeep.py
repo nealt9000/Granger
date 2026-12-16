@@ -41,6 +41,7 @@ KINDS = {
     "snapshot-held-sidecar": ("needs-neal", "rebuild-sidecar"),
     "snapshot-forced": ("needs-neal", "rebuild-vectors / rebuild-timeindex: the old file is gone, so the pack moved anyway"),
     "derived-dropped": ("needs-neal", "rebuild-vectors / rebuild-timeindex / rebuild-sidecar"),
+    "pack-withdrawn": ("review", "replace-or-drop (nothing breaks while its file answers)"),
     "pack-removed": ("needs-neal", "replace-or-drop"),
     "dead-link": ("needs-neal", "replace-or-drop"),
     "candidate-dead-link": ("needs-neal", "replace-or-drop"),
@@ -63,6 +64,11 @@ def compare(published, candidate, holds):
     old = {p["id"]: p for p in published.get("packs", [])}
     new = {p["id"]: p for p in candidate.get("packs", [])}
     for h in holds:
+        if "withdrawn" in h["reasons"]:
+            if h["held"]:  # else the pack is gone from the candidate: pack-removed below
+                out.append(finding("pack-withdrawn", h["ids"], f"{h['zim']}: no longer in Kiwix's catalog, kept at "
+                                                               f"{h['from']} while its file answers"))
+            continue
         if not h["held"]:
             out.append(finding("snapshot-forced", h["ids"], f"{h['zim']}: moved {h['from']} → {h['to']} because "
                                                             f"{h['from']} no longer answers; {', '.join(h['reasons'])}"))

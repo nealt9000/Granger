@@ -68,6 +68,7 @@ shows the app language's copy and falls back to English. A family row's `flavour
 The app trusts only catalogs signed by the key whose public half is in catalog/public-key.txt.
 """
 import argparse
+import copy
 import collections
 import base64
 import concurrent.futures
@@ -786,6 +787,50 @@ TIER_BUDGETS = {"en": (18e9, 107e9)}
 PIN_KEYS = ("sha256", "sizeBytes", "urls", "snapshotDate", "zimUuid", "hasFulltextIndex")
 
 
+def pack_id(name, flavour):
+    return f"{name}_{flavour}" if flavour else name
+
+
+def settle_flavours(feed, known_ids):
+    """
+    Kiwix sometimes adds a flavour to a ZIM that had none (wikipedia_en_100 became wikipedia_en_100 "full", 2026-11).
+    Phones know a pack by its id, so when the name alone is a known id, the name's only entries all carry one new
+    flavour and that longer id isn't known, the entries go on without it. Anything less clear is left as Kiwix has it.
+    """
+    flavours = {}
+    for e in feed:
+        flavours.setdefault(e["name"], set()).add(e["flavour"])
+    return [{**e, "flavour": ""} if e["flavour"] and flavours[e["name"]] == {e["flavour"]} and e["name"] in known_ids
+            and pack_id(e["name"], e["flavour"]) not in known_ids else e for e in feed]
+
+
+def withdrawn_packs(feed, previous, dropped=(), status=None, sleep=time.sleep):
+    """
+    The [previous] catalog's Kiwix packs that are no longer in [feed]. Kiwix takes a pack off its catalog before (or
+    without) deleting the file, and one missing pack must not stop a build, so a pack stays listed, as it was, for as
+    long as a link of its file answers (links that don't are left out). [dropped] (curated.json, kiwix.dropped) are the
+    ids to let go. Returns (packs by id, hold records as [hold_back]'s, reason "withdrawn"; "held" False when no link
+    answers and the pack goes).
+    """
+    status = status or http_status
+    listed = {pack_id(e["name"], e["flavour"]) for e in feed}
+    kept, records = {}, []
+    for p in previous.get("packs", []):
+        kiwix = any("://download.kiwix.org/" in u for u in p.get("urls", []))
+        if not kiwix or p["id"] in listed or p["id"] in dropped:
+            continue
+        dead = {u for u, _ in dead_links(p["urls"], status, sleep=sleep)}
+        alive = [u for u in p["urls"] if u not in dead]
+        if alive:
+            kept[p["id"]] = {**copy.deepcopy(p), "urls": alive}
+        snapshot = p.get("snapshotDate")
+        records.append({"zim": p.get("zimName") or p["id"], "ids": [p["id"]], "from": snapshot, "to": None,
+                        "reasons": ["withdrawn"], "held": bool(alive), "toUrl": None, "toSha256": None,
+                        "text": f"  {p['id']}: not in Kiwix's catalog; " +
+                                (f"kept at {snapshot}, its file still answers" if alive else "dropped, its file is gone too")})
+    return kept, records
+
+
 def hold_back(packs, previous, derived, status=None, sleep=time.sleep):
     """
     Upkeep (2026-11-09): a pack moves to a newer snapshot only when that is safe; otherwise it keeps the [previous]
@@ -849,21 +894,30 @@ def build(curated, fetch=http_get, now=None, head=http_head, report=None, root=N
     """
     The catalog. With a "kiwix" setting, the Kiwix report's lines are appended to [report]. With a [previous] catalog,
     packs whose newer snapshot isn't safe to take yet keep their previous pin ([hold_back]); their records are appended
-    to [holds].
+    to [holds]. A pack Kiwix no longer lists stays while its file answers ([withdrawn_packs]).
     """
+    gone = []
     now = now or datetime.datetime.now(datetime.timezone.utc)
     kiwix = curated.get("kiwix")
     if kiwix is None:
         packs = [release_entry(c, head) if "release" in c else pack_entry(c, fetch) for c in curated["packs"]]
     else:
         families = json.loads((pathlib.Path(root or REPO_ROOT) / kiwix["families"]).read_text(encoding="utf-8"))["families"]
-        feed = kiwix_feed(fetch)
+        curated_ids = {pack_id(c["name"], c.get("flavour", "")) for c in curated["packs"] if "release" not in c}
+        feed = settle_flavours(kiwix_feed(fetch), curated_ids | {p["id"] for p in (previous or {}).get("packs", [])})
+        withdrawn = {}
+        if previous is not None:
+            withdrawn, gone = withdrawn_packs(feed, previous, kiwix.get("dropped", ()), status)
         contents = load_contents(root, kiwix.get("contents", CONTENTS))
         by_key = {(e["name"], e["flavour"]): e for e in feed}
         packs = []
         for c in curated["packs"]:
             if "release" in c:
                 packs.append(release_entry(c, head))
+                continue
+            stays = withdrawn.pop(pack_id(c["name"], c.get("flavour", "")), None)
+            if stays:
+                packs.append(stays)
                 continue
             sample = by_key.get((c["name"], c.get("flavour", "")))
             row = family_of(sample, families) if sample else None
@@ -880,7 +934,7 @@ def build(curated, fetch=http_get, now=None, head=http_head, report=None, root=N
         bulk, lines = kiwix_entries(kiwix, families, feed, curated_keys, fetch, contents=contents,
                                     shelves=load_shelves(root), providers=load_providers(root),
                                     subjects=load_subjects(root))
-        packs += bulk
+        packs += sorted(bulk + list(withdrawn.values()), key=lambda p: (p["category"], p["title"].lower(), p["id"]))
         if report is not None:
             report += lines
     if previous is not None:
@@ -894,7 +948,7 @@ def build(curated, fetch=http_get, now=None, head=http_head, report=None, root=N
         if "sidecars" in curated:
             derived["sidecars"] = {(d["sidecar"], d["sourceSha256"]) for d in
                                    vector_descriptors(base / curated["sidecars"]["releases"], SIDECAR_KEYS)}
-        held = hold_back(packs, previous, derived, status)
+        held = gone + hold_back(packs, previous, derived, status)
         if holds is not None:
             holds += held
         if report is not None:
