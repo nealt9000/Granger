@@ -213,7 +213,8 @@ def pin(entry, row, fetch=http_get):
     result = {
         "id": f"{name}_{flavour}" if flavour else name,
         "title": gutenberg_title(name, entry["summary"]) if row.get("family") == "gutenberg" else row.get("title", entry["title"]),
-        "description": row.get("description", entry["summary"]),
+        "description": row.get("description", gutenberg_subject(entry["summary"]) if row.get("family") == "gutenberg"
+                               else entry["summary"]),
         "category": row["category"],
         "language": entry["language"],
         "sizeBytes": meta["size"],
@@ -423,13 +424,18 @@ GUTENBERG_EVERYTHING = {
 }
 
 
+def gutenberg_subject(summary):
+    """The subject in a Gutenberg pack's OPDS summary: "Law", which papers2zim writes as "Project Gutenberg books: Law"."""
+    return re.sub(r"^Project Gutenberg books:\s*", "", summary.strip(), flags=re.IGNORECASE)
+
+
 def gutenberg_title(name, summary):
     """
     A Project Gutenberg pack's title (Plan GB Decision 2): "{Subject} · Project Gutenberg", its subject the OPDS
     summary with its first letter capitalised. Every pack is titled "Project Gutenberg Library" in Kiwix's catalog.
     The app's `GutenbergNames` follows the same rule for an installed pack.
     """
-    subject = GUTENBERG_EVERYTHING.get(name) or summary.strip()
+    subject = GUTENBERG_EVERYTHING.get(name) or gutenberg_subject(summary)
     subject = subject[:1].upper() + subject[1:]
     return f"{subject} · Project Gutenberg" if subject else "Project Gutenberg"
 
@@ -612,6 +618,9 @@ def book_entries(curated, head=http_head, root=None):
     missing = [key for key in BOOK_KEYS if key not in descriptor]
     if missing:
         raise SystemExit(f"{path}: missing {missing}")
+    with concurrent.futures.ThreadPoolExecutor(16) as pool:  # one at a time, 1,700 books took 20 minutes
+        sizes = {b.get("id"): [(u, pool.submit(head, u)) for u in b.get("urls", []) if u.startswith("https://")]
+                 for b in descriptor["books"]}
     entries = []
     for book in descriptor["books"]:
         missing = [key for key in BOOK_FIELDS if key not in book]
@@ -619,8 +628,8 @@ def book_entries(curated, head=http_head, root=None):
             raise SystemExit(f"{path}: {book.get('id')}: missing {missing}")
         if not book["urls"] or not all(u.startswith("https://") for u in book["urls"]):
             raise SystemExit(f"{path}: {book['id']}: every URL must be https, got {book['urls']}")
-        for url in book["urls"]:
-            served = head(url)
+        for url, size in sizes[book["id"]]:
+            served = size.result()
             if served != book["sizeBytes"]:
                 raise SystemExit(f"{url} serves {served} bytes; the descriptor says {book['sizeBytes']}")
         entry = {
@@ -831,18 +840,80 @@ def withdrawn_packs(feed, previous, dropped=(), status=None, sleep=time.sleep):
     return kept, records
 
 
-def hold_back(packs, previous, derived, status=None, sleep=time.sleep):
+def format_of(scraper):
+    """The tool and major version a pack's Scraper metadata names first: "mwoffliner 2.1.1" -> "mwoffliner 2"."""
+    m = re.match(r"\s*([^\s,]+?)(?:[\s-]+v?(\d+)\S*)?(?:[\s,]|$)", scraper or "")
+    return " ".join(x for x in m.groups() if x) if m else ""
+
+
+def format_check(contents, accepted=None):
+    """
+    A pack's links can answer while its insides changed: in November 2026 Kiwix rebuilt its Gutenberg packs with
+    papers2zim, without the book list the app reads. Returns check(zim name, new Scraper) -> why the app may not read
+    it, or None. Fine is the tool the pack had ([contents], pack_contents.json) in a major version some published pack
+    already has, or a format [accepted] (curated.json, kiwix.acceptedFormats) lists for the old tool once the app was
+    tried with it. A pack that is new to the catalog needs a format some published pack has.
+    """
+    known = {format_of(s) for s in contents.values()} - {""}
+    accepted = accepted or {}
+
+    def check(name, scraper):
+        new, old = format_of(scraper), format_of(contents.get(name))
+        if not new:
+            return None if not contents.get(name) else "its new file names no tool"
+        tool = old.split(" ")[0]
+        if new in accepted.get(tool, ()) or new in known and (not old or new.split(" ")[0] == tool):
+            return None
+        return f"made by {new}" + (f", not {old}" if old else "") + " (try the app with it first)"
+    return check
+
+
+def read_scraper(url):
+    """The Scraper metadata of the ZIM at [url], by small range reads."""
+    import zim_probe
+    record = zim_probe.probe(url)
+    if record.get("error"):
+        raise OSError(record["error"])
+    return zim_probe.scraper_of(record)
+
+
+def hold_formats(packs, previous, check, scraper=read_scraper, workers=8):
+    """
+    Reads the Scraper of every pack in [packs] whose file isn't the [previous] catalog's, and runs [check]
+    ([format_check]) on it. Returns {pack id: why} for the ones that should wait; a file that can't be read waits too.
+    """
+    before = {p["id"]: p.get("sha256") for p in previous.get("packs", [])}
+    moved = [p for p in packs if p.get("zimName") and before.get(p["id"]) != p.get("sha256")
+             and any("://download.kiwix.org/" in u for u in p.get("urls", []))]
+
+    def why(p):
+        try:
+            return check(p["zimName"], scraper(p["urls"][0]))
+        except Exception as e:  # noqa: BLE001 - a mirror's hiccup: the next run reads it
+            return f"its new file couldn't be read ({type(e).__name__})"
+    # One file speaks for a ZIM's other flavours, which Kiwix makes in the same run and which move together.
+    first = {}
+    for p in sorted(moved, key=lambda p: p["sizeBytes"]):
+        first.setdefault((p["zimName"], p.get("snapshotDate", "")[:7]), p)
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        reasons = dict(zip(first, pool.map(why, first.values())))
+    found = {p["id"]: reasons[(p["zimName"], p.get("snapshotDate", "")[:7])] for p in moved}
+    return {pid: w for pid, w in found.items() if w}
+
+
+def hold_back(packs, previous, derived, status=None, sleep=time.sleep, formats=None):
     """
     Upkeep (2026-11-09): a pack moves to a newer snapshot only when that is safe; otherwise it keeps the [previous]
     catalog's pin (PIN_KEYS) and a report line says why. Unsafe means either
       - a link of the new file doesn't answer yet (Kiwix's redirector sends some downloads to mirrors that haven't
         synced a file published days ago), or
       - the pack carried search vectors or a time index and no descriptor is built from the new file yet, so the move
-        would silently drop them. [derived] maps "vectors" / "timeIndex" to the sourceSha256s descriptors exist for.
+        would silently drop them. [derived] maps "vectors" / "timeIndex" to the sourceSha256s descriptors exist for, or
+      - the new file is in a format the app wasn't tried with ([formats], from [hold_formats]).
     Flavours of one ZIM name move together, since vectors and time indexes are shared across them. A pack is held only
     when its previous file still answers; if that is gone too it moves anyway, and the line says so.
     Returns one record per ZIM name held or forced: {"zim", "ids", "from", "to", "reasons" (of "mirror", "vectors",
-    "timeIndex"), "held" (False when the previous file was gone too), "text" (the report line)}; packs change in place.
+    "timeIndex", "format" or a sidecar kind), "held" (False when the previous file was gone too), "text" (the report line)}; packs change in place.
     """
     status = status or http_status
     before = {p["id"]: p for p in previous.get("packs", [])}
@@ -866,6 +937,10 @@ def hold_back(packs, previous, derived, status=None, sleep=time.sleep):
             if not any((kind, p.get("sha256")) in derived.get("sidecars", ()) for p in group):
                 why.append(f"would drop its {kind} sidecar (rebuild for the new file)")
                 reasons.append(kind)
+        new_format = next((formats[p["id"]] for p in moved if p["id"] in (formats or {})), None)
+        if new_format:
+            why.append(new_format)
+            reasons.append("format")
         dead = dead_links([u for p in moved for u in p.get("urls", [])], status, sleep=sleep)
         if dead:
             why.append(f"{len(dead)} link(s) not answering yet ({dead[0][0].split('/')[2]}: {dead[0][1]})")
@@ -890,7 +965,7 @@ def hold_back(packs, previous, derived, status=None, sleep=time.sleep):
 
 
 def build(curated, fetch=http_get, now=None, head=http_head, report=None, root=None, previous=None, status=None,
-          holds=None):
+          holds=None, scraper=read_scraper):
     """
     The catalog. With a "kiwix" setting, the Kiwix report's lines are appended to [report]. With a [previous] catalog,
     packs whose newer snapshot isn't safe to take yet keep their previous pin ([hold_back]); their records are appended
@@ -948,7 +1023,16 @@ def build(curated, fetch=http_get, now=None, head=http_head, report=None, root=N
         if "sidecars" in curated:
             derived["sidecars"] = {(d["sidecar"], d["sourceSha256"]) for d in
                                    vector_descriptors(base / curated["sidecars"]["releases"], SIDECAR_KEYS)}
-        held = gone + hold_back(packs, previous, derived, status)
+        formats = {}
+        if kiwix is not None:
+            formats = hold_formats(packs, previous, format_check(contents, kiwix.get("acceptedFormats")), scraper)
+            known_ids = {p["id"] for p in previous["packs"]}
+            for p in [p for p in packs if p["id"] in formats and p["id"] not in known_ids]:  # new to the catalog: not yet
+                packs.remove(p)
+                gone.append({"zim": p["zimName"], "ids": [p["id"]], "from": None, "to": p["snapshotDate"],
+                             "reasons": ["format"], "held": True, "toUrl": p["urls"][0], "toSha256": p["sha256"],
+                             "text": f"  {p['id']}: new, not listed yet: {formats[p['id']]}"})
+        held = gone + hold_back(packs, previous, derived, status, formats=formats)
         if holds is not None:
             holds += held
         if report is not None:
@@ -1044,6 +1128,11 @@ def build(curated, fetch=http_get, now=None, head=http_head, report=None, root=N
         "presets": presets,
         "voices": voices,
     }
+    # A set another tool put on the published catalog (tools/readable/publish_editions.py) isn't in curated.json: a build
+    # keeps it as it was rather than dropping it. `dropped` lets one go.
+    built = {s["id"] for s in book_sets}
+    book_sets += [copy.deepcopy(s) for s in (previous or {}).get("bookSets", [])
+                  if s["id"] not in built and s["id"] not in (kiwix or {}).get("dropped", ())]
     if book_sets:  # Plan KB2 Task 3.2: absent when there are none, so the catalog is unchanged
         catalog["bookSets"] = book_sets
     if readiness is not None:
