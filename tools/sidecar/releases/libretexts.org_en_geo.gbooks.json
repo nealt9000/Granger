@@ -1,0 +1,11 @@
+{
+ "id": "libretexts.org_en_geo",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "libretexts.org_en_geo_2026-01.gbooks",
+ "sizeBytes": 2228224,
+ "sha256": "c38b601e06547f78d162004e1a5d3603196b33598a66b79ea636f6df43457616",
+ "schemaVersion": 2,
+ "sourceSha256": "ffceff9d0d14dbd2e154c6734658257daf301bde18962ee0d87aa1dd0d5cfaef",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_geo_2026-01.gbooks"
+}

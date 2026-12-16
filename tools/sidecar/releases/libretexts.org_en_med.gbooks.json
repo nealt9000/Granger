@@ -1,0 +1,11 @@
+{
+ "id": "libretexts.org_en_med",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "libretexts.org_en_med_2025-01.gbooks",
+ "sizeBytes": 4710400,
+ "sha256": "4ced9af3a5b63f220e17a172a5ada212de3b19d7bb90e9d91e4415dbbe1278b6",
+ "schemaVersion": 2,
+ "sourceSha256": "1def4fb3c76d347cfd2af9eabd8f8edefd24086cc17b476130f710214a5bbc1e",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_med_2025-01.gbooks"
+}

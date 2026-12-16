@@ -50,6 +50,8 @@ doesn't need upkeep itself.
   or major version is new (`snapshot-held-format`).
 - **A rebuild dropped things stamped on the published catalog by hand**: the reading-editions set had no source in
   `curated.json`. The build carries such sets over now.
+- **The same for book lists:** 22 packs (13 LibreTexts among them) would have lost theirs and 5 gone back to older ones,
+  because `attach.py` left no descriptor. It writes them now, the 27 are in the repo, and a test fails if one is missing.
 - **Wikipedia 100:** the new file has the same 100 articles. It waits for its `gqid` sidecar like the other Wikipedia packs.
 
 6. **The app learns `papers2zim`** (new, app work on both phones): read the new packs' list (`books.json`, shape to be checked)

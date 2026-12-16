@@ -1,0 +1,11 @@
+{
+ "id": "libretexts.org_en_socialsci",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "libretexts.org_en_socialsci_2025-01.gbooks",
+ "sizeBytes": 11657216,
+ "sha256": "73807f0f4110085d07b52d071b6a2389e0aaddca8b92bd11ec5d33b5c8b091cd",
+ "schemaVersion": 2,
+ "sourceSha256": "ab5473ec0d662d14394a681d4c0a725fe768ff14cdefc9d99cd71d0a968e6151",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_socialsci_2025-01.gbooks"
+}

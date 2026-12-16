@@ -1,0 +1,11 @@
+{
+ "id": "prunelle_en_budding-authors",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "prunelle_en_budding-authors_2025-02.gbooks",
+ "sizeBytes": 45056,
+ "sha256": "59264d7919ec9f896070d1462a735f6dbe30b696b260f4bb3763b07046a0fa2e",
+ "schemaVersion": 1,
+ "sourceSha256": "a0da6fd17da50aeb1f5ee246d5af2f4bc6568c4f75359d84c2c5dc4d01e07307",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-11-20/prunelle_en_budding-authors_2025-02.gbooks"
+}

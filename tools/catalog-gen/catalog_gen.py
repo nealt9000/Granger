@@ -1100,6 +1100,10 @@ def build(curated, fetch=http_get, now=None, head=http_head, report=None, root=N
                                            sc.get("releaseUrl"))
         if report is not None:
             report += ["", "Sidecars left out:"] + (sidecar_lines or ["  none"])
+    if previous is not None:
+        kept = keep_sidecars(packs + books, previous)
+        if report is not None:
+            report += ["", "Sidecars kept from the previous catalog (no descriptor; add one):"] + (kept or ["  none"])
     if "records" in curated:
         rc = curated["records"]
         _, record_lines = attach_records({"packs": packs}, vector_descriptors(pathlib.Path(root or REPO_ROOT) / rc["releases"], RECORD_KEYS),
@@ -1356,6 +1360,22 @@ def attach_sidecars(catalog, descriptors, release_url=None):
             entry["sidecars"] = [s for s in entry.get("sidecars", []) if s["kind"] != d["sidecar"]] + [dict(sidecar)]
         used.append(d)
     return used, lines
+
+
+def keep_sidecars(entries, previous):
+    """
+    A sidecar the [previous] catalog has on the very same file, of a kind no descriptor gave this build, stays: the file
+    it was built from hasn't changed, so losing it could only be a missing descriptor. Returns a report line for each.
+    """
+    before = {(e["id"], e.get("sha256")): e.get("sidecars", []) for e in previous.get("packs", []) + previous.get("books", [])}
+    lines = []
+    for e in entries:
+        have = {s["kind"] for s in e.get("sidecars", [])}
+        for s in before.get((e["id"], e.get("sha256")), []):
+            if s["kind"] not in have:
+                e.setdefault("sidecars", []).append(dict(s))
+                lines.append(f"  {e['id']}: {s['kind']}")
+    return lines
 
 
 def attach_records(catalog, descriptors, release_url=None):

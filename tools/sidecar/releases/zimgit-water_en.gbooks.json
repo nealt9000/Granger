@@ -1,0 +1,11 @@
+{
+ "id": "zimgit-water_en",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "zimgit-water_en_2024-08.gbooks",
+ "sizeBytes": 36864,
+ "sha256": "297fe2c5b08d5caa3737324f5d8f68e33a6a156faaf8cb50ce3c14086ba0c660",
+ "schemaVersion": 1,
+ "sourceSha256": "392c7bc970a44fddd61dd17f6eabf1f4e21936f2d5c27c83093e1dc475cb56b6",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-11-20/zimgit-water_en_2024-08.gbooks"
+}

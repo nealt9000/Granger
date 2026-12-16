@@ -1,0 +1,11 @@
+{
+ "id": "usda-2015_en",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "usda-2015_en_2025-04.gbooks",
+ "sizeBytes": 36864,
+ "sha256": "b75a670ae8fd0c198d114ea5e3d6c55bcc97ca3d6980ac1f26c07d8e3df874a5",
+ "schemaVersion": 1,
+ "sourceSha256": "089738e934f54c3b0343a01b1d93364b953d9fd40f53f62d0656973340cc4081",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-11-20/usda-2015_en_2025-04.gbooks"
+}

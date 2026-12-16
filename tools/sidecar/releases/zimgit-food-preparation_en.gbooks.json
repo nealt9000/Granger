@@ -1,0 +1,11 @@
+{
+ "id": "zimgit-food-preparation_en",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "zimgit-food-preparation_en_2025-04.gbooks",
+ "sizeBytes": 45056,
+ "sha256": "1f3531f1192ad1fcc8e702cf05e8f501f237cbc3861ae97da79c9495b4852021",
+ "schemaVersion": 1,
+ "sourceSha256": "db92c6c9dac14ff30f1cbc15aa834a7c012c6e87d4ff0519f33a0902ab6e732b",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-11-20/zimgit-food-preparation_en_2025-04.gbooks"
+}

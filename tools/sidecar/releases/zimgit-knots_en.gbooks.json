@@ -1,0 +1,11 @@
+{
+ "id": "zimgit-knots_en",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "zimgit-knots_en_2024-08.gbooks",
+ "sizeBytes": 36864,
+ "sha256": "b68afa63c17c04ce356c269de428e120165f9bdaa51a96798894651aa2d9ef38",
+ "schemaVersion": 1,
+ "sourceSha256": "7c3120b19fc2dc190b5ebfee01af54150136643d7b9d29d7fa9a6ba29787a57b",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-11-20/zimgit-knots_en_2024-08.gbooks"
+}

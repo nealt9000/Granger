@@ -2092,3 +2092,20 @@ def test_a_build_keeps_a_published_book_set_it_has_no_source_for(tmp_path):
     xml = feed(feed_entry("wikipedia_en_a"))
     assert _build_kiwix(tmp_path, xml, [], book_sets=sets, full=True)["bookSets"] == sets
     assert "bookSets" not in _build_kiwix(tmp_path, xml, [], book_sets=sets, full=True, dropped=["editions"])
+
+
+def test_a_sidecar_without_a_descriptor_stays_while_its_file_does():
+    gbooks, gqid = {"kind": "gbooks", "url": "https://x/a.gbooks"}, {"kind": "gqid", "url": "https://x/old.gqid"}
+    previous = {"packs": [{"id": "a", "sha256": "1", "sidecars": [gbooks, gqid]}, {"id": "b", "sha256": "1", "sidecars": [gbooks]}]}
+    packs = [{"id": "a", "sha256": "1", "sidecars": [{"kind": "gqid", "url": "https://x/new.gqid"}]}, {"id": "b", "sha256": "2"}]
+    assert cg.keep_sidecars(packs, previous) == ["  a: gbooks"]
+    assert [x["url"] for x in packs[0]["sidecars"]] == ["https://x/new.gqid", "https://x/a.gbooks"]
+    assert "sidecars" not in packs[1]
+
+
+def test_the_repo_has_a_descriptor_for_every_published_sidecar():
+    catalog = json.loads((cg.REPO_ROOT / "catalog/catalog.json").read_text(encoding="utf-8"))
+    known = {(d["sidecar"], d["sha256"]) for d in cg.vector_descriptors(cg.REPO_ROOT / "tools/sidecar/releases", cg.SIDECAR_KEYS)}
+    missing = [(e["id"], s["kind"]) for e in catalog["packs"] + catalog["books"] for s in e.get("sidecars", [])
+               if (s["kind"], s["sha256"]) not in known]
+    assert not missing, "write their descriptors (tools/bookpacks/attach.py write_descriptors)"
