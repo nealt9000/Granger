@@ -1,0 +1,11 @@
+{
+ "id": "zimgit-post-disaster_en",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "zimgit-post-disaster_en_2024-05.gbooks",
+ "sizeBytes": 65536,
+ "sha256": "1eb9a552959723044d8d76bc1d80ffcd9729f926ef141a4469cf5a013f71daec",
+ "schemaVersion": 1,
+ "sourceSha256": "0ba9bb358b768b94eb0d7920752fe356bf097de514ee61843f3a4da6cce174f8",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-11-20/zimgit-post-disaster_en_2024-05.gbooks"
+}

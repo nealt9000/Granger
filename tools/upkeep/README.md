@@ -42,8 +42,10 @@ Each run writes `~/granger-upkeep/<date>/`:
 | `snapshot-held-vectors` | needs Neal | rebuild-vectors |
 | `snapshot-held-timeindex` | needs Neal | rebuild-timeindex |
 | `snapshot-held-sidecar` | needs Neal | rebuild-sidecar |
+| `snapshot-held-format` | needs Neal | new-format |
 | `snapshot-forced` | needs Neal | rebuild-vectors / rebuild-timeindex (the old file is gone, so the pack moved anyway) |
 | `derived-dropped` | needs Neal | rebuild-vectors / rebuild-timeindex / rebuild-sidecar |
+| `pack-withdrawn` | review | replace-or-drop (Kiwix took it off its catalog; it stays listed while its file answers) |
 | `pack-removed` | needs Neal | replace-or-drop |
 | `dead-link` | needs Neal | replace-or-drop |
 | `candidate-dead-link` | needs Neal | replace-or-drop |
@@ -127,11 +129,21 @@ A new pack, or a new snapshot, looks like a bundle of books by its file counts (
 2. Stop. Neal says yes (add the row: shelf, noun, provider, overrides) or no (add the pack to `notBooks` with a
    reason, so it isn't raised again).
 
+### new-format
+
+Kiwix made the new file with another tool, or another major version of it, than any the app was tried with
+(candidate-report.txt names both). The pack stays at its published snapshot, which is safe until Kiwix deletes that file.
+1. Put the report's lines and the packs' ids in the summary, grouped by the new tool.
+2. Stop. The app has to open such a file first: its pages, its search, and for a book pack its list of books. Then the
+   format goes into `kiwix.acceptedFormats` in `curated.json` (`{"<old tool>": ["<new tool> <major>"]}`), and the next
+   run moves the packs. App versions already on phones must read it too, or the packs must wait for an update.
+
 ### replace-or-drop
 
 A link is dead or a pack has left Kiwix. List the pack, which presets and readiness lists name it
 (`grep -n <id> tools/catalog-gen/curated.json tools/catalog-gen/pack_sets.json`), and any newer pack of the same
-family in Kiwix. Propose a replacement or a removal. Neal decides.
+family in Kiwix. Propose a replacement or a removal. Neal decides. To let a withdrawn pack go, add its id to
+`kiwix.dropped` in `curated.json` and take its curated row out, if it has one.
 
 ### budget-call
 

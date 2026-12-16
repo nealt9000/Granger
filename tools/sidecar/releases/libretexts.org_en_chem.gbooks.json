@@ -1,0 +1,11 @@
+{
+ "id": "libretexts.org_en_chem",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "libretexts.org_en_chem_2025-01.gbooks",
+ "sizeBytes": 9244672,
+ "sha256": "7e6c8cb978ea42031127cb494961e222837c75ab7fbb04630e42fda38aae566d",
+ "schemaVersion": 2,
+ "sourceSha256": "83ba2fbfe36d72abe919661de5548103bb6674749bc26531cd61f83d8a825764",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_chem_2025-01.gbooks"
+}

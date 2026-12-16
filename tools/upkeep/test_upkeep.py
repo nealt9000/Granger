@@ -53,6 +53,13 @@ def test_compare_names_held_and_dropped_sidecars_by_kind():
     assert "gqid sidecar" in held["summary"] and held["action"] == "rebuild-sidecar"
 
 
+def test_compare_names_withdrawn_packs_once():
+    held = {"zim": "cook", "ids": ["cook"], "from": "2026-08", "to": None, "reasons": ["withdrawn"], "held": True}
+    assert kinds(upkeep.compare(cat(pack("cook", "c1")), cat(pack("cook", "c1")), [held])) == [("pack-withdrawn", ("cook",))]
+    gone = {**held, "held": False}
+    assert kinds(upkeep.compare(cat(pack("cook", "c1")), cat(), [gone])) == [("pack-removed", ("cook",))]
+
+
 def test_every_sidecar_kind_has_a_build_and_a_check():
     import json
     from pathlib import Path

@@ -1979,3 +1979,133 @@ def test_faith_and_philosophy_takes_the_scripture_and_philosophy_volumes():
     faith = next(u for u in curated["onboarding"]["useCases"] if u["id"] == "faith")
     assert faith["items"][:2] == ["@granger-classics/scripture", "@granger-classics/philosophy"]
     assert faith["languages"]["es"]["items"][:2] == ["@clasicos-granger/ensayo", "@clasicos-granger/historia"]
+
+
+# Plan TD (2026-12-16): one pack Kiwix relabels or withdraws must not stop the build, or take the pack off phones.
+def _kiwix_previous(pid, zim=None, **extra):
+    return {"id": pid, "zimName": zim or pid, "title": pid, "category": "Reference", "snapshotDate": "2026-08-20",
+            "sha256": "old", "sizeBytes": 1000, "urls": [f"https://download.kiwix.org/zim/x/{pid}_2026-08.zim",
+                                                         f"https://ftpmirror.your.org/pub/kiwix/zim/x/{pid}_2026-08.zim"], **extra}
+
+
+def _build_kiwix(tmp_path, xml, previous, curated_names=(), status=lambda u: 200, scraper=lambda u: "mwoffliner 2.1.1",
+                 contents=None, book_sets=(), full=False, **kiwix_row):
+    (tmp_path / "contents.json").write_text(json.dumps({"packs": contents or {"wikipedia_en_a": "mwoffliner 2.0.0"}}))
+    kiwix_row["contents"] = "contents.json"
+    (tmp_path / "families.json").write_text(json.dumps({"families": FAMILIES}))
+    curated = {"kiwix": {"languages": ["eng"], "families": "families.json", **kiwix_row},
+               "packs": [{"name": n, "category": "Reference", "license": "CC BY-SA 4.0"} for n in curated_names],
+               "models": [], "presets": [{"id": "start", "title": "Start", "items": list(curated_names)}]}
+    holds, report = [], []
+    out = cg.build(curated, feed_fetch(xml), root=tmp_path, previous={"packs": previous, "bookSets": book_sets}, status=status, holds=holds,
+                   report=report, scraper=scraper)
+    if full:
+        return out
+    return {p["id"]: p for p in out["packs"]}, holds, "\n".join(report)
+
+
+def test_a_flavour_kiwix_adds_to_a_known_pack_doesnt_change_its_id(tmp_path):
+    xml = feed(feed_entry("wikipedia_en_100", "full"), feed_entry("wikipedia_en_history", "full"))
+    packs, holds, _ = _build_kiwix(tmp_path, xml, [_kiwix_previous("wikipedia_en_100"), _kiwix_previous("wikipedia_en_history")],
+                                   ["wikipedia_en_100"])
+    assert sorted(packs) == ["wikipedia_en_100", "wikipedia_en_history"]  # curated and bulk alike, neither listed twice
+    assert packs["wikipedia_en_100"]["urls"][0].endswith("wikipedia_en_100_full_2026-10-01.zim") and holds == []
+
+
+def test_settle_flavours_leaves_unclear_names_as_kiwix_has_them():
+    two = [{"name": "wikipedia_en_x", "flavour": "maxi"}, {"name": "wikipedia_en_x", "flavour": "nopic"}]
+    assert cg.settle_flavours(two, {"wikipedia_en_x"}) == two
+    new = [{"name": "wikipedia_en_y", "flavour": "full"}]
+    assert cg.settle_flavours(new, set()) == new  # a pack no phone knows takes Kiwix's name
+    assert cg.settle_flavours(new, {"wikipedia_en_y", "wikipedia_en_y_full"}) == new
+
+
+def test_a_withdrawn_pack_stays_while_its_file_answers(tmp_path):
+    previous = [_kiwix_previous("wikipedia_en_gone"), _kiwix_previous("wikipedia_en_bulk")]
+    packs, holds, report = _build_kiwix(tmp_path, feed(feed_entry("wikipedia_en_a")), previous, ["wikipedia_en_gone"],
+                                        status=lambda u: 404 if "your.org" in u else 200)
+    assert sorted(packs) == ["wikipedia_en_a", "wikipedia_en_bulk", "wikipedia_en_gone"]
+    assert packs["wikipedia_en_gone"]["sha256"] == "old"
+    assert packs["wikipedia_en_gone"]["urls"] == ["https://download.kiwix.org/zim/x/wikipedia_en_gone_2026-08.zim"]  # the dead mirror goes
+    assert [(h["ids"], h["reasons"], h["held"]) for h in holds] == [
+        (["wikipedia_en_gone"], ["withdrawn"], True), (["wikipedia_en_bulk"], ["withdrawn"], True)]
+    assert "wikipedia_en_bulk: not in Kiwix's catalog; kept at 2026-08-20" in report
+
+
+def test_a_withdrawn_pack_goes_when_its_file_is_gone_or_neal_drops_it(tmp_path):
+    previous = [_kiwix_previous("wikipedia_en_gone"), _kiwix_previous("wikipedia_en_let_go")]
+    packs, holds, _ = _build_kiwix(tmp_path, feed(feed_entry("wikipedia_en_a")), previous,
+                                   status=lambda u: 404 if "gone" in u else 200, dropped=["wikipedia_en_let_go"])
+    assert sorted(packs) == ["wikipedia_en_a"]
+    assert [(h["ids"], h["held"]) for h in holds] == [(["wikipedia_en_gone"], False)]
+
+
+def test_format_of_reads_the_tool_and_its_major_version():
+    assert cg.format_of("mwoffliner 2.1.1") == "mwoffliner 2"
+    assert cg.format_of("gutenberg2zim-3.0.1") == "gutenberg2zim 3"
+    assert cg.format_of("sotoki v3.1.1") == "sotoki 3"
+    assert cg.format_of("warc2zim 2.3.1,Browsertrix-Crawler 1.14.1 (with warcio.js 2.4.11),zimit 3.1.3") == "warc2zim 2"
+    assert cg.format_of("openzim/phet") == "openzim/phet"
+    assert cg.format_of("") == cg.format_of(None) == ""
+
+
+def test_every_published_scraper_has_a_format():
+    for name, scraper in cg.load_contents().items():
+        assert bool(cg.format_of(scraper)) == bool(scraper), (name, scraper)
+
+
+def test_format_check_takes_only_formats_the_app_was_tried_with():
+    contents = {"books": "gutenberg2zim-3.0.1", "wiki": "mwoffliner 1.17.5", "top": "mwoffliner 2.0.0", "site": "warc2zim 2.3"}
+    check = cg.format_check(contents)
+    assert check("wiki", "mwoffliner 2.1.1") is None       # another published pack has it
+    assert "mwoffliner 3" in check("wiki", "mwoffliner 3.0.0")
+    assert check("books", "papers2zim-1.2.0") == "made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)"
+    assert check("books", "warc2zim 2.3.1")                # known, but not for a pack of this tool
+    assert check("new", "mwoffliner 2.1.1") is None and check("new", "papers2zim-1.2.0")
+    assert check("books", "")
+    assert cg.format_check(contents, {"gutenberg2zim": ["papers2zim 1"]})("books", "papers2zim-1.2.0") is None
+
+
+def test_a_pack_in_a_new_format_waits_and_a_new_pack_in_one_isnt_listed(tmp_path):
+    xml = feed(feed_entry("wikipedia_en_a"), feed_entry("wikipedia_en_b"), feed_entry("wikipedia_en_new"))
+
+    def scraper(url):
+        if "_b_" in url:
+            raise OSError("reset")
+        return "papers2zim-1.2.0"
+    packs, holds, report = _build_kiwix(tmp_path, xml, [_kiwix_previous("wikipedia_en_a"), _kiwix_previous("wikipedia_en_b")],
+                                        scraper=scraper)
+    assert {i: p["sha256"] for i, p in packs.items()} == {"wikipedia_en_a": "old", "wikipedia_en_b": "old"}
+    assert sorted((h["zim"], h["reasons"], h["from"]) for h in holds) == [
+        ("wikipedia_en_a", ["format"], "2026-08-20"), ("wikipedia_en_b", ["format"], "2026-08-20"),
+        ("wikipedia_en_new", ["format"], None)]
+    assert "made by papers2zim 1, not mwoffliner 2" in report and "couldn't be read (OSError)" in report
+
+
+def test_a_gutenberg_title_is_its_subject_however_kiwix_words_it():
+    assert cg.gutenberg_title("gutenberg_en_lcc-k", "Law") == "Law · Project Gutenberg"
+    assert cg.gutenberg_title("gutenberg_en_lcc-k", "Project Gutenberg books: Law") == "Law · Project Gutenberg"
+
+
+def test_a_build_keeps_a_published_book_set_it_has_no_source_for(tmp_path):
+    sets = [{"id": "editions", "books": [{"id": "e1"}], "presets": []}]
+    xml = feed(feed_entry("wikipedia_en_a"))
+    assert _build_kiwix(tmp_path, xml, [], book_sets=sets, full=True)["bookSets"] == sets
+    assert "bookSets" not in _build_kiwix(tmp_path, xml, [], book_sets=sets, full=True, dropped=["editions"])
+
+
+def test_a_sidecar_without_a_descriptor_stays_while_its_file_does():
+    gbooks, gqid = {"kind": "gbooks", "url": "https://x/a.gbooks"}, {"kind": "gqid", "url": "https://x/old.gqid"}
+    previous = {"packs": [{"id": "a", "sha256": "1", "sidecars": [gbooks, gqid]}, {"id": "b", "sha256": "1", "sidecars": [gbooks]}]}
+    packs = [{"id": "a", "sha256": "1", "sidecars": [{"kind": "gqid", "url": "https://x/new.gqid"}]}, {"id": "b", "sha256": "2"}]
+    assert cg.keep_sidecars(packs, previous) == ["  a: gbooks"]
+    assert [x["url"] for x in packs[0]["sidecars"]] == ["https://x/new.gqid", "https://x/a.gbooks"]
+    assert "sidecars" not in packs[1]
+
+
+def test_the_repo_has_a_descriptor_for_every_published_sidecar():
+    catalog = json.loads((cg.REPO_ROOT / "catalog/catalog.json").read_text(encoding="utf-8"))
+    known = {(d["sidecar"], d["sha256"]) for d in cg.vector_descriptors(cg.REPO_ROOT / "tools/sidecar/releases", cg.SIDECAR_KEYS)}
+    missing = [(e["id"], s["kind"]) for e in catalog["packs"] + catalog["books"] for s in e.get("sidecars", [])
+               if (s["kind"], s["sha256"]) not in known]
+    assert not missing, "write their descriptors (tools/bookpacks/attach.py write_descriptors)"

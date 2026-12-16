@@ -1,0 +1,11 @@
+{
+ "id": "libretexts.org_en_workforce",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "libretexts.org_en_workforce_2026-01.gbooks",
+ "sizeBytes": 2904064,
+ "sha256": "4dca4818d6e6a6fd8faf1f0c558415bfc3e3ae8d786e521a531c119802f368ce",
+ "schemaVersion": 2,
+ "sourceSha256": "95a383e7ea4733c7bd37c19ff53a42614943e3eec9b832e78908264b3b7e7c67",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_workforce_2026-01.gbooks"
+}

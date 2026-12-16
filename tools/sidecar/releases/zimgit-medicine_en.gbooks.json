@@ -1,0 +1,11 @@
+{
+ "id": "zimgit-medicine_en",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "zimgit-medicine_en_2024-08.gbooks",
+ "sizeBytes": 36864,
+ "sha256": "139a281bd6f3c6f7cd2c9593cf8819b596d94895ea7879ee5c9c8d9efa728f1a",
+ "schemaVersion": 1,
+ "sourceSha256": "a86c31b93e9800aae2cd812ef18cbf9c087a7537784c62fbc259db7f9f9d18c0",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-11-20/zimgit-medicine_en_2024-08.gbooks"
+}

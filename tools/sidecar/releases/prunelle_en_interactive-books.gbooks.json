@@ -1,0 +1,11 @@
+{
+ "id": "prunelle_en_interactive-books",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "prunelle_en_interactive-books_2025-02.gbooks",
+ "sizeBytes": 36864,
+ "sha256": "1c37db98c9e58541e7823b1c69c446f1e1cbb91a9886bd09d49706bf644090f3",
+ "schemaVersion": 1,
+ "sourceSha256": "a93e5aa934255744ccdd66b7e42c2a058c0dbb34c15f89bddbbccf1661dc04b3",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-11-20/prunelle_en_interactive-books_2025-02.gbooks"
+}

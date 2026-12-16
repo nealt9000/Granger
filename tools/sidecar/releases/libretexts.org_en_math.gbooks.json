@@ -1,0 +1,11 @@
+{
+ "id": "libretexts.org_en_math",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "libretexts.org_en_math_2026-01.gbooks",
+ "sizeBytes": 5107712,
+ "sha256": "72450d2a1b6806fc2dc90d01c624af602701ad102bef63b1026504edc29bf5ae",
+ "schemaVersion": 2,
+ "sourceSha256": "7a07f9a4c7ad1ca51c300d573bc74df27a5556f7c4c6fe9407bc337ad9b7b4c8",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_math_2026-01.gbooks"
+}

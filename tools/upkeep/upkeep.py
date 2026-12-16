@@ -39,8 +39,10 @@ KINDS = {
     "snapshot-held-vectors": ("needs-neal", "rebuild-vectors (Mac GPU: ask Neal)"),
     "snapshot-held-timeindex": ("needs-neal", "rebuild-timeindex"),
     "snapshot-held-sidecar": ("needs-neal", "rebuild-sidecar"),
+    "snapshot-held-format": ("needs-neal", "new-format"),
     "snapshot-forced": ("needs-neal", "rebuild-vectors / rebuild-timeindex: the old file is gone, so the pack moved anyway"),
     "derived-dropped": ("needs-neal", "rebuild-vectors / rebuild-timeindex / rebuild-sidecar"),
+    "pack-withdrawn": ("review", "replace-or-drop (nothing breaks while its file answers)"),
     "pack-removed": ("needs-neal", "replace-or-drop"),
     "dead-link": ("needs-neal", "replace-or-drop"),
     "candidate-dead-link": ("needs-neal", "replace-or-drop"),
@@ -63,16 +65,22 @@ def compare(published, candidate, holds):
     old = {p["id"]: p for p in published.get("packs", [])}
     new = {p["id"]: p for p in candidate.get("packs", [])}
     for h in holds:
+        if "withdrawn" in h["reasons"]:
+            if h["held"]:  # else the pack is gone from the candidate: pack-removed below
+                out.append(finding("pack-withdrawn", h["ids"], f"{h['zim']}: no longer in Kiwix's catalog, kept at "
+                                                               f"{h['from']} while its file answers"))
+            continue
         if not h["held"]:
             out.append(finding("snapshot-forced", h["ids"], f"{h['zim']}: moved {h['from']} → {h['to']} because "
                                                             f"{h['from']} no longer answers; {', '.join(h['reasons'])}"))
             continue
         for reason, kind in (("vectors", "snapshot-held-vectors"), ("timeIndex", "snapshot-held-timeindex"),
-                             ("mirror", "snapshot-held-mirror")):
+                             ("mirror", "snapshot-held-mirror"), ("format", "snapshot-held-format")):
             if reason in h["reasons"]:
-                out.append(finding(kind, h["ids"], f"{h['zim']}: {h['to']} waits, {h['from']} kept"))
+                out.append(finding(kind, h["ids"], f"{h['zim']}: {h['to']} waits, " + (f"{h['from']} kept" if h["from"]
+                                                                                        else "not listed yet")))
         # Any other reason is a sidecar kind (gqid, glink…) the new file has no build of yet (Linked Library spec §5.2).
-        for kind in [r for r in h["reasons"] if r not in ("vectors", "timeIndex", "mirror")]:
+        for kind in [r for r in h["reasons"] if r not in ("vectors", "timeIndex", "mirror", "format")]:
             out.append(finding("snapshot-held-sidecar", h["ids"], f"{h['zim']}: {h['to']} waits for its {kind} sidecar, {h['from']} kept"))
     moved = {}
     for pid in new.keys() & old.keys():

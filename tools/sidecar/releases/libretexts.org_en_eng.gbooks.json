@@ -1,0 +1,11 @@
+{
+ "id": "libretexts.org_en_eng",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "libretexts.org_en_eng_2025-01.gbooks",
+ "sizeBytes": 6156288,
+ "sha256": "76fe0814943f6432519ae174d8bf3197e426d989432b1bb8b99e5864f180dfa5",
+ "schemaVersion": 2,
+ "sourceSha256": "3d4b25d03082172f4793625163b366a7d21655a5f8868d0758a9c3649ce9d5c2",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_eng_2025-01.gbooks"
+}

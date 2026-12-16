@@ -3,11 +3,9 @@
  "kind": "pack",
  "sidecar": "gbooks",
  "fileName": "survivorlibrary.com_en_all_2026-09.gbooks",
- "sizeBytes": 4251648,
- "sha256": "23e6c61ab812375419073e1c5cd257a51731a52f90111715dd17fa48a2ecf72a",
+ "sizeBytes": 4366336,
+ "sha256": "16e5ef68e9dfc683a947a8f6d6683bc3748a425dea9e657f8aecc79be047f7d7",
  "schemaVersion": 1,
  "sourceSha256": "cf0b00f1f5c0cc840046337ba2d1f9b866be1afb8d5a59c5bc3be31a0994cd25",
- "builder": "tools/bookpacks/build.py",
- "builderVersion": 1,
- "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-11-16/survivorlibrary.com_en_all_2026-09.gbooks"
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-11-20/survivorlibrary.com_en_all_2026-09.gbooks"
 }

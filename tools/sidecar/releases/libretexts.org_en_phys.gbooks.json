@@ -1,0 +1,11 @@
+{
+ "id": "libretexts.org_en_phys",
+ "kind": "pack",
+ "sidecar": "gbooks",
+ "fileName": "libretexts.org_en_phys_2026-01.gbooks",
+ "sizeBytes": 3813376,
+ "sha256": "d7b1eb294dbaf6c0722d3517b6b22d1891b964803d557a87becd01d07c03b6d3",
+ "schemaVersion": 2,
+ "sourceSha256": "ace498581e085093cc86383439342d9ff5a4604bd87f6b82448c019e1264830f",
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_phys_2026-01.gbooks"
+}
