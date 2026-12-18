@@ -73,7 +73,8 @@ For all `snapshot-ready` and `pack-added` findings together, and only when the r
 4. Commit with the message `Catalog: Kiwix refresh <date> (unsigned)`, listing the moved and added packs from the
    report.
 5. Stop: a **draft** PR at most. Phones read the catalog from main, so it must be signed before it's merged. Neal signs on
-   the branch, then `./gradlew :core:catalog:testDebugUnitTest`, push and merge.
+   the branch, then `./gradlew :core:catalog:testDebugUnitTest :core:catalog-api:jvmTest` (the second pins the published
+   catalog's pack counts: a pack added or removed changes them, so update its numbers in the same commit), push and merge.
 
 ### review-copy
 

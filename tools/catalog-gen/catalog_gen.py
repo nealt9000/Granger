@@ -256,8 +256,13 @@ CONTENTS = "tools/catalog-gen/pack_contents.json"
 
 
 def content_of(name, contents):
-    """ "books" when the pack named [name] was made by a book scraper, by its Scraper in [contents], else blank."""
+    """
+    "books" when the pack named [name] was made by a book scraper, by its Scraper in [contents], else blank. papers2zim
+    (Kiwix's Gutenberg packs from 2026-11) counts only for a `gutenberg_` pack, the only kind the app lists books of.
+    """
     scraper = (contents or {}).get(name, "")
+    if scraper.startswith("papers2zim"):
+        return "books" if name.startswith("gutenberg_") else ""
     return "books" if scraper.startswith(BOOK_SCRAPERS) else ""
 
 
