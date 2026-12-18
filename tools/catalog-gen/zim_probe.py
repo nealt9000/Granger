@@ -509,6 +509,18 @@ def probe_catalog(catalog, cache, workers=8, probe_one=probe):
     return dict(sorted(contents.items())), failed
 
 
+def changed_packs(catalog, published):
+    """[catalog] with only the packs whose file isn't the one [published] has: all a refresh needs to probe."""
+    before = {(p["id"], p["sha256"]) for p in published["packs"]}
+    return {"packs": [p for p in catalog["packs"] if (p["id"], p["sha256"]) not in before]}
+
+
+def merge_contents(catalog, old, new):
+    """{zimName: scraper} for every pack of [catalog], from [new] where it was probed and [old] where it wasn't."""
+    merged = {**old, **new}
+    return {n: merged[n] for n in sorted({p.get("zimName") or p["id"] for p in catalog["packs"]}) if n in merged}
+
+
 def write_contents(path, contents):
     pathlib.Path(path).write_text(json.dumps({
         "about": "Each Kiwix pack's ZIM name and the Scraper its metadata names, read by zim_probe.py probe. "
@@ -526,6 +538,7 @@ def main(argv):
     p.add_argument("--redirects"); p.add_argument("--budget", type=int, default=BUDGET >> 20, help="MB")
     p = sub.add_parser("probe"); p.add_argument("--catalog", required=True); p.add_argument("--out", required=True)
     p.add_argument("--cache"); p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--published", help="the catalog --out was made for: probe only the packs whose file differs from it")
     args = parser.parse_args(argv)
     if args.command == "metadata":
         print(json.dumps(probe(args.src), indent=1, ensure_ascii=False))
@@ -546,7 +559,13 @@ def main(argv):
     else:
         catalog = json.loads(pathlib.Path(args.catalog).read_text(encoding="utf-8"))
         cache = args.cache or str(pathlib.Path(args.out).with_suffix(".probe.jsonl"))
-        contents, failed = probe_catalog(catalog, cache, min(args.workers, 8))
+        todo = catalog
+        if args.published:
+            todo = changed_packs(catalog, json.loads(pathlib.Path(args.published).read_text(encoding="utf-8")))
+            print(f"{len(todo['packs'])} packs changed")
+        contents, failed = probe_catalog(todo, cache, min(args.workers, 8))
+        if args.published:
+            contents = merge_contents(catalog, json.loads(pathlib.Path(args.out).read_text(encoding="utf-8"))["packs"], contents)
         write_contents(args.out, contents)
         print(f"{len(contents)} packs -> {args.out}; {len(failed)} failed")
         for f in failed:

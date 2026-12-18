@@ -131,6 +131,16 @@ def test_a_pack_that_fails_is_reported_and_left_out(tmp_path):
     assert contents == {} and failed == ["x_en_all: HTTP 404"]
 
 
+def test_a_refresh_probes_only_the_packs_whose_file_changed():
+    published = {"packs": [{"id": "a", "zimName": "a", "sha256": "1"}, {"id": "b", "zimName": "b", "sha256": "1"},
+                           {"id": "gone", "zimName": "gone", "sha256": "1"}]}
+    catalog = {"packs": [{"id": "a", "zimName": "a", "sha256": "1"}, {"id": "b", "zimName": "b", "sha256": "2"},
+                         {"id": "c", "zimName": "c", "sha256": "1"}]}
+    assert [p["id"] for p in zp.changed_packs(catalog, published)["packs"]] == ["b", "c"]
+    old = {"a": "x 1", "b": "x 1", "gone": "x 1"}
+    assert zp.merge_contents(catalog, old, {"b": "x 2", "c": "y 1"}) == {"a": "x 1", "b": "x 2", "c": "y 1"}
+
+
 def test_real_pack_contents_cover_every_catalog_pack():
     catalog = json.loads((HERE.parents[1] / "catalog" / "catalog.json").read_text(encoding="utf-8"))
     contents = json.loads((HERE / "pack_contents.json").read_text(encoding="utf-8"))["packs"]

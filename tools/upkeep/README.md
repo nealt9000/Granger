@@ -63,12 +63,17 @@ For all `snapshot-ready` and `pack-added` findings together, and only when the r
 `budget-over` or `candidate-dead-link` findings.
 1. On a new branch, copy `candidate.json` over `catalog/catalog.json`, and copy `candidate-report.txt` over
    `catalog/kiwix-report.txt`.
-2. Check: `~/.venvs/granger-catalog/bin/python tools/catalog-gen/catalog_gen.py check-links $PWD/catalog/catalog.json`
+2. Record which tool made each new file (the next check's format gate reads it):
+   `git show HEAD:catalog/catalog.json > /tmp/published.json`, then `~/.venvs/granger-catalog/bin/python
+   tools/catalog-gen/zim_probe.py probe --catalog catalog/catalog.json --published /tmp/published.json --out
+   tools/catalog-gen/pack_contents.json --cache /tmp/refresh.probe.jsonl`. It ends with "0 failed"; run it again if not.
+3. Check: `~/.venvs/granger-catalog/bin/python tools/catalog-gen/catalog_gen.py check-links $PWD/catalog/catalog.json`
    ends with "all N links answer", and `cd tools/catalog-gen && ~/.venvs/granger-catalog/bin/python -m pytest -q`
    passes. (`:core:catalog` tests read the signature, so they run after Neal signs.)
-3. Commit with the message `Catalog: Kiwix refresh <date> (unsigned)`, listing the moved and added packs from the
+4. Commit with the message `Catalog: Kiwix refresh <date> (unsigned)`, listing the moved and added packs from the
    report.
-4. Stop. Neal signs, then `./gradlew :core:catalog:testDebugUnitTest`, merge and push.
+5. Stop: a **draft** PR at most. Phones read the catalog from main, so it must be signed before it's merged. Neal signs on
+   the branch, then `./gradlew :core:catalog:testDebugUnitTest`, push and merge.
 
 ### review-copy
 
