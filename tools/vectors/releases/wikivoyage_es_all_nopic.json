@@ -1,14 +1,14 @@
 {
  "id": "wikivoyage_es_all_nopic",
  "kind": "pack",
- "fileName": "wikivoyage_es_all_nopic_2026-09-17.gvec",
- "sizeBytes": 21813524,
- "sha256": "f546e0c0efbd3ba9fdecea277917a2408ee748cd4e80d474534c3cb05ff5ba8a",
- "count": 74903,
+ "fileName": "wikivoyage_es_all_nopic_2026-12-16.gvec",
+ "sizeBytes": 24456864,
+ "sha256": "07ddef67633ad67cb776dd24588d9056e7efd047e2fd86be86341bea147c92e0",
+ "count": 83801,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "6f39fcea4dcb213c8a42302e548349d0f835330b74c9e7253daa4821611a289c",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/wikivoyage_es_all_nopic_2026-09-17.gvec"
+ "sourceSha256": "8198340da14ff45c41062b5c9a6ef10796f358e2bb20c7dfd6b2343668e32a92",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-19/wikivoyage_es_all_nopic_2026-12-16.gvec"
 }
