@@ -218,10 +218,19 @@ class PlayerEngineTest {
         assertThat(second.player.currentPosition).isEqualTo(saved.positionMs)
 
         clock.advanceTime(120_000)                  // two minutes away: auto-rewind 3 s on resume
+        // The seek the rewind makes, not the position after idle(): the auto-advancing clock plays on for as long as
+        // the machine takes to idle (2.3 s on a CI runner, 2026-12-20).
+        val seeks = mutableListOf<Long>()
+        second.player.addListener(object : Player.Listener {
+            override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
+                if (reason == Player.DISCONTINUITY_REASON_SEEK) seeks += new.positionMs
+            }
+        })
         second.playPause()
         idle()
         assertThat(second.player.playWhenReady).isTrue()
-        assertThat(second.player.currentPosition).isEqualTo(saved.positionMs - 3_000)
+        assertThat(seeks).containsExactly(saved.positionMs - 3_000)
+        assertThat(second.player.currentPosition).isAtLeast(saved.positionMs - 3_000)
     }
 
     @Test fun switchingToMusicAndBackLosesNoAudiobookPosition() {
