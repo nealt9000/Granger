@@ -1,0 +1,11 @@
+# Plan TD Phase 1: the Python that tools/dev/verify.sh and CI run every tool's tests with. Light on purpose: the
+# heavy model libraries (sentence-transformers, docling) stay in their own venvs, and no test needs them.
+# torch comes from the CPU index (verify.sh installs it separately): tools/vectors' k-means uses it.
+libzim==3.13.1
+pytest==8.4.2
+cryptography==50.0.2
+zstandard==0.25.0
+beautifulsoup4==4.15.0
+lxml==6.1.3
+Pillow==12.3.0
+numpy==2.5.5

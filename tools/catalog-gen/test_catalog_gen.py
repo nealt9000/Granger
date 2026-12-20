@@ -1013,7 +1013,12 @@ def link_server():
         def log_message(self, *args):
             pass
 
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    class Server(http.server.ThreadingHTTPServer):
+        # check_links asks 16 at once; the default backlog of 5 could refuse one, and the retry changed the counts
+        # the tests assert (failed 1 run in 7, 2026-12-18).
+        request_queue_size = 64
+
+    server = Server(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_address[1]}", asked
     server.shutdown()
