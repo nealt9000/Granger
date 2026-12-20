@@ -114,7 +114,7 @@ class PublishedCatalogTest {
         )
         assertThat(catalog.packs.filter { it.flavour.isNotEmpty() }.all { it.id == "${it.zimName}_${it.flavour}" }).isTrue()
         assertThat(english.groupingBy { it.flavour }.eachCount())
-            .containsExactly("", 771, "maxi", 92, "nopic", 50, "mini", 10)
+            .containsExactly("", 772, "maxi", 92, "nopic", 50, "mini", 10)  // 772: the East Africa map (Kiwix refresh 2026-12-16)
         // Swahili, packs only (Plan E1 item 9): Wikipedia with and without pictures, Wiktionary, PhET, freeCodeCamp.
         assertThat(catalog.packs.filter { it.language == "sw" }.groupingBy { it.flavour }.eachCount())
             .containsExactly("", 6, "maxi", 1, "nopic", 2)

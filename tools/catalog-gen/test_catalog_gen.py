@@ -2109,3 +2109,10 @@ def test_the_repo_has_a_descriptor_for_every_published_sidecar():
     missing = [(e["id"], s["kind"]) for e in catalog["packs"] + catalog["books"] for s in e.get("sidecars", [])
                if (s["kind"], s["sha256"]) not in known]
     assert not missing, "write their descriptors (tools/bookpacks/attach.py write_descriptors)"
+
+
+def test_papers2zim_makes_book_packs_of_gutenbergs_only():
+    contents = {"gutenberg_en_lcc-v": "papers2zim-1.2.0", "arxiv_en_all": "papers2zim-1.2.0", "gutenberg_en_lcc-k": "gutenberg2zim-3.0.1"}
+    assert cg.content_of("gutenberg_en_lcc-v", contents) == "books"
+    assert cg.content_of("gutenberg_en_lcc-k", contents) == "books"
+    assert cg.content_of("arxiv_en_all", contents) == ""

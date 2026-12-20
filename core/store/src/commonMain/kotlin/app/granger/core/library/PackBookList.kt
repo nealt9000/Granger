@@ -37,7 +37,7 @@ data class PackBookEntry(
 
 /**
  * A book pack's books, read from the pack's own list (Plan I4b Task 8), on both phones: Project Gutenberg packs from
- * `full_by_title.js` ([GutenbergList]), nautilus packs from `database.js` ([NautilusDatabase]), Kiwix packs from their
+ * their list ([GutenbergList]), nautilus packs from `database.js` ([NautilusDatabase]), Kiwix packs from their
  * `.gbooks` manifest ([BookManifest]) or, for a pure container ([Pack.BOOK_FILES]), from their files' names
  * ([BookFiles]). Android's `PackBooks` sources list through these, so the order and titles are the ones its Library
  * files them by.
@@ -57,12 +57,11 @@ object PackBookList {
     }
 
     /**
-     * A Project Gutenberg pack's books, each by its Gutenberg id ([PackItem.ref]), from its `full_by_title.js`; a listed
-     * book with no EPUB in the pack is left out.
+     * A Project Gutenberg pack's books, each by its Gutenberg id ([PackItem.ref]), from its own list ([GutenbergList]);
+     * a listed book with no EPUB in the pack is left out.
      */
     fun gutenberg(archive: ZimArchive): List<PackItem>? {
-        val js = archive.read(GutenbergList.PATH)?.bytes ?: return null
-        return GutenbergList.parse(js.decodeToString()).mapNotNull { listing ->
+        return GutenbergList.listings(archive)?.mapNotNull { listing ->
             val path = GutenbergList.epubPath(archive, listing) ?: return@mapNotNull null
             PackItem(listing.gutenbergId, path, listing.title, listing.author, BookFormat.EPUB, archive.entry(path)?.sizeBytes ?: 0L)
         }
