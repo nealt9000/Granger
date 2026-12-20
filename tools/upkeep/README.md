@@ -86,9 +86,12 @@ keyed by the pack's ZIM name, that restores the old text. Neal decides; apply th
 
 Needs Neal's yes, because it uses the Mac GPU. With his yes: download the new ZIM into
 `~/Developer/Granger/vectors-work/sources` (its URL is in `candidate.json`), then run `tools/vectors/build.py` with
-`--only <pack id>` and `--catalog <candidate.json>` (BUILD.md in `tools/vectors`). The check is a new descriptor in
-`tools/vectors/releases/` whose `sourceSha256` equals the candidate's `sha256`. Neal uploads the `.gvec`; the next
-`check` then moves the pack.
+`--only <pack id>` and `--catalog <candidate.json>` (BUILD.md in `tools/vectors`; Wikivoyage/Wikipedia `_es` packs
+take `--set tools/vectors/set-es.json`). Then convert the new files to the clustered format the app reads:
+`~/.venvs/granger-vectors/bin/python -I tools/vectors/ivf.py convert-dir WORK/out WORK/v2` and `ivf.py check` each, and
+set each descriptor's `sizeBytes`, `sha256` and `url` (release `vectors-<date>`) from the converted file. The check is a
+descriptor in `tools/vectors/releases/` whose `sourceSha256` equals the candidate's `sha256` and whose `sha256` is the
+converted file's. Neal uploads the converted `.gvec` files; the next `check` then moves the pack.
 
 ### rebuild-timeindex
 

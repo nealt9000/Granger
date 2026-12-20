@@ -1,14 +1,14 @@
 {
  "id": "internet-encyclopedia-philosophy_en_all",
  "kind": "pack",
- "fileName": "internet-encyclopedia-philosophy_en_all_2026-05-28.gvec",
- "sizeBytes": 15025826,
- "sha256": "e2f75037aca74bcf9f2881bcc94ddda6b62844f3a725d3396d501c479b6d5015",
- "count": 49278,
+ "fileName": "internet-encyclopedia-philosophy_en_all_2026-11-24.gvec",
+ "sizeBytes": 15276143,
+ "sha256": "5c565b91ba84d616a3dfae15ef51d4fef3a246d8df19f8aa78862acfa5509a1c",
+ "count": 50089,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "bacbb507e151fafbf21ee5e9d85e89f18064133db44734f38074ff3e8e5d3e7a",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/internet-encyclopedia-philosophy_en_all_2026-05-28.gvec"
+ "sourceSha256": "91b48f1a12fca05eaedd8f2c14470f0a2ce469a1952e8409cc0bbfd35d44cb91",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-19/internet-encyclopedia-philosophy_en_all_2026-11-24.gvec"
 }

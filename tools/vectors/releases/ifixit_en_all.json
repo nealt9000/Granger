@@ -1,14 +1,14 @@
 {
  "id": "ifixit_en_all",
  "kind": "pack",
- "fileName": "ifixit_en_all_2025-12-21.gvec",
- "sizeBytes": 187092888,
- "sha256": "0086321cec9625a1c8e611995a4fa1f15516c7b0af5c9acc769dfad8549ed06e",
- "count": 568346,
+ "fileName": "ifixit_en_all_2026-12-10.gvec",
+ "sizeBytes": 242464596,
+ "sha256": "09dc21443681f94cf627073bc7c6ef9f2ee7c14e6fd7aaa8ad3305882a88f191",
+ "count": 740708,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "9bb5f3408707fd0300c6ef47a425c3217187f144cd9154a928183816aa72eead",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/ifixit_en_all_2025-12-21.gvec"
+ "sourceSha256": "42a7940cd71c44468055fd7d40837d45e51f2762a4e7da33a28f7ee3e2e6e003",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-19/ifixit_en_all_2026-12-10.gvec"
 }
