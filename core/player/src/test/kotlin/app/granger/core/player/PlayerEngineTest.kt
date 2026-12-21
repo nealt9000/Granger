@@ -11,6 +11,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -148,6 +149,22 @@ class PlayerEngineTest {
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    /**
+     * Where each later load starts, as (file, position), read as the playlist is set. For a book that plays: its position
+     * after idle() isn't its start, as the auto-advancing clock can move on meanwhile.
+     */
+    private fun loadPositions(engine: PlayerEngine): List<Pair<Int, Long>> {
+        val starts = mutableListOf<Pair<Int, Long>>()
+        engine.player.addListener(object : Player.Listener {
+            override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+                if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED && !timeline.isEmpty) {
+                    starts += engine.player.currentMediaItemIndex to engine.player.currentPosition
+                }
+            }
+        })
+        return starts
+    }
 
     /**
      * A position read on the app thread can trail the playback thread by one 10 ms work step (ExoPlayer's estimate at
@@ -539,9 +556,12 @@ class PlayerEngineTest {
     @Test fun bookmarkAndChapterSeekUseTheChapterMap() {
         val book = chapterBook()
         val engine = newEngine()
+        // Paused as soon as it's loaded, so the positions below hold still: playing, the auto-advancing clock can move on
+        // while idle() waits (it did on a slow CI runner, 2026-12-21).
         engine.playAudiobook(book.id)
-        idle()
+        engine.playPause()
         run(engine.player).untilState(Player.STATE_READY)
+        assertThat(engine.player.playWhenReady).isFalse()
         engine.seekToChapter(2)
         idle()
         assertThat(engine.player.currentPosition).isEqualTo(2_000L)
@@ -556,9 +576,11 @@ class PlayerEngineTest {
 
         engine.seekToChapter(0)
         idle()
+        val starts = loadPositions(engine)                      // this one plays
         engine.playAudiobook(book.id, AudioBookmark(mark.id, book.id, mark.trackId, 2_000L, "Here", "", 0L))
         idle()
-        assertThat(engine.player.currentPosition).isEqualTo(2_000L)
+        assertThat(starts).containsExactly(0 to 2_000L)
+        assertThat(engine.player.playWhenReady).isTrue()
     }
 
     // ---- finished books (Task 11) ----
@@ -582,12 +604,12 @@ class PlayerEngineTest {
             playback.upsertAudiobookState(AudiobookState(book.id, "track:phone:done-1", 30_000L, 1.5f, false, 0, finished = true, updatedAt = 5L))
         }
         val engine = newEngine()
+        val starts = loadPositions(engine)
         engine.playAudiobook(book.id)
-        idle()
+        engine.playPause()                                    // saves, and stops the clock playing the book to its end
         run(engine.player).untilState(Player.STATE_READY)
         idle()
-        assertThat(engine.player.currentMediaItemIndex).isEqualTo(0)
-        assertThat(engine.player.currentPosition).isAtMost(20L)
+        assertThat(starts).containsExactly(0 to 0L)
         val saved = bookState(book.id)!!
         assertThat(saved.finished).isFalse()
         assertThat(saved.trackId).isEqualTo("track:phone:done-0")
@@ -985,8 +1007,13 @@ class PlayerEngineTest {
 
     /**
      * The chapter's title replaces the item's metadata in place, mid-file and while playing: the item isn't
-     * re-prepared (the state stays READY, no discontinuity, the position runs on), so no gap. The chapter check runs
-     * on the engine's 1 s tick, so the boundary is early (0.5 s) and the test waits for the title itself.
+     * re-prepared (no state change but the file's own end, no discontinuity, the position runs on), so no gap. The
+     * chapter check runs on the engine's 1 s tick, so the boundary is early (0.5 s) in the 3 s file.
+     *
+     * The test listens from the start and lets the file play out, never stopping at a position on the way:
+     * TestPlayerRunHelper's untilPosition() blocks the playback thread, and until that thread is awake again each engine
+     * tick moves the fake clock a whole second. On a slow CI runner the title never came that way (3 tries of 3,
+     * 2026-12-21).
      */
     @Test fun chapterChangeUpdatesTheTitleWithoutRepreparing() {
         val id = "audiobook:phone:mid"
@@ -996,31 +1023,31 @@ class PlayerEngineTest {
             AudiobookChapter(id, 1, "Middle", file.id, 500L, 2_500L),
         ))
         val engine = newEngine()
-        engine.playAudiobook(book.id)
-        idle()
-        run(engine.player).untilPosition(0, 300)
-        assertThat(engine.player.currentMediaItem!!.mediaMetadata.title.toString()).isEqualTo("Opening")
-
-        val states = mutableListOf<Int>()
-        val discontinuities = mutableListOf<Int>()
         val titles = mutableListOf<String>()
+        val discontinuities = mutableListOf<Int>()
+        val statesAfterMiddle = mutableListOf<Int>()
+        var atMiddle: Pair<Int, Long>? = null                // (state, position) as the title changes
         engine.player.addListener(object : Player.Listener {
-            override fun onPlaybackStateChanged(playbackState: Int) { states += playbackState }
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                titles += mediaMetadata.title.toString()
+                if (titles.last() == "Middle") atMiddle = engine.player.playbackState to engine.player.currentPosition
+            }
+            override fun onPlaybackStateChanged(playbackState: Int) { if (atMiddle != null) statesAfterMiddle += playbackState }
             override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
                 discontinuities += reason
             }
-            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) { titles += mediaMetadata.title.toString() }
         })
-        // Wait for the title, not a position: under load the playback thread can push the fake clock past a position
-        // before the main looper runs the queued tick (it failed 2 in 10 that way, 2026-11-02). 30 s of real time, not
-        // the helper's 10, for a loaded machine.
-        runMainLooperUntil({ titles.contains("Middle") }, 30_000L, androidx.media3.common.util.Clock.DEFAULT)
-        assertThat(engine.player.currentMediaItem!!.mediaMetadata.title.toString()).isEqualTo("Middle")
+        engine.playAudiobook(book.id)
+        run(engine.player).untilState(Player.STATE_ENDED)
+
+        assertThat(titles).containsExactly("Opening", "Middle").inOrder()
+        val (state, position) = atMiddle!!
+        assertThat(state).isEqualTo(Player.STATE_READY)
+        assertThat(position).isIn(com.google.common.collect.Range.closedOpen(500L, 3_000L))
+        assertThat(statesAfterMiddle).containsExactly(Player.STATE_ENDED)   // never left READY before the end: not re-prepared
+        assertThat(discontinuities).isEmpty()                                // the position ran on
         assertThat(engine.player.mediaMetadata.title.toString()).isEqualTo("Middle")
-        assertThat(states).isEmpty()                       // never left READY: not re-prepared
-        assertThat(discontinuities).isEmpty()               // the position ran on
-        assertThat(engine.player.playbackState).isEqualTo(Player.STATE_READY)
-        assertThat(engine.player.currentPosition).isIn(com.google.common.collect.Range.closedOpen(500L, 3_000L))
+        assertThat(engine.player.currentMediaItem!!.mediaMetadata.title.toString()).isEqualTo("Middle")
         assertThat(engine.player.mediaItemCount).isEqualTo(1)
     }
 
