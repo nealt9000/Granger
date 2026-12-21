@@ -1,0 +1,61 @@
+# Plan TD Phase 1: every PR runs the same check as `tools/dev/verify.sh full` on the Mac, plus a release (R8) build.
+# Becomes a required check once it has been green for a week. The iPhone job is added separately.
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android-and-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive   # TagLib, built by :core:taglib
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK packages (versions as in tools/dev/MAC-SETUP.md)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;37.0.0" "ndk;30.0.16248370" "cmake;3.22.1" > /dev/null
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: tools/dev/requirements-verify.txt
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: verify.sh full
+        env:
+          VERIFY_VENV: ${{ runner.temp }}/verify-venv
+        run: tools/dev/verify.sh full
+
+      - name: Release build (R8, unsigned)
+        run: ./gradlew :app:assembleRelease
+
+      - name: Test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: "**/build/reports/tests/"
+          if-no-files-found: ignore
+          retention-days: 7
