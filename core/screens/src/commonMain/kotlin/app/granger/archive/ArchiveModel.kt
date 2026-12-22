@@ -451,7 +451,7 @@ open class ArchiveModel(
         }
         viewModelScope.launch {
             try {
-                val result = client.search(query, page)
+                val result = client.search(query, page, sort = ArchiveQuery.sortFor(s.searchedQuery))
                 if (gen != generation) return@launch
                 state.update { current ->
                     val seen = current.docs.mapTo(HashSet()) { it.identifier }
