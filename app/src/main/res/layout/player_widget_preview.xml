@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The widget picker's preview (API 31+): PlayerWidgetContent's medium layout, with a chapter playing.
-     The launcher inflates it as RemoteViews: only views RemoteViews allows, and no theme attributes. -->
+     The launcher inflates it as RemoteViews: only views RemoteViews allows, no theme attributes,
+     and android:tint, since nothing there reads AppCompat's app:tint. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_preview_background"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="8dp">
+    android:padding="8dp"
+    tools:ignore="UseAppTint">
 
     <ImageView
         android:id="@+id/widget_preview_cover"
