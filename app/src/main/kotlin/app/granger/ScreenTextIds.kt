@@ -200,6 +200,12 @@ object ScreenTextIds {
         "music_sort_album" -> R.string.music_sort_album
         "music_sort_artist" -> R.string.music_sort_artist
         "music_sort_date_added" -> R.string.music_sort_date_added
+        "music_sort_last_changed" -> R.string.music_sort_last_changed
+        "music_sort_most_albums" -> R.string.music_sort_most_albums
+        "music_sort_most_songs" -> R.string.music_sort_most_songs
+        "music_sort_name" -> R.string.music_sort_name
+        "music_sort_newest" -> R.string.music_sort_newest
+        "music_sort_original_year" -> R.string.music_sort_original_year
         "music_sort_title" -> R.string.music_sort_title
         "music_sort_year" -> R.string.music_sort_year
         "music_tab_albums" -> R.string.music_tab_albums
@@ -208,6 +214,7 @@ object ScreenTextIds {
         "music_unknown_album" -> R.string.music_unknown_album
         "music_unknown_artist" -> R.string.music_unknown_artist
         "music_unknown_genre" -> R.string.music_unknown_genre
+        "music_year_originally" -> R.string.music_year_originally
         "onboarding_ask_line" -> R.string.onboarding_ask_line
         "onboarding_blurb_comprehensive" -> R.string.onboarding_blurb_comprehensive
         "onboarding_blurb_efficient" -> R.string.onboarding_blurb_efficient

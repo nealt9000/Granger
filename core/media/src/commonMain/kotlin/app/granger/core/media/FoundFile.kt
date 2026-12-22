@@ -16,6 +16,8 @@ data class FoundFile(
     val inAudiobookFolder: Boolean,
     /** `folder.jpg` or `cover.jpg` beside the file, where the source can see it (added folders); null otherwise. */
     val folderCoverUri: String? = null,
+    /** Its folder as a [StoragePlace], where the source knows it (Android); null otherwise. */
+    val place: String? = null,
 )
 
 /** Lists audio files. Throws when it can't tell what's there, so a failure is never mistaken for an empty source. */

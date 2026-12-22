@@ -36,7 +36,7 @@ import app.granger.media.MediaPermissionStatus
 const val SHOW_IN_OTHER_APPS_TAG = "media-other-apps-switch"
 
 /**
- * Settings → Music (& audiobooks): phone access, picked folders, "Rescan now", and the player's settings. Stateless:
+ * Settings → Music (& audiobooks): phone access, picked and left-out folders, "Rescan now", and the player's settings. Stateless:
  * the screen ([MediaSettingsScreen], which has the title) owns the permission prompt and the folder picker.
  */
 fun LazyListScope.mediaSettingsSection(
@@ -52,6 +52,8 @@ fun LazyListScope.mediaSettingsSection(
     onSkipBack: (Int) -> Unit,
     onSkipForward: (Int) -> Unit,
     onHeadsetAutoplay: (Boolean) -> Unit,
+    onExcludeFolder: () -> Unit = {},
+    onIncludeFolder: (place: String) -> Unit = {},
 ) {
     item(key = "media-permission") {
         ListItem(
@@ -97,6 +99,29 @@ fun LazyListScope.mediaSettingsSection(
             trailingContent = {
                 IconButton(onClick = { onRemoveFolder(folder.uri) }) {
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.settings_media_remove_folder, folder.name.resolve()))
+                }
+            },
+            modifier = Modifier.padding(start = 16.dp),
+        )
+    }
+    item(key = "media-exclude-folder") {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.settings_media_exclude), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.settings_media_exclude_summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = onExcludeFolder) { Text(stringResource(R.string.settings_media_exclude_choose)) }
+        }
+    }
+    items(ui.excluded, key = { "media-excluded:${it.place}" }) { folder ->
+        ListItem(
+            headlineContent = { Text(folder.name) },
+            supportingContent = { Text(stringResource(R.string.settings_media_excluded)) },
+            trailingContent = {
+                IconButton(onClick = { onIncludeFolder(folder.place) }) {
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.settings_media_include, folder.name))
                 }
             },
             modifier = Modifier.padding(start = 16.dp),

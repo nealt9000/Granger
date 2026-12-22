@@ -260,7 +260,7 @@ fun AlbumListRow(album: AlbumSummary, vm: MusicViewModel, dialogs: MusicDialogs,
     Box {
         ShelfRow(
             title = shownName(album.title),
-            subtitle = (listOf(shownArtists(album)) + listOfNotNull(album.year.ifEmpty { null })).joinToString(" · "),
+            subtitle = (listOf(shownArtists(album)) + listOfNotNull(MusicCatalog.shownYear(album)?.resolve())).joinToString(" · "),
             cover = { AlbumCover(album.coverPath, shownName(album.title), Modifier.size(ShelfCoverSize)) },
             onClick = { nav.onAlbum(album.key) },
             onLongClick = { menu = true },

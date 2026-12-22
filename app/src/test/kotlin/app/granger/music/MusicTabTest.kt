@@ -18,7 +18,7 @@ class MusicTabTest {
 
     @Test fun eachShelfsSortsAndWhichOnesFileUnderLetters() {
         assertThat(SongSort.entries.filter { it.byName }).containsExactly(SongSort.TITLE, SongSort.ARTIST, SongSort.ALBUM).inOrder()
-        assertThat(AlbumSort.entries.map { it.label }).containsExactly(app.granger.UiText.Res("music_sort_title"), app.granger.UiText.Res("music_sort_artist"), app.granger.UiText.Res("music_sort_year")).inOrder()
+        assertThat(AlbumSort.entries.map { it.label }).containsExactly(app.granger.UiText.Res("music_sort_title"), app.granger.UiText.Res("music_sort_artist"), app.granger.UiText.Res("music_sort_year"), app.granger.UiText.Res("music_sort_original_year")).inOrder()
         assertThat(AlbumSort.entries.filter { it.byName }).containsExactly(AlbumSort.TITLE, AlbumSort.ARTIST).inOrder()
     }
 
@@ -85,6 +85,64 @@ class MusicTabTest {
         assertThat(MusicCatalog.artistSections(tracks).items.map { it.letter }).containsExactly("A", "U", "W").inOrder()
         assertThat(MusicCatalog.genres(tracks).map { it.name }).containsExactly("Ambient", "The Blues", "Rock").inOrder()
         assertThat(MusicCatalog.folders(tracks).map { it.name }).containsExactly("ABBA", "The Kinks", "Zappa").inOrder()
+    }
+
+    // GRA-132: original dates, and sorts on every tab.
+
+    @Test fun originalYearSortsReissuesByTheirFirstReleaseAndFallsBackToTheDate() {
+        val tracks = listOf(
+            song("a", album = "Dark Side", albumArtists = "Pink Floyd", date = "2011-09-26").copy(originalDate = "1973-03-01"),
+            song("b", album = "Animals", albumArtists = "Pink Floyd", date = "1977"),
+            song("c", album = "Undated", albumArtists = "Nobody"),
+            song("d", album = "Pet Sounds", albumArtists = "The Beach Boys", date = "1966").copy(originalDate = "1966-05-16"),
+            song("e", album = "Bare", albumArtists = "Someone").copy(originalDate = "1970"),
+        )
+        fun albums(sort: AlbumSort) = MusicCatalog.albumSections(tracks, sort).items.map { it.value.title }
+        assertThat(albums(AlbumSort.ORIGINAL_YEAR)).containsExactly("Pet Sounds", "Bare", "Dark Side", "Animals", "Undated").inOrder()
+        assertThat(albums(AlbumSort.YEAR)).containsExactly("Pet Sounds", "Animals", "Dark Side", "Bare", "Undated").inOrder()
+        assertThat(MusicCatalog.sortSongs(tracks, SongSort.ORIGINAL_YEAR).map { it.album })
+            .containsExactly("Pet Sounds", "Bare", "Dark Side", "Animals", "Undated").inOrder()
+        assertThat(MusicCatalog.sortSongs(tracks, SongSort.YEAR).last { it.date.isNotEmpty() }.album).isEqualTo("Dark Side")
+
+        val shown = MusicCatalog.albums(tracks).associate { it.title to MusicCatalog.shownYear(it) }
+        assertThat(shown["Dark Side"]).isEqualTo(app.granger.UiText.Res("music_year_originally", "2011", "1973"))
+        assertThat(shown["Animals"]).isEqualTo(app.granger.UiText.Raw("1977"))
+        assertThat(shown["Pet Sounds"]).isEqualTo(app.granger.UiText.Raw("1966"))
+        assertThat(shown["Bare"]).isEqualTo(app.granger.UiText.Raw("1970"))
+        assertThat(shown["Undated"]).isNull()
+    }
+
+    @Test fun artistsGenresAndFoldersSortByCountThenName() {
+        val tracks = listOf(
+            song("1", album = "One", albumArtists = "Ann", genres = "Rock", folder = "A/"),
+            song("2", album = "Two", albumArtists = "Ann", genres = "Jazz", folder = "B/"),
+            song("3", album = "Three", albumArtists = "Bob", genres = "Jazz", folder = "C/"),
+            song("4", album = "Three", albumArtists = "Bob", genres = "Ambient", folder = "C/"),
+            song("5", album = "Three", albumArtists = "Bob", genres = "Jazz", folder = "C/"),
+            song("6", album = "Four", albumArtists = "Al", genres = "Jazz", folder = "B/"),
+        )
+        fun artists(sort: ArtistSort) = MusicCatalog.artistSections(tracks, sort).items.map { it.value.name }
+        assertThat(artists(ArtistSort.TITLE)).containsExactly("Al", "Ann", "Bob").inOrder()
+        assertThat(artists(ArtistSort.ALBUMS)).containsExactly("Ann", "Al", "Bob").inOrder()
+        assertThat(artists(ArtistSort.SONGS)).containsExactly("Bob", "Ann", "Al").inOrder()
+        // Letter headers come with a long shelf, and only by name.
+        val many = (1..40).map { song("m$it", album = "M$it", albumArtists = "Artist $it") }
+        assertThat(MusicCatalog.artistSections(many, ArtistSort.TITLE).lettered).isTrue()
+        assertThat(MusicCatalog.artistSections(many, ArtistSort.SONGS).lettered).isFalse()
+        assertThat(MusicCatalog.genres(tracks, GroupSort.SONGS).map { it.name }).containsExactly("Jazz", "Ambient", "Rock").inOrder()
+        assertThat(MusicCatalog.folders(tracks, GroupSort.SONGS).map { it.path }).containsExactly("C/", "B/", "A/").inOrder()
+    }
+
+    @Test fun playlistsSortByNameNewestOrLastChanged() {
+        val lists = listOf(
+            app.granger.core.library.Playlist(1, "A", createdAt = 10, updatedAt = 40),
+            app.granger.core.library.Playlist(2, "B", createdAt = 30, updatedAt = 30),
+            app.granger.core.library.Playlist(3, "C", createdAt = 20, updatedAt = 50),
+        )
+        fun ids(sort: PlaylistSort) = MusicCatalog.playlists(lists, sort).map { it.id }
+        assertThat(ids(PlaylistSort.TITLE)).containsExactly(1L, 2L, 3L).inOrder()
+        assertThat(ids(PlaylistSort.CREATED)).containsExactly(2L, 3L, 1L).inOrder()
+        assertThat(ids(PlaylistSort.UPDATED)).containsExactly(3L, 1L, 2L).inOrder()
     }
 
     @Test fun fiveThousandSongsAreShelvedInUnder200Ms() {

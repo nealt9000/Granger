@@ -13,7 +13,14 @@
     <string name="music_sort_artist">Artista</string>
     <string name="music_sort_album">Álbum</string>
     <string name="music_sort_year">Año</string>
+    <string name="music_sort_original_year">Año original</string>
     <string name="music_sort_date_added">Fecha en que se agregó</string>
+    <string name="music_sort_name">Nombre</string>
+    <string name="music_sort_most_albums">Más álbumes</string>
+    <string name="music_sort_most_songs">Más canciones</string>
+    <string name="music_sort_newest">Más recientes</string>
+    <string name="music_sort_last_changed">Últimos cambios</string>
+    <string name="music_year_originally">%1$s (original de %2$s)</string>
 
     <string name="music_release_albums">Álbumes</string>
     <string name="music_release_eps">EP</string>

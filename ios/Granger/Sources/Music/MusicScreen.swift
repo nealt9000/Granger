@@ -177,10 +177,12 @@ private struct AlbumsTab: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         HStack(spacing: 8) {
-                            Picker("Sort", selection: Binding(get: { ui.albumSort }, set: { holder.model?.setAlbumSort(order: $0) })) {
-                                ForEach(AlbumSort.allCases, id: \.self) { Text($0.label.words).tag($0) }
-                            }
-                            .pickerStyle(.segmented)
+                            Spacer()
+                            Menu {
+                                Picker("Sort", selection: Binding(get: { ui.albumSort }, set: { holder.model?.setAlbumSort(order: $0) })) {
+                                    ForEach(AlbumSort.allCases, id: \.self) { Text($0.label.words).tag($0) }
+                                }
+                            } label: { Label(ui.albumSort.label.words, systemImage: "arrow.up.arrow.down") }
                             .accessibilityIdentifier("albums-sort")
                             Button { holder.model?.toggleAlbumView() } label: {
                                 Image(systemName: holder.albumView == .list ? "square.grid.2x2" : "list.bullet").frame(width: 36, height: 32)

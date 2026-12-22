@@ -567,6 +567,7 @@ class AppContainer(context: Context) {
             coversDir = File(context.filesDir, "media-covers"),
             hasPermission = { hasAudioPermission(context) },
             tagGuard = FileTagReadGuard(File(context.noBackupFilesDir, "media-scan")),
+            excluded = { playerPrefs.getStringSet(PlayerSettingsKeys.EXCLUDED_FOLDERS, null).orEmpty().toSet() },
         )
     }
     val phoneMediaScans: PhoneMediaScans by lazy { PhoneMediaScans(context, appScope, phoneScanner) }

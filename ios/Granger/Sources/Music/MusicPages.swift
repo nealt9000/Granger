@@ -65,7 +65,7 @@ struct AlbumScreen: View {
                     ForEach(MusicWords.albumArtistNames(album), id: \.self) { artist in
                         Button(MusicWords.shown(artist)) { openRoute(.artist(name: artist, collection: holder.links)) }.foregroundStyle(palette.primary)
                     }
-                    Text(([album.year].filter { !$0.isEmpty } + [MusicWords.songs(Int(album.trackCount)), formatTime(album.durationMs)]).joined(separator: " · "))
+                    Text(([MusicCatalog.shared.shownYear(album: album)?.words].compactMap { $0 } + [MusicWords.songs(Int(album.trackCount)), formatTime(album.durationMs)]).joined(separator: " · "))
                         .font(.footnote).foregroundStyle(palette.onSurfaceVariant)
                 }
             }

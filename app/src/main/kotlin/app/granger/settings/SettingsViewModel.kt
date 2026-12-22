@@ -1,6 +1,7 @@
 package app.granger.settings
 
 import app.granger.invoke
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.content.ContentResolver
@@ -16,6 +17,8 @@ import app.granger.core.library.MediaFolder
 import app.granger.core.library.MediaLibrary
 import app.granger.core.library.PackStatus
 import app.granger.core.library.PlaybackDao
+import app.granger.core.media.StoragePlace
+import app.granger.core.media.pickedPlace
 import app.granger.core.player.PlayerSettingsKeys
 import app.granger.core.player.ReplayGainMode
 import app.granger.media.MediaPermissionStatus
@@ -188,6 +191,9 @@ sealed interface RescanState {
 /** A picked folder; [name] is its path within its storage volume ("Music/Rock"). */
 data class FolderRow(val uri: String, val name: UiText, val audiobooks: Boolean)
 
+/** A folder left out of the scan; [place] is its [StoragePlace], [name] its path within its volume. */
+data class ExcludedRow(val place: String, val name: String)
+
 data class MediaSettingsUi(
     val permission: MediaPermissionStatus = MediaPermissionStatus.DENIED,
     val folders: List<FolderRow> = emptyList(),
@@ -200,6 +206,8 @@ data class MediaSettingsUi(
     val showInOtherApps: Boolean = false,
     /** The phone holds an audiobook: the screen is "Music & audiobooks" and has the skip settings (Plan U2 Decision 7). */
     val audiobooks: Boolean = false,
+    /** Folders whose music and audiobooks are left out (GRA-132). */
+    val excluded: List<ExcludedRow> = emptyList(),
 )
 
 /** The "Show in other apps" switch: whether the documents provider is enabled. */
@@ -231,7 +239,7 @@ class MediaSettings(
     private val now: () -> Long = System::currentTimeMillis,
     audiobooks: Flow<Boolean> = flowOf(false),
 ) {
-    private data class Player(val replayGain: ReplayGainMode, val skipBackS: Int, val skipForwardS: Int, val headsetAutoplay: Boolean)
+    private data class Player(val replayGain: ReplayGainMode, val skipBackS: Int, val skipForwardS: Int, val headsetAutoplay: Boolean, val excluded: Set<String>)
 
     private val permission = MutableStateFlow(MediaPermissionStatus.DENIED)
     private val scan = MutableStateFlow<RescanState>(RescanState.Idle)
@@ -249,6 +257,7 @@ class MediaSettings(
             headsetAutoplay = p.headsetAutoplay,
             showInOtherApps = on,
             audiobooks = books,
+            excluded = p.excluded.map { ExcludedRow(it, StoragePlace.path(it)) }.sortedBy { it.name.lowercase() },
         )
     }.stateIn(
         scope, SharingStarted.WhileSubscribed(5_000),
@@ -261,6 +270,7 @@ class MediaSettings(
         skipBackS = prefs.getInt(PlayerSettingsKeys.SKIP_BACK_S, DEFAULT_SKIP_S),
         skipForwardS = prefs.getInt(PlayerSettingsKeys.SKIP_FORWARD_S, DEFAULT_SKIP_S),
         headsetAutoplay = prefs.getBoolean(PlayerSettingsKeys.HEADSET_AUTOPLAY, false),
+        excluded = prefs.getStringSet(PlayerSettingsKeys.EXCLUDED_FOLDERS, null).orEmpty().toSet(),
     )
 
     /** The screen checked the permission (on resume, or after the prompt). */
@@ -288,6 +298,25 @@ class MediaSettings(
             grants.release(uri)
             runRescan()
         }
+    }
+
+    /**
+     * Leaves the folder at [uri] (from the system picker) out, and rescans: its items go MISSING, their state kept. Only
+     * its path is kept, so no grant is taken. False when it can't be left out: a whole volume, or not on the phone's storage.
+     */
+    fun excludeFolder(uri: String): Boolean {
+        val place = pickedPlace(uri) ?: return false
+        setExcluded(player.value.excluded + place)
+        return true
+    }
+
+    /** Puts a left-out folder back, and rescans. */
+    fun includeFolder(place: String) = setExcluded(player.value.excluded - place)
+
+    private fun setExcluded(places: Set<String>) {
+        prefs.edit { putStringSet(PlayerSettingsKeys.EXCLUDED_FOLDERS, places) }
+        player.value = player.value.copy(excluded = places)
+        rescan()
     }
 
     fun rescan() {

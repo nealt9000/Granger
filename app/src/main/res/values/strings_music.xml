@@ -18,7 +18,19 @@
     <string name="music_sort_artist">Artist</string>
     <string name="music_sort_album">Album</string>
     <string name="music_sort_year">Year</string>
+    <!-- The year the music first came out, where a reissue is tagged with it. -->
+    <string name="music_sort_original_year">Original year</string>
     <string name="music_sort_date_added">Date added</string>
+
+    <!-- Sort orders for artists, genres, folders and playlists. -->
+    <string name="music_sort_name">Name</string>
+    <string name="music_sort_most_albums">Most albums</string>
+    <string name="music_sort_most_songs">Most songs</string>
+    <string name="music_sort_newest">Newest</string>
+    <string name="music_sort_last_changed">Last changed</string>
+
+    <!-- A reissued album's year, then the year it first came out: "2011 (originally 1973)". -->
+    <string name="music_year_originally">%1$s (originally %2$s)</string>
 
     <!-- An artist page's album groups, by release type. -->
     <string name="music_release_albums">Albums</string>

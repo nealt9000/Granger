@@ -39,7 +39,8 @@ class MediaStoreSourceTest {
 
     private var nextId = 1L
 
-    private fun row(name: String, path: String?, recording: Int? = 0) = mapOf(
+    private fun row(name: String, path: String?, recording: Int? = 0, volume: String? = "external_primary") = mapOf(
+        MediaStore.Audio.Media.VOLUME_NAME to volume,
         MediaStore.Audio.Media._ID to nextId++,
         MediaStore.Audio.Media.DISPLAY_NAME to name,
         MediaStore.Audio.Media.RELATIVE_PATH to path,
@@ -72,6 +73,15 @@ class MediaStoreSourceTest {
             row("root.mp3", null),
         )
         assertThat(names()).containsExactly("song.mp3", "android-named.mp3", "androidish.mp3", "root.mp3").inOrder()
+    }
+
+    /** GRA-132: a file's place names its volume as the folder picker does. */
+    @Test fun aFilesPlaceIsItsVolumeAndFolder() = runTest {
+        FakeMediaProvider.rows = listOf(
+            row("a.mp3", "Music/Rock/"), row("b.mp3", "Music/Rock", volume = "1a2b-3c4d"), row("c.mp3", null), row("d.mp3", "Music/", volume = null),
+        )
+        assertThat(MediaStoreSource(ApplicationProvider.getApplicationContext()).list().map { it.place })
+            .containsExactly("primary:Music/Rock/", "1a2b-3c4d:Music/Rock/", "primary:", null).inOrder()
     }
 
     @Test fun skipsRecordingsWhereTheColumnExists() = runTest {

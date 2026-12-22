@@ -246,7 +246,7 @@ struct AlbumListRow: View {
                 AlbumCover(path: album.coverPath, title: MusicWords.shown(album.title)).frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(MusicWords.shown(album.title)).foregroundStyle(palette.onSurface).lineLimit(2)
-                    Text(([MusicWords.artists(album)] + (album.year.isEmpty ? [] : [album.year])).joined(separator: " · "))
+                    Text(([MusicWords.artists(album)] + [MusicCatalog.shared.shownYear(album: album)?.words].compactMap { $0 }).joined(separator: " · "))
                         .font(.callout).foregroundStyle(palette.onSurfaceVariant).lineLimit(1)
                 }
                 Spacer(minLength: 0)

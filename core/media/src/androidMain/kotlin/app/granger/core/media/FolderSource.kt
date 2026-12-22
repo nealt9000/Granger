@@ -86,6 +86,7 @@ class FolderSource(
                     systemAudiobook = false,
                     inAudiobookFolder = audiobooks,
                     folderCoverUri = cover,
+                    place = documentPlace(treeUri, dir.id),
                 ))
             }
         }
