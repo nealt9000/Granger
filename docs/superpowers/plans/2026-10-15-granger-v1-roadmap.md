@@ -486,7 +486,7 @@ Downloads:
 - `WorkManagerScheduler` has no test (no work-testing dependency). Cancelling or removing one file of a group by its item id doesn't stop a running chain member (its record is gone, so the worker ends GONE and deletes the file).
 - A queued file that hasn't started (no bytes, no error) when the network drops shows "Waiting" only if nothing in the group has come in yet; between files the page reads "Downloading".
 - Android 15's 6-hour `dataSync` limit on very long books.
-- SD cards (the Pixel 6 has no slot); two volumes whose `StorageVolume` is null both key as `primary` (the first wins). The same item on two volumes: the first root wins.
+- SD cards (the Pixel 6 has no slot). ~~Two volumes whose `StorageVolume` is null both key as `primary` (the first wins).~~ Fixed 2026-12-22 (GRA-147): only internal storage keys as `primary`. The same item on two volumes: the first root wins in the library; the Files app lists both copies.
 - A crash can leave a stray `.granger-item.json.*.tmp` (a dotfile, harmless). Embedded chapters in downloaded files are ignored (one file, one chapter).
 - ~~Readiness's row text says "the file", not "a file".~~ Fixed 2026-11-02: "Missing: it isn't on the phone", `cl-cleanup`.
 - ~~The left-over cap plumbing (`capBytes`, `OverCap`) is still there, unused (Plan 10 removes it).~~ Fixed 2026-11-02: removed, `cl-cleanup`.
