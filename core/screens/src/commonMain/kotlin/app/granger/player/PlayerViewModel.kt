@@ -170,7 +170,7 @@ class PlayerViewModel(
 
     /** Adds the song that's on to [playlistId] (clean-up list: the full player had no Add to playlist). */
     fun addNowPlayingToPlaylist(playlistId: Long) {
-        val track = (hub.ui.value.now as? NowPlaying.Music)?.track ?: return
+        val track = musicNow()?.track ?: return
         val lists = playlists ?: return
         viewModelScope.launch {
             lists.add(playlistId, listOf(track.id))
@@ -181,7 +181,7 @@ class PlayerViewModel(
 
     /** Makes a playlist named [name] holding the song that's on. */
     fun newPlaylistWithNowPlaying(name: String) {
-        val track = (hub.ui.value.now as? NowPlaying.Music)?.track ?: return
+        val track = musicNow()?.track ?: return
         val lists = playlists ?: return
         if (name.isBlank()) return
         viewModelScope.launch {
@@ -301,10 +301,13 @@ class PlayerViewModel(
     /** Music is playing under the voice: the Music tab shows it and its controls drive it, not the voice. */
     fun musicUnderVoice(): NowPlaying.Voice? = (hub.ui.value.now as? NowPlaying.Voice)?.takeIf { it.music != null }
 
+    /** The music the Music tab shows live: the mode's, or the one under the voice. */
+    private fun musicNow(): NowPlaying.Music? = hub.ui.value.now as? NowPlaying.Music ?: musicUnderVoice()?.music
+
     /** The Music tab's transport: the music under the voice when there is some (the mini-player's transport stays the voice's), else the player's. */
     fun musicPlayPause() = if (musicUnderVoice() != null) hub.playPauseMusic() else hub.playPause()
     fun musicNext() = if (musicUnderVoice() != null) hub.nextMusic() else hub.next()
-    fun musicPrevious() { if (musicUnderVoice() == null) hub.previous() }
+    fun musicPrevious() = if (musicUnderVoice() != null) hub.previousMusic() else hub.previous()
     fun musicSeekTo(positionMs: Long) = if (musicUnderVoice() != null) hub.seekMusic(positionMs) else hub.seekTo(positionMs)
 
     fun next() = hub.next()
@@ -331,7 +334,7 @@ class PlayerViewModel(
     }
 
     fun toggleShuffle() {
-        val music = hub.ui.value.now as? NowPlaying.Music ?: return
+        val music = musicNow() ?: return
         hub.setShuffle(!music.shuffle)
     }
 
