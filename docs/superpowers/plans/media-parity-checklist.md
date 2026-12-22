@@ -69,7 +69,7 @@ Paths are short: `core/player/…` is `core/player/src/main/kotlin/app/granger/c
 | Formats: M4B, MP3, M4A, OGG, OGA, OPUS | ✅ | Tags: `readsEveryFormat`, `opusKeepsR128Gain` (`TagLibDeviceTest`); `.m4b` is always an audiobook (`m4bAndAudiobooksFolderAndSystemFlagAreAudiobooks`); picked folders accept all six by extension (`FolderSource.AUDIO_EXTENSIONS`); playback is Media3's. On the device only an MP3 folder book was played |
 | Builder's call: marking finished | ✅ | "Mark as finished" / "Mark as unfinished" on the book page: `markFinishedThenResumeStartsFromBeginning`, `markUnfinishedRewindsOnlyABookLeftAtItsEnd`, `finishedBookResumesFromTheStartAndIsUnfinishedOncePlaying`, `restoredFinishedBookStaysFinishedUntilPlayed` |
 | Builder's call: shelf by last played, with progress | ✅ | `shelfOrdersByLastPlayedThenUnplayedThenFinished`, `progressIsChapterOffsetPlusPositionOverDuration` (`AudiobooksViewModelTest`) |
-| Builder's call: cover replacement | ❌ | No way to pick a book's cover; a book with no embedded art and no folder image shows the placeholder (the walkthrough's LibriVox zip). Still no picker after M2, but LibriVox and archive.org downloads bring their own `cover.jpg` (checked on the Pixel 6) |
+| Builder's call: cover replacement | ✅ | Long-press a book on the shelf: Replace cover…, and Use original cover once one was chosen (GRA-135): `replacingACoverDropsTheOneChosenBefore` (`AudiobooksViewModelTest`), `aChosenCoverSurvivesARescanAndGivesWayToTheFilesOwn` (`MediaLibraryTest`), `ChosenCoversTest` |
 
 ## Pixel 6 walkthrough (2026-10-19)
 

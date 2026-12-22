@@ -19,6 +19,10 @@ class RoomMediaLibrary(private val db: LibraryDatabase, private val now: () -> L
     override suspend fun audiobook(id: String): Audiobook? = dao.audiobook(id)
     override suspend fun coverPaths(): Set<String> = dao.coverPaths().toSet()
 
+    override suspend fun setAudiobookCover(audiobookId: String, path: String?) = db.inTransaction {
+        dao.setAudiobookCover(audiobookId, path ?: dao.audiobookFilesCover(audiobookId))
+    }
+
     override suspend fun sync(origin: MediaOrigin, result: ScanResult, keep: (uri: String) -> Boolean) {
         require(result.tracks.all { it.origin == origin }) { "Scan for $origin holds tracks of another origin" }
         require(result.audiobooks.all { it.book.origin == origin }) { "Scan for $origin holds audiobooks of another origin" }
@@ -47,7 +51,10 @@ class RoomMediaLibrary(private val db: LibraryDatabase, private val now: () -> L
             val newBooks = result.audiobooks.associateBy { it.book.id }
             dao.upsertAudiobooks(newBooks.values.mapNotNull { scanned ->
                 val old = oldBooks[scanned.book.id]
-                val merged = scanned.book.copy(addedAt = old?.addedAt ?: at)
+                val merged = scanned.book.copy(
+                    addedAt = old?.addedAt ?: at,
+                    coverPath = old?.coverPath?.takeIf(::isChosenCover) ?: scanned.book.coverPath,
+                )
                 merged.takeIf { it != old }
             })
             for (old in oldBooks.values) {

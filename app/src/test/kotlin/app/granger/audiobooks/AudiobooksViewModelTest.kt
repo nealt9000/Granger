@@ -70,10 +70,17 @@ class AudiobooksViewModelTest {
     private val viewPrefs = app.granger.library.shelf.LibraryViewPrefs()
     private val removed = mutableListOf<String>()
 
+    private val deletedCovers = mutableListOf<String>()
+    private val coverFiles = object : ChosenCoverFiles {
+        private var next = 0
+        override suspend fun save(source: String) = if (source == "content://broken") null else "/files/media-covers/chosen/${next++}.jpg"
+        override suspend fun delete(path: String) { deletedCovers += path }
+    }
+
     private fun TestScope.vm(collectionId: String? = null): AudiobooksViewModel {
         val vm = AudiobooksViewModel(
             collectionId, media, shelves, listening, hub, now = { 1_000L }, compute = main.dispatcher,
-            downloads = records, remover = { removed += it }, viewPrefs = viewPrefs,
+            downloads = records, remover = { removed += it }, viewPrefs = viewPrefs, coverFiles = coverFiles,
         )
         backgroundScope.launch { vm.shelf.collect {} }
         return vm
@@ -379,5 +386,64 @@ class AudiobooksViewModelTest {
         assertThat(page.download).isEqualTo(ItemStatus.Installed)
         page.onRemoveDownload!!()
         assertThat(removed).containsExactly(group)
+    }
+
+    @Test fun movesABookBetweenAudiobookCollectionsOnly() = runTest(main.dispatcher) {
+        val b = book("mine")
+        add(b, chaptersOf(b, 100_000L))
+        fun row(id: String, type: String, books: List<Audiobook> = emptyList()) =
+            CollectionRow(ShelfCollection(id, id, type, userCreated = true, defaultKey = null), packs = emptyList(), audiobooks = books)
+        shelves.shelfList.value = listOf(
+            Shelf(MediaType("music", "Music", true, 1), listOf(row("c-music", "music"))),
+            Shelf(MediaType("audiobooks", "Audiobooks", true, 2), listOf(row("c-a", "audiobooks"), row("c-b", "audiobooks", listOf(b)))),
+        )
+        val vm = vm()
+        backgroundScope.launch { vm.moveTargets.collect {} }
+        advanceUntilIdle()
+        assertThat(vm.moveTargets.value.map { it.mediaType.id }).containsExactly("audiobooks")
+        assertThat(vm.collectionOf(b)).isEqualTo("c-b")
+
+        vm.moveAudiobook(b, "c-a")
+        vm.moveAudiobookToNewCollection(b, "  ")
+        vm.moveAudiobookToNewCollection(b, " Bedtime ")
+        advanceUntilIdle()
+        assertThat(shelves.moves).containsExactly(b.id to "c-a", b.id to "new-0").inOrder()
+    }
+
+    @Test fun replacingACoverDropsTheOneChosenBefore() = runTest(main.dispatcher) {
+        val b = book("mine").copy(coverPath = "/files/media-covers/own.jpg")
+        add(b, chaptersOf(b, 100_000L))
+        val vm = vm()
+        vm.replaceCover(b.id, "content://one")
+        advanceUntilIdle()
+        assertThat(media.audiobook(b.id)!!.coverPath).isEqualTo("/files/media-covers/chosen/0.jpg")
+        assertThat(deletedCovers).isEmpty()
+
+        vm.replaceCover(b.id, "content://two")
+        advanceUntilIdle()
+        assertThat(media.audiobook(b.id)!!.coverPath).isEqualTo("/files/media-covers/chosen/1.jpg")
+        assertThat(deletedCovers).containsExactly("/files/media-covers/chosen/0.jpg")
+
+        vm.useOriginalCover(b.id)
+        advanceUntilIdle()
+        assertThat(media.audiobook(b.id)!!.coverPath).isNull()
+        assertThat(deletedCovers).hasSize(2)
+    }
+
+    @Test fun anUnreadablePictureKeepsTheCoverAndSaysSo() = runTest(main.dispatcher) {
+        val b = book("mine").copy(coverPath = "/files/media-covers/own.jpg")
+        add(b, chaptersOf(b, 100_000L))
+        val vm = vm()
+        vm.replaceCover(b.id, "content://broken")
+        advanceUntilIdle()
+        assertThat(media.audiobook(b.id)!!.coverPath).isEqualTo("/files/media-covers/own.jpg")
+        assertThat(vm.coverFailed.value).isTrue()
+        vm.coverFailureShown()
+        assertThat(vm.coverFailed.value).isFalse()
+
+        // Its own cover isn't a chosen one: there's nothing to go back from.
+        vm.useOriginalCover(b.id)
+        advanceUntilIdle()
+        assertThat(media.audiobook(b.id)!!.coverPath).isEqualTo("/files/media-covers/own.jpg")
     }
 }

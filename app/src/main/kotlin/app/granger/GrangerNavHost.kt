@@ -95,6 +95,7 @@ import app.granger.widget.playFromWidget
 import app.granger.audiobooks.AudiobookScreen
 import app.granger.audiobooks.AudiobookShelfScreen
 import app.granger.audiobooks.AudiobooksViewModel
+import app.granger.audiobooks.ChosenCovers
 import app.granger.audiobooks.DaoListening
 import app.granger.music.AlbumScreen
 import app.granger.music.ArtistScreen
@@ -1486,6 +1487,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
             fun audiobooksViewModel(collectionId: String?) = AudiobooksViewModel(
                 collectionId, container.media, container.shelves, DaoListening(container.playback), container.playerHub,
                 downloads = container.downloads.records, remover = removeDownload, viewPrefs = container.libraryViews,
+                coverFiles = ChosenCovers(appContext.contentResolver, appContext.filesDir),
             )
             composable<AudiobookShelfRoute> { backStackEntry ->
                 val id = backStackEntry.toRoute<AudiobookShelfRoute>().collectionId

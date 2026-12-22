@@ -285,4 +285,33 @@ class MediaLibraryTest {
         library.forget(listOf(holst[1].id), emptyList())
         assertThat(library.albumNotes.first()).isEmpty()
     }
+
+    /** GRA-135: a cover the user chose outlives rescans, and going back finds the files' own. */
+    @Test fun aChosenCoverSurvivesARescanAndGivesWayToTheFilesOwn() = runTest {
+        val (scanned, files) = book("hobbit", listOf("h1", "h2"))
+        fun scan(cover: String) = ScanResult(
+            listOf(files[0], files[1].copy(coverPath = cover)),
+            listOf(scanned.copy(book = scanned.book.copy(coverPath = cover))),
+        )
+        val id = scanned.book.id
+        library.sync(MediaOrigin.PHONE, scan("/files/media-covers/old.jpg"))
+        val chosen = "/files/media-covers/chosen/x.jpg"
+        library.setAudiobookCover(id, chosen)
+        assertThat(library.audiobooks.first().single().coverPath).isEqualTo(chosen)
+
+        library.sync(MediaOrigin.PHONE, scan("/files/media-covers/new.jpg"))
+        assertThat(library.audiobook(id)!!.coverPath).isEqualTo(chosen)
+        assertThat(library.coverPaths()).containsExactly(chosen, "/files/media-covers/new.jpg")
+
+        // Gone and back: still the chosen one.
+        library.sync(MediaOrigin.PHONE, ScanResult(emptyList(), emptyList()))
+        library.sync(MediaOrigin.PHONE, scan("/files/media-covers/new.jpg"))
+        assertThat(library.audiobook(id)!!.coverPath).isEqualTo(chosen)
+
+        library.setAudiobookCover(id, null)
+        assertThat(library.audiobook(id)!!.coverPath).isEqualTo("/files/media-covers/new.jpg")
+        // An unchosen cover follows the files again.
+        library.sync(MediaOrigin.PHONE, scan("/files/media-covers/newer.jpg"))
+        assertThat(library.audiobook(id)!!.coverPath).isEqualTo("/files/media-covers/newer.jpg")
+    }
 }
