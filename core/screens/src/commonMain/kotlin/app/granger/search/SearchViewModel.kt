@@ -239,6 +239,9 @@ class SearchViewModel(
     /** The running dictionary lookup for the Define card; a new query cancels it. */
     private var defineJob: kotlinx.coroutines.Job? = null
 
+    /** The running music and audiobook search; a new query cancels it. */
+    private var mediaJob: kotlinx.coroutines.Job? = null
+
     /** The running look for packs that would answer (Plan GX, G23); a new query cancels it. */
     private var pointerJob: kotlinx.coroutines.Job? = null
     private val _state = MutableStateFlow(State(query = initialQuery))
@@ -295,6 +298,7 @@ class SearchViewModel(
                 defineJob?.cancel()
                 onlineJob?.cancel()
                 pointerJob?.cancel()
+                mediaJob?.cancel()
                 // A refresh keeps the groups opened with Show all.
                 val again = q == lastText
                 lastText = q
@@ -376,19 +380,23 @@ class SearchViewModel(
                     }
                     if (found.isNotEmpty() && query.value.text == q) _state.update { it.copy(titles = titles.withNear(found)) }
                 }
-                // The media index is in memory and quick; a failure there must not cost the article and book results.
-                val found = try {
-                    media.search(q)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    MediaResults()
+                // The media index is in memory and quick, but on a cold start or after a library change it may still be
+                // building: books and articles go on beside it, and a failure there must not cost them (GRA-151).
+                val mediaSearch = viewModelScope.launch {
+                    val found = try {
+                        media.search(q)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        MediaResults()
+                    }
+                    if (query.value.text == q) _state.update {
+                        val capped = it.capped.cap(SearchGroup.ARTISTS, found.artists.size).cap(SearchGroup.ALBUMS, found.albums.size)
+                            .cap(SearchGroup.SONGS, found.songs.size).cap(SearchGroup.AUDIOBOOKS, found.audiobooks.size)
+                        it.copy(media = found, capped = capped)
+                    }
                 }
-                _state.update {
-                    val capped = it.capped.cap(SearchGroup.ARTISTS, found.artists.size).cap(SearchGroup.ALBUMS, found.albums.size)
-                        .cap(SearchGroup.SONGS, found.songs.size).cap(SearchGroup.AUDIOBOOKS, found.audiobooks.size)
-                    it.copy(media = found, capped = capped)
-                }
+                mediaJob = mediaSearch
                 // Books come before article text: the book index answers in a moment, full text over big packs may not.
                 // One row per book (Plan U3b Decision 10); the search's cap counts its hits, as it stopped on those.
                 val books = search.books(q)
@@ -408,11 +416,13 @@ class SearchViewModel(
                         fullText = articleText
                             .map { hit -> hit.copy(snippet = hit.snippet?.takeIf { s -> SearchLines.snippetMatches(s, q) }) },
                         books = (it.books + bookText.map { hit -> SearchLines.bookHitOf(hit, q) }).distinctBy { hit -> hit.bookId },
-                        searching = false,
                         titleOnly = titleOnly,
                         capped = it.capped.cap(SearchGroup.FULL_TEXT, allText.size),
                     )
                 }
+                // Not finished, and never "nothing found", until the music and audiobooks have answered too.
+                mediaSearch.join()
+                _state.update { it.copy(searching = false) }
                 // Little found in what's kept: the packs that would answer it (Plan GX, G23), once Wikipedia online has
                 // answered too, so its best title can name the topic.
                 pointerSource?.let { source ->

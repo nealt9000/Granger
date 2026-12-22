@@ -263,6 +263,34 @@ class SearchViewModelTest {
         assertThat(vm.state.value.media).isEqualTo(holst)
     }
 
+    /** GRA-151: a media index still building (a cold start) holds back neither the books nor the articles. */
+    @Test fun booksAndArticlesDoNotWaitForTheMediaIndex() = runTest(main.dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val vm = SearchViewModel(search, sessions, "", MediaSearch { gate.await(); holst })
+        vm.onQueryChange("photo")
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.state.value.books.map { it.bookTitle }).containsExactly("Emma")
+        assertThat(vm.state.value.fullText.map { it.path }).containsExactly("Leaf")
+        assertThat(vm.state.value.searching).isTrue()
+        gate.complete(Unit)
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.state.value.media).isEqualTo(holst)
+        assertThat(vm.state.value.searching).isFalse()
+    }
+
+    /** GRA-151: with nothing else found, the empty state waits for the media index's answer. */
+    @Test fun nothingFoundWaitsForTheMediaIndex() = runTest(main.dispatcher) {
+        search.titles = emptyList(); search.fullText = emptyList(); search.bookHits = emptyList()
+        val gate = CompletableDeferred<Unit>()
+        val vm = SearchViewModel(search, sessions, "", MediaSearch { gate.await(); MediaResults() })
+        vm.onQueryChange("holst")
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.state.value.nothingFound).isFalse()
+        gate.complete(Unit)
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.state.value.nothingFound).isTrue()
+    }
+
     @Test fun peterPanPutsTheBookFirstInTitlesAndOpensIt() = runTest(main.dispatcher) {
         val library = FakeLibrary().apply {
             packList.value = listOf(pack("wiki", "Wikipedia"))

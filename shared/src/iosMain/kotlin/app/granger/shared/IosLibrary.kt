@@ -578,7 +578,8 @@ class IosLibrary(
         return OwnedViewModel {
             app.granger.search.SearchViewModel(
                 packSearch, sessions, initial,
-                media = app.granger.search.MediaSearch { q -> mediaIndex.searchForGroups(q) },
+                // Read here, so the index starts building as Search opens, not at the first query (GRA-151).
+                media = mediaIndex.let { index -> app.granger.search.MediaSearch { q -> index.searchForGroups(q) } },
                 spokenNames = spokenTitles.names,
                 best = object : app.granger.search.BestMatchSearch {
                     override fun stream(query: String) = bestStream(query)

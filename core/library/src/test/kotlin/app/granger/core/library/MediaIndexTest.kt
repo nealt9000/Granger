@@ -2,9 +2,18 @@ package app.granger.core.library
 
 import com.google.common.truth.Truth.assertThat
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -109,6 +118,52 @@ class MediaIndexTest {
         media.sync(MediaOrigin.PHONE, ScanResult(planets() + wall(), emptyList()))
         runCurrent()
         assertThat(index.search("holst").albums.map { it.title }).containsExactly("The Planets")
+    }
+
+    /** GRA-151: a search made while the index rebuilds waits for the new rows instead of answering from the old ones. */
+    @Test fun aSearchDuringARebuildWaitsForTheNewRows() = runBlocking<Unit> {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val changed = planets() + wall()
+        // Reading these rows (the rebuild) stops until the test lets it go.
+        val slow = object : List<Track> by changed {
+            override fun iterator(): Iterator<Track> {
+                started.countDown()
+                release.await(10, TimeUnit.SECONDS)
+                return changed.iterator()
+            }
+        }
+        val rows = MutableSharedFlow<List<Track>>(replay = 1).apply { tryEmit(wall()) }
+        val library = object : MediaLibrary by media {
+            override val tracks: Flow<List<Track>> = rows
+        }
+        val scope = CoroutineScope(Dispatchers.Default)
+        try {
+            val index = MediaIndex(library, scope)
+            assertThat(index.search("holst").isEmpty).isTrue()
+            rows.emit(slow)
+            assertThat(started.await(10, TimeUnit.SECONDS)).isTrue()
+            val found = async(Dispatchers.Default) { index.search("holst") }
+            delay(300)
+            assertThat(found.isCompleted).isFalse()
+            release.countDown()
+            assertThat(found.await().albums.map { it.title }).containsExactly("The Planets")
+        } finally {
+            release.countDown()
+            scope.cancel()
+        }
+    }
+
+    /** GRA-151: an artist credited only on songs is found, as the Music tab lists them, below an album artist. */
+    @Test fun artistsCreditedOnlyOnSongsAreFound() = runTest {
+        media.trackList.value = listOf(
+            musicTrack("c1", album = "Film Songs", albumArtist = "Various Artists").copy(artists = "Ella Adams; Zed", coverPath = "/c.jpg"),
+            musicTrack("c2", album = "More Songs", albumArtist = "Various Artists").copy(artists = "ella adams"),
+            musicTrack("e1", album = "Solo", albumArtist = "Ella Zimmer"),
+        )
+        val index = index()
+        assertThat(index.search("adams").artists).containsExactly(ArtistHit("Ella Adams", 2, "/c.jpg"))
+        assertThat(index.search("ella").artists.map { it.name }).containsExactly("Ella Zimmer", "Ella Adams").inOrder()
     }
 
     @Test fun worksGateOnWholeWords() = runTest {
