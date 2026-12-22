@@ -40,9 +40,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.granger.R
+import app.granger.core.library.BookIds
+import app.granger.online.NeedsInternetLabel
+import app.granger.online.rememberOpenable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 
@@ -59,6 +63,8 @@ fun HistoryScreen(
     onBack: () -> Unit,
     keepTabIds: () -> Set<Long> = { emptySet() },
     onCleared: (keptTabIds: Set<Long>) -> Unit = {},
+    /** A tap on a page that can't open now (greyed: read online, no internet, not kept); null opens it all the same. */
+    onNeedsInternet: ((packId: String, path: String, title: String) -> Unit)? = null,
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -135,19 +141,29 @@ fun HistoryScreen(
             }
             LazyColumn(Modifier.fillMaxSize()) {
                 items(rows, key = { "${it.packId}/${it.path}" }) { row ->
+                    // As a topic page's links: a page read online greys while the internet can't be reached (Plan O7).
+                    val greyed = row.available && !BookIds.isBook(row.packId) && rememberOpenable(row.packId, row.path) == false
+                    val faded = if (greyed) Modifier.alpha(GREYED) else Modifier
                     ListItem(
                         modifier = if (row.available) {
-                            Modifier.clickable { scope.launch { onOpenTab(viewModel.open(row)) } }
+                            Modifier.clickable {
+                                if (greyed && onNeedsInternet != null) onNeedsInternet(row.packId, row.path, row.title)
+                                else scope.launch { onOpenTab(viewModel.open(row)) }
+                            }
                         } else {
                             Modifier
                         },
-                        headlineContent = { Text(row.title) },
+                        headlineContent = { Text(row.title, faded) },
                         supportingContent = {
-                            Text(
-                                if (row.available) row.packTitle.resolve()
-                                else stringResource(R.string.shell_subtitle_not_available, row.packTitle.resolve()),
-                                color = if (row.available) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-                            )
+                            Column {
+                                Text(
+                                    if (row.available) row.packTitle.resolve()
+                                    else stringResource(R.string.shell_subtitle_not_available, row.packTitle.resolve()),
+                                    faded,
+                                    color = if (row.available) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                                )
+                                if (greyed) NeedsInternetLabel()
+                            }
                         },
                         trailingContent = if (page == 1) {
                             {
@@ -165,3 +181,6 @@ fun HistoryScreen(
         }
     }
 }
+
+/** A greyed row's words, as a topic page's greyed links. */
+private const val GREYED = 0.38f

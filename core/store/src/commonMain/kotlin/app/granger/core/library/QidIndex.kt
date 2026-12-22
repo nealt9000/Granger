@@ -30,6 +30,10 @@ class QidIndex private constructor(private val db: SqlFile, val packId: String, 
     fun otherTitle(path: String): String? =
         db.rawQuery("SELECT other FROM articles WHERE path = ?", arrayOf(path)).use { if (it.moveToFirst() && !it.isNull(0)) it.getString(0) else null }
 
+    /** The item whose title in the other language is [title] ([otherTitle] the other way); reads the whole table. */
+    fun qidOfOther(title: String): Long? =
+        db.rawQuery("SELECT qid FROM articles WHERE other = ? LIMIT 1", arrayOf(title)).use { if (it.moveToFirst()) it.getLong(0) else null }
+
     fun articlesOf(qid: Long): List<QidArticle> =
         db.rawQuery("SELECT path, rank FROM articles WHERE qid = ?", arrayOf(qid.toString())).use { c ->
             buildList { while (c.moveToNext()) add(QidArticle(qid, packId, c.getString(0), c.getInt(1))) }
@@ -316,6 +320,21 @@ class QidIndexes(private val indexes: List<QidIndex>) : AutoCloseable {
      */
     fun qidOfTitle(path: String, language: String): Long? =
         indexes.asSequence().filter { it.language == language }.firstNotNullOfOrNull { it.qidOf(path) }
+
+    /**
+     * [qidOf], else [qidOfTitle], else the item an index of the other language gives this title to: a Spanish article
+     * read online, with only English packs on the phone, still has its subject. The last step reads whole tables, so
+     * it's for a few pages off the main thread (Ready offline), not for a list being typed at.
+     */
+    fun qidInAnyLanguage(packId: String, path: String, language: String?): Long? {
+        qidOf(packId, path)?.let { return it }
+        if (language == null) return null
+        qidOfTitle(path, language)?.let { return it }
+        // An index's other titles are Spanish on an English pack and English on a Spanish one.
+        val other = when (language) { "en" -> "es"; "es" -> "en"; else -> return null }
+        val title = path.replace('_', ' ')
+        return indexes.asSequence().filter { it.language == other }.firstNotNullOfOrNull { it.qidOfOther(title) }
+    }
 
     /** Where the item can be read, best pack first; empty when no installed pack has it. */
     fun articlesOf(qid: Long): List<QidArticle> = indexes.flatMap { it.articlesOf(qid) }

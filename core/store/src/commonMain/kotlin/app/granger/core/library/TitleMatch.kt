@@ -78,12 +78,19 @@ object TitleMatch {
 
     /**
      * [hits] with each title once: a hit whose folded title ([key]) an earlier one has goes into that one's
-     * [SearchHit.also], in order. The rows keep the order of their first hits.
+     * [SearchHit.also], in order. The rows keep the order of their first hits. A pack is in a row once: its second page
+     * of a title ("Lake Mega Chad" and "Lake Mega-chad") starts another row, not "Best of Wikipedia · Also in Best of
+     * Wikipedia".
      */
     fun oneRowPerTitle(hits: List<SearchHit>): List<SearchHit> {
-        val rows = LinkedHashMap<String, MutableList<SearchHit>>()
-        hits.forEach { hit -> rows.getOrPut(key(hit.title).ifEmpty { hit.packId + "/" + hit.path }) { mutableListOf() }.add(hit) }
-        return rows.values.map { same -> same.first().copy(also = same.first().also + same.drop(1)) }
+        val rows = ArrayList<MutableList<SearchHit>>()
+        val byTitle = HashMap<String, MutableList<MutableList<SearchHit>>>()
+        hits.forEach { hit ->
+            val same = byTitle.getOrPut(key(hit.title).ifEmpty { hit.packId + "/" + hit.path }) { mutableListOf() }
+            val row = same.firstOrNull { r -> r.none { it.packId == hit.packId } } ?: mutableListOf<SearchHit>().also { same.add(it); rows.add(it) }
+            row.add(hit)
+        }
+        return rows.map { same -> same.first().copy(also = same.first().also + same.drop(1)) }
     }
 
     private val THREE = mapOf("en" to "eng", "es" to "spa")

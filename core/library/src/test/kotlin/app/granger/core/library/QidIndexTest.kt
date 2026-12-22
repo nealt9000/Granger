@@ -153,6 +153,20 @@ class QidIndexTest {
         index.close()
     }
 
+    /** Ready offline showed no subject for a Spanish article read online with only English packs (GRA-074). */
+    @Test fun aPageOfALanguageWithNoIndexIsFoundByItsTitleInTheOther() {
+        val all = QidIndexes(listOf(QidIndex.open(gqid("en", top, sourceZim = "wikipedia_en_top_maxi_2026-09-14.zim"), "en")!!))
+        assertThat(all.qidInAnyLanguage("wikipedia_es_online", "Orgullo_y_prejuicio", "es")).isEqualTo(170583L)
+        assertThat(all.qidInAnyLanguage("wikipedia_es_online", "Nada", "es")).isNull()
+        // Its own index and its own language come first, and a page of no known language has only its own.
+        assertThat(all.qidInAnyLanguage("en", "London", "en")).isEqualTo(84L)
+        assertThat(all.qidInAnyLanguage("wikipedia_en_online", "London", "en")).isEqualTo(84L)
+        assertThat(all.qidInAnyLanguage("x", "Orgullo_y_prejuicio", null)).isNull()
+        // The Spanish title is no English page's.
+        assertThat(all.qidInAnyLanguage("wikipedia_en_online", "Orgullo_y_prejuicio", "en")).isNull()
+        all.close()
+    }
+
     @Test fun theWrongKindANewerSchemaOrAnotherSourceDoesntOpen() {
         assertThat(QidIndex.open(gqid("a", top, kind = "glink"), "a")).isNull()
         assertThat(QidIndex.open(gqid("b", top, schema = 2), "b")).isNull()
