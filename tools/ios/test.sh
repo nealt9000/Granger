@@ -5,6 +5,8 @@
 #     sh tools/ios/test.sh ~/granger-fixtures "iPhone 17"
 #     sh tools/ios/test.sh ~/granger-fixtures "iPhone 17" -only-testing:GrangerUITests/SmokeTests
 #
+# XCODE_ACTION=test-without-building runs what `xcodebuild build-for-testing` already built (same -derivedDataPath).
+#
 # Uses this checkout's core (GRANGER_CORE_LOCAL=1: run tools/ios/core-local.sh first) unless GRANGER_CORE_LOCAL=0 is
 # set. Screenshots some tests take go to GRANGER_SHOTS when that's set. For a full run uninstall the app first
 # (xcrun simctl uninstall <id> app.granger), so nothing a previous build left changes the result.
@@ -31,4 +33,4 @@ export TEST_RUNNER_GRANGER_TEST_LIBRETEXTS="$FIX/libretexts/libretexts-test.zim"
 export TEST_RUNNER_GRANGER_TEST_EMBEDDER="$FIX/embedder/embeddinggemma-2-text-270m.litertlm"
 export TEST_RUNNER_GRANGER_SHOTS="${GRANGER_SHOTS:-}"
 cd "$ROOT/ios/Granger"
-exec xcodebuild test -project Granger.xcodeproj -scheme Granger -destination "$DEST" "$@"
+exec xcodebuild "${XCODE_ACTION:-test}" -project Granger.xcodeproj -scheme Granger -destination "$DEST" "$@"
