@@ -75,10 +75,7 @@ fun TextSettingsSheet(prefs: ReadingPrefs, onChange: (ReadingPrefs) -> Unit, onD
                 Chips(listOf(Align.START to R.string.ebook_align_left, Align.JUSTIFY to R.string.ebook_align_justified), prefs.align) { onChange(prefs.copy(align = it)) }
             }
             Setting(R.string.ebook_theme) {
-                Chips(
-                    listOf(ReadingTheme.APP to R.string.ebook_theme_match_app, ReadingTheme.DAY to R.string.ebook_theme_day, ReadingTheme.SEPIA to R.string.ebook_theme_sepia, ReadingTheme.NIGHT to R.string.ebook_theme_night),
-                    prefs.theme,
-                ) { onChange(prefs.copy(theme = it)) }
+                ThemeChips(prefs, onChange)
             }
             if (showLinks) {
                 Setting(R.string.ebook_reference_links) {
@@ -92,9 +89,15 @@ fun TextSettingsSheet(prefs: ReadingPrefs, onChange: (ReadingPrefs) -> Unit, onD
     }
 }
 
+@Composable
+private fun ThemeChips(prefs: ReadingPrefs, onChange: (ReadingPrefs) -> Unit) = Chips(
+    listOf(ReadingTheme.APP to R.string.ebook_theme_match_app, ReadingTheme.DAY to R.string.ebook_theme_day, ReadingTheme.SEPIA to R.string.ebook_theme_sepia, ReadingTheme.NIGHT to R.string.ebook_theme_night),
+    prefs.theme,
+) { onChange(prefs.copy(theme = it)) }
+
 /**
  * A PDF's settings (Plan P2): its pages are drawn as printed, so there is no type to set; only how pages follow
- * each other, how one fits the screen, and the theme: Match app, Day or Night (PDFium inverts the page for Night).
+ * each other, how one fits the screen, and the theme, as for the other books ([showPdfTheme]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,11 +111,7 @@ fun PdfSettingsSheet(prefs: ReadingPrefs, onChange: (ReadingPrefs) -> Unit, onDi
                 Chips(listOf(false to R.string.ebook_pdf_whole_page, true to R.string.ebook_pdf_width), prefs.pdfFitWidth) { onChange(prefs.copy(pdfFitWidth = it)) }
             }
             Setting(R.string.ebook_theme) {
-                // Sepia reads as Day on a PDF, so it shows as Day here.
-                val shown = if (prefs.theme == ReadingTheme.SEPIA) ReadingTheme.DAY else prefs.theme
-                Chips(listOf(ReadingTheme.APP to R.string.ebook_theme_match_app, ReadingTheme.DAY to R.string.ebook_theme_day, ReadingTheme.NIGHT to R.string.ebook_theme_night), shown) {
-                    onChange(prefs.copy(theme = it))
-                }
+                ThemeChips(prefs, onChange)
             }
         }
     }
