@@ -34,8 +34,14 @@ interface MediaLibrary {
     suspend fun coverPaths(): Set<String>
 
     /**
+     * Gives an audiobook the cover at [path], a file in a [CHOSEN_COVERS] folder; [sync] keeps it over the files' own.
+     * Null goes back to the cover its files carry, if any.
+     */
+    suspend fun setAudiobookCover(audiobookId: String, path: String?)
+
+    /**
      * Replaces [origin]'s catalog with [result]: new rows inserted, changed rows updated, absent rows set MISSING.
-     * Never deletes rows, states, bookmarks or playlist entries. A MISSING row that reappears goes back to OK.
+     * Never deletes rows, states, bookmarks or playlist entries, and an audiobook keeps the cover its user chose. A MISSING row that reappears goes back to OK.
      *
      * An absent track whose uri [keep] accepts is left exactly as it is (its source couldn't be listed, so it's
      * unknown, not gone), and so is an absent audiobook with any such track.
@@ -55,3 +61,9 @@ interface MediaLibrary {
      */
     suspend fun forget(trackIds: Collection<String>, audiobookIds: Collection<String>)
 }
+
+/** Where covers the user chose are kept, under the app's files. The folder is what marks a cover as chosen. */
+const val CHOSEN_COVERS = "media-covers/chosen"
+
+/** Whether [path] is a cover the user chose, rather than one from the audiobook's files. */
+fun isChosenCover(path: String?): Boolean = path != null && "/$CHOSEN_COVERS/" in path

@@ -32,14 +32,18 @@ import app.granger.library.shelf.toggled
 import app.granger.library.shownName
 import app.granger.sources.ItemStatus
 import app.granger.core.library.ConcurrentCache
+import app.granger.core.library.Shelf
+import app.granger.core.library.isChosenCover
 import app.granger.screens.logWarn
 import app.granger.screens.nowMillis
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -201,6 +205,14 @@ object AudiobookShelf {
     }
 }
 
+/** Keeps the app's own copies of the covers the user picks, in a `CHOSEN_COVERS` folder. */
+interface ChosenCoverFiles {
+    /** Copies the image at [source] to a new file and returns its path, or null if it can't be read as an image. */
+    suspend fun save(source: String): String?
+
+    suspend fun delete(path: String)
+}
+
 /**
  * The Audiobooks shelf for [collectionId] (the audiobooks placed in it), or every audiobook when it's null, and the
  * book pages (built with null: their route isn't scoped). Playing goes through [hub]; marking finished and editing
@@ -209,7 +221,7 @@ object AudiobookShelf {
 class AudiobooksViewModel(
     collectionId: String?,
     private val media: MediaLibrary,
-    shelves: Shelves,
+    private val shelves: Shelves,
     private val listening: AudiobookListening,
     private val hub: PlayerHub,
     private val now: () -> Long = ::nowMillis,
@@ -220,6 +232,8 @@ class AudiobooksViewModel(
     private val remover: (groupId: String) -> Unit = {},
     /** The shelf's remembered sort and view (Plan LV). */
     private val viewPrefs: ShelfChoices = ShelfChoices(),
+    /** Keeps the covers the user picks. Null: covers can't be replaced here. */
+    private val coverFiles: ChosenCoverFiles? = null,
 ) : ViewModel() {
     /** Groups' file counts from their manifests, read once (on [compute]). */
     private val fileCounts = ConcurrentCache<String, Int>()
@@ -254,6 +268,55 @@ class AudiobooksViewModel(
     fun setSort(sort: AudiobookSort) = viewPrefs.setSort(ShelfKind.AUDIOBOOKS, sort.name)
 
     fun toggleView() = viewPrefs.setView(ShelfKind.AUDIOBOOKS, view.value.toggled())
+
+    /** The Audiobooks shelf only, as an album moves between Music collections. */
+    val moveTargets: StateFlow<List<Shelf>> = shelves.shelves
+        .map { all -> all.filter { it.mediaType.id == AUDIOBOOKS_TYPE_ID } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** The collection [book] is in now, so the move dialog can leave it out. */
+    fun collectionOf(book: Audiobook): String? =
+        moveTargets.value.flatMap { it.collections }.firstOrNull { row -> row.audiobooks.any { it.id == book.id } }?.collection?.id
+
+    fun moveAudiobook(book: Audiobook, toCollectionId: String) = act("move ${book.id}") {
+        shelves.moveAudiobook(book, toCollectionId)
+    }
+
+    fun moveAudiobookToNewCollection(book: Audiobook, name: String) {
+        if (name.isBlank()) return
+        act("move ${book.id} to a new collection") {
+            shelves.moveAudiobook(book, shelves.createCollection(name.trim(), AUDIOBOOKS_TYPE_ID))
+        }
+    }
+
+    private val _coverFailed = MutableStateFlow(false)
+
+    /** The last picked image couldn't be used; the book kept its cover. */
+    val coverFailed: StateFlow<Boolean> = _coverFailed.asStateFlow()
+
+    fun coverFailureShown() {
+        _coverFailed.value = false
+    }
+
+    /** Copies the picked image ([source], a uri) and makes it the book's cover. An unreadable one changes nothing. */
+    fun replaceCover(audiobookId: String, source: String) = act("replace the cover of $audiobookId") {
+        val files = coverFiles ?: return@act
+        val book = media.audiobook(audiobookId) ?: return@act
+        val saved = files.save(source)
+        if (saved == null) {
+            _coverFailed.value = true
+            return@act
+        }
+        media.setAudiobookCover(audiobookId, saved)
+        book.coverPath?.takeIf(::isChosenCover)?.let { files.delete(it) }
+    }
+
+    /** Back to the cover the book's own files carry (none, if they carry none). */
+    fun useOriginalCover(audiobookId: String) = act("restore the cover of $audiobookId") {
+        val chosen = media.audiobook(audiobookId)?.coverPath?.takeIf(::isChosenCover) ?: return@act
+        media.setAudiobookCover(audiobookId, null)
+        coverFiles?.delete(chosen)
+    }
 
     /** Null while loading, or if there's no such book. */
     fun book(id: String): Flow<AudiobookPage?> = combine(page(id), hub.ui.map { inPlayer(it, id) to it.playing }.distinctUntilChanged()) { page, (loaded, playing) ->

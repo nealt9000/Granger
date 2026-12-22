@@ -103,6 +103,7 @@ class MediaIndexCommonTest {
         override suspend fun track(id: String) = trackList.value.firstOrNull { it.id == id }
         override suspend fun audiobook(id: String): Audiobook? = null
         override suspend fun coverPaths() = emptySet<String>()
+        override suspend fun setAudiobookCover(audiobookId: String, path: String?) = Unit
         override suspend fun sync(origin: MediaOrigin, result: ScanResult, keep: (uri: String) -> Boolean) = Unit
         override suspend fun forget(trackIds: Collection<String>, audiobookIds: Collection<String>) = Unit
     }

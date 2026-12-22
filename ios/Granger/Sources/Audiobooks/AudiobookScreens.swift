@@ -7,6 +7,7 @@ import SwiftUI
 final class AudiobooksHolder {
     private(set) var shelf: AudiobookShelfUi?
     private(set) var view: ShelfView = .list
+    private(set) var targets: [Shelf] = []
     private(set) var page: AudiobookPage?
     private(set) var pageLoaded = false
     private var owned: OwnedViewModel<AudiobooksViewModel>?
@@ -22,6 +23,7 @@ final class AudiobooksHolder {
         watching = [
             Task { @MainActor [weak self] in for await s in m.shelf { self?.shelf = s } },
             Task { @MainActor [weak self] in for await v in m.view { self?.view = v } },
+            Task { @MainActor [weak self] in for await t in m.moveTargets { self?.targets = t } },
         ]
     }
 
@@ -61,6 +63,9 @@ struct AudiobookShelfScreen: View {
     @Environment(\.palette) private var palette
     @Environment(\.openRoute) private var openRoute
     @State private var holder = AudiobooksHolder()
+    @State private var moving: ShelfBook?
+    @State private var newCollection: Audiobook?
+    @State private var name = ""
 
     var body: some View {
         Group {
@@ -88,6 +93,29 @@ struct AudiobookShelfScreen: View {
         }
         .task { holder.start(voice, collectionId: collectionId) }
         .accessibilityIdentifier("audiobook-shelf")
+        .sheet(isPresented: Binding(get: { moving != nil }, set: { if !$0 { moving = nil } })) {
+            if let book = moving?.book {
+                MoveSheet(shelves: holder.targets, current: holder.model?.collectionOf(book: book), title: L("Move to collection…"),
+                          allowNewMediaType: false) { pick in
+                    moving = nil
+                    switch pick {
+                    case let .existing(id): holder.model?.moveAudiobook(book: book, toCollectionId: id)
+                    case .newCollection: name = ""; newCollection = book
+                    case .newMediaType: break
+                    }
+                }
+            }
+        }
+        .alert("New collection", isPresented: Binding(get: { newCollection != nil }, set: { if !$0 { newCollection = nil } })) {
+            TextField("Collection name", text: $name)
+            Button("Move") { if let b = newCollection { holder.model?.moveAudiobookToNewCollection(book: b, name: name) } }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    /// Touch and hold, Android's long press (Android also replaces the cover there).
+    private func moveButton(_ item: ShelfBook) -> some View {
+        Button("Move to collection…") { moving = item }
     }
 
     private var empty: some View {
@@ -170,6 +198,7 @@ struct AudiobookShelfScreen: View {
             .opacity(item.missing ? 0.4 : 1)
         }
         .buttonStyle(.plain)
+        .contextMenu { moveButton(item) }
         .accessibilityIdentifier("audiobook-\(item.book.title)")
     }
 
@@ -190,6 +219,7 @@ struct AudiobookShelfScreen: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .contextMenu { moveButton(item) }
     }
 }
 

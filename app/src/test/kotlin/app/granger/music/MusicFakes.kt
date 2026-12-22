@@ -34,6 +34,8 @@ class FakeMediaLibrary(tracks: List<Track> = emptyList()) : MediaLibrary {
     override suspend fun audiobook(id: String): Audiobook? = bookList.value.firstOrNull { it.id == id }
     override suspend fun coverPaths(): Set<String> =
         (trackList.value.mapNotNull { it.coverPath } + bookList.value.mapNotNull { it.coverPath }).toSet()
+    override suspend fun setAudiobookCover(audiobookId: String, path: String?) =
+        bookList.update { all -> all.map { if (it.id == audiobookId) it.copy(coverPath = path) else it } }
     override suspend fun sync(origin: MediaOrigin, result: ScanResult, keep: (uri: String) -> Boolean) = error("not in tests")
     override suspend fun forget(trackIds: Collection<String>, audiobookIds: Collection<String>) = error("not in tests")
 }

@@ -56,6 +56,16 @@ interface MediaDao {
     @Query("UPDATE audiobooks SET status = :status WHERE id = :id")
     suspend fun setAudiobookStatus(id: String, status: PackStatus)
 
+    @Query("UPDATE audiobooks SET coverPath = :path WHERE id = :id")
+    suspend fun setAudiobookCover(id: String, path: String?)
+
+    /** The first cover the audiobook's own files carry, in chapter order. */
+    @Query(
+        "SELECT t.coverPath FROM audiobook_chapters c JOIN tracks t ON t.id = c.trackId " +
+            "WHERE c.audiobookId = :id AND t.coverPath IS NOT NULL ORDER BY c.ordinal LIMIT 1",
+    )
+    suspend fun audiobookFilesCover(id: String): String?
+
     @Query("DELETE FROM audiobook_chapters WHERE audiobookId = :audiobookId")
     suspend fun deleteChapters(audiobookId: String)
 
