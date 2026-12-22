@@ -141,6 +141,11 @@
     <string name="library_collection_my_books">Mis libros</string>
     <string name="library_collection_other">Otros</string>
     <string name="library_collection_on_this_phone">En este teléfono</string>
+    <string name="library_media_type_literature">Literatura</string>
+    <string name="library_media_type_audiobooks">Audiolibros</string>
+    <string name="library_media_type_music">Música</string>
+    <string name="library_media_type_video">Video</string>
+    <string name="library_media_type_maps">Mapas</string>
     <string name="shelf_reading_now">Leyendo ahora</string>
     <string name="shelf_collections">Colecciones</string>
     <string name="shelf_finished">Terminados</string>

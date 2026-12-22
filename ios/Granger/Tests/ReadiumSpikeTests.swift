@@ -15,7 +15,7 @@ final class ReadiumSpikeTests: XCTestCase, EPUBNavigatorDelegate {
     private var landedAt: Locator?
 
     private func epub() throws -> URL {
-        guard let path = ProcessInfo.processInfo.environment["GRANGER_TEST_EPUB"], !path.isEmpty else { throw XCTSkip("no GRANGER_TEST_EPUB") }
+        guard let path = ProcessInfo.processInfo.environment["GRANGER_TEST_EPUB"], !path.isEmpty else { throw XCTSkip("no GRANGER_TEST_EPUB: run through tools/ios/test.sh") }
         return URL(fileURLWithPath: path)
     }
 

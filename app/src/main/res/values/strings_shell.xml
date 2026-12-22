@@ -28,6 +28,8 @@
     <!-- The rail's label above pinned items, and their state for TalkBack. -->
     <string name="shell_pinned">Pinned</string>
     <string name="shell_history">History</string>
+    <!-- What TalkBack reads for the narrow rail's empty space, which opens the wide rail with titles. -->
+    <string name="shell_open_full_rail">Show the full rail</string>
     <string name="shell_unavailable">This pack or book isn\'t available. Check that it\'s still on the phone or SD card.</string>
     <!-- A long press on a rail item; TalkBack reads these as the long-press action. -->
     <string name="shell_unpin_or_remove">Unpin or remove from rail</string>

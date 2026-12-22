@@ -96,7 +96,7 @@ struct MoveSheet: View {
 
     private var choices: [MoveChoice] {
         if let from = collectionFrom {
-            return shelves.filter { $0.mediaType.id != from }.map { MoveChoiceExisting(id: $0.mediaType.id, name: $0.mediaType.name, indented: false) }
+            return shelves.filter { $0.mediaType.id != from }.map { MoveChoiceExisting(id: $0.mediaType.id, name: $0.mediaType.shownName(), indented: false) }
                 + [MoveChoiceNewMediaType.shared]
         }
         return MoveChoicesKt.moveChoices(shelves: shelves, currentCollectionId: current, allowNewMediaType: allowNewMediaType)
@@ -105,13 +105,13 @@ struct MoveSheet: View {
     @ViewBuilder private func row(_ choice: MoveChoice) -> some View {
         switch onEnum(of: choice) {
         case let .header(h):
-            Text(h.name).font(.subheadline.weight(.semibold)).foregroundStyle(palette.primary)
+            Text(h.name.words).font(.subheadline.weight(.semibold)).foregroundStyle(palette.primary)
         case let .folder(f):
-            Text(f.name).foregroundStyle(palette.onSurfaceVariant)
+            Text(f.name.words).foregroundStyle(palette.onSurfaceVariant)
         case let .existing(e):
-            Button(e.name) { pick(.existing(e.id)) }.padding(.leading, e.indented ? 16 : 0).accessibilityIdentifier("move-to-\(e.name)")
+            Button(e.name.words) { pick(.existing(e.id)) }.padding(.leading, e.indented ? 16 : 0).accessibilityIdentifier("move-to-\(e.id)")
         case let .newCollection(n):
-            Button("New collection…") { pick(.newCollection(n.mediaTypeId)) }.accessibilityIdentifier("move-new-\(n.mediaTypeName)")
+            Button("New collection…") { pick(.newCollection(n.mediaTypeId)) }.accessibilityIdentifier("move-new-\(n.mediaTypeId)")
         case .newMediaType:
             Button("New media type…") { pick(.newMediaType) }
         }

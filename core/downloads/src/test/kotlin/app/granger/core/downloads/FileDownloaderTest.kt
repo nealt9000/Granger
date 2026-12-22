@@ -235,7 +235,7 @@ class FileDownloaderTest {
     @Test fun unreadablePartFileIsAFailureNotACrash() = runTest {
         partWith(content.copyOf(10_000))
         part.setReadable(false)
-        assumeTrue(!part.canRead())
+        assumeTrue("root reads a file whatever its permissions: run as an ordinary user", !part.canRead())
         val result = downloader.download(request(a), part)
         assertThat(result).isInstanceOf(DownloadResult.Failed::class.java)
     }

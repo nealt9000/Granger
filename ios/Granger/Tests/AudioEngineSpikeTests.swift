@@ -183,8 +183,13 @@ final class AudioEngineSpikeTests: XCTestCase {
     }
 
     /// The long M4B (GRANGER_TEST_M4B): open, read its length, schedule from its middle and hear the first frame.
+    /// It's too big for the fixtures (302 MB, 2 h 36 min), so make it once and pass it to tools/ios/test.sh:
+    ///
+    ///     ffmpeg -f lavfi -i sine=frequency=330:sample_rate=44100:duration=9400 -ac 2 long.wav
+    ///     afconvert long.wav -o long.m4b -f m4bf -d aac -b 256000 -s 0
+    ///     TEST_RUNNER_GRANGER_TEST_M4B=$PWD/long.m4b sh tools/ios/test.sh <fixtures> <simulator>
     func testALongM4BStartsQuickly() throws {
-        guard let path = ProcessInfo.processInfo.environment["GRANGER_TEST_M4B"], !path.isEmpty else { throw XCTSkip("no GRANGER_TEST_M4B") }
+        guard let path = ProcessInfo.processInfo.environment["GRANGER_TEST_M4B"], !path.isEmpty else { throw XCTSkip("no GRANGER_TEST_M4B: a 300 MB book made by hand, see this test's comment") }
         let size = (try FileManager.default.attributesOfItem(atPath: path)[.size] as? NSNumber)?.int64Value ?? 0
         let t0 = Date()
         let file = try AVAudioFile(forReading: URL(fileURLWithPath: path))

@@ -29,6 +29,7 @@ import app.granger.library.shelf.ShelfView
 import app.granger.library.shelf.sortNamed
 import app.granger.library.shelf.sortedByShelfKey
 import app.granger.library.shelf.toggled
+import app.granger.library.shownName
 import app.granger.sources.ItemStatus
 import app.granger.core.library.ConcurrentCache
 import app.granger.screens.logWarn
@@ -232,7 +233,7 @@ class AudiobooksViewModel(
         } else {
             combine(media.audiobooks, shelves.collection(collectionId)) { books, row ->
                 val ids = row?.audiobooks.orEmpty().mapTo(HashSet()) { it.id }
-                UiText.Raw(row?.collection?.name.orEmpty()) to books.filter { it.id in ids }
+                (row?.collection?.shownName() ?: UiText.Raw("")) to books.filter { it.id in ids }
             }
         }.distinctUntilChanged()
 

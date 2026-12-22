@@ -32,7 +32,7 @@ final class EmbedderSpikeTests: XCTestCase {
 
     func testQueryVectorsMatchAndroid() throws {
         guard let model = ProcessInfo.processInfo.environment["GRANGER_TEST_EMBEDDER"], !model.isEmpty else {
-            throw XCTSkip("no GRANGER_TEST_EMBEDDER")
+            throw XCTSkip("no GRANGER_TEST_EMBEDDER: run through tools/ios/test.sh")
         }
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "embedder-queries", withExtension: "json"))
         let reference = try JSONDecoder().decode(Reference.self, from: Data(contentsOf: url))

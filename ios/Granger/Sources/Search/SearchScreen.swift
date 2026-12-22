@@ -276,7 +276,7 @@ struct SearchScreen: View {
                         Button { open(hit, model) } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 hitTitle(hit)
-                                let line = [hit.author, hit.packTitle].filter { !$0.isEmpty }.joined(separator: " · ")
+                                let line = [hit.author, SearchLines.shared.hitSource(hit: hit).words].filter { !$0.isEmpty }.joined(separator: " · ")
                                 if !line.isEmpty { Text(line).font(.caption).foregroundStyle(palette.outline) }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -633,7 +633,7 @@ enum SearchRows {
 
     /// The name of a title's other copy: its pack, else its author (a shelf book), else its title.
     static func copyName(_ hit: SearchHit) -> String {
-        [hit.packTitle, hit.author, hit.title].first { !$0.isEmpty } ?? hit.title
+        SearchLines.shared.nameOfCopy(hit: hit).words
     }
 
     /// The Define card's line: the senses, without the etymology when there is more (Android's `SearchRows.defineText`).

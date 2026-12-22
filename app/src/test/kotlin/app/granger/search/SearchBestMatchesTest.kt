@@ -69,6 +69,8 @@ class SearchBestMatchesTest {
         compose.onNodeWithText("Show more matches").performClick()
         list.performScrollToNode(hasText("Burn 5"))
         list.performScrollToNode(hasText("Burn 2"))
+        // The list jumped rather than being scrolled by a finger, so a tap counts once it has settled (MovedRows).
+        compose.mainClock.advanceTimeBy(MovedRows.SETTLE_MS)
         compose.onNodeWithText("Burn 2").performClick()
         assertThat(opened.single().passage.location).isEqualTo("Burn_2")
     }

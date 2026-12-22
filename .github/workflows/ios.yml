@@ -1,0 +1,154 @@
+# Plan TD Phase 1, second half: every PR builds GrangerCore from its own Kotlin, then the iPhone app and its unit tests
+# on a Simulator (the UI tests are compiled, not run). `xcode-27` is one of GitHub's standard runners, free on public
+# repositories; the -large and -xlarge ones are billed.
+name: ios
+
+on:
+  pull_request:
+  push:
+    branches: [main]   # also fills the caches every PR reads
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  core-and-app:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      FIXTURES: /Users/runner/granger-fixtures
+      PACKAGES: /Users/runner/granger-packages
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive   # TagLib, built by tools/ios/build-taglib.sh
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Versions for the cache keys, and Gradle sized for this runner
+        id: versions
+        run: |
+          xcodebuild -version
+          echo "kotlin=$(sed -n 's/^kotlin = "\(.*\)"$/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
+          echo "taglib=$(git rev-parse HEAD:core/taglib/src/main/cpp/taglib)" >> "$GITHUB_OUTPUT"
+          # The repo's gradle.properties is sized for a 64 GB Mac; this runner is far smaller. No daemon stays behind
+          # to take memory from Xcode.
+          mkdir -p ~/.gradle
+          printf '%s\n' "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+            "kotlin.daemon.jvmargs=-Xmx2g" "org.gradle.workers.max=3" "org.gradle.daemon=false" >> ~/.gradle/gradle.properties
+
+      - name: Restore Kotlin/Native
+        id: konan
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ steps.versions.outputs.kotlin }}
+
+      - name: Restore the vendored frameworks
+        id: vendor
+        uses: actions/cache/restore@v6
+        with:
+          path: ios/Vendor
+          key: ios-vendor-${{ hashFiles('tools/ios/fetch-*.sh', 'tools/ios/build-taglib.sh') }}-${{ steps.versions.outputs.taglib }}
+
+      - name: Restore the Swift packages
+        id: packages
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.PACKAGES }}
+          key: ios-packages-${{ hashFiles('ios/Granger/Granger.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Restore the test fixtures
+        id: fixtures
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.FIXTURES }}
+          key: ios-fixtures-${{ hashFiles('tools/ios/test-fixtures.sh', 'tools/ios/fixtures/**') }}
+
+      - name: GrangerCore from this checkout's Kotlin
+        run: sh tools/ios/core-local.sh
+
+      - name: Vendored frameworks
+        run: |
+          sh tools/ios/fetch-corekiwix.sh
+          sh tools/ios/fetch-libarchive.sh
+          sh tools/ios/build-taglib.sh
+          sh tools/ios/fetch-sherpa-onnx.sh
+          sh tools/ios/fetch-litertlm.sh
+
+      - name: Test fixtures
+        run: sh tools/ios/test-fixtures.sh "$FIXTURES"
+
+      - name: Pick the Simulator
+        run: |
+          SIM=$(xcrun simctl list devices available "iOS 27.0" | sed -n 's/^ *iPhone 17 (\([0-9A-F-]*\)).*/\1/p' | head -1)
+          test -n "$SIM"
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+
+      # Built for the Simulator the tests use, so they don't build it all again.
+      - name: Build the app and its tests
+        env:
+          GRANGER_CORE_LOCAL: "1"
+        run: |
+          xcodebuild build-for-testing -project ios/Granger/Granger.xcodeproj -scheme Granger \
+            -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -clonedSourcePackagesDirPath "$PACKAGES" -disableAutomaticPackageResolution
+
+      # Saved before the tests, so a failing test doesn't cost the next run its downloads.
+      - name: Save Kotlin/Native
+        if: steps.konan.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.konan
+          key: ${{ steps.konan.outputs.cache-primary-key }}
+
+      - name: Save the vendored frameworks
+        if: steps.vendor.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ios/Vendor
+          key: ${{ steps.vendor.outputs.cache-primary-key }}
+
+      - name: Save the Swift packages
+        if: steps.packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.PACKAGES }}
+          key: ${{ steps.packages.outputs.cache-primary-key }}
+
+      - name: Save the test fixtures
+        if: steps.fixtures.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.FIXTURES }}
+          key: ${{ steps.fixtures.outputs.cache-primary-key }}
+
+      - name: Start the Simulator
+        run: xcrun simctl bootstatus "$SIM" -b
+
+      - name: Unit tests
+        env:
+          XCODE_ACTION: test-without-building   # the build above, not a second one
+        run: |
+          sh tools/ios/test.sh "$FIXTURES" "$SIM" -only-testing:GrangerTests -derivedDataPath "$RUNNER_TEMP/dd" \
+            -clonedSourcePackagesDirPath "$PACKAGES" -disableAutomaticPackageResolution \
+            -resultBundlePath "$RUNNER_TEMP/GrangerTests.xcresult"
+
+      - name: Test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-test-results
+          path: ${{ runner.temp }}/GrangerTests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7

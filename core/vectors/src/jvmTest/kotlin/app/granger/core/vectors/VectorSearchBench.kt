@@ -5,10 +5,10 @@ import kotlin.random.Random
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
-/** Scan speed on this machine; runs only with `-Pbench` (`./gradlew :core:vectors:test -Pbench --tests '*Bench'`). */
+/** Scan speed on this machine; runs only with `-Pbench` (`./gradlew :core:vectors:jvmTest -Pbench --tests '*Bench'`). */
 class VectorSearchBench {
     @Test fun scan() {
-        assumeTrue(System.getProperty("bench") != null)
+        assumeTrue("a speed measurement, checks nothing: run with -Pbench", System.getProperty("bench") != null)
         val rng = Random(1)
         val rows = 1_000_000
         val file = kotlin.io.path.createTempFile(suffix = ".gvec").toFile().apply { deleteOnExit() }

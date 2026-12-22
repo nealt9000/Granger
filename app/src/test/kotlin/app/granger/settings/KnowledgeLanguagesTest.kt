@@ -70,4 +70,13 @@ class KnowledgeLanguagesTest {
         app.value = "en"
         assertThat(KnowledgeLanguages.create(context, app, supported).languages.first()).containsExactly("en")
     }
+
+    @Test fun choosingSpanishKeepsEnglishAcrossARestart() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val app = MutableStateFlow("en")
+        val supported = MutableStateFlow(both)
+        assertThat(KnowledgeLanguages.create(context, app, supported).languages.first()).containsExactly("en")
+        app.value = "es"
+        assertThat(KnowledgeLanguages.create(context, app, supported).languages.first()).containsExactly("es", "en").inOrder()
+    }
 }

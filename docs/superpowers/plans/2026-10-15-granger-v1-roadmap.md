@@ -473,8 +473,8 @@ Still open:
 
 Sources and search:
 - The Holst item needs the waiver: archive.org dates it by its 2025 upload, and the rolling filter reads `year`, so it stays hidden after 2027 too.
-- Book (texts) search still matches every field and ranks by downloads, the pattern that broke audio search; consider title and creator matching for texts.
-- Audio search ranks matches by downloads, not the website's relevance, so its order can differ from archive.org's.
+- ~~Book (texts) search still matches every field and ranks by downloads, the pattern that broke audio search; consider title and creator matching for texts.~~ Fixed 2026-12-22 (GRA-144): each word matches the title or the creator, in archive.org's relevance order.
+- ~~Audio search ranks matches by downloads, not the website's relevance, so its order can differ from archive.org's.~~ Fixed 2026-12-22 (GRA-144): `sort[]=_score desc`; with no sort at all the order is arbitrary.
 - Archive.org track titles keep the album prefix ("The Planets Op. 32, H. 125_ I. Mars…"); trimming it was offered, not chosen.
 - Archive.org items have no versions, so no updates (as for books).
 - ~~LibriVox descriptions keep HTML entities (`&amp;`); tags are stripped, entities aren't decoded.~~ Fixed 2026-11-02: decoded when the book is kept, `cl-cleanup`.
@@ -1028,7 +1028,7 @@ The Spanish vectors (194 files, 416 MB, release `vectors-es-2026-11-01`, descrip
   - ~~Get more's search doesn't fold accents: "tranvia" doesn't find "La novela en el tranvía" (Clásicos; likely Kiwix too). Phones type without accents.~~ Fixed 2026-11-02: `getmore-accents` de70558b (books and Kiwix fold accents).
   - ~~Kiwix category names stay English in Spanish: the chips and section headings ("Medical", "Reference", "Literature & Drama"); likewise the Classics' English section names ("Scripture & religion") and the licence label "Public domain (US)".~~ Fixed 2026-11-08: `KiwixList.category` and `bookLicence` (Medicina, Escritura y religión, Dominio público (EE. UU.)), `es-timeindex`.
   - ~~The voice's name "Granger voice (Owl)" isn't translated (Settings, player).~~ Installed voices already read "Voz de Granger (Owl)"; Get more's catalog row now does too (2026-11-08, `es-timeindex`). Whether "Owl" itself becomes "Búho" is for the translation review.
-  - Saved shelf names stay English: "Granger Classics", "Music", "Audiobooks" (L1's "saved in the database" item, still open).
+  - ~~Saved shelf names stay English: "Granger Classics", "Music", "Audiobooks" (L1's "saved in the database" item).~~ Fixed 2026-12-22 (GRA-179): the built-in types (Música, Audiolibros, Literatura, Video, Mapas) and the app-made collections are named when shown, in Library, Listen, "Move to collection" and Search, on both phones. "Granger Classics" stays as it is on purpose (Plan L3: Clásicos Granger is the Spanish books' own collection).
   - Sizes print "1,0 GB": the app uses `es`, not `es-419` (L1 expected "1.0 GB" for neutral Latin American). A call for Neal or the reviewers.
   - Choosing Español as the app language also set the library's languages to Spanish only (English unticked). Per plan, but a bilingual user (Neal, learning Spanish) likely wants both; consider keeping English ticked when it was already the library's language.
   - ~~Kiwix's own titles and descriptions: "Equipo por Wikipedia" (the computer pack; override the title in curated.json), some descriptions in English ("An Offline Version of Wikivoyage in Spanish Language").~~ Fixed 2026-11-08: curated.json's `kiwix.copy` (a title or description for a ZIM name, not featured) gives Informática por Wikipedia and Cine por Wikipedia (was "Actores"); curated descriptions for WikiMed ("medical"), Wikipedia and Wikiviajes in Spanish, `es-timeindex`.

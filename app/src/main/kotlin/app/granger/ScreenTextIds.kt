@@ -158,6 +158,11 @@ object ScreenTextIds {
         "library_link_granger" -> R.string.library_link_granger
         "library_link_kiwix" -> R.string.library_link_kiwix
         "library_link_librivox" -> R.string.library_link_librivox
+        "library_media_type_audiobooks" -> R.string.library_media_type_audiobooks
+        "library_media_type_literature" -> R.string.library_media_type_literature
+        "library_media_type_maps" -> R.string.library_media_type_maps
+        "library_media_type_music" -> R.string.library_media_type_music
+        "library_media_type_video" -> R.string.library_media_type_video
         "library_nothing_imported" -> R.string.library_nothing_imported
         "library_sentences" -> R.string.library_sentences
         "library_sort_author" -> R.string.library_sort_author

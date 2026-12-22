@@ -4,6 +4,7 @@ import app.granger.invoke
 import app.granger.MainDispatcherRule
 import app.granger.R
 import app.granger.UiText
+import app.granger.core.player.NowPlaying
 import app.granger.core.speech.VoiceId
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -148,6 +149,35 @@ class PlayerViewModelTest {
         // It says so (clean-up list: adding a bookmark gave no feedback).
         assertThat(notice.await()).isEqualTo(UiText.Res("player_bookmarked", "The Storm · 2:05"))
         assertThat(resolved).containsExactly(UiText.Res("player_bookmark_title", UiText.Raw("The Storm"), "2:05"))
+    }
+
+    private fun musicUnderVoiceUi() = voiceUi().let {
+        it.copy(now = (it.now as NowPlaying.Voice).copy(music = NowPlaying.Music(track("a", "Song A"), 0, 3, shuffle = true, repeat = 0), musicPlaying = true))
+    }
+
+    @Test fun theMusicTabsControlsDriveTheMusicUnderTheVoice() {
+        val hub = FakePlayerHub(musicUnderVoiceUi())
+        val vm = PlayerViewModel(hub)
+        vm.musicPrevious()
+        vm.musicNext()
+        vm.toggleShuffle()
+        vm.cycleRepeat()
+        assertThat(hub.calls).containsExactly("previousMusic", "nextMusic", "shuffle:false", "cycleRepeat").inOrder()
+        hub.calls.clear()
+        hub.ui.value = voiceUi()                                      // the voice alone: no music to shuffle
+        vm.toggleShuffle()
+        assertThat(hub.calls).isEmpty()
+    }
+
+    @Test fun theSongUnderTheVoiceGoesToAPlaylist() = runTest(main.dispatcher) {
+        val lists = app.granger.music.FakePlaylists(app.granger.music.FakeMediaLibrary())
+        val road = lists.create("Road trip")
+        val vm = PlayerViewModel(FakePlayerHub(musicUnderVoiceUi()), playlists = lists)
+        vm.addNowPlayingToPlaylist(road)
+        vm.newPlaylistWithNowPlaying("Mornings")
+        testScheduler.advanceUntilIdle()
+        assertThat(lists.entries.value[road]).containsExactly(track("a").id)
+        assertThat(lists.lists.value.map { it.name }).containsExactly("Road trip", "Mornings")
     }
 
     @Test fun theFullPlayerAddsTheSongThatsOnToAPlaylist() = runTest(main.dispatcher) {

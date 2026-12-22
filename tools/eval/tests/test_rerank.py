@@ -1,6 +1,6 @@
 import pytest
 
-np = pytest.importorskip("numpy")
+np = pytest.importorskip("numpy", reason="needs numpy: tools/dev/verify.sh installs it (requirements-verify.txt)")
 
 import replay
 from rerank import doc_text, ranker

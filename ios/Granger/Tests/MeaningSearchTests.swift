@@ -10,8 +10,8 @@ import GrangerCoreKit
 final class MeaningSearchTests: XCTestCase {
     func testBestMatchesFindByMeaning() async throws {
         let env = ProcessInfo.processInfo.environment
-        guard let zim = env["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM") }
-        guard let model = env["GRANGER_TEST_EMBEDDER"], !model.isEmpty else { throw XCTSkip("no GRANGER_TEST_EMBEDDER") }
+        guard let zim = env["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM: run through tools/ios/test.sh") }
+        guard let model = env["GRANGER_TEST_EMBEDDER"], !model.isEmpty else { throw XCTSkip("no GRANGER_TEST_EMBEDDER: run through tools/ios/test.sh") }
         let core = try XCTUnwrap(Core.shared, "the host app's core")
         let meaning = core.library.meaning
         XCTAssertTrue(meaning.on, "the Simulator has the memory Android's rule asks for")
@@ -65,8 +65,8 @@ final class MeaningSearchTests: XCTestCase {
     /// its chapters by meaning, rebuilt from the e-book with their cosine. Skipped without the e-book or the model.
     func testBestMatchesFindABookByMeaning() async throws {
         let env = ProcessInfo.processInfo.environment
-        guard let epub = env["GRANGER_TEST_EPUB"], !epub.isEmpty else { throw XCTSkip("no GRANGER_TEST_EPUB") }
-        guard let model = env["GRANGER_TEST_EMBEDDER"], !model.isEmpty else { throw XCTSkip("no GRANGER_TEST_EMBEDDER") }
+        guard let epub = env["GRANGER_TEST_EPUB"], !epub.isEmpty else { throw XCTSkip("no GRANGER_TEST_EPUB: run through tools/ios/test.sh") }
+        guard let model = env["GRANGER_TEST_EMBEDDER"], !model.isEmpty else { throw XCTSkip("no GRANGER_TEST_EMBEDDER: run through tools/ios/test.sh") }
         let core = try XCTUnwrap(Core.shared, "the host app's core")
         let meaning = core.library.meaning
         let r = try await core.library.importBook(path: epub, displayName: (epub as NSString).lastPathComponent)

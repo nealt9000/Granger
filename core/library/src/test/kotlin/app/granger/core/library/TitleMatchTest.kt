@@ -34,6 +34,16 @@ class TitleMatchTest {
         assertThat(rows[1].also).containsExactly(accent)
     }
 
+    @Test fun aPacksSecondPageOfATitleIsItsOwnRowNotAlsoInTheSamePack() {
+        val first = SearchHit("wp", "Best of Wikipedia", "Lake_Mega_Chad", "Lake Mega Chad")
+        val second = SearchHit("wp", "Best of Wikipedia", "Lake_Mega-chad", "Lake Mega-chad")
+        val voyage = SearchHit("wv", "Wikivoyage", "Lake_Mega_Chad", "Lake Mega Chad")
+        val rows = TitleMatch.oneRowPerTitle(listOf(first, second, voyage))
+        assertThat(rows.map { it.path }).containsExactly("Lake_Mega_Chad", "Lake_Mega-chad").inOrder()
+        assertThat(rows[0].also).containsExactly(voyage)
+        assertThat(rows[1].also).isEmpty()
+    }
+
     @Test fun distanceCountsASwapAsOne() {
         assertThat(TitleMatch.distance("kerri hiugchi", "kerri higuchi")).isEqualTo(1)
         assertThat(TitleMatch.distance("steatorreha", "steatorrhea")).isEqualTo(1)

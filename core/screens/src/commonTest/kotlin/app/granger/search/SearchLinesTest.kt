@@ -2,6 +2,7 @@ package app.granger.search
 
 import app.granger.UiText
 import app.granger.core.library.BookHit
+import app.granger.core.library.SearchHit
 import app.granger.core.research.BestMatches
 import app.granger.core.research.Passage
 import app.granger.core.research.SourceKind
@@ -28,8 +29,19 @@ class SearchLinesTest {
         assertEquals(UiText.Raw("WikiMed"), SearchLines.matchSource(article))
         assertEquals(SearchLines.MatchKind.ARTICLE, SearchLines.matchKind(article))
         val book = Passage(SourceKind.BOOK, "book:1", "Emma", packTitle = "", location = "ch1", text = "x", meta = SourceMeta(collection = "My books"))
-        assertEquals(UiText.Raw("My books"), SearchLines.matchSource(book))
+        assertEquals(UiText.Res("library_collection_my_books"), SearchLines.matchSource(book))
         assertEquals(SearchLines.MatchKind.BOOK, SearchLines.matchKind(book))
+    }
+
+    @Test fun aTitleHitSaysMyBooksInTheAppsWordsAndKeepsEveryOtherName() {
+        val mine = SearchHit("book:import:1", "My books", "", "Emma", author = "Austen")
+        assertEquals(UiText.Res("library_collection_my_books"), SearchLines.hitSource(mine))
+        assertEquals(UiText.Res("library_collection_my_books"), SearchLines.nameOfCopy(mine))
+        assertEquals(UiText.Raw("Granger Classics"), SearchLines.hitSource(mine.copy(packTitle = "Granger Classics")))
+        // A pack that happens to be called that keeps its title.
+        assertEquals(UiText.Raw("My books"), SearchLines.hitSource(SearchHit("pack", "My books", "A/x", "X")))
+        assertEquals(UiText.Raw("Austen"), SearchLines.nameOfCopy(mine.copy(packTitle = "")))
+        assertEquals(UiText.Raw("Emma"), SearchLines.nameOfCopy(mine.copy(packTitle = "", author = "")))
     }
 
     @Test fun aMatchsLineIsItsSentenceInQuotesWithTheKeywordsBold() {

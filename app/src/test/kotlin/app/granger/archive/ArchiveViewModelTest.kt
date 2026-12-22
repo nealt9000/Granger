@@ -186,6 +186,7 @@ class ArchiveViewModelTest {
         testScheduler.runCurrent()
         settle { searches().isNotEmpty() && !vm.ui.value.loading }
         assertThat(searches().map { it.queryParameter("q") }).containsExactly(ArchiveQuery.build("steam engine", null, true))
+        assertThat(searches().single().queryParameter("sort[]")).isEqualTo("_score desc")
         assertThat(vm.ui.value.shelf).isNull()
     }
 
@@ -198,6 +199,7 @@ class ArchiveViewModelTest {
         assertThat(vm.ui.value.query).isEmpty()
         assertThat(vm.ui.value.shelf).isEqualTo(ArchiveShelf.MANUALS)
         assertThat(searches().last().queryParameter("q")).isEqualTo(ArchiveQuery.build("", ArchiveShelf.MANUALS, true))
+        assertThat(searches().last().queryParameter("sort[]")).isEqualTo("downloads desc")
     }
 
     @Test fun acceptingTheWaiverRerunsUnfiltered() = runTest(main.dispatcher) {
@@ -251,6 +253,18 @@ class ArchiveViewModelTest {
         vm.loadMore()
         settle { false }
         assertThat(searches()).hasSize(2)
+    }
+
+    @Test fun aTypedSearchAsksForRelevanceOnEveryPageAndAShelfForDownloads() = runTest(main.dispatcher) {
+        searchBody = { q, page -> if ("steam" in q) searchJson(4, "s$page", "t$page") else searchJson(2, "a", "b") }
+        val vm = viewModel()
+        vm.setQuery("steam")
+        settle { vm.ui.value.rows.size == 2 && vm.ui.value.rows.first().identifier == "s1" }
+        vm.loadMore()
+        settle { vm.ui.value.rows.size == 4 }
+        assertThat(searches().map { it.queryParameter("page") to it.queryParameter("sort[]") }).containsExactly(
+            "1" to "downloads desc", "1" to "_score desc", "2" to "_score desc",
+        ).inOrder()
     }
 
     @Test fun loadMoreDuringTheDebounceStaysOnTheShownQuery() = runTest(main.dispatcher) {
@@ -777,6 +791,7 @@ class ArchiveViewModelTest {
         // Clearing the box goes back to the kind's own first shelf.
         vm.setQuery("caruso")
         settle { searches().size == 2 && !vm.ui.value.loading }
+        assertThat(searches().last().queryParameter("sort[]")).isEqualTo("_score desc")
         vm.setQuery("")
         settle { searches().size == 3 && !vm.ui.value.loading }
         assertThat(vm.ui.value.shelf).isEqualTo(ArchiveShelf.MUSIC_MOST_DOWNLOADED)

@@ -1,0 +1,131 @@
+# The weekly upkeep check (Plan TD Phase 2; tools/upkeep/README.md). It rewrites one issue, "Upkeep", and once a month
+# it can propose the Kiwix snapshots that are ready as a draft pull request. It never signs, releases or touches main.
+#
+# Repository settings it reads, both optional:
+#   secret   UPKEEP_HEARTBEAT_URL   an outside monitor's ping address, asked after each run that worked
+#   variable UPKEEP_PROPOSE_PRS     "true" turns the monthly pull request on
+#
+# A pull request that changes the upkeep tools runs the check too, and writes nothing.
+name: upkeep
+
+on:
+  schedule:
+    - cron: "17 11 * * 1"   # Mondays, 07:17 AST
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/upkeep.yml
+      - tools/upkeep/**
+
+concurrency:
+  group: upkeep-${{ github.ref }}
+
+permissions:
+  contents: read
+
+env:
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  # Reads the network, so it holds no permission to write anything.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      ready: ${{ steps.prepare.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: tools/dev/requirements-verify.txt
+
+      - run: pip install --disable-pip-version-check -q -r tools/dev/requirements-verify.txt
+
+      - name: Check the published catalog
+        run: python tools/upkeep/upkeep.py check --out "$RUNNER_TEMP/upkeep"
+
+      - name: Try the candidate catalog
+        id: prepare
+        run: |
+          python tools/upkeep/on_github.py prepare --out "$RUNNER_TEMP/upkeep"
+          echo "ready=$(jq .ready "$RUNNER_TEMP/upkeep/proposal.json")" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/upkeep/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upkeep
+          path: ${{ runner.temp }}/upkeep
+          retention-days: 60
+
+  propose:
+    needs: check
+    if: >-
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      && needs.check.outputs.ready == 'true' && vars.UPKEEP_PROPOSE_PRS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write        # the branch upkeep/<year-month>
+      pull-requests: write
+    outputs:
+      url: ${{ steps.propose.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: upkeep
+          path: ${{ runner.temp }}/upkeep
+
+      - id: propose
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Every commit offered to main carries the owner's no-reply address.
+          GIT_AUTHOR_NAME: S. Neal Thompson
+          GIT_AUTHOR_EMAIL: 278150011+nealt9000@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          url=$(python3 tools/upkeep/on_github.py propose --out "$RUNNER_TEMP/upkeep")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+  issue:
+    needs: [check, propose]
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEARTBEAT_URL: ${{ secrets.UPKEEP_HEARTBEAT_URL }}
+      PROPOSAL: ${{ needs.propose.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        if: needs.check.result == 'success'
+        with:
+          name: upkeep
+          path: ${{ runner.temp }}/upkeep
+
+      - name: Rewrite the Upkeep issue
+        if: needs.check.result == 'success' && needs.propose.result != 'failure'
+        run: |
+          flags=()
+          if [ -z "$HEARTBEAT_URL" ]; then flags+=(--no-heartbeat); fi
+          python3 tools/upkeep/on_github.py issue --out "$RUNNER_TEMP/upkeep" --run-url "$RUN_URL" \
+            --proposal "$PROPOSAL" "${flags[@]}"
+
+      - name: Say on the issue that the run failed
+        if: needs.check.result != 'success' || needs.propose.result == 'failure'
+        run: python3 tools/upkeep/on_github.py failed --run-url "$RUN_URL"
+
+      # Only a run that worked pings, so a broken, stopped or switched-off schedule all look the same: silence.
+      - name: Ping the heartbeat monitor
+        if: env.HEARTBEAT_URL != '' && needs.check.result == 'success' && needs.propose.result != 'failure'
+        run: curl -fsS --retry 5 --max-time 20 -o /dev/null "$HEARTBEAT_URL"

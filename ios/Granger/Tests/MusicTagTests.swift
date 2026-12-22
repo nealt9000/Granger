@@ -10,7 +10,7 @@ final class MusicTagTests: XCTestCase {
     /// checkout lives on, so the fixtures are copied beside the others); skipped without it.
     private var fixtures: String {
         get throws {
-            guard let dir = ProcessInfo.processInfo.environment["GRANGER_TEST_AUDIO"], !dir.isEmpty else { throw XCTSkip("no GRANGER_TEST_AUDIO") }
+            guard let dir = ProcessInfo.processInfo.environment["GRANGER_TEST_AUDIO"], !dir.isEmpty else { throw XCTSkip("no GRANGER_TEST_AUDIO: run through tools/ios/test.sh") }
             return dir
         }
     }
@@ -25,7 +25,7 @@ final class MusicTagTests: XCTestCase {
 
     private func parsed(_ name: String, cover: Bool = true) async throws -> AudioTags {
         let path = "\(try fixtures)/\(name)"
-        guard FileManager.default.fileExists(atPath: path) else { throw XCTSkip("no \(path)") }
+        guard FileManager.default.fileExists(atPath: path) else { throw XCTSkip("no \(path): run tools/ios/test-fixtures.sh again") }
         nonisolated(unsafe) let tags = await off { MusicNativesImpl().fileTags(path: path) }
         XCTAssertNotNil(tags, name)
         if cover { XCTAssertNotNil(tags?.cover, "\(name): the cover") }

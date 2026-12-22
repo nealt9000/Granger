@@ -88,8 +88,7 @@ fun libraryKinds(shelves: List<Shelf>): List<KindRow> {
     val rest = shelves.filter { it.mediaType.id != LITERATURE && it.mediaType.id !in AUDIO_TYPE_IDS }
     return (
         listOfNotNull(literature?.let { KindRow(BOOKS_KIND, app.granger.UiText.Res("library_books"), LITERATURE, it.bookCollections()) }) +
-            // A media type's name is saved in library.db (the defaults in English): translating it is L2's.
-            rest.map { KindRow(it.mediaType.id, app.granger.UiText.Raw(it.mediaType.name), it.mediaType.id, it.bookCollections()) }
+            rest.map { KindRow(it.mediaType.id, it.mediaType.shownName(), it.mediaType.id, it.bookCollections()) }
         ).filter { it.collections.isNotEmpty() }
 }
 
@@ -103,7 +102,7 @@ fun listenKinds(shelves: List<Shelf>): List<KindRow> {
     val audio = AudioShelves.of(shelves)
     val held = mapOf(MUSIC_TYPE_ID to audio.music, AUDIOBOOKS_TYPE_ID to audio.audiobooks)
     return AUDIO_TYPE_IDS.filter { held[it] == true }
-        .mapNotNull { id -> byId[id]?.let { KindRow(id, app.granger.UiText.Raw(it.mediaType.name), id, it.collections) } }
+        .mapNotNull { id -> byId[id]?.let { KindRow(id, it.mediaType.shownName(), id, it.collections) } }
         .filter { it.collections.isNotEmpty() }
 }
 

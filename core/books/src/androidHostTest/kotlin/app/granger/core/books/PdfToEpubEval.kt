@@ -16,7 +16,7 @@ import org.robolectric.annotation.GraphicsMode
  * book's numbers, the gate's verdict, its contents, and the start of its first chapters. Skipped when the folder isn't
  * set, so it never runs in the ordinary test suite.
  *
- * `PDF_EVAL_DIR=… PDF_EVAL_OUT=… ./gradlew :core:books:testDebugUnitTest --tests '*PdfToEpubEval*'`
+ * `PDF_EVAL_DIR=… PDF_EVAL_OUT=… ./gradlew :core:books:testAndroidHostTest --tests '*PdfToEpubEval*'`
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -25,7 +25,7 @@ class PdfToEpubEval {
     @Test fun corpus() {
         val dir = System.getenv("PDF_EVAL_DIR")?.let(::File)
         val out = System.getenv("PDF_EVAL_OUT")?.let(::File)
-        assumeTrue(dir != null && dir.isDirectory && out != null)
+        assumeTrue("set PDF_EVAL_DIR (a folder of PDFs, tools/pdf-eval/corpus.tsv) and PDF_EVAL_OUT", dir != null && dir.isDirectory && out != null)
         out!!.mkdirs()
         PdfFixtures.init(ApplicationProvider.getApplicationContext())
         val only = System.getenv("PDF_EVAL_ONLY")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()

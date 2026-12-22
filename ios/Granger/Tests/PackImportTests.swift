@@ -6,7 +6,7 @@ import GrangerCoreKit
 /// "already here"; a file that isn't a pack is refused. Uses GRANGER_TEST_ZIM; skipped without it.
 final class PackImportTests: XCTestCase {
     func testImportCopiesListsAndRefusesTwice() async throws {
-        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM") }
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM: run through tools/ios/test.sh") }
         let core = try XCTUnwrap(Core.shared, "the host app's core")
         // A copy under another name, so the -debugPack copy (if any) doesn't stand in for it.
         let src = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("import-test.zim")
