@@ -6,10 +6,13 @@ import app.granger.FakeDownloads
 import app.granger.FakePrefs
 import app.granger.FakeVolumes
 import app.granger.MainDispatcherRule
+import app.granger.core.archive.ArchiveHttp
 import app.granger.core.archive.ArchiveOrgClient
 import app.granger.core.archive.LibriVoxClient
 import app.granger.core.archive.LibriVoxOffer
 import app.granger.core.archive.LibriVoxShelf
+import app.granger.core.archive.Unreachable
+import app.granger.core.archive.okHttpArchiveHttp
 import app.granger.core.downloads.DownloadState
 import app.granger.core.downloads.ItemKind
 import app.granger.core.library.MediaLibrary
@@ -29,7 +32,6 @@ import app.granger.R
 import app.granger.UiText
 import com.google.common.truth.Truth.assertThat
 import java.io.File
-import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -37,6 +39,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -67,7 +70,6 @@ class LibriVoxViewModelTest {
     private val server = Interceptor { chain ->
         val url = chain.request().url
         requests += url
-        if (offline) throw IOException("offline")
         val (code, body) = when {
             url.host == "archive.org" -> 200 to itemBody()
             librivoxStatus != null -> librivoxStatus!! to ""
@@ -88,8 +90,19 @@ class LibriVoxViewModelTest {
             .body(body.toResponseBody()).build()
     }
     private val http = OkHttpClient.Builder().addInterceptor(server).build()
-    private val librivox = LibriVoxClient(http, "Granger/1.0 (+test)", sleep = {})
-    private val archive = ArchiveOrgClient(http, "Granger/1.0 (+test)")
+    /**
+     * [http] as the app has it, with no signal while [offline]. OkHttp's own failure can't be used here: it writes to
+     * Android's log, which throws in a plain JVM test, and the screen then words that exception instead.
+     */
+    private val transport = okHttpArchiveHttp(http).let { online ->
+        ArchiveHttp { url, userAgent ->
+            if (!offline) return@ArchiveHttp online.get(url, userAgent)
+            requests += url.toHttpUrl()
+            throw Unreachable("offline")
+        }
+    }
+    private val librivox = LibriVoxClient(transport, "Granger/1.0 (+test)", sleep = {})
+    private val archive = ArchiveOrgClient(transport, "Granger/1.0 (+test)")
 
     private val downloads = FakeDownloads()
     private val downloadPrefs = FakePrefs()
@@ -321,6 +334,19 @@ class LibriVoxViewModelTest {
         assertThat(row.status).isEqualTo(ItemStatus.Installed)
         assertThat(vm.ui.value.error).isNull()
         assertThat(vm.ui.value.loading).isFalse()
+    }
+
+    @Test fun openBookOfflineSaysToCheckTheConnection() = runTest(main.dispatcher) {
+        val vm = viewModel()
+        offline = true
+        vm.openBook("817")
+        settle { vm.ui.value.sheet?.loading == false }
+        assertThat(vm.ui.value.sheet!!.error).isEqualTo(UiText.Res("librivox_offline"))
+        // Get from a row, with no sheet open, words it the same.
+        vm.closeBook()
+        vm.get("817")
+        settle { vm.ui.value.notice != null }
+        assertThat(vm.ui.value.notice).isEqualTo(UiText.Res("librivox_offline"))
     }
 
     @Test fun partlyDownloadedOffersGetTheRest() = runTest(main.dispatcher) {

@@ -7,6 +7,7 @@ import app.granger.FakeDownloads
 import app.granger.FakePrefs
 import app.granger.FakeVolumes
 import app.granger.MainDispatcherRule
+import app.granger.core.archive.ArchiveHttp
 import app.granger.core.archive.ArchiveItem
 import app.granger.core.archive.ArchiveKind
 import app.granger.core.archive.ArchiveOrgClient
@@ -15,6 +16,8 @@ import app.granger.core.archive.ArchiveShelf
 import app.granger.core.archive.AudioOffer
 import app.granger.core.archive.Offer
 import app.granger.core.archive.TextKind
+import app.granger.core.archive.Unreachable
+import app.granger.core.archive.okHttpArchiveHttp
 import app.granger.core.downloads.DownloadRecord
 import app.granger.core.downloads.DownloadState
 import app.granger.core.downloads.EnqueueResult
@@ -36,7 +39,6 @@ import app.granger.R
 import app.granger.UiText
 import com.google.common.truth.Truth.assertThat
 import java.io.File
-import java.io.IOException
 import java.time.LocalDate
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -47,6 +49,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -87,7 +90,6 @@ class ArchiveViewModelTest {
     private val server = Interceptor { chain ->
         val url = chain.request().url
         requests += url
-        if (offline) throw IOException("offline")
         val body = if (url.encodedPath.startsWith("/metadata/")) {
             itemBody(url.pathSegments.last())
         } else {
@@ -101,8 +103,19 @@ class ArchiveViewModelTest {
     // another thread swaps in [clientOn] Dispatchers.IO and waits for every reply before it ends.
     private var client = clientOn(main.dispatcher)
 
-    private fun clientOn(io: kotlinx.coroutines.CoroutineDispatcher) =
-        ArchiveOrgClient(OkHttpClient.Builder().addInterceptor(server).build(), "Granger/1.0 (+test)", io = io)
+    /**
+     * The app's client, with no signal while [offline]. OkHttp's own failure can't be used here: it writes to
+     * Android's log, which throws in a plain JVM test, and the screen then words that exception instead.
+     */
+    private fun clientOn(io: kotlinx.coroutines.CoroutineDispatcher): ArchiveOrgClient {
+        val online = okHttpArchiveHttp(OkHttpClient.Builder().addInterceptor(server).build(), io)
+        val transport = ArchiveHttp { url, userAgent ->
+            if (!offline) return@ArchiveHttp online.get(url, userAgent)
+            requests += url.toHttpUrl()
+            throw Unreachable("offline")
+        }
+        return ArchiveOrgClient(transport, "Granger/1.0 (+test)")
+    }
 
     private val downloads = FakeDownloads()
     private val bookshelf = FakeBookshelf()
