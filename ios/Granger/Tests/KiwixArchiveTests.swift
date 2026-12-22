@@ -6,7 +6,7 @@ import GrangerCoreKit
 /// from GRANGER_TEST_ZIM (pass TEST_RUNNER_GRANGER_TEST_ZIM to xcodebuild); without it the test is skipped.
 final class KiwixArchiveTests: XCTestCase {
     private func pack() throws -> String {
-        guard let path = ProcessInfo.processInfo.environment["GRANGER_TEST_ZIM"], !path.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM") }
+        guard let path = ProcessInfo.processInfo.environment["GRANGER_TEST_ZIM"], !path.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM: run through tools/ios/test.sh") }
         return path
     }
 

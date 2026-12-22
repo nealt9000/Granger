@@ -8,7 +8,7 @@
 #   gutenberg-pf.zim    a small Project Gutenberg pack, 13 MB (its own pages, a book's EPUB from them: Plan I8 F7)
 #   wikipedia-ray-charles.zim  Kiwix's sample Wikipedia pack, 26 MB: real Vector 2022 pages (kept wiki pages in the
 #                       reader's theme: Plan I8 G15)
-#   epub/               Granger Classics' Pride and Prejudice (the e-book reader, read aloud)
+#   epub/               Granger Classics' Pride and Prejudice (the e-book reader, read aloud) and Alice (Library)
 #   pdf/field-notes.pdf a six-page PDF with an outline, made here by fixtures/make-test-pdf.swift
 #   voices/…owl-medium  the Owl Piper voice, unpacked (read aloud)
 #   audio/              a copy of testdata/audio (tags, chapters, gapless)
@@ -37,6 +37,7 @@ get "$DIR/gutenberg-pf.zim" https://download.kiwix.org/zim/gutenberg/gutenberg_e
 get "$DIR/wikipedia-ray-charles.zim" https://download.kiwix.org/zim/wikipedia/wikipedia_en_ray-charles_mini_2026-10.zim ad37a9355a356b12cc4f2e339fcd15940dd93099de0c2851b6a25cc5b9c33c31
 get "$DIR/knots.zim" https://download.kiwix.org/zim/other/zimgit-knots_en_2024-08.zim 7c3120b19fc2dc190b5ebfee01af54150136643d7b9d29d7fa9a6ba29787a57b
 get "$DIR/epub/gc-pride-and-prejudice_2026-11-09.epub" https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-pride-and-prejudice_2026-11-09.epub 397ae50744b8ba95278c7c272f2b7eb694038e0fbe65e5d0372851d20ecff718
+get "$DIR/epub/gc-alice-s-adventures-in-wonderland_2026-11-09.epub" https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-alice-s-adventures-in-wonderland_2026-11-09.epub 9fc87d21c20949542ffe34fe73f9e9e9b9c5e8fa80e76479b671675e16d57b02
 get "$DIR/voices/owl.zip" https://github.com/nealt9000/Granger/releases/download/voices-v1/vits-piper-en_GB-granger_owl-medium.zip 6c508d0a82fa4807011bd65f183f09b9376488b8b586fec41c1ea41c40065d28
 get "$DIR/embedder/embeddinggemma-2-text-270m.litertlm" https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm/resolve/9be6e8b90982095dc05c2bd162e4b954ee4dbac7/embeddinggemma-2-text-270m.litertlm 2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb
 

@@ -48,7 +48,7 @@ def test_the_budget_stops_a_big_read():
 
 
 def test_zstd_clusters_are_read():
-    pytest.importorskip("zstandard")
+    pytest.importorskip("zstandard", reason="needs zstandard: tools/dev/verify.sh installs it (requirements-verify.txt)")
     md = zp.probe(str(GRANGER_TEST))["metadata"]
     assert md["Name"] == "granger_test_en" and md["Title"] == "Granger Test Library"
 
@@ -168,7 +168,7 @@ def test_titles_streams_the_directory_and_matches_a_pointer_walk():
 
 
 def test_titles_of_a_zstd_zim():
-    pytest.importorskip("zstandard")
+    pytest.importorskip("zstandard", reason="needs zstandard: tools/dev/verify.sh installs it (requirements-verify.txt)")
     result = zp.titles(str(GRANGER_TEST))
     assert result.get("error") is None, result
     assert result["articleCount"] > 0 and result["articles"] == sorted(result["articles"])

@@ -7,7 +7,7 @@ import XCTest
 /// Documents/Books. Uses GRANGER_TEST_PDF and GRANGER_TEST_EPUB; skipped without them.
 final class BookShelfTests: XCTestCase {
     private func env(_ key: String) throws -> String {
-        guard let v = ProcessInfo.processInfo.environment[key], !v.isEmpty else { throw XCTSkip("no \(key)") }
+        guard let v = ProcessInfo.processInfo.environment[key], !v.isEmpty else { throw XCTSkip("no \(key): run through tools/ios/test.sh") }
         return v
     }
 

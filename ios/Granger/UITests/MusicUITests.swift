@@ -13,7 +13,7 @@ final class MusicUITests: XCTestCase {
     /// checkout lives on, so the fixtures are copied beside the others); skipped without it.
     private var fixtures: String {
         get throws {
-            guard let dir = ProcessInfo.processInfo.environment["GRANGER_TEST_AUDIO"], !dir.isEmpty else { throw XCTSkip("no GRANGER_TEST_AUDIO") }
+            guard let dir = ProcessInfo.processInfo.environment["GRANGER_TEST_AUDIO"], !dir.isEmpty else { throw XCTSkip("no GRANGER_TEST_AUDIO: run through tools/ios/test.sh") }
             return dir
         }
     }
@@ -77,7 +77,7 @@ final class MusicUITests: XCTestCase {
     func testImportTwoTracksAndPlayAnAlbum() throws {
         let dir = try fixtures
         let files = ["gapless-1.mp3", "gapless-2.mp3"].map { "\(dir)/\($0)" }
-        guard files.allSatisfy(FileManager.default.fileExists(atPath:)) else { throw XCTSkip("no testdata/audio") }
+        guard files.allSatisfy(FileManager.default.fileExists(atPath:)) else { throw XCTSkip("no \(files) in GRANGER_TEST_AUDIO: run tools/ios/test-fixtures.sh again") }
         let app = launch(["-debugImportMusic", files.joined(separator: "|")])
         allMusic(app)
         album(app, "Gapless Test").tap()

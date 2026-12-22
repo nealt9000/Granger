@@ -10,7 +10,7 @@ final class ReadAloudUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private func env(_ key: String) throws -> String {
-        guard let v = ProcessInfo.processInfo.environment[key], !v.isEmpty else { throw XCTSkip("no \(key)") }
+        guard let v = ProcessInfo.processInfo.environment[key], !v.isEmpty else { throw XCTSkip("no \(key): run through tools/ios/test.sh") }
         return v
     }
 
@@ -230,7 +230,7 @@ final class ReadAloudUITests: XCTestCase {
         XCTAssertTrue(app.reveal(reads), "the Spanish text row")
         if reads.label == "No Spanish voice on this phone" {
             XCTAssertFalse(heard.contains("Spanish voice"))
-            throw XCTSkip("this Simulator has no Spanish voice")
+            throw XCTSkip("this Simulator has no Spanish voice: add one in its Settings, Accessibility, Read & Speak, Voices")
         }
         XCTAssertTrue(heard.contains("Spanish voice"), "the mini player names the Spanish voice: \(heard)")
         XCTAssertTrue(reads.label.hasPrefix("Automatic · "), reads.label)

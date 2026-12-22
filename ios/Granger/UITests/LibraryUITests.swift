@@ -7,14 +7,14 @@ final class LibraryUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private func env(_ key: String) throws -> String {
-        guard let v = ProcessInfo.processInfo.environment[key], !v.isEmpty else { throw XCTSkip("no \(key)") }
+        guard let v = ProcessInfo.processInfo.environment[key], !v.isEmpty else { throw XCTSkip("no \(key): run through tools/ios/test.sh") }
         return v
     }
 
     private func alice() throws -> String {
         let epub = try env("GRANGER_TEST_EPUB")
         let path = (epub as NSString).deletingLastPathComponent + "/gc-alice-s-adventures-in-wonderland_2026-11-09.epub"
-        guard FileManager.default.fileExists(atPath: path) else { throw XCTSkip("no Alice EPUB beside \(epub)") }
+        guard FileManager.default.fileExists(atPath: path) else { throw XCTSkip("no \(path): run tools/ios/test-fixtures.sh again") }
         return path
     }
 
