@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # One command that says whether a change is good (Plan TD Phase 1). CI runs `full` on every PR.
 #
-#   tools/dev/verify.sh fast    # tests of the modules and tools this branch changed (against origin/main)
-#   tools/dev/verify.sh full    # every module's unit tests, every tool's tests, generated-file checks
+#   tools/dev/verify.sh fast    # tests of the modules and tools this branch changed (against origin/main), and lint
+#   tools/dev/verify.sh full    # every module's unit tests, lint, every tool's tests, generated-file checks
 #   tools/dev/verify.sh list    # print what `fast` would run, run nothing
 #
 # The last line is PASS, or FAIL followed by each failing command: run that command to see why.
+# Lint covers the app and the Android modules it uses, not the plain Kotlin ones. Findings listed in
+# app/lint-baseline.xml pass; a new one fails.
 # Sets JAVA_HOME and ANDROID_HOME itself when they're unset (the Mac Studio's paths, tools/dev/MAC-SETUP.md).
 # Python runs in its own venv (VERIFY_VENV, default ~/.venvs/granger-verify), made from
 # tools/dev/requirements-verify.txt and remade by itself whenever that file changes.
@@ -68,8 +70,10 @@ plan_fast() {
   done <<< "$files"
   if ((all_gradle)); then
     echo "gradle verifyTests"
+    echo "gradle :app:lintDebug"
   elif ((${#gradle[@]})); then
     echo "gradle $(printf '%s\n' "${gradle[@]}" | sort -u | tr '\n' ' ')"
+    echo "gradle :app:lintDebug"
   fi
   ((${#tools[@]})) && printf 'py %s\n' $(printf '%s\n' "${tools[@]}" | sort -u)
   if grep -q '^app/src/main/kotlin/app/granger/theme/GrangerTheme.kt$\|^ios/Granger/Sources/App/Palette.swift$' <<< "$files"; then
@@ -82,6 +86,7 @@ plan_fast() {
 
 plan_full() {
   echo "gradle verifyTests"
+  echo "gradle :app:lintDebug"
   printf 'py %s\n' $(python_tools)
   echo "check python3 -I tools/ios/make_palette.py --check"
   echo "check python3 -I tools/ios/make_licences.py --check"
@@ -116,7 +121,7 @@ case $mode in
   fast) steps=$(plan_fast) ;;
   full) steps=$(plan_full) ;;
   list) plan_fast; exit 0 ;;
-  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 
 if [[ -z $steps ]]; then

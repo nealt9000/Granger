@@ -1,5 +1,6 @@
 package app.granger.reader
 
+import android.annotation.SuppressLint
 import android.text.TextUtils
 import app.granger.R
 import android.content.res.AssetManager
@@ -20,6 +21,8 @@ import java.nio.charset.Charset
  * never touches the network. The pseudo-pack [APP_PACK] is answered from the app's `assets/reader/` instead, and
  * HTML pages get the reader's styling (`ReaderPage.prepare`), [MainPageFixes] and [DevDocsFixes]. After each page loads it runs [ReaderPageScript]. Callbacks run on the main thread.
  */
+// The check flags the superclass call even where the callback is there; it stays on so a new client has to handle it.
+@SuppressLint("MissingOnRenderProcessGone")
 class ZimWebViewClient(
     private val resolver: ZimResolver,
     private val assets: AssetManager,
