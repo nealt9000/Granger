@@ -124,6 +124,7 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | Play when headphones connect (headset autoplay) | — | I6 | — (call 10: iOS doesn't let an app start itself when headphones connect) |
 | External equalizer apps (audio-session broadcast) | — | I6 | — (call 10: iOS has no such hook; Android ships no equalizer of its own either) |
 | Show in other apps (documents provider) | ≈ Files visibility (`UIFileSharingEnabled`) | I4 | [x] |
+| Search in the Files app over Show in other apps | ≈ Files' own search, over the visible files | I4 | — (left to iOS; not checked on an iPhone) |
 
 ## Feedback and support
 
