@@ -35,8 +35,8 @@ interface ArchiveAudio {
     /** Whether [record] is a group's cover, which isn't counted as one of its files. */
     fun isCover(record: DownloadRecord): Boolean
 
-    /** Where a group of [fileCount] files stands, from its records. */
-    fun statusOf(groupId: String, fileCount: Int, records: List<DownloadRecord>): ItemStatus
+    /** Where a group of [fileCount] files stands, from its records and whether the queue is [working]. */
+    fun statusOf(groupId: String, fileCount: Int, records: List<DownloadRecord>, working: Boolean): ItemStatus
 
     /** The file count of the item manifest beside the downloaded file at [filePath]; null when there's none. Blocking. */
     fun manifestFileCount(filePath: String): Int?

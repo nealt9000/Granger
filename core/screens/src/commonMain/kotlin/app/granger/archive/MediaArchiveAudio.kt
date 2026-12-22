@@ -42,8 +42,8 @@ class MediaArchiveAudio(private val media: MediaItemDownloader) : ArchiveAudio {
 
     override fun isCover(record: DownloadRecord) = MediaDownloads.isCover(record)
 
-    override fun statusOf(groupId: String, fileCount: Int, records: List<DownloadRecord>): ItemStatus =
-        MediaDownloads.statusOf(groupId, fileCount, records)
+    override fun statusOf(groupId: String, fileCount: Int, records: List<DownloadRecord>, working: Boolean): ItemStatus =
+        MediaDownloads.statusOf(groupId, fileCount, records, working)
 
     override fun manifestFileCount(filePath: String): Int? = MediaDisk.parent(filePath)?.let(MediaManifests::read)?.files?.size
 }

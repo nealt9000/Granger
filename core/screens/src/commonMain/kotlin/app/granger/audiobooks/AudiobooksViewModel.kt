@@ -234,12 +234,16 @@ class AudiobooksViewModel(
     private val viewPrefs: ShelfChoices = ShelfChoices(),
     /** Keeps the covers the user picks. Null: covers can't be replaced here. */
     private val coverFiles: ChosenCoverFiles? = null,
+    /** Whether the download queue is at work (`Downloads.working`): a group between two files is still downloading. */
+    working: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
     /** Groups' file counts from their manifests, read once (on [compute]). */
     private val fileCounts = ConcurrentCache<String, Int>()
 
-    private val mediaRecords: Flow<List<DownloadRecord>> =
-        downloads.map { all -> all.filter { it.groupId?.startsWith(MediaDownloads.PREFIX) == true } }.distinctUntilChanged()
+    /** The media groups' records, and whether the queue is at work. */
+    private val mediaRecords: Flow<Pair<List<DownloadRecord>, Boolean>> = combine(
+        downloads.map { all -> all.filter { it.groupId?.startsWith(MediaDownloads.PREFIX) == true } }.distinctUntilChanged(), working, ::Pair,
+    )
 
     private val scope: Flow<Pair<UiText, List<Audiobook>>> =
         if (collectionId == null) {
@@ -331,7 +335,7 @@ class AudiobooksViewModel(
         listening.states.map { all -> all.firstOrNull { it.audiobookId == id } }.distinctUntilChanged(),
         listening.bookmarks(id),
         mediaRecords,
-    ) { book, chapters, state, bookmarks, records ->
+    ) { book, chapters, state, bookmarks, (records, atWork) ->
         book ?: return@combine null
         val ordered = chapters.sortedBy { it.ordinal }
         val l = AudiobookShelf.listening(state)
@@ -339,7 +343,7 @@ class AudiobooksViewModel(
         val group = MediaDownloads.groupOf(book)
         val download = group?.let { g ->
             val count = fileCounts[g] ?: MediaDownloads.manifestFileCount(g, records)?.also { fileCounts[g] = it }
-            MediaDownloads.progress(g, records, count)
+            MediaDownloads.progress(g, records, count, atWork)
         }
         AudiobookPage(
             book, l, AudiobookShelf.progress(book, ordered, state), ordered, current,

@@ -155,6 +155,8 @@ class MediaDownloadsTest {
         // The next file, queued between two: still downloading, no "Waiting" flash.
         val between = five + file(6, DownloadState.QUEUED).copy(wifiOnly = true)
         assertThat(MediaDownloads.statusOf(group, 13, between)).isEqualTo(ItemStatus.Downloading(600f / 700f))
+        // The network went (or downloads were paused) before that file's first byte: the queue rests, so it waits.
+        assertThat(MediaDownloads.statusOf(group, 13, between, working = false)).isEqualTo(ItemStatus.Queued(wifiOnly = true))
         // Nothing in yet: queued.
         val fresh = listOf(file(1, DownloadState.QUEUED).copy(wifiOnly = true))
         assertThat(MediaDownloads.statusOf(group, 13, fresh)).isEqualTo(ItemStatus.Queued(wifiOnly = true))

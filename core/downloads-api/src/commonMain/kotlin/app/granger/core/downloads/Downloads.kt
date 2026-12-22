@@ -13,7 +13,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -107,6 +109,12 @@ interface Downloads {
     /** Queues the group's failed files again, in order. */
     suspend fun retryGroup(groupId: String)
 }
+
+/**
+ * Whether the queue is working through its files now. It stays true between two files, and turns false once the queue
+ * rests: nothing left, paused, or waiting for a network or a retry.
+ */
+val Downloads.working: Flow<Boolean> get() = live.map { it.progress.itemId != null }.distinctUntilChanged()
 
 /** Runs the one download queue in the background; the WorkManager implementation is in DownloadWorker.kt. */
 interface DownloadScheduler {
