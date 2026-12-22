@@ -47,26 +47,30 @@ jobs:
           printf '%s\n' "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
             "kotlin.daemon.jvmargs=-Xmx2g" "org.gradle.workers.max=3" "org.gradle.daemon=false" >> ~/.gradle/gradle.properties
 
-      - name: Cache Kotlin/Native
-        uses: actions/cache@v6
+      - name: Restore Kotlin/Native
+        id: konan
+        uses: actions/cache/restore@v6
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ steps.versions.outputs.kotlin }}
 
-      - name: Cache the vendored frameworks
-        uses: actions/cache@v6
+      - name: Restore the vendored frameworks
+        id: vendor
+        uses: actions/cache/restore@v6
         with:
           path: ios/Vendor
           key: ios-vendor-${{ hashFiles('tools/ios/fetch-*.sh', 'tools/ios/build-taglib.sh') }}-${{ steps.versions.outputs.taglib }}
 
-      - name: Cache the Swift packages
-        uses: actions/cache@v6
+      - name: Restore the Swift packages
+        id: packages
+        uses: actions/cache/restore@v6
         with:
           path: ${{ env.PACKAGES }}
           key: ios-packages-${{ hashFiles('ios/Granger/Granger.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
 
-      - name: Cache the test fixtures
-        uses: actions/cache@v6
+      - name: Restore the test fixtures
+        id: fixtures
+        uses: actions/cache/restore@v6
         with:
           path: ${{ env.FIXTURES }}
           key: ios-fixtures-${{ hashFiles('tools/ios/test-fixtures.sh', 'tools/ios/fixtures/**') }}
@@ -99,6 +103,35 @@ jobs:
           xcodebuild build-for-testing -project ios/Granger/Granger.xcodeproj -scheme Granger \
             -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" \
             -clonedSourcePackagesDirPath "$PACKAGES" -disableAutomaticPackageResolution
+
+      # Saved before the tests, so a failing test doesn't cost the next run its downloads.
+      - name: Save Kotlin/Native
+        if: steps.konan.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.konan
+          key: ${{ steps.konan.outputs.cache-primary-key }}
+
+      - name: Save the vendored frameworks
+        if: steps.vendor.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ios/Vendor
+          key: ${{ steps.vendor.outputs.cache-primary-key }}
+
+      - name: Save the Swift packages
+        if: steps.packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.PACKAGES }}
+          key: ${{ steps.packages.outputs.cache-primary-key }}
+
+      - name: Save the test fixtures
+        if: steps.fixtures.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.FIXTURES }}
+          key: ${{ steps.fixtures.outputs.cache-primary-key }}
 
       - name: Start the Simulator
         run: xcrun simctl bootstatus "$SIM" -b
