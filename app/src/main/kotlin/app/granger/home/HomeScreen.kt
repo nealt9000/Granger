@@ -50,6 +50,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -231,6 +232,10 @@ fun HomeContent(
             }
         }
     }
+    // Add feed opens as the list's first item, which a list scrolled down keeps out of view (it stays at the item it was
+    // on): each tap brings it into view (GRA-037). Not saved, so turning the phone doesn't move the list.
+    var addTaps by remember { mutableIntStateOf(0) }
+    LaunchedEffect(addTaps) { if (addTaps > 0) listState.scrollToItem(0) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -240,7 +245,10 @@ fun HomeContent(
                         Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.home_arrange))
                     }
                     app.granger.online.LocalOnlyButton()
-                    IconButton(onClick = { adding = true }) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.home_add_feed)) }
+                    IconButton(onClick = {
+                        adding = true
+                        addTaps++
+                    }) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.home_add_feed)) }
                 },
             )
         },
