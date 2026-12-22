@@ -406,6 +406,12 @@ class PlayerEngine(
             applyVolume()
             Log.i(FOCUS_TAG, "duck: volume ${player.volume}")
         }
+
+        override fun onDuckEnd() {
+            duck = 1f
+            applyVolume()
+            Log.i(FOCUS_TAG, "duck over, focus granted again: volume ${player.volume}")
+        }
     }
 
     // Held here: SharedPreferences keeps its listeners weakly.

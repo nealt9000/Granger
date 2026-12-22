@@ -6,12 +6,16 @@ import app.granger.core.library.AudiobookChapter
  * An audiobook's chapters against its player playlist. Every file of the book is one playlist item, in the order its
  * chapters first name it ([files]); a chapter is (file, startMs within that file). All chapter lookups (seek to
  * chapter, the chapter shown, previous/next chapter, end of chapter for the sleep timer, bookmarks and addresses) go
- * through here. [chapters] must be non-empty, in ordinal order. Public since Plan I5 (shared with the iPhone's player).
+ * through here, in the players and on the screens. [chapters] must be non-empty, in ordinal order ([of] sees to both).
+ * Public since Plan I5 (shared with the iPhone's player).
  */
 class ChapterMap(val chapters: List<AudiobookChapter>) {
     init { require(chapters.isNotEmpty()) { "An audiobook needs at least one chapter" } }
 
     data class At(val fileIndex: Int, val positionMs: Long)
+
+    /** A chapter and the ms into it. */
+    data class Place(val chapter: AudiobookChapter, val inChapterMs: Long)
 
     val files: List<String> = chapters.map { it.trackId }.distinct()
     private val fileOf = chapters.map { files.indexOf(it.trackId) }
@@ -40,5 +44,17 @@ class ChapterMap(val chapters: List<AudiobookChapter>) {
         return if (fileOf[chapters.indexOf(c)] == fileIndex) (positionMs - c.startMs).coerceAtLeast(0L) else 0L
     }
 
+    /** Where a saved position ([positionMs] into the file [trackId]) falls; a file the book doesn't hold is the book's start. */
+    fun placeOf(trackId: String, positionMs: Long): Place {
+        val file = files.indexOf(trackId)
+        return if (file < 0) Place(chapters.first(), 0L) else Place(chapterAt(file, positionMs), inChapter(file, positionMs))
+    }
+
     fun fileIndexOf(chapter: AudiobookChapter): Int = fileOf[chapters.indexOf(chapter)]
+
+    companion object {
+        /** The map of [chapters] in any order; null with none. */
+        fun of(chapters: List<AudiobookChapter>): ChapterMap? =
+            if (chapters.isEmpty()) null else ChapterMap(chapters.sortedBy { it.ordinal })
+    }
 }
