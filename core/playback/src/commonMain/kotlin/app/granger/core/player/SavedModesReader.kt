@@ -131,14 +131,11 @@ class SavedModesReader(
     private suspend fun book(states: List<AudiobookState>): SavedBook? {
         val id = lastAudiobookId(prefs, states, media) ?: return null
         val book = media.audiobook(id) ?: return null
-        val chapters = media.chapters(id).first().sortedBy { it.ordinal }.ifEmpty { return null }
-        val map = ChapterMap(chapters)
+        val map = ChapterMap.of(media.chapters(id).first()) ?: return null
         val state = states.firstOrNull { it.audiobookId == id }
-        val file = state?.let { map.files.indexOf(it.trackId) }?.takeIf { it >= 0 }
-        val chapter = if (file == null) chapters.first() else map.chapterAt(file, state.positionMs)
-        val inChapter = if (file == null) 0L else map.inChapter(file, state.positionMs)
+        val at = state?.let { map.placeOf(it.trackId, it.positionMs) } ?: ChapterMap.Place(map.chapters.first(), 0L)
         return SavedBook(
-            book, chapters, chapter, inChapter,
+            book, map.chapters, at.chapter, at.inChapterMs,
             speed = state?.speed ?: 1f,
             skipSilence = state?.skipSilence ?: false,
             volumeBoostMb = state?.volumeBoostMb ?: 0,

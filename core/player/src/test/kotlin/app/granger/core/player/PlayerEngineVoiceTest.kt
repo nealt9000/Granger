@@ -106,6 +106,7 @@ class PlayerEngineVoiceTest {
         assertThat(now.ended).isFalse()
         assertThat(e.ui.value.playing).isTrue()
         assertThat(focus.held).isTrue()
+        assertThat(focus.speech).isTrue()
         assertThat(e.player.currentMediaItem?.mediaMetadata?.title).isEqualTo("Reading · Rosetta Stone")
         assertThat(e.player.currentMediaItem?.mediaId).isEqualTo("voice:text:article")
         assertThat(e.queue.value).isEmpty()
@@ -690,12 +691,14 @@ class PlayerEngineVoiceTest {
         val e = mixEngine()
         val ids = rig.songs()
         e.readOverMusic(ids)
+        assertThat(focus.speech).isTrue()               // music under the voice: the voice is what's heard
         speak(10)                                       // the rest of the six sentences and their pauses: the source ends
         rig.idle()
         val now = e.ui.value.now
         assertThat(now).isInstanceOf(NowPlaying.Music::class.java)
         assertThat((now as NowPlaying.Music).track.id).isEqualTo(ids[0])
         assertThat(e.musicUnderPlayer).isNull()
+        assertThat(focus.speech).isFalse()              // focus asked for again, as music
         assertThat(e.player.volume).isWithin(0.001f).of(1f)
         assertThat(e.player.playWhenReady).isTrue()
         assertThat(e.player.currentMediaItem?.mediaId).isEqualTo(ids[0])
