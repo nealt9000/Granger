@@ -2,7 +2,7 @@ import GrangerCoreKit
 import SwiftUI
 
 /// The shared MusicViewModel as SwiftUI sees it (Plan I6 Task 6): one per music screen, as Android's music routes each
-/// get theirs (a collection's tabs, or nil for all music and the detail pages).
+/// get theirs (a collection's tabs and pages, or nil for all music).
 @Observable
 final class MusicHolder {
     private(set) var ui: MusicUi?
@@ -14,7 +14,13 @@ final class MusicHolder {
     private var watching: [Task<Void, Never>] = []
     var model: MusicViewModel? { owned?.model }
 
-    @MainActor func start(_ voice: VoiceCenter?, collectionId: String?) {
+    /// The collection this screen's links stay in.
+    private(set) var links: String?
+
+    /// `links` when it isn't the holder's own collection: an album page shows the whole album, but leads on inside the
+    /// collection it was opened from.
+    @MainActor func start(_ voice: VoiceCenter?, collectionId: String?, links: String? = nil) {
+        self.links = links ?? collectionId
         guard owned == nil, let music = voice?.music.music else { return }
         let o = music.music(collectionId: collectionId)
         owned = o
@@ -185,9 +191,9 @@ struct SongRow<Extra: View>: View {
             Button("Add to queue") { holder.model?.addToQueue(tracks: [track]) }.disabled(!playable)
             Button("Add to playlist…") { dialog = .addTracks([track]) }
             extra()
-            Button("Go to album") { openRoute(.album(key: track.albumKey)) }
+            Button("Go to album") { openRoute(.album(key: track.albumKey, collection: holder.links)) }
             ForEach(Array(MusicCatalog.shared.trackArtistsOf(t: track).prefix(3)), id: \.self) { artist in
-                Button("Go to \(MusicWords.shown(artist))") { openRoute(.artist(name: artist)) }
+                Button("Go to \(MusicWords.shown(artist))") { openRoute(.artist(name: artist, collection: holder.links)) }
             }
         }
         .accessibilityIdentifier("song-\(MusicWords.title(track))")
@@ -220,7 +226,7 @@ struct AlbumMenuItems: View {
         Button("Add to playlist…") { dialog = .addAlbum(album) }
         if showArtists {
             ForEach(Array(MusicWords.albumArtistNames(album).prefix(3)), id: \.self) { artist in
-                Button("Go to \(MusicWords.shown(artist))") { openRoute(.artist(name: artist)) }
+                Button("Go to \(MusicWords.shown(artist))") { openRoute(.artist(name: artist, collection: holder.links)) }
             }
         }
         Button("Move to collection…") { dialog = .moveAlbum(album) }
@@ -235,7 +241,7 @@ struct AlbumListRow: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        NavigationLink(value: Route.album(key: album.key)) {
+        NavigationLink(value: Route.album(key: album.key, collection: holder.links)) {
             HStack(spacing: 12) {
                 AlbumCover(path: album.coverPath, title: MusicWords.shown(album.title)).frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
@@ -263,7 +269,7 @@ struct AlbumCell: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        NavigationLink(value: Route.album(key: album.key)) {
+        NavigationLink(value: Route.album(key: album.key, collection: holder.links)) {
             VStack(alignment: .leading, spacing: 4) {
                 AlbumCover(path: album.coverPath, title: MusicWords.shown(album.title))
                 Text(MusicWords.shown(album.title)).font(.subheadline).foregroundStyle(palette.onSurface).lineLimit(1)

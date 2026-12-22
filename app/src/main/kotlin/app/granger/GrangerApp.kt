@@ -684,7 +684,7 @@ class AppContainer(context: Context) {
     }
 
     /** Plays a recent play again (the rail, Android Auto); voices through [resumeVoice]. */
-    val playResumer: PlayResumer by lazy { PlayResumer(media, playlists, playerHub, resumeVoice) }
+    val playResumer: PlayResumer by lazy { PlayResumer(media, playlists, shelves, playerHub, resumeVoice) }
 
     /** The player's settings (skip intervals, ReplayGain, headset autoplay), shared with the playback service. */
     val playerPrefs: SharedPreferences = context.getSharedPreferences(PlayerSettingsKeys.PREFS, Context.MODE_PRIVATE)

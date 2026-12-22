@@ -213,14 +213,30 @@ private const val EXPLORE_WARM_AFTER = 1_500L
 
 /** Music's tabs for one Music collection; null is "All music" (not scoped). */
 @Serializable data class MusicRoute(val collectionId: String? = null)
-/** [trackId]: a cited song, scrolled to and marked. */
-@Serializable data class AlbumRoute(val albumKey: String, val trackId: String? = null)
-@Serializable data class ArtistRoute(val name: String)
-@Serializable data class GenreRoute(val name: String)
+/**
+ * [trackId]: a cited song, scrolled to and marked. [collectionId] here and below: the Music collection the page was
+ * opened from, which its links stay in; null outside one.
+ */
+@Serializable data class AlbumRoute(val albumKey: String, val trackId: String? = null, val collectionId: String? = null)
+@Serializable data class ArtistRoute(val name: String, val collectionId: String? = null)
+@Serializable data class GenreRoute(val name: String, val collectionId: String? = null)
+/** Playlists span collections, so this carries none. */
 @Serializable data class PlaylistRoute(val playlistId: Long)
 
 /** [folder] is a track's stored folder, as `Track.folder` holds it. */
-@Serializable data class FolderRoute(val folder: String)
+@Serializable data class FolderRoute(val folder: String, val collectionId: String? = null)
+
+/** Where the music screens lead from inside [collectionId]: its pages stay in it (null: all music). */
+internal fun musicNav(nav: NavController, collectionId: String?) = MusicNav(
+    onAlbum = { nav.navigate(AlbumRoute(it, collectionId = collectionId)) },
+    onArtist = { nav.navigate(ArtistRoute(it, collectionId)) },
+    onGenre = { nav.navigate(GenreRoute(it, collectionId)) },
+    onPlaylist = { nav.navigate(PlaylistRoute(it)) },
+    onFolder = { nav.navigate(FolderRoute(it, collectionId)) },
+    onBack = { nav.popBackStack() },
+    onOpenSource = nav::openSource,
+    onMediaSettings = { nav.navigate(MediaSettingsRoute) { launchSingleTop = true } },
+)
 
 private fun NavDestination.isMusic() = hasRoute<MusicRoute>() || hasRoute<AlbumRoute>() || hasRoute<ArtistRoute>() ||
     hasRoute<GenreRoute>() || hasRoute<PlaylistRoute>() || hasRoute<FolderRoute>()
@@ -1431,18 +1447,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     onBack = { nav.popBackStack() },
                 )
             }
-            val musicNav = MusicNav(
-                onAlbum = { nav.navigate(AlbumRoute(it)) },
-                onArtist = { nav.navigate(ArtistRoute(it)) },
-                onGenre = { nav.navigate(GenreRoute(it)) },
-                onPlaylist = { nav.navigate(PlaylistRoute(it)) },
-                onFolder = { nav.navigate(FolderRoute(it)) },
-                onBack = { nav.popBackStack() },
-                onOpenSource = nav::openSource,
-                onMediaSettings = { nav.navigate(MediaSettingsRoute) { launchSingleTop = true } },
-            )
             val removeDownload: (String) -> Unit = { group -> container.appScope.launch { container.mediaDownloader.remove(group) } }
-            // The detail pages aren't scoped to a collection: their routes carry none.
             fun musicViewModel(collectionId: String?) =
                 MusicViewModel(
                     collectionId, container.media, container.shelves, container.playlists, container.playerHub,
@@ -1450,23 +1455,32 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                 )
             composable<MusicRoute> { backStackEntry ->
                 val id = backStackEntry.toRoute<MusicRoute>().collectionId
-                MusicScreen(viewModel { musicViewModel(id) }, musicNav)
+                MusicScreen(viewModel { musicViewModel(id) }, remember(id) { musicNav(nav, id) })
             }
             composable<AlbumRoute> { backStackEntry ->
                 val route = backStackEntry.toRoute<AlbumRoute>()
-                AlbumScreen(viewModel { musicViewModel(null) }, route.albumKey, musicNav, marked = route.trackId)
+                // The album itself is whole in any collection; only its links stay in the one it was opened from.
+                val links = remember(route.collectionId) { musicNav(nav, route.collectionId) }
+                AlbumScreen(viewModel { musicViewModel(null) }, route.albumKey, links, marked = route.trackId)
             }
             composable<ArtistRoute> { backStackEntry ->
-                ArtistScreen(viewModel { musicViewModel(null) }, backStackEntry.toRoute<ArtistRoute>().name, musicNav)
+                val route = backStackEntry.toRoute<ArtistRoute>()
+                val links = remember(route.collectionId) { musicNav(nav, route.collectionId) }
+                ArtistScreen(viewModel { musicViewModel(route.collectionId) }, route.name, links)
             }
             composable<GenreRoute> { backStackEntry ->
-                GenreScreen(viewModel { musicViewModel(null) }, backStackEntry.toRoute<GenreRoute>().name, musicNav)
+                val route = backStackEntry.toRoute<GenreRoute>()
+                val links = remember(route.collectionId) { musicNav(nav, route.collectionId) }
+                GenreScreen(viewModel { musicViewModel(route.collectionId) }, route.name, links)
             }
             composable<PlaylistRoute> { backStackEntry ->
-                PlaylistScreen(viewModel { musicViewModel(null) }, backStackEntry.toRoute<PlaylistRoute>().playlistId, musicNav)
+                val links = remember { musicNav(nav, null) }
+                PlaylistScreen(viewModel { musicViewModel(null) }, backStackEntry.toRoute<PlaylistRoute>().playlistId, links)
             }
             composable<FolderRoute> { backStackEntry ->
-                FolderScreen(viewModel { musicViewModel(null) }, backStackEntry.toRoute<FolderRoute>().folder, musicNav)
+                val route = backStackEntry.toRoute<FolderRoute>()
+                val links = remember(route.collectionId) { musicNav(nav, route.collectionId) }
+                FolderScreen(viewModel { musicViewModel(route.collectionId) }, route.folder, links)
             }
             // The book page isn't scoped to a collection: its route carries none.
             fun audiobooksViewModel(collectionId: String?) = AudiobooksViewModel(

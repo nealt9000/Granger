@@ -431,10 +431,10 @@ UI:
 - ~~No signal when a book's saved place can't be found, or when a queue stops because every item failed.~~ Fixed 2026-11-02: `PlayerHub.notices` toasts, `cl-cleanup`.
 - ~~Adding a bookmark gives no feedback beyond the list.~~ Fixed 2026-11-02: it toasts "Bookmarked: …", `cl-cleanup`.
 - On the Player's inactive tab, starting music writes no Recent row; shuffle, repeat, speed, sleep timer and bookmarks can't be changed there; and a saved book's chapters are read again on each state change rather than live.
-- Album, artist, genre, playlist and folder pages aren't scoped to a collection (their routes carry no `collectionId`).
+- ~~Album, artist, genre, playlist and folder pages aren't scoped to a collection (their routes carry no `collectionId`).~~ Fixed 2026-12-22 (GRA-134): pages opened from a collection stay in it. Playlists still span collections.
 - Playlists reorder through Move up / Move down only, no drag.
 - No "move audiobook to collection" from the shelf.
-- The "songs" Recent row replays all music by title (its key has no collection or sort).
+- The "songs" Recent row replays its songs by title: its key records the collection it was played in (GRA-134, 2026-12-22), not the sort.
 - Settings scrolls to Music & audiobooks by a fixed item index (5).
 - The music Compose screens have no UI tests (view model and DAO only).
 - Parity gaps, later: "Add to playlist" isn't in ~~the full player~~ (fixed 2026-11-02, `cl-cleanup`) or the queue; only Songs can be sorted; no cover replacement for audiobooks (M2's LibriVox downloads bring their own covers).

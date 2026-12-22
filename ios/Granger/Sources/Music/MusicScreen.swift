@@ -54,11 +54,11 @@ struct MusicScreen: View {
                 } else {
                     switch tab {
                     case .albums: AlbumsTab(ui: ui, holder: holder, dialog: $dialog)
-                    case .artists: ArtistsTab(ui: ui)
+                    case .artists: ArtistsTab(ui: ui, collectionId: collectionId)
                     case .songs: SongsTab(ui: ui, holder: holder, dialog: $dialog)
-                    case .genres: GenresTab(ui: ui)
+                    case .genres: GenresTab(ui: ui, collectionId: collectionId)
                     case .playlists: PlaylistsTab(ui: ui, holder: holder)
-                    case .folders: FoldersTab(ui: ui)
+                    case .folders: FoldersTab(ui: ui, collectionId: collectionId)
                     }
                 }
             } else {
@@ -218,6 +218,7 @@ private struct AlbumsTab: View {
 
 private struct ArtistsTab: View {
     let ui: MusicUi
+    let collectionId: String?
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -231,7 +232,7 @@ private struct ArtistsTab: View {
                             if ui.artistSections.lettered { MusicLetter(letter: section.letter) }
                             ForEach(section.items, id: \.key) { item in
                                 if let a = item.value {
-                                    NavigationLink(value: Route.artist(name: a.name)) {
+                                    NavigationLink(value: Route.artist(name: a.name, collection: collectionId)) {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(MusicWords.shown(a.name)).foregroundStyle(palette.onSurface)
                                             Text("\(MusicWords.albums(Int(a.albumCount))) · \(MusicWords.songs(Int(a.songCount)))")
@@ -259,13 +260,14 @@ private struct ArtistsTab: View {
 
 private struct GenresTab: View {
     let ui: MusicUi
+    let collectionId: String?
     @Environment(\.palette) private var palette
 
     var body: some View {
         List {
             if ui.genres.isEmpty { Text("No genres").foregroundStyle(palette.onSurfaceVariant) }
             ForEach(ui.genres, id: \.name) { g in
-                NavigationLink(value: Route.genre(name: g.name)) {
+                NavigationLink(value: Route.genre(name: g.name, collection: collectionId)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(MusicWords.shown(g.name))
                         Text(MusicWords.songs(Int(g.songCount))).font(.callout).foregroundStyle(palette.onSurfaceVariant)
@@ -280,13 +282,14 @@ private struct GenresTab: View {
 
 private struct FoldersTab: View {
     let ui: MusicUi
+    let collectionId: String?
     @Environment(\.palette) private var palette
 
     var body: some View {
         List {
             if ui.folders.isEmpty { Text("No folders").foregroundStyle(palette.onSurfaceVariant) }
             ForEach(ui.folders, id: \.path) { f in
-                NavigationLink(value: Route.musicFolder(path: f.path)) {
+                NavigationLink(value: Route.musicFolder(path: f.path, collection: collectionId)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(f.name).lineLimit(2)
                         Text(MusicWords.songs(Int(f.songCount))).font(.callout).foregroundStyle(palette.onSurfaceVariant)

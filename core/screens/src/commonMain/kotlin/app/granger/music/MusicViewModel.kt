@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.granger.UiText
 import app.granger.core.library.AlbumSummary
 import app.granger.core.library.Albums
+import app.granger.core.library.CollectionRow
 import app.granger.core.library.MediaLibrary
 import app.granger.core.library.MediaNames
 import app.granger.core.library.PackStatus
@@ -156,6 +157,23 @@ object MusicSources {
     fun genre(name: String) = PlaySource("$GENRE$name", name)
     fun folder(f: FolderPage) = PlaySource("$FOLDER${f.path}", f.name)
     fun songs(title: String) = PlaySource(SONGS, title)
+
+    /** Follows a list's key when it was played inside a collection, before the collection's id; no tag, name or path holds it. */
+    private const val IN_COLLECTION = "\u001Fcollection:"
+
+    /**
+     * [source] as played inside [collectionId] (null: outside any), so its Recent row replays that collection's songs
+     * only. An album sits whole in one collection and a playlist spans them, so their keys stay as they are.
+     */
+    fun inCollection(source: PlaySource, collectionId: String?): PlaySource =
+        if (collectionId == null || source.key.startsWith(ALBUM) || source.key.startsWith(PLAYLIST)) source
+        else source.copy(key = "${source.key}$IN_COLLECTION$collectionId")
+
+    /** The collection [key]'s list was played inside; null for all music. */
+    fun collectionId(key: String): String? = key.substringAfterLast(IN_COLLECTION, "").ifEmpty { null }
+
+    /** [key] without its collection: "songs", "artist:<name>", … */
+    fun listKey(key: String): String = key.substringBeforeLast(IN_COLLECTION)
 
     /**
      * What a `RecentPlay` row is called: its stored title, except an untagged album's, which follows [Albums.title]
@@ -352,17 +370,27 @@ object MusicCatalog {
 
     /**
      * The list a music `RecentPlay` key ([MusicSources]) played, rebuilt from [tracks] as its screen builds it; null
-     * when the key isn't a music list or its source is gone. "songs" is all music by title (the Songs tab's default
-     * order; the key doesn't record a collection or a sort). Playlists need their entries: see [MusicSources.playlistId].
+     * when the key isn't a music list or its source is gone. "songs" is every one of [tracks] by title (the Songs tab's
+     * default order; the key doesn't record a sort). For a key played inside a collection, [tracks] must already be
+     * that collection's ([collectionTracks]). Playlists need their entries: see [MusicSources.playlistId].
      */
-    fun sourceTracks(key: String, tracks: List<Track>): List<Track>? = when {
-        key == MusicSources.SONGS -> sortSongs(tracks, SongSort.TITLE)
-        key.startsWith(MusicSources.ALBUM) -> albumTracks(key.removePrefix(MusicSources.ALBUM), tracks)
-        key.startsWith(MusicSources.ARTIST) -> artistPage(key.removePrefix(MusicSources.ARTIST), tracks)?.songs
-        key.startsWith(MusicSources.GENRE) -> genrePage(key.removePrefix(MusicSources.GENRE), tracks).songs
-        key.startsWith(MusicSources.FOLDER) -> folderPage(key.removePrefix(MusicSources.FOLDER), tracks).songs
-        else -> null
-    }?.takeIf { it.isNotEmpty() }
+    fun sourceTracks(key: String, tracks: List<Track>): List<Track>? {
+        val list = MusicSources.listKey(key)
+        return when {
+            list == MusicSources.SONGS -> sortSongs(tracks, SongSort.TITLE)
+            list.startsWith(MusicSources.ALBUM) -> albumTracks(list.removePrefix(MusicSources.ALBUM), tracks)
+            list.startsWith(MusicSources.ARTIST) -> artistPage(list.removePrefix(MusicSources.ARTIST), tracks)?.songs
+            list.startsWith(MusicSources.GENRE) -> genrePage(list.removePrefix(MusicSources.GENRE), tracks).songs
+            list.startsWith(MusicSources.FOLDER) -> folderPage(list.removePrefix(MusicSources.FOLDER), tracks).songs
+            else -> null
+        }?.takeIf { it.isNotEmpty() }
+    }
+
+    /** [tracks] on the albums placed in [row]; none when the collection is gone (null). */
+    fun collectionTracks(row: CollectionRow?, tracks: List<Track>): List<Track> {
+        val keys = row?.albums.orEmpty().mapTo(HashSet()) { it.key }
+        return tracks.filter { it.albumKey in keys }
+    }
 
     /**
      * What to hand the player: only playable (OK) tracks, with the tapped track's index among them. Null when nothing
@@ -378,9 +406,11 @@ object MusicCatalog {
 }
 
 /**
- * Music browsing: the Auxio-style tabs for [collectionId]'s albums, or for all music when it's null (the detail
- * pages are built with null: their routes aren't scoped). A collection's songs, albums, artists, genres and folders
- * are those of the albums placed in it ([Shelves.collection]'s `albums`); playlists are global.
+ * Music browsing: the Auxio-style tabs for [collectionId]'s albums, or for all music when it's null. A
+ * collection's songs, albums, artists, genres and folders are those of the albums placed in it ([Shelves.collection]'s
+ * `albums`), and so are an artist, genre or folder page's opened from it; what's played there is recorded with the
+ * collection ([MusicSources.inCollection]). Playlists are global, and an album page is built with null: an album sits
+ * whole in one collection, and moving it to another from its page mustn't empty that page.
  *
  * Browsing shows present tracks only ([Albums.present]): a MISSING track is in no tab or page, and an album, artist,
  * genre or folder with nothing else goes with it. Playlists keep their MISSING songs, dimmed, so the user sees what's
@@ -421,8 +451,7 @@ class MusicViewModel(
             present.map { Scope(UiText.Res("music_all"), it) }
         } else {
             combine(present, shelves.collection(collectionId)) { tracks, row ->
-                val keys = row?.albums.orEmpty().mapTo(HashSet()) { it.key }
-                Scope(UiText.Raw(row?.collection?.name.orEmpty()), tracks.filter { it.albumKey in keys })
+                Scope(UiText.Raw(row?.collection?.name.orEmpty()), MusicCatalog.collectionTracks(row, tracks))
             }
         }.distinctUntilChanged()
 
@@ -479,7 +508,10 @@ class MusicViewModel(
         )
     }.flowOn(compute)
 
-    fun artist(name: String): Flow<ArtistPage?> = tracks.map { MusicCatalog.artistPage(name, it) }.flowOn(compute)
+    /** Null when no song names them; inside a collection an empty page instead, as their last album there may move out. */
+    fun artist(name: String): Flow<ArtistPage?> = tracks.map { all ->
+        MusicCatalog.artistPage(name, all) ?: collectionId?.let { ArtistPage(name, emptyList(), emptyList(), emptyList()) }
+    }.flowOn(compute)
     fun genre(name: String): Flow<GenrePage> = tracks.map { MusicCatalog.genrePage(name, it) }.flowOn(compute)
     fun folder(path: String): Flow<FolderPage> = tracks.map { MusicCatalog.folderPage(path, it) }.flowOn(compute)
 
@@ -491,7 +523,7 @@ class MusicViewModel(
     /** Plays [tracks] from [tapped] (null: the first playable one), leaving MISSING tracks out of the queue. */
     fun play(tracks: List<Track>, tapped: Int?, source: PlaySource, shuffle: Boolean = false) {
         val (ids, start) = MusicCatalog.playable(tracks, tapped) ?: return
-        hub.playTracks(ids, start, shuffle, source)
+        hub.playTracks(ids, start, shuffle, MusicSources.inCollection(source, collectionId))
     }
 
     /** The album's Stop: the player stops (not a pause) and empties, its place saved. */

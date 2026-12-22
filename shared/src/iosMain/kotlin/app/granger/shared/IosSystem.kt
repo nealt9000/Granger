@@ -28,7 +28,7 @@ class IosSystem(private val library: IosLibrary, private val voice: IosVoice, pr
      */
     fun browse(text: (String) -> String): MediaBrowse = MediaBrowse(
         library.media, library.playlists, library.database.playbackDao(), index,
-        PlayResumer(library.media, library.playlists, voice.hub), SongPlayer(library.media, voice.hub), voice.hub,
+        PlayResumer(library.media, library.playlists, library.shelves, voice.hub), SongPlayer(library.media, voice.hub), voice.hub,
         { res: UiText.Res -> text(res.key) },
     )
 
