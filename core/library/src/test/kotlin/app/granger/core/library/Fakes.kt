@@ -138,6 +138,7 @@ class MemoryMedia : MediaLibrary {
     override suspend fun track(id: String) = trackList.value.firstOrNull { it.id == id }
     override suspend fun audiobook(id: String) = bookList.value.firstOrNull { it.id == id }
     override suspend fun coverPaths() = emptySet<String>()
+    override suspend fun setAudiobookCover(audiobookId: String, path: String?) = Unit
     override suspend fun sync(origin: MediaOrigin, result: ScanResult, keep: (uri: String) -> Boolean) {
         trackList.value = trackList.value.filter { it.origin != origin } + result.tracks.filter { it.audiobookId == null }
         bookList.value = bookList.value.filter { it.origin != origin } + result.audiobooks.map { it.book }

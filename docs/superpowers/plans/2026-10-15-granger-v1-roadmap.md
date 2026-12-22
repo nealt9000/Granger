@@ -433,11 +433,11 @@ UI:
 - ~~On the Player's inactive tab, starting music writes no Recent row; shuffle, repeat, speed, sleep timer and bookmarks can't be changed there; and a saved book's chapters are read again on each state change rather than live.~~ Fixed 2026-12-22 (GRA-140): settings change the saved state without playing it; a chapter or the sleep timer plays the book. An all-songs queue still gets no Recent row once history was cleared (its title is only kept there).
 - ~~Album, artist, genre, playlist and folder pages aren't scoped to a collection (their routes carry no `collectionId`).~~ Fixed 2026-12-22 (GRA-134): pages opened from a collection stay in it. Playlists still span collections.
 - ~~Playlists reorder through Move up / Move down only, no drag.~~ Fixed 2026-12-22: songs have a drag handle, GRA-133.
-- No "move audiobook to collection" from the shelf.
+- ~~No "move audiobook to collection" from the shelf.~~ (fixed 2026-12-22, GRA-135)
 - The "songs" Recent row replays its songs by title: its key records the collection it was played in (GRA-134, 2026-12-22), not the sort.
 - Settings scrolls to Music & audiobooks by a fixed item index (5).
 - The music Compose screens have no UI tests (view model and DAO only).
-- Parity gaps, later: "Add to playlist" isn't in ~~the full player~~ (fixed 2026-11-02, `cl-cleanup`) ~~or the queue~~ (fixed 2026-12-22, GRA-133); only Songs can be sorted; no cover replacement for audiobooks (M2's LibriVox downloads bring their own covers).
+- Parity gaps, later: "Add to playlist" isn't in ~~the full player~~ (fixed 2026-11-02, `cl-cleanup`) ~~or the queue~~ (fixed 2026-12-22, GRA-133); only Songs can be sorted; ~~no cover replacement for audiobooks~~ (fixed 2026-12-22 on Android, GRA-135).
 
 Device checks still to do:
 - Deleting a file in the Files app, then restoring it (skipped in the walkthrough).
@@ -970,7 +970,7 @@ What the walkthrough showed (Neal's Pixel 6, 2026-10-22/23): Technology reads ag
 Still open:
 - **No easy way to see what is downloading now** (Neal, 2026-10-23). Progress shows per item on the Kiwix and source screens and in the onboarding strip on Home, but nothing gathers the active and queued downloads in one place. A home for it (a Downloads screen off Readiness, a rail badge, the notification as the entry) is a decision for a later session.
 - The H1 "Granger Classics" leftover pack record now shows under the Granger source as Missing (one tap opens it) rather than under Files.
-- A source with hundreds of files (Granger's 347 Classics) lists them all when opened; there is no search or paging inside a source.
+- ~~A source with hundreds of files (Granger's 347 Classics) lists them all when opened; there is no search or paging inside a source.~~ Done on Android in GRA-166 (2026-12-22): a source with more than 20 files has a find field over them in Outfitting. The iPhone's is still to do.
 
 ## Carried forward from P2
 

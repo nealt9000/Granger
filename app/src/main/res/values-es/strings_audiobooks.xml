@@ -27,4 +27,7 @@
     <string name="audiobooks_delete_bookmark">¿Eliminar el marcador?</string>
     <string name="audiobooks_note">Nota</string>
     <string name="audiobooks_save">Guardar</string>
+    <string name="audiobooks_replace_cover">Cambiar la portada…</string>
+    <string name="audiobooks_original_cover">Usar la portada original</string>
+    <string name="audiobooks_cover_failed">No se pudo usar esa imagen. La portada no ha cambiado.</string>
 </resources>

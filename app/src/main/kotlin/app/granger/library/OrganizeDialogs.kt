@@ -24,8 +24,8 @@ import androidx.compose.ui.unit.dp
 import app.granger.core.library.Shelf
 
 /**
- * Move a pack (or book, or album) to a collection, to a new collection under a media type, or to a new media type.
- * [allowNewMediaType] false leaves the last choice out (an album stays in Music).
+ * Move a pack (or book, album or audiobook) to a collection, to a new collection under a media type, or to a new media type.
+ * [allowNewMediaType] false leaves the last choice out (an album stays in Music, an audiobook in Audiobooks).
  */
 @Composable
 fun MovePackDialog(

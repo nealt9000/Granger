@@ -47,6 +47,7 @@
     </plurals>
     <string name="readiness_show_source">Mostrar %1$s</string>
     <string name="readiness_hide_source">Ocultar %1$s</string>
+    <string name="readiness_find_file">Buscar un archivo</string>
 
     <string name="readiness_verified">Verificado</string>
     <string name="readiness_verified_on">Verificado el %1$s</string>
