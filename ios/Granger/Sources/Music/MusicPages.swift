@@ -13,6 +13,8 @@ import SwiftUI
 struct AlbumScreen: View {
     let albumKey: String
     var marked: String? = nil
+    /// The collection it was opened from, for its links: the album itself is whole in any.
+    var collectionId: String?
     @Environment(\.voice) private var voice
     @Environment(\.palette) private var palette
     @Environment(\.openRoute) private var openRoute
@@ -42,7 +44,7 @@ struct AlbumScreen: View {
             }
         }
         .task {
-            holder.start(voice, collectionId: nil)
+            holder.start(voice, collectionId: nil, links: collectionId)
             guard let model = holder.model else { return }
             for await p in model.album(key: albumKey) { page = p }
         }
@@ -61,7 +63,7 @@ struct AlbumScreen: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(MusicWords.shown(album.title)).font(Spectral.medium(22)).foregroundStyle(palette.onSurface)
                     ForEach(MusicWords.albumArtistNames(album), id: \.self) { artist in
-                        Button(MusicWords.shown(artist)) { openRoute(.artist(name: artist)) }.foregroundStyle(palette.primary)
+                        Button(MusicWords.shown(artist)) { openRoute(.artist(name: artist, collection: holder.links)) }.foregroundStyle(palette.primary)
                     }
                     Text(([album.year].filter { !$0.isEmpty } + [MusicWords.songs(Int(album.trackCount)), formatTime(album.durationMs)]).joined(separator: " · "))
                         .font(.footnote).foregroundStyle(palette.onSurfaceVariant)
@@ -131,6 +133,7 @@ private struct AlbumsAndSongs: View {
 /// One artist (Android's ArtistScreen): their albums by release type, then "Appears on", then their songs.
 struct ArtistScreen: View {
     let name: String
+    var collectionId: String?
     @Environment(\.voice) private var voice
     @Environment(\.palette) private var palette
     @State private var holder = MusicHolder()
@@ -138,7 +141,7 @@ struct ArtistScreen: View {
     @State private var dialog: MusicDialog?
 
     var body: some View {
-        Group {
+        ZStack {                                                          // not a Group: empty until the page loads, it would never run the task
             if let page {
                 let source = MusicSources.shared.artist(name: page.name)
                 AlbumsAndSongs(
@@ -151,7 +154,7 @@ struct ArtistScreen: View {
         .navigationTitle(MusicWords.shown(page?.name ?? name))
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            holder.start(voice, collectionId: nil)
+            holder.start(voice, collectionId: collectionId)
             guard let model = holder.model else { return }
             for await p in model.artist(name: name) { page = p }
         }
@@ -162,6 +165,7 @@ struct ArtistScreen: View {
 /// One genre (Android's GenreScreen): the albums with songs in it, then those songs.
 struct GenreScreen: View {
     let name: String
+    var collectionId: String?
     @Environment(\.voice) private var voice
     @Environment(\.palette) private var palette
     @State private var holder = MusicHolder()
@@ -169,7 +173,7 @@ struct GenreScreen: View {
     @State private var dialog: MusicDialog?
 
     var body: some View {
-        Group {
+        ZStack {                                                          // not a Group: empty until the page loads, it would never run the task
             if let page {
                 let source = MusicSources.shared.genre(name: page.name)
                 AlbumsAndSongs(sections: page.albums.isEmpty ? [] : [(L("Albums"), page.albums)], songs: page.songs, holder: holder, dialog: $dialog) { i, shuffle in
@@ -181,7 +185,7 @@ struct GenreScreen: View {
         .navigationTitle(MusicWords.shown(name))
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            holder.start(voice, collectionId: nil)
+            holder.start(voice, collectionId: collectionId)
             guard let model = holder.model else { return }
             for await p in model.genre(name: name) { page = p }
         }
@@ -192,6 +196,7 @@ struct GenreScreen: View {
 /// The songs in one folder, in album order (Android's FolderScreen).
 struct MusicFolderScreen: View {
     let path: String
+    var collectionId: String?
     @Environment(\.voice) private var voice
     @Environment(\.palette) private var palette
     @State private var holder = MusicHolder()
@@ -217,7 +222,7 @@ struct MusicFolderScreen: View {
         .navigationTitle(MusicCatalog.shared.folderName(path: path))
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            holder.start(voice, collectionId: nil)
+            holder.start(voice, collectionId: collectionId)
             guard let model = holder.model else { return }
             for await p in model.folder(path: path) { page = p }
         }

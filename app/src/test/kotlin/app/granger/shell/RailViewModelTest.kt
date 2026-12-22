@@ -42,6 +42,7 @@ class RailViewModelTest {
     private val plays = MutableStateFlow<List<RecentPlay>>(emptyList())
     private val media = FakeMediaLibrary()
     private val playlists = FakePlaylists(media)
+    private val shelves = app.granger.FakeShelves()
     private val hub = FakePlayerHub()
     private val pins = FakeRailPins()
     private val hidden = FakeRailHidden()
@@ -52,7 +53,7 @@ class RailViewModelTest {
 
     private fun vm() = RailViewModel(
         sessions, library, bookshelf, chats, current, pins, hidden, order, plays,
-        recentPlay = { playRows[it] }, resumer = PlayResumer(media, playlists, hub), voice = voice,
+        recentPlay = { playRows[it] }, resumer = PlayResumer(media, playlists, shelves, hub), voice = voice,
     )
 
     @Test fun aLiveReadingHeadsTheListAndLeavesWithTheVoice() = runTest(main.dispatcher) {
@@ -579,6 +580,41 @@ class RailViewModelTest {
         assertThat(hub.plays.last().trackIds).containsExactly(one.id, three.id).inOrder()
         assertThat(vm.resume(RailEntry.Play("artist:artist", "Artist", 1))).isNull()
         assertThat(hub.plays.last().trackIds).containsExactly(one.id, three.id).inOrder()
+    }
+
+    @Test fun aListPlayedInsideACollectionResumesInsideIt() = runTest(main.dispatcher) {
+        val studio = song("s", title = "So What", album = "Kind of Blue", folder = "Miles/")
+        val live = song("l", title = "Agharta", album = "Agharta", folder = "Miles/")
+        media.trackList.value = listOf(studio, live)
+        fun shelf(vararg tracks: app.granger.core.library.Track) = listOf(
+            app.granger.core.library.Shelf(
+                app.granger.core.library.MediaType("music", "Music", true, 1),
+                listOf(
+                    app.granger.core.library.CollectionRow(
+                        app.granger.core.library.ShelfCollection("c-live", "Live", "music", userCreated = true, defaultKey = null),
+                        packs = emptyList(), albums = app.granger.core.library.Albums.summaries(tracks.toList()),
+                    ),
+                ),
+            ),
+        )
+        shelves.shelfList.value = shelf(live)
+        val vm = vm()
+        for (list in listOf("songs", "artist:Artist", "folder:Miles/")) {
+            val source = app.granger.music.MusicSources.inCollection(app.granger.core.player.PlaySource(list, "Live"), "c-live")
+            assertThat(vm.resume(RailEntry.Play(source.key, "Live", 1))).isNull()
+            assertThat(hub.plays.last()).isEqualTo(FakePlayerHub.Play(listOf(live.id), 0, false, source))   // recorded with it again
+        }
+        // Played outside any collection, or before the key recorded one: all music, as before.
+        assertThat(vm.resume(RailEntry.Play("songs", "All music", 1))).isNull()
+        assertThat(hub.plays.last().trackIds).containsExactly(live.id, studio.id).inOrder()
+        // The collection was emptied, then deleted: never the rest of the music instead.
+        val played = hub.plays.size
+        val key = app.granger.music.MusicSources.inCollection(app.granger.core.player.PlaySource("songs", "Live"), "c-live").key
+        for (gone in listOf(shelf(), emptyList())) {
+            shelves.shelfList.value = gone
+            assertThat(vm.resume(RailEntry.Play(key, "Live", 1))).isEqualTo(app.granger.launch.LibraryNotice.CANT_PLAY)
+        }
+        assertThat(hub.plays).hasSize(played)
     }
 
     @Test fun recentAudiobookResumesThroughTheHub() = runTest(main.dispatcher) {

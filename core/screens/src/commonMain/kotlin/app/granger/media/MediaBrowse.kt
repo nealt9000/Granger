@@ -286,6 +286,7 @@ class MediaBrowse(
         val plays = playback.observeRecentPlays(RECENT_LIMIT).first()
         val tracks = present()
         val lists = playlists.all.first().map { it.id }.toSet()
+        val scopes = HashMap<String?, List<Track>>()                  // each collection is read once
         return plays.map { play ->
             val key = play.key
             val title = MusicSources.title(key, play.title)
@@ -302,7 +303,9 @@ class MediaBrowse(
                     cover = null
                 }
                 else -> {
-                    val source = withContext(compute) { MusicCatalog.sourceTracks(key, tracks) }
+                    val collectionId = MusicSources.collectionId(key)
+                    val scope = scopes.getOrPut(collectionId) { resumer.scope(collectionId, tracks) }
+                    val source = withContext(compute) { MusicCatalog.sourceTracks(key, scope) }
                     available = source != null
                     cover = if (key.startsWith(ALBUM)) source?.firstNotNullOfOrNull { it.coverPath } else null
                 }

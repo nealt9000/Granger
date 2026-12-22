@@ -94,7 +94,7 @@ sealed interface RailEntry {
             playKey.startsWith("artist:") -> R.string.shell_kind_artist
             playKey.startsWith("genre:") -> R.string.shell_kind_genre
             playKey.startsWith("folder:") -> R.string.shell_kind_folder
-            playKey == "songs" -> R.string.shell_kind_songs
+            MusicSources.listKey(playKey) == MusicSources.SONGS -> R.string.shell_kind_songs
             else -> R.string.shell_kind_album
         }
 
