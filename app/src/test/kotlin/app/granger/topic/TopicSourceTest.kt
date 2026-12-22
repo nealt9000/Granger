@@ -76,6 +76,7 @@ class TopicSourceTest {
         footer: ArticleFooter = ArticleFooter.NONE,
         onlineQid: (suspend (String, String) -> Long?)? = null,
         records: (suspend (String, String, Long) -> app.granger.core.library.TopicRecord?)? = null,
+        io: kotlin.coroutines.CoroutineContext = kotlin.coroutines.EmptyCoroutineContext,
     ) = TopicSource(
         header = { _, path -> headers += path; TopicHeader(path.replace('_', ' '), "Lead of $path.", "/pic/$path.jpg") },
         lead = { _, path -> ArticleLead(path.replace('_', ' '), "About $path.", null) },
@@ -89,6 +90,7 @@ class TopicSourceTest {
         now = { 2026 },
         onlineQid = onlineQid,
         records = records,
+        io = io,
     )
 
     @Test fun theHeaderArrivesFirstAndTheTopicFinishesWithEveryPart() = runBlocking<Unit> {
@@ -207,6 +209,19 @@ class TopicSourceTest {
         assertThat(place.more.map { it.path }).containsExactly("Lake_Chad", "Lake_Victoria").inOrder()
         // A spread has its own place: none here.
         assertThat(last.broad).isNull()
+    }
+
+    /** GRA-009: the index queries block, so the screen's thread never runs them. */
+    @Test fun theWorkRunsOnItsOwnThreadsNotTheAskers() = runBlocking<Unit> {
+        val asker = Thread.currentThread()
+        val threads = java.util.concurrent.ConcurrentHashMap.newKeySet<Thread>()
+        val related: suspend (String, String, (String, String) -> Boolean) -> Related = { _, _, _ -> threads += Thread.currentThread(); Related(emptyList(), emptyList()) }
+        val source = source(onlineQid = { _, _ -> threads += Thread.currentThread(); null }, related = related, io = kotlinx.coroutines.Dispatchers.IO)
+        source.topic("wikipedia_en_online", "Napoleon").toList()
+        source.topic("en-top", "Napoleon").toList()
+        source.around("wikipedia_en_online", "Napoleon")
+        assertThat(threads).isNotEmpty()
+        assertThat(threads).doesNotContain(asker)
     }
 
     @Test fun aFinishedTopicIsCachedForBack() = runBlocking<Unit> {

@@ -10,12 +10,18 @@ import app.granger.ebook.ArticleFooterSource
 import app.granger.ebook.ArticleLead
 import app.granger.ebook.LibraryBook
 import app.granger.side
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -85,8 +91,8 @@ fun interface TopicProvider {
 /**
  * Builds a topic page (Plan LL2 Task 2) from what the phone already has: the article for its header, the time index,
  * the QID indexes for the other language, the Linked Classics for "In your books", and the vectors for Related. Each
- * part is read on its own and sent as soon as it's ready; a finished topic is cached per page. Blocking reads happen in
- * the lambdas, which the app runs on IO.
+ * part is read on its own and sent as soon as it's ready; a finished topic is cached per page. The lambdas and the
+ * index queries block, so the work runs on [io], not on the screen that asks.
  */
 class TopicSource(
     /** The article's header; null when it can't be read. */
@@ -121,6 +127,7 @@ class TopicSource(
      * its parts, what leads to it, its subjects and rooms, its other-language title. Null without records.
      */
     private val records: (suspend (packId: String, language: String, qid: Long) -> app.granger.core.library.TopicRecord?)? = null,
+    private val io: CoroutineContext = EmptyCoroutineContext,
 ) : TopicProvider {
     /** A pack's language doesn't change: asked once (each ask read the packs from the database, and a page asks many times). */
     private val packLanguages = app.granger.core.library.ConcurrentCache<String, String>()
@@ -129,8 +136,13 @@ class TopicSource(
     private val lock = Mutex()
     private val cache = app.granger.core.library.Lru<Pair<String, String>, Topic>(CACHED)
 
-    override fun topic(packId: String, path: String): Flow<Topic> = channelFlow {
-        lock.withLock { cache[packId to path] }?.let { send(it); return@channelFlow }
+    override fun topic(packId: String, path: String): Flow<Topic> = flow {
+        // A cached topic is sent from here, with no wait for [io]: Back shows the page at once.
+        val cached = lock.withLock { cache[packId to path] }
+        if (cached != null) emit(cached) else emitAll(built(packId, path).flowOn(io))
+    }
+
+    private fun built(packId: String, path: String): Flow<Topic> = channelFlow {
         var topic = Topic(packId, path)
         val sending = Mutex()
         suspend fun update(change: (Topic) -> Topic) = sending.withLock { topic = change(topic); send(topic) }
@@ -268,9 +280,10 @@ class TopicSource(
         )
     }
 
-    override suspend fun card(packId: String, path: String): TopicArticle? = attempt { cardOf(packId, path) }
+    override suspend fun card(packId: String, path: String): TopicArticle? = withContext(io) { attempt { cardOf(packId, path) } }
 
-    override suspend fun around(packId: String, path: String, plates: List<Pair<String, String>>): QuiltAround = app.granger.Perf.time("quilt.around $path (${plates.size})") { aroundOf(packId, path, plates) }
+    override suspend fun around(packId: String, path: String, plates: List<Pair<String, String>>): QuiltAround =
+        withContext(io) { app.granger.Perf.time("quilt.around $path (${plates.size})") { aroundOf(packId, path, plates) } }
 
     private suspend fun aroundOf(packId: String, path: String, plates: List<Pair<String, String>>): QuiltAround {
         val all = attempt { qids() } ?: return QuiltAround()
