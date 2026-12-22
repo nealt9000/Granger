@@ -276,12 +276,13 @@ fun SearchScreen(
                 if (titles.isNotEmpty()) item { SectionHeader(stringResource(R.string.search_titles)) }
                 results(state, SearchGroup.TITLES, titles, { _, hit -> "t:${hit.packId}/${hit.path}" }, ::toggle) { hit ->
                     val openIn = stringResource(R.string.search_open_in)
+                    val copies = hit.also.map { SearchLines.nameOfCopy(it).resolve() }
                     ListItem(
                         modifier = Modifier.clickable { open(hit) }.semantics {
                             // The "Also in" links, for TalkBack: the row reads as one, its other copies as actions.
                             if (hit.also.isNotEmpty()) {
-                                customActions = hit.also.map { other ->
-                                    CustomAccessibilityAction(openIn.format(other.packTitle.ifBlank { other.author }.ifBlank { other.title })) { open(other); true }
+                                customActions = hit.also.mapIndexed { i, other ->
+                                    CustomAccessibilityAction(openIn.format(copies[i])) { open(other); true }
                                 }
                             }
                         },
@@ -289,7 +290,7 @@ fun SearchScreen(
                         // A book reads "J. M. Barrie · Granger Classics".
                         supportingContent = {
                             Column {
-                                Text(listOf(hit.author, hit.packTitle).filter { it.isNotBlank() }.joinToString(" · "))
+                                Text(listOf(hit.author, SearchLines.hitSource(hit).resolve()).filter { it.isNotBlank() }.joinToString(" · "))
                                 if (hit.also.isNotEmpty()) AlsoIn(hit.also, ::open)
                             }
                         },
@@ -496,15 +497,15 @@ private fun SectionHeader(text: String) {
 private fun AlsoIn(also: List<SearchHit>, open: (SearchHit) -> Unit) {
     val linkColor = MaterialTheme.colorScheme.primary
     val template = stringResource(R.string.search_also_in, "\u0000")
-    val text = remember(also, template, linkColor) {
+    val names = also.map { SearchLines.nameOfCopy(it).resolve() }
+    val text = remember(also, names, template, linkColor) {
         val (before, after) = template.split("\u0000").let { it.first() to it.getOrElse(1) { "" } }
         buildAnnotatedString {
             append(before)
             also.forEachIndexed { i, hit ->
                 if (i > 0) append(", ")
-                val name = hit.packTitle.ifBlank { hit.author }.ifBlank { hit.title }
                 withLink(LinkAnnotation.Clickable("also:${hit.packId}/${hit.path}", TextLinkStyles(SpanStyle(color = linkColor))) { open(hit) }) {
-                    append(name)
+                    append(names[i])
                 }
             }
             append(after)

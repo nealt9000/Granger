@@ -62,6 +62,44 @@ final class SpanishUITests: XCTestCase {
         XCTAssertTrue(reader.buttons["Ajustes de texto"].exists, "Text settings in the reader's bar")
     }
 
+    /// GRA-179: the shelves' names are saved in English at the first launch, in English here; the same library opened in
+    /// Spanish afterwards says them in Spanish, on Listen and in the Move sheet.
+    func testSavedShelfNamesFollowTheLanguage() throws {
+        let audio = try env("GRANGER_TEST_AUDIO")
+        let epub = try env("GRANGER_TEST_EPUB")
+        let english = XCUIApplication()
+        english.launchArguments = CleanData.args + ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-onboarding.done", "YES", "-privacySeen", "YES",
+                                                    "-localOnly", "YES", "-wikiLanguage", "en", "-debugImport", epub,
+                                                    "-debugImportMusic", audio + "/tagged.mp3"]
+        english.launch()
+        XCTAssertTrue(english.staticTexts["debug-import-notice"].waitForExistence(timeout: 30), "the book's import")
+        english.tabBars.buttons["Listen"].tap()
+        XCTAssertTrue(english.buttons["Music"].waitForExistence(timeout: 30), "the music shelf in English")
+        english.terminate()
+
+        let app = launch([])
+        XCTAssertTrue(app.tabBars.buttons["Escuchar"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["Escuchar"].tap()
+        XCTAssertTrue(app.buttons["Música"].waitForExistence(timeout: 20), "the same shelf in Spanish")
+        XCTAssertFalse(app.buttons["Music"].exists, "no English name left")
+        shot(app, "shelf-names-listen")
+
+        app.tabBars.buttons["Biblioteca"].tap()
+        let mine = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'files-' AND label CONTAINS 'Mis libros'")).firstMatch
+        XCTAssertTrue(mine.waitForExistence(timeout: 15), "My books in Spanish")
+        shot(app, "shelf-names-library")
+        mine.tap()
+        let book = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'book-'")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 10), "the book")
+        book.press(forDuration: 1.2)
+        let move = app.buttons["Mover a una colección…"]
+        XCTAssertTrue(move.waitForExistence(timeout: 5), "the book's menu")
+        move.tap()
+        XCTAssertTrue(text(app, "Literatura").waitForExistence(timeout: 5), "the kind's name in the Move sheet")
+        XCTAssertFalse(text(app, "Literature").exists, "no English name left")
+        shot(app, "shelf-names-move")
+    }
+
     /// Every screen in Spanish, photographed. Asserts only that each screen came; the pictures are for reading.
     func testWalkEveryScreenInSpanish() throws {
         let zim = try env("GRANGER_TEST_ZIM")

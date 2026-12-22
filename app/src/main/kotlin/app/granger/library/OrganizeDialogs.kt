@@ -13,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.granger.R
+import app.granger.resolve
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -86,7 +87,7 @@ fun MoveCollectionDialog(
         return
     }
     val choices = shelves.filter { it.mediaType.id != currentMediaTypeId }
-        .map { MoveChoice.Existing(it.mediaType.id, it.mediaType.name) } + MoveChoice.NewMediaType
+        .map { MoveChoice.Existing(it.mediaType.id, it.mediaType.shownName()) } + MoveChoice.NewMediaType
     ChoiceDialog(stringResource(R.string.library_move_collection), choices, onDismiss) { choice ->
         when (choice) {
             is MoveChoice.Existing -> { onMove(choice.id); onDismiss() }
@@ -106,16 +107,16 @@ private fun ChoiceDialog(title: String, choices: List<MoveChoice>, onDismiss: ()
                 items(choices) { choice ->
                     when (choice) {
                         is MoveChoice.Header -> Text(
-                            choice.name,
+                            choice.name.resolve(),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.clickable(enabled = false) {},
                         )
                         is MoveChoice.Folder -> ListItem(
-                            headlineContent = { Text(choice.name, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                            headlineContent = { Text(choice.name.resolve(), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                         )
                         is MoveChoice.Existing -> ListItem(
-                            headlineContent = { Text(choice.name) },
+                            headlineContent = { Text(choice.name.resolve()) },
                             modifier = Modifier.clickable { onPick(choice) }.padding(start = if (choice.indented) 16.dp else 0.dp),
                         )
                         is MoveChoice.NewCollection -> ListItem(

@@ -6,6 +6,7 @@ import app.granger.core.library.Albums
 import app.granger.core.library.ArtistHit
 import app.granger.core.library.Audiobook
 import app.granger.core.library.BookHit
+import app.granger.core.library.Filing
 import app.granger.core.library.MediaNames
 import app.granger.core.library.SearchHit
 import app.granger.core.library.SearchText
@@ -177,8 +178,24 @@ object SearchLines {
     fun matchSource(p: Passage): UiText = when {
         p.kind == SourceKind.MEDIA && p.sourceId.startsWith(ALBUM) -> UiText.Res("search_your_music")
         p.kind == SourceKind.MEDIA -> UiText.Res("search_your_audiobooks")
+        p.kind == SourceKind.BOOK && p.packTitle.isBlank() -> bookCollection(p.meta.collection)
         else -> UiText.Raw(p.packTitle.ifBlank { p.meta.collection })
     }
+
+    /** A title hit's source as shown: its pack's title, or a book's collection ([SearchHit.packTitle] stays as stored). */
+    fun hitSource(hit: SearchHit): UiText =
+        if (hit.packId.startsWith(BOOK)) bookCollection(hit.packTitle) else UiText.Raw(hit.packTitle)
+
+    /** What "Also in" calls a hit's copy: its source, else its author, else its title. */
+    fun nameOfCopy(hit: SearchHit): UiText =
+        if (hit.packTitle.isNotBlank()) hitSource(hit) else UiText.Raw(hit.author.ifBlank { hit.title })
+
+    /** "My books" in the app's language; every other book collection's name is a name. */
+    private fun bookCollection(name: String): UiText =
+        if (name == MY_BOOKS_NAME) UiText.Res("library_collection_my_books") else UiText.Raw(name)
+
+    private const val BOOK = "book:"
+    private val MY_BOOKS_NAME = Filing.storedDefaultName("my-books")
 
     /** What a Best match is, for its icon and its spoken label: an article, a book, or an album or audiobook. */
     enum class MatchKind { ARTICLE, BOOK, MUSIC, AUDIOBOOK }
