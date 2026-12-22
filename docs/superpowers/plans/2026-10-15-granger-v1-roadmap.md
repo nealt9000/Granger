@@ -473,8 +473,8 @@ Still open:
 
 Sources and search:
 - The Holst item needs the waiver: archive.org dates it by its 2025 upload, and the rolling filter reads `year`, so it stays hidden after 2027 too.
-- Book (texts) search still matches every field and ranks by downloads, the pattern that broke audio search; consider title and creator matching for texts.
-- Audio search ranks matches by downloads, not the website's relevance, so its order can differ from archive.org's.
+- ~~Book (texts) search still matches every field and ranks by downloads, the pattern that broke audio search; consider title and creator matching for texts.~~ Fixed 2026-12-22 (GRA-144): each word matches the title or the creator, in archive.org's relevance order.
+- ~~Audio search ranks matches by downloads, not the website's relevance, so its order can differ from archive.org's.~~ Fixed 2026-12-22 (GRA-144): `sort[]=_score desc`; with no sort at all the order is arbitrary.
 - Archive.org track titles keep the album prefix ("The Planets Op. 32, H. 125_ I. Mars…"); trimming it was offered, not chosen.
 - Archive.org items have no versions, so no updates (as for books).
 - ~~LibriVox descriptions keep HTML entities (`&amp;`); tags are stripped, entities aren't decoded.~~ Fixed 2026-11-02: decoded when the book is kept, `cl-cleanup`.

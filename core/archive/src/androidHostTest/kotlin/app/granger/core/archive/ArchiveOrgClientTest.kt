@@ -75,8 +75,8 @@ class ArchiveOrgClientTest {
         assertThat(url.queryParameter("sort[]")).isEqualTo("downloads desc")
         assertThat(url.queryParameter("page")).isEqualTo("2")
         assertThat(url.queryParameter("rows")).isEqualTo("50")
-        client.search("x", 1, sortByDownloads = false)
-        assertThat(server.requests.last().url.queryParameter("sort[]")).isNull()
+        client.search("x", 1, sort = ArchiveSort.RELEVANCE)
+        assertThat(server.requests.last().url.queryParameter("sort[]")).isEqualTo("_score desc")
     }
 
     @Test fun itemParsesFilesAndPrivateFlags() {
