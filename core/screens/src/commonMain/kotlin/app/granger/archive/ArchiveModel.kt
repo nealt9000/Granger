@@ -216,6 +216,9 @@ open class ArchiveModel(
     /** Offers read from items' metadata this session: a search row shows a set's parts once its sheet has been opened. */
     private val knownOffers = ConcurrentCache<String, Offer>()
 
+    /** The same for audio items: a row whose item turned out to have no files stops offering Get. */
+    private val knownAudio = ConcurrentCache<String, AudioOffer>()
+
     /** Audio groups' file counts, read once from their manifests on [io]: the ledger drops a cancelled file's record. */
     private val fileCounts = ConcurrentCache<String, Int>()
 
@@ -276,7 +279,7 @@ open class ArchiveModel(
         sheetJob = viewModelScope.launch {
             val sheet = try {
                 val item = client.item(identifier)
-                if (audio) Sheet(identifier, loading = false, item = item, offer = null, error = null, audio = ArchiveAudioOffers.choose(item))
+                if (audio) Sheet(identifier, loading = false, item = item, offer = null, error = null, audio = ArchiveAudioOffers.choose(item).also { knownAudio[identifier] = it })
                 else Sheet(identifier, loading = false, item = item, offer = ArchiveOffers.choose(item).also { knownOffers[identifier] = it }, error = null)
             } catch (e: CancellationException) {
                 throw e
@@ -477,7 +480,7 @@ open class ArchiveModel(
         // Only fetched metadata is downloaded from: a preview's file is a placeholder.
         val item = state.value.sheet?.item?.takeIf { it.identifier == identifier } ?: client.item(identifier)
         if (item.identifier != identifier || !ArchiveQuery.isValidIdentifier(identifier)) return NOTHING_TO_DOWNLOAD
-        val offer = ArchiveOffers.choose(item) as? Offer.Download ?: return NOTHING_TO_DOWNLOAD
+        val offer = ArchiveOffers.choose(item).also { knownOffers[identifier] = it } as? Offer.Download ?: return NOTHING_TO_DOWNLOAD
         if (pdf && offer.pdf == null) return NOTHING_TO_DOWNLOAD
         // The live preference, not the screen's: the waiver may have been withdrawn since this item was reached.
         if (!prefs.waiverAccepted.value && !ArchiveOffers.isPublicDomain(item)) return NOT_PUBLIC_DOMAIN
@@ -570,7 +573,7 @@ open class ArchiveModel(
         }
         val item = state.value.sheet?.item?.takeIf { it.identifier == identifier } ?: client.item(identifier)
         if (item.identifier != identifier) return NOTHING_TO_DOWNLOAD
-        val offer = ArchiveAudioOffers.choose(item) as? AudioOffer.Tracks ?: return NOTHING_TO_DOWNLOAD
+        val offer = ArchiveAudioOffers.choose(item).also { knownAudio[identifier] = it } as? AudioOffer.Tracks ?: return NOTHING_TO_DOWNLOAD
         if (offer.files.isEmpty()) return NOTHING_TO_DOWNLOAD
         if (!prefs.waiverAccepted.value && !ArchiveOffers.isPublicDomainRecording(item, today().year)) {
             return UiText.Res("archive_recording_too_new", filterYear())
@@ -613,7 +616,7 @@ open class ArchiveModel(
                     details = listOfNotNull(doc.creator.ifBlank { null }, doc.year?.toString()).joinToString(" · "),
                     preview = null,
                     status = audioStatus(doc.identifier, ours, offerFiles = null),
-                    audio = ArchiveAudioOffers.preview(doc),
+                    audio = knownAudio[doc.identifier] ?: ArchiveAudioOffers.preview(doc),
                 )
             }
             // Built from the ledger alone, so it works offline: the groups whose files lie in this view's folder.
@@ -674,7 +677,9 @@ open class ArchiveModel(
         val mine = records.filter { it.groupId == group }
         if (mine.isEmpty()) return ItemStatus.NotInstalled
         // Got from the other view (its files are under the other root): it's on that shelf, not a download of this view.
-        if (mine.any { otherFolder in it.filePath }) return ItemStatus.InLibrary(otherShelf)
+        if (mine.any { otherFolder in it.filePath }) {
+            return ItemStatus.InLibrary(otherShelf, ready = mine.any { it.state == DownloadState.INSTALLED && !media!!.isCover(it) })
+        }
         val count = offerFiles ?: fileCounts[group]
             ?: mine.firstNotNullOfOrNull { r -> media!!.manifestFileCount(r.filePath) }
                 ?.also { fileCounts[group] = it }
