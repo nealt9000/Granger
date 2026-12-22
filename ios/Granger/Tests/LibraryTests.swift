@@ -116,7 +116,7 @@ final class LibraryTests: XCTestCase {
     /// A book stored under an older container's path (as after a reinstall) opens again: the shelf finds it under
     /// today's Documents/Books rather than calling it missing.
     func testShelfFindsABookAfterTheContainerMoves() async throws {
-        guard let pdf = ProcessInfo.processInfo.environment["GRANGER_TEST_PDF"], !pdf.isEmpty else { throw XCTSkip("no GRANGER_TEST_PDF") }
+        guard let pdf = ProcessInfo.processInfo.environment["GRANGER_TEST_PDF"], !pdf.isEmpty else { throw XCTSkip("no GRANGER_TEST_PDF: run through tools/ios/test.sh") }
         let core = try XCTUnwrap(Core.shared, "the host app's core")
         let result = try await core.library.importBook(path: pdf, displayName: "field-notes.pdf")
         let id: String

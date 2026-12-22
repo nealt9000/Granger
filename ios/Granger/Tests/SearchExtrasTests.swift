@@ -8,9 +8,9 @@ import XCTest
 /// (Media cards need the music library's import, so they're checked in `SearchExtrasUITests`.)
 final class SearchExtrasTests: XCTestCase {
     private func fixture(_ name: String) throws -> String {
-        guard let dir = ProcessInfo.processInfo.environment["GRANGER_TEST_SEARCH"], !dir.isEmpty else { throw XCTSkip("no GRANGER_TEST_SEARCH") }
+        guard let dir = ProcessInfo.processInfo.environment["GRANGER_TEST_SEARCH"], !dir.isEmpty else { throw XCTSkip("no GRANGER_TEST_SEARCH: run through tools/ios/test.sh") }
         let file = "\(dir)/\(name)"
-        guard FileManager.default.fileExists(atPath: file) else { throw XCTSkip("no \(file)") }
+        guard FileManager.default.fileExists(atPath: file) else { throw XCTSkip("no \(file): run tools/ios/test-fixtures.sh again") }
         return file
     }
 

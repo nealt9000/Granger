@@ -288,7 +288,7 @@ final class SmokeTests: XCTestCase {
     /// Plan I4 Task 5: a pack in Documents/Packs (copied in by `-debugPack`) is searched by title and full text with
     /// no signal, its article opens on a topic page and in the reader. Skipped without TEST_RUNNER_GRANGER_TEST_ZIM.
     func testPackSearchTopicAndReader() throws {
-        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM") }
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM: run through tools/ios/test.sh") }
         let app = XCUIApplication()
         app.launchArguments = CleanData.args + ["-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en", "-debugPack", zim]
         app.launch()
@@ -402,7 +402,7 @@ final class SmokeTests: XCTestCase {
     /// Plan I4 Task 7: Explore → Your sources lists the pack (copied in by -debugPack) and Wikipedia online, greyed with
     /// Local only on.
     func testYourSources() throws {
-        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM") }
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM: run through tools/ios/test.sh") }
         let app = XCUIApplication()
         app.launchArguments = CleanData.args + ["-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en", "-debugPack", zim]
         app.launch()
@@ -439,7 +439,7 @@ final class SmokeTests: XCTestCase {
 
     /// Plan I4 Task 8: with a pack on the phone, Home draws its feeds; Add feed opens with the library's scopes.
     func testHomeFeeds() throws {
-        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM") }
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_ZIM"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_ZIM: run through tools/ios/test.sh") }
         let app = XCUIApplication()
         app.launchArguments = CleanData.args + ["-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en", "-debugPack", zim,
                                "-homeOrder", "feeds,continue,readiness,timeline", "-homeHidden", "()"]
@@ -486,7 +486,7 @@ final class SmokeTests: XCTestCase {
     /// Plan I4 Task 8: a book pack (nautilus: A Library of Knots) shows in Your sources as a collection of its books
     /// (since Plan I5 Task 6 its Library collection, saying where its books come from).
     func testBookPackCollection() throws {
-        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_BOOKPACK"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_BOOKPACK") }
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_BOOKPACK"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_BOOKPACK: run through tools/ios/test.sh") }
         let app = XCUIApplication()
         app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en", "-debugPack", zim]
         app.launch()

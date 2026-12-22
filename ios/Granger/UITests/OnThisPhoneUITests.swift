@@ -17,7 +17,7 @@ final class OnThisPhoneUITests: XCTestCase {
     }
 
     private func env(_ key: String) throws -> String {
-        guard let v = ProcessInfo.processInfo.environment[key], !v.isEmpty else { throw XCTSkip("no \(key)") }
+        guard let v = ProcessInfo.processInfo.environment[key], !v.isEmpty else { throw XCTSkip("no \(key): run through tools/ios/test.sh") }
         return v
     }
 
@@ -142,7 +142,7 @@ final class LibreTextsUITests: XCTestCase {
     /// how much is read, and Library's Continue has the book.
     func testATextbookReadsInTheReaderWithItsContentsAndPlace() throws {
         guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
-            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS: run through tools/ios/test.sh")
         }
         let app = XCUIApplication()
         app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en",
@@ -185,7 +185,7 @@ final class LibreTextsUITests: XCTestCase {
     /// section, then a chapter (Plan LB3 round 1: a tap on the empty part of a row did nothing).
     func testARowInTheContentsOpensItsPage() throws {
         guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
-            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS: run through tools/ios/test.sh")
         }
         let app = XCUIApplication()
         app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en",
@@ -217,7 +217,7 @@ final class LibreTextsUITests: XCTestCase {
     /// only the page open): chapters and sections, the read page ticked, the page open marked; a tap opens that page.
     func testTheReadersContentsListTheBook() throws {
         guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
-            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS: run through tools/ios/test.sh")
         }
         let app = XCUIApplication()
         app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "YES", "-wikiLanguage", "en",
@@ -251,7 +251,7 @@ final class LibreTextsUITests: XCTestCase {
     /// In Spanish, a textbook's own words are Spanish: its contents and its pages' foot (Plan LB3 round 1).
     func testATextbookSpeaksTheAppLanguage() throws {
         guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
-            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS: run through tools/ios/test.sh")
         }
         let app = XCUIApplication()
         app.launchArguments = CleanData.args + ["-AppleLanguages", "(es)", "-AppleLocale", "es_419", "-onboarding.done", "YES", "-privacySeen", "YES",
@@ -321,7 +321,7 @@ final class LibreTextsUITests: XCTestCase {
     /// one asks to keep the pack (reading before keeping isn't built), and Keep the whole collection says its size.
     func testAPacksCollectionBeforeItsKeptListsItsTextbooksAndOffersKeep() throws {
         guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
-            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS: run through tools/ios/test.sh")
         }
         let app = try launchCollection(zim, listFromFixture: true)
         let algebra = app.buttons["bk-row-Bookshelves/Mathematics/Algebra"]
@@ -343,7 +343,7 @@ final class LibreTextsUITests: XCTestCase {
     /// collection with its size from the catalog.
     func testWithNoListTheCollectionStillOffersKeep() throws {
         guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_LIBRETEXTS"], !zim.isEmpty else {
-            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS")
+            throw XCTSkip("no GRANGER_TEST_LIBRETEXTS: run through tools/ios/test.sh")
         }
         let app = try launchCollection(zim, listFromFixture: false)
         XCTAssertTrue(app.staticTexts["This collection's list isn't online. Keep the whole collection to read it."].waitForExistence(timeout: 30), "no list")

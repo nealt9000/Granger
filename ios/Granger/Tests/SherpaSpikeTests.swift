@@ -8,7 +8,7 @@ import XCTest
 /// it the test is skipped.
 final class SherpaSpikeTests: XCTestCase {
     static func voiceDir() throws -> URL {
-        guard let path = ProcessInfo.processInfo.environment["GRANGER_TEST_VOICE"], !path.isEmpty else { throw XCTSkip("no GRANGER_TEST_VOICE") }
+        guard let path = ProcessInfo.processInfo.environment["GRANGER_TEST_VOICE"], !path.isEmpty else { throw XCTSkip("no GRANGER_TEST_VOICE: run through tools/ios/test.sh") }
         return URL(fileURLWithPath: path)
     }
 

@@ -134,7 +134,7 @@ open class ThemeShots {
     protected open val language: String get() = ""
     private val out = System.getProperty("granger.themeShots").orEmpty().let { if (it.isEmpty() || language.isEmpty()) it else "$it/$language" }
 
-    @Before fun onlyWhenAsked() = assumeTrue(out.isNotEmpty())
+    @Before fun onlyWhenAsked() = assumeTrue("draws screenshots, checks nothing: run with -PthemeShots", out.isNotEmpty())
 
     /** A resource in the shot's language, for finding what to tap. */
     private fun text(id: Int, vararg args: Any): String =
