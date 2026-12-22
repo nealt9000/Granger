@@ -970,7 +970,7 @@ What the walkthrough showed (Neal's Pixel 6, 2026-10-22/23): Technology reads ag
 Still open:
 - **No easy way to see what is downloading now** (Neal, 2026-10-23). Progress shows per item on the Kiwix and source screens and in the onboarding strip on Home, but nothing gathers the active and queued downloads in one place. A home for it (a Downloads screen off Readiness, a rail badge, the notification as the entry) is a decision for a later session.
 - The H1 "Granger Classics" leftover pack record now shows under the Granger source as Missing (one tap opens it) rather than under Files.
-- A source with hundreds of files (Granger's 347 Classics) lists them all when opened; there is no search or paging inside a source.
+- ~~A source with hundreds of files (Granger's 347 Classics) lists them all when opened; there is no search or paging inside a source.~~ Done on Android in GRA-166 (2026-12-22): a source with more than 20 files has a find field over them in Outfitting. The iPhone's is still to do.
 
 ## Carried forward from P2
 

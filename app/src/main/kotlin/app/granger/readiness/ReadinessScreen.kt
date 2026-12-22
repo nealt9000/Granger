@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,6 +54,18 @@ const val SHOWN_SIGNALS = 3
 
 /** The signals the screen lists: the first [SHOWN_SIGNALS] until Show all is tapped. */
 fun shownSignals(signals: List<Signal>, showAll: Boolean): List<Signal> = if (showAll) signals else signals.take(SHOWN_SIGNALS)
+
+/** A source with more files than this gets a find field over them, as archive.org's list of parts does. */
+internal const val FILES_FILTER_FROM = 20
+
+/** The files whose title holds [query], ignoring case, by title; all of them for a blank one. */
+internal fun filterFiles(files: List<CheckRow>, query: String): List<CheckRow> =
+    (if (query.isBlank()) files else files.filter { it.title.contains(query.trim(), ignoreCase = true) }).sortedBy { it.title.lowercase() }
+
+/** Test tags on the find field over a source's files. */
+internal object ReadinessTags {
+    fun fileFilter(source: Source) = "readiness-find-${source.name}"
+}
 
 /** Statuses that make a source say it needs attention. */
 private val TROUBLE = setOf(CheckStatus.INCOMPLETE, CheckStatus.CORRUPTED, CheckStatus.MISSING, CheckStatus.DAMAGED)
@@ -119,6 +132,8 @@ fun ReadinessContent(
 ) {
     var showAllSignals by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    // What's typed over each open source's files, by source name; closing the source clears it.
+    var queries by rememberSaveable { mutableStateOf(emptyMap<String, String>()) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -223,11 +238,26 @@ fun ReadinessContent(
                         },
                         modifier = if (rows.isEmpty()) Modifier else Modifier.clickable {
                             expanded = if (open) expanded - row.source.name else expanded + row.source.name
+                            queries = queries - row.source.name
                         },
                     )
                 }
                 if (open) {
-                    items(rows.sortedBy { it.title.lowercase() }, key = { it.key }) { check ->
+                    // A list that shrank under the threshold has no field, so nothing typed before may still narrow it.
+                    val long = rows.size > FILES_FILTER_FROM
+                    val query = if (long) queries[row.source.name].orEmpty() else ""
+                    val shown = filterFiles(rows, query)
+                    if (long) item(key = "find-${row.source.name}") {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { queries = queries + (row.source.name to it) },
+                            placeholder = { Text(stringResource(R.string.readiness_find_file)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag(ReadinessTags.fileFilter(row.source)),
+                        )
+                    }
+                    if (shown.isEmpty()) item(key = "no-match-${row.source.name}") { Empty(stringResource(R.string.sources_no_match)) }
+                    items(shown, key = { it.key }) { check ->
                         Check(check, onVerify, onRepair)
                         HorizontalDivider()
                     }
