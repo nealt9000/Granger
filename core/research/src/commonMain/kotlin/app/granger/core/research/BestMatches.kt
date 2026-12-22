@@ -4,6 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.last
@@ -41,6 +42,12 @@ class BestMatches(
      * poor Yorick" gave "Working poor"): 20% of quotes had their book in the first five, against 95% in Books.
      */
     private val quoted: (suspend (String) -> List<Passage>)? = null,
+    /**
+     * GRA-090: the ids of the books the query names by title or author ("what does mill say about ..."). Those books are
+     * also searched on their own, by meaning, and their best chapter gets a place in the first [NAMED_WITHIN] rows of
+     * both steps. Over the whole library the right book often led with the wrong chapter, or sat below articles about it.
+     */
+    private val named: (suspend (String) -> Set<String>)? = null,
     /**
      * Where the ranking and the sentence picking run: never the caller's (Plan I8 G4: Search collects on the main
      * thread, and ranking a pool there froze the iPhone and held Android's main thread too).
@@ -115,17 +122,19 @@ class BestMatches(
         }
         val article = articleKey()
         val keywordDone = CompletableDeferred<Unit>()
+        val names = async { namedBooks(query) }
         val meaning = async {
-            byMeaning(query)?.filter(inLanguage)?.also { hits ->
+            byMeaning(query) { names.await() }?.let { Meaning(it.hits.filter(inLanguage), it.inBook?.takeIf(inLanguage)) }?.also { (hits, inBook) ->
                 // Shown while the keyword search runs; skipped when the keywords already finished.
                 if (!keywordDone.isCompleted) {
                     val pinned = quote.await()
                     val rows = withContext(cpu) {
                         val weight = sourceWeight?.of(query, keywords, hits) ?: Ranking.NO_WEIGHT
                         val ranked = byCosine(hits, weight, limit, article)
-                        withQuotes(query, pinned.map(quoteMatch), ranked.map { Match(it, sentence(it, keywords, languages)) })
+                        val all = withQuotes(query, pinned.map(quoteMatch), ranked.map { Match(it, sentence(it, keywords, languages)) })
+                        withNamed(all.distinctBy { article(it.passage) }, inBook?.let { Match(it, sentence(it, keywords, languages)) }, article)
                     }
-                    send(Result(rows.distinctBy { article(it.passage) }.take(limit), keywords, byMeaning = true, embedMs = lastEmbedMs, denseMs = lastDenseMs))
+                    send(Result(rows.take(limit), keywords, byMeaning = true, embedMs = lastEmbedMs, denseMs = lastDenseMs))
                 }
             }
         }
@@ -133,7 +142,8 @@ class BestMatches(
         val words = finder.find(Keywords.searchTerms(keywords), languages).filter(inLanguage)
         val keywordMs = keywordStart.elapsedNow().inWholeMilliseconds
         keywordDone.complete(Unit)
-        val hits = meaning.await()
+        val found = meaning.await()
+        val hits = found?.hits
         val topical = keywords.filterNot(YearFacts::cueOnly).ifEmpty { keywords }
         // No gate: Ask's declines an unsure question, but a search lists its best guesses (Plan SQ: gated, "how can a huge
         // steel ship float" lost its dense hits to an empty keyword list).
@@ -141,16 +151,17 @@ class BestMatches(
         val pinned = quote.await()
         val rows = withContext(cpu) {
             val weight = sourceWeight?.of(query, keywords, words + hits.orEmpty()) ?: Ranking.NO_WEIGHT
-            val found = Ranking.preselect(words, topical, wide, weight, languages)
-            val merged = hits?.let { Ranking.hybrid(found, it, topical, wide, weight, languages) }.orEmpty()
+            val chosen = Ranking.preselect(words, topical, wide, weight, languages)
+            val merged = hits?.let { Ranking.hybrid(chosen, it, topical, wide, weight, languages) }.orEmpty()
             // With dense hits all below the floor and no keyword passage, the first step's ranking stands.
-            val ranked = merged.ifEmpty { Ranking.byLexical(found, topical, wide, limit = POOL, weight = weight, languages = languages) }
+            val ranked = merged.ifEmpty { Ranking.byLexical(chosen, topical, wide, limit = POOL, weight = weight, languages = languages) }
                 .ifEmpty { hits?.let { byCosine(it, weight, POOL, article) }.orEmpty() }
-            withQuotes(query, pinned.map(quoteMatch), ranked.map { Match(it, sentence(it, topical, languages)) })
+            val all = withQuotes(query, pinned.map(quoteMatch), ranked.map { Match(it, sentence(it, topical, languages)) })
+            withNamed(all.distinctBy { article(it.passage) }, found?.inBook?.let { Match(it, sentence(it, topical, languages)) }, article)
         }
         send(
             Result(
-                rows.distinctBy { article(it.passage) }.take(limit), keywords, byMeaning = hits != null,
+                rows.take(limit), keywords, byMeaning = hits != null,
                 embedMs = lastEmbedMs, denseMs = lastDenseMs, keywordMs = keywordMs, final = true,
             ),
         )
@@ -169,6 +180,27 @@ class BestMatches(
         if (Keywords.words(query).size >= QUOTE_FIRST_WORDS) quotes + ranked
         else ranked.take(SHORT_QUOTE_AT) + quotes + ranked.drop(SHORT_QUOTE_AT)
 
+    /**
+     * [rows] (one per article or chapter) with [inBook], the named books' best chapter, among the first [NAMED_WITHIN]:
+     * where it is when it's already there, else last of them, so it never moves the rows that lead.
+     */
+    private fun withNamed(rows: List<Match>, inBook: Match?, article: (Passage) -> Any): List<Match> {
+        val chapter = article((inBook ?: return rows).passage)
+        if (rows.take(NAMED_WITHIN).any { article(it.passage) == chapter }) return rows
+        val others = rows.filterNot { article(it.passage) == chapter }
+        return others.take(NAMED_WITHIN - 1) + inBook + others.drop(NAMED_WITHIN - 1)
+    }
+
+    /** [named]'s books for [query]; none without it or when it fails. */
+    private suspend fun namedBooks(query: String): Set<String> =
+        try {
+            named?.invoke(query).orEmpty()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptySet()
+        }
+
     /** [quoted]'s passages for [query]; empty without it or when it fails. */
     private suspend fun quotes(query: String): List<Passage> =
         try {
@@ -182,7 +214,10 @@ class BestMatches(
     @kotlin.concurrent.Volatile private var lastEmbedMs = 0L
     @kotlin.concurrent.Volatile private var lastDenseMs = 0L
 
-    private suspend fun byMeaning(query: String): List<Passage>? {
+    /** The dense [hits], and [inBook], the best passage of the books the query names when it's near enough. */
+    private data class Meaning(val hits: List<Passage>, val inBook: Passage?)
+
+    private suspend fun byMeaning(query: String, names: suspend () -> Set<String>): Meaning? {
         lastEmbedMs = 0
         lastDenseMs = 0
         val finder = dense ?: return null
@@ -192,7 +227,13 @@ class BestMatches(
             val vector = embedder(query)
             val embedded = TimeSource.Monotonic.markNow()
             lastEmbedMs = (embedded - start).inWholeMilliseconds
-            vector?.let { finder.find(it) }.also { lastDenseMs = embedded.elapsedNow().inWholeMilliseconds }?.takeIf { it.isNotEmpty() }
+            if (vector == null) return null
+            coroutineScope {
+                val inBook = async { inNamed(finder, vector, names()) }
+                val hits = finder.find(vector)
+                lastDenseMs = embedded.elapsedNow().inWholeMilliseconds
+                if (hits.isEmpty()) null.also { inBook.cancel() } else Meaning(hits, inBook.await())
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -200,8 +241,25 @@ class BestMatches(
         }
     }
 
+    /** The best passage within [books], null when there are none, it isn't near enough ([NAMED_COSINE]), or it fails. */
+    private suspend fun inNamed(finder: DenseFinder, vector: FloatArray, books: Set<String>): Passage? =
+        try {
+            if (books.isEmpty()) null else finder.findIn(vector, books)?.takeIf { (it.cosine ?: 0.0) >= NAMED_COSINE }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+
     companion object {
         const val LIMIT = 10
+        /** How many of the first rows a named book's best chapter is kept within. */
+        const val NAMED_WITHIN = 5
+        /**
+         * The least cosine for a named book's best chapter to take a place. On the dev questions a book named by chance
+         * ("a gondolier licence in venice") or asked about from outside ("how tall was charles dickens") stayed under it.
+         */
+        const val NAMED_COSINE = 0.74
         /** How many passages are ranked before one row per article is kept (merge.py's deep pool). */
         const val POOL = 40
         /** [RankingConfig.keywordCosine] for Best matches. */

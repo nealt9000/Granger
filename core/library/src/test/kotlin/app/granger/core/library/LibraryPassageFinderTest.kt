@@ -422,6 +422,15 @@ class LibraryPassageFinderTest {
         assertThat(languageOf("")).isNull()
     }
 
+    @Test fun namedFindsShelfBooksInTheQuerysLanguage() = test {
+        val zenda = addBook("zenda", "The Prisoner of Zenda", "<p>filler</p>")
+        val hidden = addBook("oz", "The Wizard of Oz Land", "<p>filler</p>").copy(hidden = true)
+        val spanish = addBook("prisionero", "Prisoner Zenda", "<p>relleno</p>").copy(language = "es")
+        val finder = finder(emptyList(), emptyMap(), books = listOf(zenda, hidden, spanish))
+        assertThat(finder.named("why does he pose as the king in the prisoner of zenda")).containsExactly(zenda.id)
+        assertThat(finder.named("where is the wizard of oz land")).isEmpty()
+    }
+
     @Test fun bookPassagesCarryTheBooksLanguageAndCardsHaveNone() = test {
         val file = TestEpubs.build(
             File(booksDir, "granger").apply { mkdirs() }, "rayuela_2026-01-01.epub", title = "Rayuela", language = "es-AR",
