@@ -67,6 +67,8 @@
     <!-- Expand or collapse a source's files. %1$s is the source. -->
     <string name="readiness_show_source">Show %1$s</string>
     <string name="readiness_hide_source">Hide %1$s</string>
+    <!-- The find field over a source's files, when there are many. -->
+    <string name="readiness_find_file">Find a file</string>
 
     <!-- A file's check status. -->
     <string name="readiness_verified">Verified</string>

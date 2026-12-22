@@ -1,6 +1,7 @@
 package app.granger.readiness
 
 import app.granger.UiText
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -8,6 +9,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import app.granger.core.ai.DeviceTier
 import app.granger.core.catalog.PackEntry
 import app.granger.SHA_A
@@ -107,6 +110,58 @@ class ReadinessScreenTest {
         scrollTo("Kiwix")
         compose.onNodeWithText("Kiwix").performClick()
         compose.onNodeWithText("Wikipedia Top").assertDoesNotExist()
+    }
+
+    /** Granger's Classics, one file each, as a phone holding them all lists them. */
+    private fun classics(count: Int): ReadinessUi {
+        val rows = (1..count).map { n ->
+            CheckRow(
+                "classic-$n", if (n == 7) "Moby-Dick" else "Classic %03d".format(n), isModel = false, snapshotDate = "", sizeBytes = 1_000,
+                status = CheckStatus.VERIFIED, verifiedAt = null, progress = null, canVerify = true, canRepair = false, source = Source.GRANGER,
+            )
+        }
+        return ui(report).copy(packs = rows, report = report.copy(storage = listOf(StorageRow(Source.GRANGER, 1_000L * count, count))))
+    }
+
+    @Test fun aSourceWithManyFilesHasAFindField() {
+        compose.setContent { ReadinessContent(classics(347), onBack = {}, onOpenKiwix = {}, onVerify = {}, onRepair = {}) }
+        val list = compose.onNodeWithTag("readiness-list")
+        val field = ReadinessTags.fileFilter(Source.GRANGER)
+        scrollTo("Granger")
+        // Closed, there's nothing to search.
+        compose.onNodeWithTag(field).assertDoesNotExist()
+        compose.onNodeWithText("Granger").performClick()
+        list.performScrollToNode(hasTestTag(field))
+        compose.onNodeWithTag(field).performTextInput("moby")
+        scrollTo("Moby-Dick")
+        compose.onNodeWithText("Classic 001").assertDoesNotExist()
+
+        list.performScrollToNode(hasTestTag(field))
+        compose.onNodeWithTag(field).performTextReplacement("no such book")
+        scrollTo("Nothing matches that search.")
+        compose.onNodeWithText("Moby-Dick").assertDoesNotExist()
+
+        // Closing the source clears what was typed.
+        scrollTo("Granger")
+        compose.onNodeWithText("Granger").performClick()
+        compose.onNodeWithText("Granger").performClick()
+        scrollTo("Classic 001")
+        scrollTo("Classic 347")
+    }
+
+    @Test fun aShortSourceHasNoFindField() {
+        compose.setContent { ReadinessContent(classics(FILES_FILTER_FROM), onBack = {}, onOpenKiwix = {}, onVerify = {}, onRepair = {}) }
+        scrollTo("Granger")
+        compose.onNodeWithText("Granger").performClick()
+        scrollTo("Classic 001")
+        compose.onNodeWithTag(ReadinessTags.fileFilter(Source.GRANGER)).assertDoesNotExist()
+    }
+
+    @Test fun filesAreFoundByPartOfTheTitleInTitleOrder() {
+        val rows = classics(12).packs
+        assertThat(filterFiles(rows, " CLASSIC 01 ").map { it.title }).containsExactly("Classic 010", "Classic 011", "Classic 012").inOrder()
+        assertThat(filterFiles(rows, " ")).hasSize(12)
+        assertThat(filterFiles(rows, "").last().title).isEqualTo("Moby-Dick")
     }
 
     @Test fun anOlderCatalogShowsTheRefreshLine() {

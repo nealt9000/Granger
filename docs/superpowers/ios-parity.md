@@ -43,6 +43,7 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | History and Saved grey a page that needs the internet while it can't be reached, labelled "Needs internet"; a tap offers what it would take (GRA-074) | Not yet | — | [ ] |
 | Online indexes (Top `.gqid`/`.gtime`) fetched at first run | Same | I3 | [x] |
 | Outfitting (your use + nine domains), would-take sizes | Same | I3 (online), I4 (packs) | [x] |
+| Outfitting, By source: a source with more than 20 files has a find field over them (GRA-166) | Not yet: `OutfittingScreen` lists every file | — | [ ] |
 | Reader: Contents, text size, tap to hide bars, find in page, Listen | Same | I2 (Contents, size, bars), I3 (find), I5 (Listen) | [x] (Listen since I5 Task 8, with Read from here in the selection menu) |
 | Reader footer (In your books, article footer views), quotes | Same | I5 (books) | ≈ [x] (I5 Task 7: the shared ReferenceLinksSource's footer under an article: In your library, the passages in your books opening the book there, the author's books; the topic page's quotes from the same source. ≈ the card rides with the bars, where Android shows it once the page is read to its end) |
 | Adult flags on default screens (Plan AF) | Same | I3 | [x] |
