@@ -496,3 +496,39 @@ Examples (everyday set, top 3):
 Still missed with meaning on (7/20 outside the top 5): the mitochondrion, chickenpox from a rash description, anaphylaxis
 from a bee sting (Bee sting and Insect sting allergy came first), "always thirsty, peeing a lot" (Polyuria, Polydipsia
 before Diabetes), the bowline (no knots wiki on this phone, only a PDF), and the heart attack and appendicitis at 6 and 7.
+
+## Looking inside a named book (GRA-090; runs `gra090-base-*`, `gra090-new-*`, emulator, 2026-12-22)
+
+A question naming a work often found the right book at the wrong chapter, or had the book too low. Now a book whose
+whole title (two content words or more), a rare title word, its author's full name or the author's rare surname is in
+the question is also searched on its own by meaning. Its best chapter, if close enough (cosine 0.74 or more), is kept in
+the first five Best matches, in both steps: fifth, unless it already ranked higher. `BookNames` does the naming; a word is
+rare by its share of the library's book text, not from a list. Without search by meaning nothing changes.
+
+Same emulator, library and questions, the old app then the new one. The old app's final Best matches score the same as
+`sv-1-dev`. The rule and the 0.74 floor were tuned on these dev questions, so the gain may be smaller on new ones; the new
+held-out set will say.
+
+Best matches, 148 answerable dev questions:
+
+| Kind | n | @5 before | @5 after | @10 before | @10 after | First step @5 before | First step @5 after |
+|---|---|---|---|---|---|---|---|
+| all | 148 | 102 (69%) | **106 (72%)** | 115 | 115 | 101 | 104 |
+| classics | 44 | 22 (50%) | **26 (59%)** | 28 | 28 | 22 | 25 |
+| food | 12 | 10 | 10 | 10 | 10 | 9 | 9 |
+| making | 12 | 9 | 9 | 10 | 10 | 10 | 10 |
+| maps | 12 | 11 | 11 | 12 | 12 | 11 | 11 |
+| medicine | 20 | 16 | 16 | 17 | 17 | 14 | 14 |
+| reference | 12 | 9 | 9 | 11 | 11 | 10 | 10 |
+| science | 12 | 7 | 7 | 9 | 9 | 9 | 9 |
+| technology | 12 | 8 | 8 | 8 | 8 | 8 | 8 |
+| thought | 12 | 10 | 10 | 10 | 10 | 8 | 8 |
+
+- Four questions gained a place in the first five; none lost one. @1 (56) and @3 (90) are unchanged.
+- The final list changed for 14 of all 209 questions: 10 classics, 2 reference, and 2 with no answer in the library. A
+  common phrase can match a title ("main street" is also a novel).
+- Quotes (Best @5 98%), known items in English (Titles @1 92%) and spelling lines (75/75) score the same before and after.
+- Time on the emulator, p50 / p95: Best matches 1.28 / 1.64 s before, 1.29 / 1.66 s after; first step 0.84 / 1.09 s
+  before, 0.85 / 1.11 s after.
+- Not measured: a phone's timings (the Pixel 6's first step was 2.39 s at p95 against a 2.5 s bar), Spanish titles and
+  readers' own books (neither was in the emulator's library: 0 found, before and after).
