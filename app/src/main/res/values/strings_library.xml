@@ -169,6 +169,12 @@
     <string name="library_collection_other">Other</string>
     <!-- Music and audiobooks found on the phone, not downloaded by Granger. -->
     <string name="library_collection_on_this_phone">On this phone</string>
+    <!-- The names of the built-in media types, the groups of the Library, Listen and "Move to collection". -->
+    <string name="library_media_type_literature">Literature</string>
+    <string name="library_media_type_audiobooks">Audiobooks</string>
+    <string name="library_media_type_music">Music</string>
+    <string name="library_media_type_video">Video</string>
+    <string name="library_media_type_maps">Maps</string>
     <string name="shelf_reading_now">Reading now</string>
     <string name="shelf_collections">Collections</string>
     <string name="shelf_finished">Finished</string>
