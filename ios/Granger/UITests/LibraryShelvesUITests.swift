@@ -71,7 +71,7 @@ final class LibraryShelvesUITests: XCTestCase {
         medicine.tap()
         let pack = app.buttons["lb-pack-lbtest_medicine"]
         XCTAssertTrue(pack.waitForExistence(timeout: 20), "the shelf's pack")
-        XCTAssertTrue(pack.label.contains("Open"), pack.label)
+        XCTAssertTrue(pack.label.contains("Online"), pack.label)
         shot(app, "lb-shelf")
         pack.tap()
         let keep = app.buttons["lb-sheet-keep"]
