@@ -3,6 +3,7 @@ package app.granger.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.granger.UiText
+import app.granger.core.catalog.ENGLISH
 import app.granger.core.catalog.Languages
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,9 @@ import kotlinx.coroutines.flow.stateIn
 interface KnowledgePrefs {
     /** The stored choice, main first; null when the user hasn't chosen. */
     var languages: List<String>?
+
+    /** English was the library's language by default, in an English app: it stays on when the app language changes. */
+    var keepEnglish: Boolean
 }
 
 /**
@@ -24,8 +28,9 @@ interface KnowledgePrefs {
  * them, and Get more lists their packs. Android's `KnowledgeLanguages` is a thin subclass over SharedPreferences.
  *
  * Nothing is stored until the user chooses: until then the list is the app language when the catalog has tiers for it,
- * else English ([LanguageOffers.resolve]). A stored list keeps only the languages the catalog has tiers for, once it
- * has loaded.
+ * else English ([LanguageOffers.resolve]). An English app that turns Spanish keeps English on, after Spanish; that it was
+ * English is kept in [KnowledgePrefs.keepEnglish], since the phone may change the language between two runs. A stored
+ * list keeps only the languages the catalog has tiers for, once it has loaded.
  */
 open class KnowledgeLanguagesModel(
     private val prefs: KnowledgePrefs,
@@ -38,7 +43,10 @@ open class KnowledgeLanguagesModel(
 
     /** The knowledge languages, main first; never empty. */
     val languages: Flow<List<String>> =
-        combine(stored, appLanguage, supported) { s, app, langs -> LanguageOffers.resolve(s, app, langs) }.distinctUntilChanged()
+        combine(stored, appLanguage, supported) { s, app, langs ->
+            if (s == null && Languages.normalise(app) == ENGLISH && !prefs.keepEnglish) prefs.keepEnglish = true
+            LanguageOffers.resolve(s, app, langs, prefs.keepEnglish)
+        }.distinctUntilChanged()
 
     /** The codes the catalog has tiers for, the choices Settings offers. */
     val offered: Flow<List<String>> = supported
