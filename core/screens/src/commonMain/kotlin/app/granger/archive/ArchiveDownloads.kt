@@ -125,6 +125,7 @@ object ArchiveDownloads {
         subjects = item.subjects,
         description = if (kind == TextKind.OCR_TEXT) OCR_NOTE + item.description else item.description,
         language = item.language,
+        scanText = kind == TextKind.OCR_TEXT,
     )
 
     @Serializable
@@ -172,7 +173,8 @@ object ArchiveDownloads {
     /** Null when the file is missing or unreadable. */
     fun readSidecar(path: String): Pair<BookDetails, TextKind>? = try {
         val s = json.decodeFromString(Sidecar.serializer(), SystemFileSystem.source(Path(path)).buffered().use { it.readString() })
-        BookDetails(s.title, s.creator, s.date, s.subjects, s.description, s.language) to TextKind.valueOf(s.kind)
+        val kind = TextKind.valueOf(s.kind)
+        BookDetails(s.title, s.creator, s.date, s.subjects, s.description, s.language, scanText = kind == TextKind.OCR_TEXT) to kind
     } catch (e: Exception) {
         null
     }

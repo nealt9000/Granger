@@ -2492,6 +2492,16 @@
         }
       }
     },
+    "Add %@ to playlist" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar %@ a una lista"
+          }
+        }
+      }
+    },
     "Add %@ · %@" : {
       "localizations" : {
         "es" : {

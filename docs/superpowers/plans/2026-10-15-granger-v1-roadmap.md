@@ -276,7 +276,7 @@ Fixed after the walkthrough:
 Still open:
 - ~~Readium's edge tap can still be trapped by other content that overflows by less than a page (a wide table, `<pre>`); swiping works.~~ Fixed 2026-11-05, `reader-cleanup`: a right tap on the last screen of a page that overflows goes to the next chapter (`OverflowedPage`). Checked on the Pixel 6 with a test book (page 1387 wide, 321 left over).
 - ~~Image width relies on ReadiumCSS's non-important `max-width: 100%`; a book that sets `max-width: none` on images can overflow.~~ Fixed 2026-11-05, `reader-cleanup`: `BookCss` makes the cap `!important`. Checked on the Pixel 6: a 1500 px image with `max-width: none` shows at 321.
-- OCR text is plain: page headers and hyphenation from the scan stay inline. PDF-only items wait for the PDF pass (done in P2: Get PDF). No thumbnails in results.
+- ~~OCR text is plain: page headers and hyphenation from the scan stay inline.~~ Fixed 2026-12-22, GRA-128: `ScanText` takes out page numbers and running heads and joins words broken at a line's end, for OCR text only. Books already on the phone change when they're downloaded again. PDF-only items wait for the PDF pass (done in P2: Get PDF). No thumbnails in results.
 - Archive.org items have no versions, so there is no Updates tab; a file archive.org re-derives later is not offered as an update.
 - Plan 11: the Play policy check for this source.
 - Minor polish deferred from the reviews: the filtered view's Get re-check and query both use `year`, which some items lack (they need the waiver); the archive tests wait in real time on the IO dispatcher; silent failure when no browser is installed; "PDF: coming soon" sits below the buttons rather than beside Get.
@@ -432,12 +432,12 @@ UI:
 - ~~Adding a bookmark gives no feedback beyond the list.~~ Fixed 2026-11-02: it toasts "Bookmarked: …", `cl-cleanup`.
 - ~~On the Player's inactive tab, starting music writes no Recent row; shuffle, repeat, speed, sleep timer and bookmarks can't be changed there; and a saved book's chapters are read again on each state change rather than live.~~ Fixed 2026-12-22 (GRA-140): settings change the saved state without playing it; a chapter or the sleep timer plays the book. An all-songs queue still gets no Recent row once history was cleared (its title is only kept there).
 - ~~Album, artist, genre, playlist and folder pages aren't scoped to a collection (their routes carry no `collectionId`).~~ Fixed 2026-12-22 (GRA-134): pages opened from a collection stay in it. Playlists still span collections.
-- Playlists reorder through Move up / Move down only, no drag.
+- ~~Playlists reorder through Move up / Move down only, no drag.~~ Fixed 2026-12-22: songs have a drag handle, GRA-133.
 - No "move audiobook to collection" from the shelf.
 - The "songs" Recent row replays its songs by title: its key records the collection it was played in (GRA-134, 2026-12-22), not the sort.
 - Settings scrolls to Music & audiobooks by a fixed item index (5).
 - The music Compose screens have no UI tests (view model and DAO only).
-- Parity gaps, later: "Add to playlist" isn't in ~~the full player~~ (fixed 2026-11-02, `cl-cleanup`) or the queue; only Songs can be sorted; no cover replacement for audiobooks (M2's LibriVox downloads bring their own covers).
+- Parity gaps, later: "Add to playlist" isn't in ~~the full player~~ (fixed 2026-11-02, `cl-cleanup`) ~~or the queue~~ (fixed 2026-12-22, GRA-133); only Songs can be sorted; no cover replacement for audiobooks (M2's LibriVox downloads bring their own covers).
 
 Device checks still to do:
 - Deleting a file in the Files app, then restoring it (skipped in the walkthrough).

@@ -206,7 +206,8 @@ struct MusicPlayerScreen: View {
 }
 
 /// The music queue in play order (Android's QueueSheet): drag a song by its handle to move it, the cross removes it
-/// (except the last), a tap plays it; the playing song is marked. Read-only on the saved queue.
+/// (except the last), a tap plays it; the playing song is marked. Read-only on the saved queue. The plus puts a song on a
+/// playlist either way.
 struct QueueSheet: View {
     let queue: [Track]
     let current: Int
@@ -216,6 +217,9 @@ struct QueueSheet: View {
     let onRemove: (Int) -> Void
     let onPlay: (Int) -> Void
     @Environment(\.palette) private var palette
+    @Environment(\.voice) private var voice
+    @State private var music = MusicHolder()
+    @State private var dialog: MusicDialog?
 
     /// A row: [key] stays with the song while it's dragged, even when the same song is queued twice.
     private struct Item: Identifiable { let id: Int; let track: Track }
@@ -246,6 +250,8 @@ struct QueueSheet: View {
             .navigationTitle("Queue")
             .navigationBarTitleDisplayMode(.inline)
         }
+        .task { music.start(voice, collectionId: nil) }
+        .modifier(MusicDialogHost(holder: music, dialog: $dialog))
         .halfSheet([.medium, .large])
         .accessibilityIdentifier("queue-sheet")
     }
@@ -260,6 +266,9 @@ struct QueueSheet: View {
                 Text(track.artists.isEmpty ? track.albumArtists : track.artists).font(.caption).foregroundStyle(palette.onSurfaceVariant).lineLimit(1)
             }
             Spacer(minLength: 4)
+            Button { dialog = .addTracks([track]) } label: { Image(systemName: "plus") }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Add \(track.title) to playlist")
             if editable {
                 Button { onRemove(index) } label: { Image(systemName: "xmark") }
                     .buttonStyle(.borderless)
