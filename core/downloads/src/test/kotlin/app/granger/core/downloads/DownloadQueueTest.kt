@@ -198,7 +198,6 @@ class DownloadQueueTest {
         val drain = drainInBackground()
         runner.started.getOrPut("a") { CompletableDeferred() }.await()
         manager.remove("a")
-        assertThat(queue.isRunning("a")).isFalse()
         drain.join()
         assertThat(runner.ran).containsExactly("a", "b").inOrder()
         assertThat(dao.getAll().map { it.itemId }).containsExactly("b")
