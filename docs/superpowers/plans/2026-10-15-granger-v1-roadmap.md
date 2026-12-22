@@ -412,7 +412,7 @@ Data and scanner:
 - ~~A third-party SAF provider that returns a null cursor on a passing error leaves that folder's items MISSING until the next good scan (nothing is deleted).~~ Accepted 2026-11-05: children already throw and count as unknown; a null cursor on the top folder is how a provider says the folder is gone (SD card out, folder deleted), and the two can't be told apart. Nothing is deleted and the next good scan restores it.
 - A file moved within a single scan shows up once, under its new uri. Fine; noted only.
 - A playlist row's position is its entry ordinal, which is right only while every entry has a track row (true today: the scanner never deletes rows).
-- The artist list takes an artist sort tag only from single-artist tracks.
+- ~~The artist list takes an artist sort tag only from single-artist tracks.~~ Fixed 2026-12-22 (GRA-143): on a multi-artist track each artist takes its own part of the tag, by position, when there are as many parts as artists; otherwise the tag is left out. Files scanned before keep the tag as it was stored until they change.
 - ~~Orphaned cover files are never cleaned up (old `<fingerprint>.jpg` files and shared covers nothing uses).~~ Fixed earlier: `CoverSweep`, after a complete scan.
 - ~~The TagLib skip list never resets, so a file whose tag read was cut short by any process death is skipped for tags forever.~~ Fixed 2026-11-02: two strikes (one death only makes a file suspect, a clean read clears it; old one-strike skips get one more read), `cl-cleanup`.
 - Parity gaps, later: original dates are read and stored but not shown or sorted by; no way to exclude folders from the scan.
