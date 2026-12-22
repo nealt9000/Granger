@@ -7,6 +7,7 @@ import app.granger.core.books.EpubInspector
 import app.granger.core.books.Inspection
 import app.granger.core.books.PdfInspector
 import app.granger.core.books.PdfToEpub
+import app.granger.core.books.ScanText
 import app.granger.core.books.TextDecoding
 import app.granger.core.books.TextToEpub
 import app.granger.core.books.outputTo
@@ -41,6 +42,8 @@ data class BookDetails(
     val subjects: List<String>,
     val description: String,
     val language: String,
+    /** Its text was read off a scan by OCR, so converting it takes out page heads and line-end hyphens ([ScanText]). */
+    val scanText: Boolean = false,
 )
 
 /**
@@ -198,7 +201,7 @@ open class BookshelfStore(
                 return@withContext register(BookIds.of(origin, ref), origin, ref, pdf, meta, details, BookFormat.PDF)
             }
             val epub = if (extensionOf(file).equals("txt", ignoreCase = true)) {
-                convertText(file, details?.title?.takeIf { it.isNotBlank() }, details?.language) ?: return@withContext null
+                convertText(file, details?.title?.takeIf { it.isNotBlank() }, details?.language, details?.scanText == true) ?: return@withContext null
             } else {
                 file
             }
@@ -212,14 +215,14 @@ open class BookshelfStore(
 
     /**
      * Converts the text file [txt] to `<name>.epub` beside it (via a `.incoming-` partial); null if it is too large
-     * or can't be read or written. Leaves the text file in place.
+     * or can't be read or written. [scan]: the text is OCR's, cleaned first. Leaves the text file in place.
      */
-    private fun convertText(txt: String, title: String?, language: String? = null): String? {
+    private fun convertText(txt: String, title: String?, language: String? = null, scan: Boolean = false): String? {
         val target = besides(txt, stemOf(txt) + ".epub")
         val partial = besides(txt, ".incoming-${randomId()}.epub")
         return try {
             if (Disk.length(txt) > maxTextBytes) return null
-            val text = TextDecoding.decode(Disk.readBytes(txt))
+            val text = TextDecoding.decode(Disk.readBytes(txt)).let { if (scan) ScanText.clean(it) else it }
             outputTo(partial).use { TextToEpub.convert(text, title ?: stemOf(txt), false, it, language = language) }
             Disk.replace(partial, target)
             target

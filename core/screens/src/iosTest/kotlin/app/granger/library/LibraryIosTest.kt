@@ -96,6 +96,7 @@ class LibraryIosTest {
         val (details, kind) = ArchiveDownloads.readSidecar(path)!!
         assertEquals(TextKind.OCR_TEXT, kind)
         assertEquals("Steam engines", details.title)
+        assertTrue(details.scanText)
         assertTrue(details.description.startsWith("OCR text from a scan"))
         ArchiveDownloads.deleteSidecar(dir, item.identifier)
         assertNull(ArchiveDownloads.readSidecar(path))
