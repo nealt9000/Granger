@@ -85,22 +85,27 @@ jobs:
       - name: Test fixtures
         run: sh tools/ios/test-fixtures.sh "$FIXTURES"
 
+      - name: Pick the Simulator
+        run: |
+          SIM=$(xcrun simctl list devices available "iOS 27.0" | sed -n 's/^ *iPhone 17 (\([0-9A-F-]*\)).*/\1/p' | head -1)
+          test -n "$SIM"
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+
+      # Built for the Simulator the tests use, so they don't build it all again.
       - name: Build the app and its tests
         env:
           GRANGER_CORE_LOCAL: "1"
         run: |
           xcodebuild build-for-testing -project ios/Granger/Granger.xcodeproj -scheme Granger \
-            -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" \
             -clonedSourcePackagesDirPath "$PACKAGES" -disableAutomaticPackageResolution
 
       - name: Start the Simulator
-        run: |
-          SIM=$(xcrun simctl list devices available "iOS 27.0" | sed -n 's/^ *iPhone 17 (\([0-9A-F-]*\)).*/\1/p' | head -1)
-          test -n "$SIM"
-          echo "SIM=$SIM" >> "$GITHUB_ENV"
-          xcrun simctl bootstatus "$SIM" -b
+        run: xcrun simctl bootstatus "$SIM" -b
 
       - name: Unit tests
+        env:
+          XCODE_ACTION: test-without-building   # the build above, not a second one
         run: |
           sh tools/ios/test.sh "$FIXTURES" "$SIM" -only-testing:GrangerTests -derivedDataPath "$RUNNER_TEMP/dd" \
             -clonedSourcePackagesDirPath "$PACKAGES" -disableAutomaticPackageResolution \
