@@ -57,8 +57,13 @@ class DefaultsKnowledgePrefs : KnowledgePrefs {
             if (value.isNullOrEmpty()) d.removeObjectForKey(KEY) else d.setObject(value.joinToString(","), KEY)
         }
 
+    override var keepEnglish: Boolean
+        get() = d.boolForKey(KEEP_ENGLISH)
+        set(value) = d.setBool(value, KEEP_ENGLISH)
+
     private companion object {
         const val KEY = "knowledge.languages"
+        const val KEEP_ENGLISH = "knowledge.keepEnglish"
     }
 }
 

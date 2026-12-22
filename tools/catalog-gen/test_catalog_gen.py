@@ -889,12 +889,9 @@ def test_real_curated_onboarding_names_seven_use_cases_and_larger_areas():
 def test_real_curated_tiers_fit_the_target():
     curated = json.loads((cg.REPO_ROOT / "tools/catalog-gen/curated.json").read_text())
     published = json.loads((cg.REPO_ROOT / "catalog/catalog.json").read_text())
-    if "readiness" not in published:
-        pytest.skip("the published catalog has no readiness block")
     tokens = [t for d in curated["readiness"]["domains"] for t in d["essential"] + d["comprehensive"]]
     assert "stackoverflow.com_en_all" not in tokens
-    if "contains" not in published["readiness"]:
-        pytest.skip("the published catalog predates the calibration (Plan H4)")
+    assert "contains" in published["readiness"]
     sizes = cg.tier_sizes(published)
     efficient, comprehensive = sizes["All"]
     # With pictures by default (Neal, 2026-10-28): 17.7 / 101.5 GB; the bigger Wiktionary accepted (Neal, 2026-11-09).

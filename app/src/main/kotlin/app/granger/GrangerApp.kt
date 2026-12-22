@@ -893,7 +893,7 @@ class AppContainer(context: Context) {
             val pack = packs.firstOrNull { it.id == h.packId } ?: return@mapNotNull null
             if (!pack.name.startsWith("wikipedia_")) return@mapNotNull null
             val lang = app.granger.online.ArticleCopies.languageOf(h.packId, pack)
-            val qid = qids?.let { q -> q.qidOf(h.packId, h.path) ?: lang?.let { q.qidOfTitle(h.path, it) } }
+            val qid = qids?.qidInAnyLanguage(h.packId, h.path, lang)
             app.granger.online.RecentRead(
                 h.packId, h.path, availability.of(h.packId, h.path), qid?.let { qids.subjectsOf(it).firstOrNull() },
                 inPack = app.granger.online.OnlineSources.isOnline(h.packId) && qids?.qidOf(h.packId, h.path) != null,

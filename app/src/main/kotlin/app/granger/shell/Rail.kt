@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,11 +53,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -197,41 +200,48 @@ internal fun NarrowRail(
     onPlay: (RailEntry.Play) -> Unit = {},
     onReading: (RailEntry.Reading) -> Unit = {},
 ) {
-    Column(
-        Modifier
-            .fillMaxHeight()
-            .background(MaterialTheme.colorScheme.surface)
-            // Tapping the rail's background opens the expanded rail.
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onExpand)
-            .windowInsetsPadding(railInsets(side))
-            // After the insets: in landscape the cutout widens the rail rather than squeezing its 56 dp.
-            .width(NarrowRailWidth)
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        topTools(showResearch).forEach { tool -> ToolIcon(tool, selected == tool) { onTool(tool) } }
-        RailDivider(Modifier.width(32.dp))
-        // The tools and Settings always show; the open items take whole slots of what's left, History first, and drop
-        // from the end (Plan U3c Decision 3). No scrolling, so a short rail (the keyboard up) never cuts a tile in half.
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            val shown = narrowRailItemsThatFit(maxHeight, rail.entries.size)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(NarrowRailGap),
-            ) {
-                rail.entries.take(shown.items).forEach { entry ->
-                    Box(Modifier.size(NarrowRailTile), contentAlignment = Alignment.Center) {
-                        EntryTile(entry, openAction(entry, onTab, onSearch, onChat, onPlay, onReading), actions)
+    val openFull = stringResource(R.string.shell_open_full_rail)
+    Box(Modifier.fillMaxHeight().background(MaterialTheme.colorScheme.surface)) {
+        // Tapping the rail's background opens the expanded rail. A sibling behind the items, not their parent: a tappable
+        // parent is one TalkBack stop that reads every item's label, before the items themselves (Plan O7).
+        Box(
+            Modifier.matchParentSize()
+                .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onExpand)
+                .semantics { contentDescription = openFull },
+        )
+        Column(
+            Modifier
+                .fillMaxHeight()
+                .windowInsetsPadding(railInsets(side))
+                // After the insets: in landscape the cutout widens the rail rather than squeezing its 56 dp.
+                .width(NarrowRailWidth)
+                .padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            topTools(showResearch).forEach { tool -> ToolIcon(tool, selected == tool) { onTool(tool) } }
+            RailDivider(Modifier.width(32.dp))
+            // The tools and Settings always show; the open items take whole slots of what's left, History first, and drop
+            // from the end (Plan U3c Decision 3). No scrolling, so a short rail (the keyboard up) never cuts a tile in half.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                val shown = narrowRailItemsThatFit(maxHeight, rail.entries.size)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(NarrowRailGap),
+                ) {
+                    rail.entries.take(shown.items).forEach { entry ->
+                        Box(Modifier.size(NarrowRailTile), contentAlignment = Alignment.Center) {
+                            EntryTile(entry, openAction(entry, onTab, onSearch, onChat, onPlay, onReading), actions)
+                        }
                     }
-                }
-                if (shown.history) {
-                    IconButton(onClick = onHistory) {
-                        Icon(painterResource(R.drawable.ic_history), contentDescription = stringResource(R.string.shell_history), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (shown.history) {
+                        IconButton(onClick = onHistory) {
+                            Icon(painterResource(R.drawable.ic_history), contentDescription = stringResource(R.string.shell_history), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
+            ToolIcon(RailTool.SETTINGS, selected == RailTool.SETTINGS) { onTool(RailTool.SETTINGS) }
         }
-        ToolIcon(RailTool.SETTINGS, selected == RailTool.SETTINGS) { onTool(RailTool.SETTINGS) }
     }
 }
 
@@ -259,8 +269,8 @@ internal fun ExpandedRail(
         Modifier
             .fillMaxHeight()
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            // Swallow taps on the panel so they don't reach the scrim beneath it.
-            .clickable(remember { MutableInteractionSource() }, indication = null) {}
+            // Swallow taps on the panel so they don't reach the scrim beneath it; not a click, which TalkBack would stop on.
+            .pointerInput(Unit) { detectTapGestures {} }
             .windowInsetsPadding(railInsets(side))
             .width(ExpandedRailWidth)
             .padding(vertical = 8.dp),

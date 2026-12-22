@@ -2,10 +2,11 @@ package app.granger.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.Flow
 import java.util.Locale
 
-/** The knowledge languages in SharedPreferences `"knowledge"`, a comma-joined list under `languages`. */
+/** The knowledge languages in SharedPreferences `"knowledge"`: a comma-joined list under `languages`, and `keep_english`. */
 class SharedKnowledgePrefs(private val prefs: SharedPreferences) : KnowledgePrefs {
     override var languages: List<String>?
         get() = prefs.getString(KEY, null)?.split(',')?.filter { it.isNotBlank() }?.ifEmpty { null }
@@ -13,8 +14,13 @@ class SharedKnowledgePrefs(private val prefs: SharedPreferences) : KnowledgePref
             if (value.isNullOrEmpty()) prefs.edit().remove(KEY).apply() else prefs.edit().putString(KEY, value.joinToString(",")).apply()
         }
 
+    override var keepEnglish: Boolean
+        get() = prefs.getBoolean(KEEP_ENGLISH, false)
+        set(value) = prefs.edit { putBoolean(KEEP_ENGLISH, value) }
+
     private companion object {
         const val KEY = "languages"
+        const val KEEP_ENGLISH = "keep_english"
     }
 }
 

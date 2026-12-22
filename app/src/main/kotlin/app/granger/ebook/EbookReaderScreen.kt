@@ -314,7 +314,11 @@ fun EbookReaderScreen(
         when (val shown = navigator) {
             is EpubNavigatorFragment -> shown.submitPreferences(state.prefs.toEpub(state.fixedLayout))
             // The only PDF navigator the reader builds is PDFium's (BookNavigator.Pdf).
-            is PdfNavigatorFragment<*, *> -> @Suppress("UNCHECKED_CAST") (shown as PdfiumNavigatorFragment).submitPreferences(state.prefs.toPdfium())
+            is PdfNavigatorFragment<*, *> -> {
+                @Suppress("UNCHECKED_CAST") (shown as PdfiumNavigatorFragment).submitPreferences(state.prefs.toPdfium())
+                // The factory's Night, not the preferences': a colour PDF keeps its colours.
+                shown.view?.let { showPdfTheme(it, night = pdf?.night == true, sepia = state.prefs.pdfSepia) }
+            }
             else -> Unit
         }
     }
@@ -411,8 +415,6 @@ fun EbookReaderScreen(
                     factory = factory,
                     // The latest place, so a navigator rebuilt after rotation opens where the reader is.
                     fragments = navigatorFragments(factory, state.locator ?: state.initial, state.prefs, state.fixedLayout, listener, config),
-                    // PDFium inverts a page only as it lays the document out: Night on a PDF needs a fresh navigator.
-                    look = if (factory is BookNavigator.Pdf) state.prefs.pdfLook else "",
                     onRendererGone = {
                         heldPlace[0] = (state.locator ?: state.initial)?.let { HeldPlace(it, SystemClock.elapsedRealtime()) }
                     },

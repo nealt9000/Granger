@@ -31,7 +31,7 @@ final class SpeechSpikeTests: XCTestCase {
         do {
             try await analyzer.prepareToAnalyze(in: format)
         } catch {
-            throw XCTSkip("no on-device speech model here (the Simulator has none): \(error.localizedDescription)")
+            throw XCTSkip("no on-device speech model here (the Simulator has none; run on an iPhone): \(error.localizedDescription)")
         }
         let phrase = try converted(try await SpokenPhrase.write("Open Pride and Prejudice", to: tmp("phrase.caf")), to: format)
         let collect = Task { () -> String in
@@ -55,7 +55,7 @@ final class SpeechSpikeTests: XCTestCase {
     /// The older on-device recognizer, as the parity row allows.
     func testOnDeviceSFSpeechRecognizerHearsAPhrase() async throws {
         let recognizer = try XCTUnwrap(SFSpeechRecognizer(locale: Locale(identifier: "en-US")))
-        guard recognizer.supportsOnDeviceRecognition else { throw XCTSkip("no on-device recognition") }
+        guard recognizer.supportsOnDeviceRecognition else { throw XCTSkip("no on-device recognition here (the Simulator has none): run on an iPhone") }
         let request = SFSpeechURLRecognitionRequest(url: try await SpokenPhrase.write("Open Pride and Prejudice", to: tmp("phrase-sf.caf")))
         request.requiresOnDeviceRecognition = true
         let heard: String
@@ -69,7 +69,7 @@ final class SpeechSpikeTests: XCTestCase {
                 }
             }
         } catch {
-            throw XCTSkip("no on-device speech model here (the Simulator has none): \(error.localizedDescription)")
+            throw XCTSkip("no on-device speech model here (the Simulator has none; run on an iPhone): \(error.localizedDescription)")
         }
         XCTAssertEqual(SpokenTitleMatcher.shared.best(heard: heard, names: names)?.name, "Pride and Prejudice", heard)
     }

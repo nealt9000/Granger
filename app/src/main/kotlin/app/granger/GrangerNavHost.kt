@@ -1702,6 +1702,8 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     keepTabIds = { HistoryViewModel.keptTab(nav.currentBackStack.value.map { it.readingTabId() }) },
                     // A buried reader whose tab was closed must not come back on Back (Plan U3c walkthrough).
                     onCleared = nav::dropClosedReaders,
+                    // What it would take to have it, as a topic opened with no internet (Plan O3 Task 6).
+                    onNeedsInternet = { packId, path, title -> scope.launch { wouldTake = container.wouldTake(packId, path, title) } },
                 )
             }
             composable<SourceRoute> { backStackEntry ->

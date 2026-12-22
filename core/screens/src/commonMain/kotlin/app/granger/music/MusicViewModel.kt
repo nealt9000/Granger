@@ -27,6 +27,7 @@ import app.granger.library.shelf.ShelfView
 import app.granger.library.shelf.sortNamed
 import app.granger.library.shelf.sortedByShelfKey
 import app.granger.library.shelf.toggled
+import app.granger.library.shownName
 import app.granger.media.MediaDownloads
 import app.granger.sources.ItemStatus
 import app.granger.core.library.ConcurrentCache
@@ -422,7 +423,7 @@ class MusicViewModel(
         } else {
             combine(present, shelves.collection(collectionId)) { tracks, row ->
                 val keys = row?.albums.orEmpty().mapTo(HashSet()) { it.key }
-                Scope(UiText.Raw(row?.collection?.name.orEmpty()), tracks.filter { it.albumKey in keys })
+                Scope((row?.collection?.shownName() ?: UiText.Raw("")), tracks.filter { it.albumKey in keys })
             }
         }.distinctUntilChanged()
 

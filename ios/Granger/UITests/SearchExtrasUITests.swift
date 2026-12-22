@@ -10,7 +10,7 @@ final class SearchExtrasUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false; CleanData.renew() }
 
     private func env(_ key: String) throws -> String {
-        guard let v = ProcessInfo.processInfo.environment[key], !v.isEmpty else { throw XCTSkip("no \(key)") }
+        guard let v = ProcessInfo.processInfo.environment[key], !v.isEmpty else { throw XCTSkip("no \(key): run through tools/ios/test.sh") }
         return v
     }
 
@@ -46,7 +46,7 @@ final class SearchExtrasUITests: XCTestCase {
     /// the Wiktionary it's from; tapped, the entry opens in the reader.
     func testDefineCardShowsTheWordsEntry() throws {
         let zim = try env("GRANGER_TEST_SEARCH") + "/wiktionary-test.zim"
-        guard FileManager.default.fileExists(atPath: zim) else { throw XCTSkip("no \(zim)") }
+        guard FileManager.default.fileExists(atPath: zim) else { throw XCTSkip("no \(zim): run tools/ios/test-fixtures.sh again") }
         let app = launch(["-debugPack", zim])
         let card = app.buttons["search-define"]
         search(app, "betimes", until: card)
@@ -71,7 +71,7 @@ final class SearchExtrasUITests: XCTestCase {
     func testMediaCardOpensTheAlbumAtItsSong() throws {
         let dir = try env("GRANGER_TEST_AUDIO")
         let files = ["gapless-1.mp3", "gapless-2.mp3"].map { "\(dir)/\($0)" }
-        guard files.allSatisfy(FileManager.default.fileExists(atPath:)) else { throw XCTSkip("no testdata/audio") }
+        guard files.allSatisfy(FileManager.default.fileExists(atPath:)) else { throw XCTSkip("no \(files) in GRANGER_TEST_AUDIO: run tools/ios/test-fixtures.sh again") }
         let app = launch(["-debugImportMusic", files.joined(separator: "|")])
         let row = app.buttons.matching(identifier: "search-media-hit").firstMatch
         search(app, "gapless", until: row)
@@ -98,7 +98,7 @@ final class SearchExtrasUITests: XCTestCase {
     func testMusicAndAudiobookGroupsWithByKind() throws {
         let dir = try env("GRANGER_TEST_AUDIO")
         let files = ["gapless-1.mp3", "gapless-2.mp3"].map { "\(dir)/\($0)" }
-        guard files.allSatisfy(FileManager.default.fileExists(atPath:)) else { throw XCTSkip("no testdata/audio") }
+        guard files.allSatisfy(FileManager.default.fileExists(atPath:)) else { throw XCTSkip("no \(files) in GRANGER_TEST_AUDIO: run tools/ios/test-fixtures.sh again") }
         let book = try audiobook("Gapless Tales")
         let app = launch(["-debugImportMusic", files.joined(separator: "|"), "-debugAudiobookFolder", book.path])
         let album = app.buttons.matching(identifier: "search-album").firstMatch
@@ -142,7 +142,7 @@ final class SearchExtrasUITests: XCTestCase {
     func testMediaCardHasTheHeadphones() throws {
         let dir = try env("GRANGER_TEST_AUDIO")
         let files = ["gapless-1.mp3", "gapless-2.mp3"].map { "\(dir)/\($0)" }
-        guard files.allSatisfy(FileManager.default.fileExists(atPath:)) else { throw XCTSkip("no testdata/audio") }
+        guard files.allSatisfy(FileManager.default.fileExists(atPath:)) else { throw XCTSkip("no \(files) in GRANGER_TEST_AUDIO: run tools/ios/test-fixtures.sh again") }
         let app = launch(["-debugImportMusic", files.joined(separator: "|")])
         let row = app.buttons.matching(identifier: "search-media-hit").firstMatch
         search(app, "gapless", until: row)
@@ -207,7 +207,7 @@ final class SearchExtrasUITests: XCTestCase {
     private func launchWithSlices() throws -> (XCUIApplication, XCUIElement) {
         let base = try env("GRANGER_TEST_SEARCH")
         let small = base + "/slice-small.zim", big = base + "/slice-big.zim"
-        guard FileManager.default.fileExists(atPath: small), FileManager.default.fileExists(atPath: big) else { throw XCTSkip("no slices") }
+        guard FileManager.default.fileExists(atPath: small), FileManager.default.fileExists(atPath: big) else { throw XCTSkip("no \(small) or \(big): run tools/ios/test-fixtures.sh again") }
         func entry(_ id: String, _ path: String, _ zimName: String, rank: Int, label: String) throws -> String {
             """
             {"id": "\(id)", "title": "\(id)", "category": "test", "language": "eng", "sizeBytes": 1, "sha256": "\(String(repeating: "0", count: 64))",

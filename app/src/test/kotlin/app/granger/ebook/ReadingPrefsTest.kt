@@ -34,7 +34,8 @@ class ReadingPrefsTest {
         val night = ReadingPrefs(theme = ReadingTheme.NIGHT).toEpub()
         assertThat(night.backgroundColor?.int).isEqualTo(ReadingPrefs(theme = ReadingTheme.NIGHT).bookPageColor)
         assertThat(ReadingPrefs(theme = ReadingTheme.NIGHT).pdfPageColor).isEqualTo(android.graphics.Color.BLACK)
-        assertThat(ReadingPrefs(theme = ReadingTheme.SEPIA).pdfPageColor).isEqualTo(android.graphics.Color.WHITE)
+        assertThat(ReadingPrefs(theme = ReadingTheme.SEPIA).pdfPageColor).isEqualTo(Theme.SEPIA.backgroundColor)
+        assertThat(ReadingPrefs(theme = ReadingTheme.DAY).pdfPageColor).isEqualTo(android.graphics.Color.WHITE)
     }
 
     @Test fun toPdfiumMapsPagesFitAndNight() {
@@ -48,11 +49,9 @@ class ReadingPrefsTest {
         assertThat(scrolled.fit).isEqualTo(org.readium.r2.navigator.preferences.Fit.WIDTH)
         assertThat(ReadingPrefs(theme = ReadingTheme.NIGHT).pdfNight).isTrue()
         assertThat(ReadingPrefs(theme = ReadingTheme.SEPIA).pdfNight).isFalse()
-        // Night and Fit are read only at layout, so either one changes the look and rebuilds the navigator.
-        val day = ReadingPrefs(theme = ReadingTheme.DAY)
-        assertThat(day.copy(theme = ReadingTheme.NIGHT).pdfLook).isNotEqualTo(day.pdfLook)
-        assertThat(day.copy(pdfFitWidth = true).pdfLook).isNotEqualTo(day.pdfLook)
-        assertThat(day.copy(pdfScroll = true).pdfLook).isEqualTo(day.pdfLook)
+        assertThat(ReadingPrefs(theme = ReadingTheme.SEPIA).pdfSepia).isTrue()
+        // A theme gives PDFium nothing new, so it doesn't lay the document out again.
+        assertThat(ReadingTheme.entries.map { ReadingPrefs(theme = it).toPdfium() }.distinct()).hasSize(1)
     }
 
     @Test fun referenceLinksAreLightByDefaultAndSurviveTheStore() {
@@ -110,7 +109,6 @@ class ReadingPrefsTest {
         assertThat(field.toEpub().backgroundColor).isEqualTo(Color(FieldColors.background.toArgb()))
         assertThat(field.toEpub().textColor).isEqualTo(Color(FieldColors.onSurface.toArgb()))
         assertThat(field.pdfNight).isFalse()
-        assertThat(field.pdfLook).isNotEqualTo(night.pdfLook)
         // The reader's own choices ignore the app.
         assertThat(ReadingPrefs(theme = ReadingTheme.NIGHT, appNight = false).pdfNight).isTrue()
         assertThat(ReadingPrefs(theme = ReadingTheme.DAY, appNight = true).toEpub().theme).isEqualTo(Theme.LIGHT)

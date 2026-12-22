@@ -10,13 +10,15 @@ import app.granger.core.catalog.Languages
 object LanguageOffers {
     /**
      * The knowledge languages from the [stored] choice (null when there's none), the app language and the codes the
-     * catalog [supported]s. Without a choice: the app language when the catalog has tiers for it, else English. A
+     * catalog [supported]s. Without a choice: the app language when the catalog has tiers for it, else English;
+     * with [keepEnglish] (English was the library's before the app language changed) English stays on after it. A
      * choice keeps its supported languages in order; with none left it falls back the same way. Before the catalog
      * has loaded ([supported] empty) a choice stands as it is.
      */
-    fun resolve(stored: List<String>?, appLanguage: String, supported: List<String>): List<String> {
+    fun resolve(stored: List<String>?, appLanguage: String, supported: List<String>, keepEnglish: Boolean = false): List<String> {
         val app = Languages.normalise(appLanguage)
-        val default = listOf(if (app in supported) app else ENGLISH)
+        val main = if (app in supported) app else ENGLISH
+        val default = if (keepEnglish && ENGLISH in supported) listOf(main, ENGLISH).distinct() else listOf(main)
         val chosen = stored.orEmpty().map(Languages::normalise).filter { it.isNotEmpty() }.distinct()
         if (chosen.isEmpty()) return default
         if (supported.isEmpty()) return chosen

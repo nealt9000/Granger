@@ -156,7 +156,10 @@ class ListenTabsTest {
         compose.onNodeWithText("0:42").assertExists()
         compose.onNodeWithContentDescription("Pause").performClick()        // it is playing: the button says so and pauses the music, not the voice
         compose.onNodeWithContentDescription("Next track").performClick()
-        assertThat(hub.calls).containsExactly("playPauseMusic", "nextMusic").inOrder()
+        compose.onNodeWithContentDescription("Previous track").performClick()
+        compose.onNodeWithContentDescription("Shuffle off").performClick()
+        compose.onNodeWithContentDescription("Repeat off").performClick()
+        assertThat(hub.calls).containsExactly("playPauseMusic", "nextMusic", "previousMusic", "shuffle:true", "cycleRepeat").inOrder()
         // The voice stops: the tab shows the saved queue again, paused.
         hub.ui.value = PlayerUi.IDLE
         hub.saved.value = SavedModes(savedMusic, savedBook, PlayerMode.MUSIC)

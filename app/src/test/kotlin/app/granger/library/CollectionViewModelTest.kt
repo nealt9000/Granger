@@ -1,5 +1,6 @@
 package app.granger.library
 
+import app.granger.UiText
 import app.granger.resolve
 import androidx.lifecycle.SavedStateHandle
 import app.granger.FakeBookshelf
@@ -83,21 +84,21 @@ class CollectionViewModelTest {
     @Test fun theMoveListIndentsAFoldersChildrenAndOffersNoFolder() {
         val shelves = listOf(
             Shelf(
-                MediaType("lit", "Literature", true, 0),
+                MediaType("literature", "Literature", true, 0),
                 listOf(collection("c:granger-classics", false), kiwix(collection("c:devdocs", false), collection("c:wikipedia", false))),
             ),
         )
         assertThat(moveChoices(shelves, currentCollectionId = "c:wikipedia", allowNewMediaType = true)).containsExactly(
-            MoveChoice.Header("Literature"),
-            MoveChoice.Existing("c:granger-classics", "c:granger-classics"),
-            MoveChoice.Folder("Kiwix"),
-            MoveChoice.Existing("c:devdocs", "c:devdocs", indented = true),
-            MoveChoice.NewCollection("lit", "Literature"),
+            MoveChoice.Header(UiText.Res("library_media_type_literature")),
+            MoveChoice.Existing("c:granger-classics", UiText.Raw("c:granger-classics")),
+            MoveChoice.Folder(UiText.Raw("Kiwix")),
+            MoveChoice.Existing("c:devdocs", UiText.Raw("c:devdocs"), indented = true),
+            MoveChoice.NewCollection("literature"),
             MoveChoice.NewMediaType,
         ).inOrder()
         // A folder with nothing left to offer isn't listed.
         assertThat(moveChoices(shelves.map { it.copy(collections = listOf(kiwix(collection("c:devdocs", false)))) }, "c:devdocs", false))
-            .containsExactly(MoveChoice.Header("Literature"), MoveChoice.NewCollection("lit", "Literature")).inOrder()
+            .containsExactly(MoveChoice.Header(UiText.Res("library_media_type_literature")), MoveChoice.NewCollection("literature")).inOrder()
     }
 
     @Test fun renameAndDeleteOnlyForUserCollections() = runTest(main.dispatcher) {

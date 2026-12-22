@@ -1528,7 +1528,7 @@ class IosLibrary(
         val q = indexes
         val counted = recent.mapNotNull { r ->
             val lang = langOf(r.packId) ?: return@mapNotNull null
-            val qid = q?.let { it.qidOf(r.packId, r.path) ?: it.qidOfTitle(r.path, lang) }
+            val qid = q?.qidInAnyLanguage(r.packId, r.path, lang)
             app.granger.online.RecentRead(
                 r.packId, r.path, availability.of(r.packId, r.path), qid?.let { q.subjectsOf(it).firstOrNull() },
                 inPack = q?.qidOf(r.packId, r.path) != null,

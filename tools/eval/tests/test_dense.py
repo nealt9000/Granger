@@ -1,7 +1,7 @@
 import pytest
 
-pytest.importorskip("bs4")
-pytest.importorskip("lxml")
+pytest.importorskip("bs4", reason="needs beautifulsoup4: tools/dev/verify.sh installs it (requirements-verify.txt)")
+pytest.importorskip("lxml", reason="needs lxml: tools/dev/verify.sh installs it (requirements-verify.txt)")
 
 import dense
 

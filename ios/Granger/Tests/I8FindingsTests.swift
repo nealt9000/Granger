@@ -107,7 +107,7 @@ final class I8FindingsTests: XCTestCase {
         let loaded = Loaded()
         web.navigationDelegate = loaded
         web.loadHTMLString(html, baseURL: nil)
-        for _ in 0..<100 where !loaded.done { try await Task.sleep(for: .milliseconds(50)) }
+        try await loaded.wait()
         XCTAssertTrue(loaded.done, "the page loaded")
         let body = try await web.evaluateJavaScript("document.body.clientWidth") as? Double ?? 0
         XCTAssertGreaterThan(body, 300)
@@ -133,7 +133,7 @@ final class I8FindingsTests: XCTestCase {
         let loaded = Loaded()
         web.navigationDelegate = loaded
         web.loadHTMLString(html, baseURL: nil)
-        for _ in 0..<100 where !loaded.done { try await Task.sleep(for: .milliseconds(50)) }
+        try await loaded.wait()
         XCTAssertTrue(loaded.done, "the page loaded")
         let value = try await web.evaluateJavaScript("getComputedStyle(document.documentElement).backgroundColor")
         return value as? String ?? ""
@@ -337,7 +337,7 @@ final class I8FindingsTests: XCTestCase {
             let loaded = Loaded()
             web.navigationDelegate = loaded
             web.load(URLRequest(url: URL(string: GrangerCoreBridge.url(pack: "wikipedia_en_online", path: "Moon"))!))
-            for _ in 0..<100 where !loaded.done { try await Task.sleep(for: .milliseconds(50)) }
+            try await loaded.wait()
             XCTAssertTrue(loaded.done, "the page loaded")
             let ground = try await web.evaluateJavaScript("getComputedStyle(document.body).backgroundColor") as? String
             let color = try await web.evaluateJavaScript("getComputedStyle(document.getElementById('words')).color") as? String
@@ -375,7 +375,7 @@ final class I8FindingsTests: XCTestCase {
         let loaded = Loaded()
         web.navigationDelegate = loaded
         web.load(URLRequest(url: URL(string: GrangerCoreBridge.url(pack: "wikipedia_en_ray-charles_mini", path: path))!))
-        for _ in 0..<200 where !loaded.done { try await Task.sleep(for: .milliseconds(50)) }
+        try await loaded.wait()
         XCTAssertTrue(loaded.done, "the page loaded")
         return (web, window)
     }
@@ -431,5 +431,10 @@ final class I8FindingsTests: XCTestCase {
     private final class Loaded: NSObject, WKNavigationDelegate {
         var done = false
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { done = true }
+        /// Until the page has loaded, or 30 s: GitHub's Mac can take over 5 s to load even a one-line page.
+        @MainActor
+        func wait() async throws {
+            for _ in 0..<600 where !done { try await Task.sleep(for: .milliseconds(50)) }
+        }
     }
 }
