@@ -150,7 +150,7 @@ fun MusicDialogHost(vm: MusicViewModel, dialogs: MusicDialogs) {
 /**
  * A song row. A MISSING track is dimmed and can't be played, but still opens its menu. [playing] marks the player's
  * current song (Plan U2 Decision 8): null for any other, true while it's heard, false while paused. The mark is the
- * [PlayingBars] in place of [leading], and the title in the accent colour.
+ * [PlayingBars] in place of [leading], and the title in the accent colour. [handle] goes at the end (a playlist's drag).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -163,6 +163,7 @@ fun SongRow(
     leading: String? = null,
     showAlbum: Boolean = true,
     playing: Boolean? = null,
+    handle: (@Composable () -> Unit)? = null,
     extraMenu: @Composable (close: () -> Unit) -> Unit = {},
 ) {
     val playable = track.status == PackStatus.OK
@@ -196,7 +197,12 @@ fun SongRow(
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             },
-            trailingContent = { Text(formatTime(track.durationMs), style = MaterialTheme.typography.labelMedium.readout) },
+            trailingContent = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(formatTime(track.durationMs), style = MaterialTheme.typography.labelMedium.readout)
+                    handle?.invoke()
+                }
+            },
         )
         DropdownMenu(menu, { menu = false }) {
             val close = { menu = false }

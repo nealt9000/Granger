@@ -144,6 +144,44 @@ final class MusicUITests: XCTestCase {
         expectation(for: NSPredicate { _, _ in row(0) == "Tone B" }, evaluatedWith: nil)
         waitForExpectations(timeout: 10)
         XCTAssertEqual(row(1), "Tone A", "the first song moved below the second")
+
+        // A queued song that isn't playing goes on the playlist from its row.
+        app.buttons["Add Tone C to playlist"].tap()
+        let pick = app.buttons["add-to-\(list)"]
+        XCTAssertTrue(pick.waitForExistence(timeout: 10), "the playlists")
+        pick.tap()
+        XCTAssertTrue(app.buttons["Add Tone C to playlist"].waitForExistence(timeout: 10), "back on the queue")
+        shot(app, "queue-add-to-playlist")
+
+        // The playlist: Tone B then Tone C. Dragged by its handle, the first song goes below the second.
+        app.terminate()
+        let again = launch(["-debugMusicFolder", dir.path])
+        allMusic(again)
+        again.segmentedControls.firstMatch.buttons["Playlists"].tap()
+        let kept = again.buttons["playlist-\(list)"]
+        XCTAssertTrue(kept.waitForExistence(timeout: 10), "the playlist is kept")
+        kept.tap()
+        XCTAssertTrue(song(again, "Tone C").waitForExistence(timeout: 10), "added from the queue")
+        func top(_ name: String) -> CGFloat { song(again, name).frame.minY }
+        XCTAssertLessThan(top("Tone B"), top("Tone C"))
+        shot(again, "playlist-before-drag")
+        let grip = again.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Reorder'")).firstMatch
+        XCTAssertTrue(grip.waitForExistence(timeout: 5), "the playlist's drag handle")
+        grip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.6, thenDragTo: song(again, "Tone C").coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.95)))
+        expectation(for: NSPredicate { _, _ in top("Tone C") < top("Tone B") }, evaluatedWith: nil)
+        waitForExpectations(timeout: 10)
+        shot(again, "playlist-after-drag")
+
+        // The menu still moves it back.
+        song(again, "Tone B").press(forDuration: 1.2)
+        XCTAssertTrue(again.buttons["Move up"].waitForExistence(timeout: 5), "touch and hold still opens the menu")
+        again.buttons["Move up"].tap()
+        expectation(for: NSPredicate { _, _ in top("Tone B") < top("Tone C") }, evaluatedWith: nil)
+        waitForExpectations(timeout: 10)
+        // And a tap still plays.
+        song(again, "Tone C").tap()
+        XCTAssertTrue(again.descendants(matching: .any)["mini-player"].firstMatch.waitForExistence(timeout: 10), "a tap plays the song")
     }
 
     /// Rescan now finds a file added to a picked folder.

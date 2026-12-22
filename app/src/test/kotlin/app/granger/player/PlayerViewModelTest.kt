@@ -168,6 +168,28 @@ class PlayerViewModelTest {
         collecting.cancel()
     }
 
+    @Test fun aSongInTheQueueGoesOnAPlaylistWhateverIsOn() = runTest(main.dispatcher) {
+        val lists = app.granger.music.FakePlaylists(app.granger.music.FakeMediaLibrary())
+        val road = lists.create("Road trip")
+        val vm = PlayerViewModel(FakePlayerHub(musicUi(track("a", "Song A"))), playlists = lists)
+        val notices = mutableListOf<UiText>()
+        val collecting = backgroundScope.launch { vm.allPlaylists.collect {} }
+        val listening = backgroundScope.launch { vm.notices.collect { notices += it } }
+        testScheduler.advanceUntilIdle()
+        vm.addQueuedToPlaylist(road, track("c", "Song C"))
+        testScheduler.advanceUntilIdle()
+        assertThat(lists.entries.value[road]).containsExactly(track("c").id)
+        vm.createPlaylistWithQueued("  Mornings ", track("b", "Song B"))
+        vm.createPlaylistWithQueued("  ", track("b", "Song B"))
+        testScheduler.advanceUntilIdle()
+        testScheduler.runCurrent()
+        assertThat(lists.lists.value.map { it.name }).containsExactly("Road trip", "Mornings")
+        assertThat(lists.entries.value.values.last()).containsExactly(track("b").id)
+        assertThat(notices).containsExactly(UiText.Res("player_added_to", "Road trip"), UiText.Res("player_added_to", "Mornings")).inOrder()
+        collecting.cancel()
+        listening.cancel()
+    }
+
     @Test fun thePlayersOwnLinesAreShownInTheUsersLanguage() {
         assertThat(playerNotice(app.granger.core.player.PlayerNotices.BOOK_FAILED)).isEqualTo(UiText.Res("player_notice_book_failed"))
         assertThat(playerNotice("Something else")).isEqualTo(UiText.Raw("Something else"))

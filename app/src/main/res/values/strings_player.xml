@@ -113,6 +113,8 @@
     <string name="player_move_down">Move down</string>
     <!-- %1$s is the song's title. -->
     <string name="player_remove_from_queue">Remove %1$s from queue</string>
+    <!-- A queue row's button, read by a screen reader; the song's title -->
+    <string name="player_add_song_to_playlist">Add %1$s to playlist</string>
 
     <!-- The Reader tab (the voice). -->
     <string name="player_speed">Speed</string>

@@ -26,6 +26,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +54,7 @@ internal fun MusicPlayer(ui: PlayerUi, queue: List<Track>, live: Boolean, viewMo
     val music = ui.now as? NowPlaying.Music ?: return
     var showQueue by rememberSaveable { mutableStateOf(false) }
     var addingToPlaylist by rememberSaveable { mutableStateOf(false) }
+    var addingFromQueue by remember { mutableStateOf<Track?>(null) }
     fun control(action: PlayerViewModel.() -> Unit) = if (live) viewModel.action() else viewModel.activate(PlayerMode.MUSIC, action)
 
     BoxWithConstraints(Modifier.fillMaxSize().playerInsets()) {
@@ -143,6 +145,17 @@ internal fun MusicPlayer(ui: PlayerUi, queue: List<Track>, live: Boolean, viewMo
             onDismiss = { showQueue = false },
             editable = live,
             heard = live && ui.playing,
+            onAddToPlaylist = if (viewModel.canAddToPlaylist) { track -> addingFromQueue = track } else null,
+        )
+    }
+    // After the queue, so its sheet opens over the queue's and closes back to it.
+    addingFromQueue?.let { track ->
+        val lists by viewModel.allPlaylists.collectAsStateWithLifecycle()
+        AddToPlaylistSheet(
+            playlists = lists,
+            onPick = { viewModel.addQueuedToPlaylist(it, track); addingFromQueue = null },
+            onNew = { viewModel.createPlaylistWithQueued(it, track); addingFromQueue = null },
+            onDismiss = { addingFromQueue = null },
         )
     }
 }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -54,7 +55,7 @@ private data class QueueItem(val key: Int, val track: Track)
  * The music queue in play order. Long-press a song and drag to move it ([onMove] with play-order positions, once, on
  * release); the cross removes it ([onRemove]), except the last song; a tap plays it ([onPlay]). [current] is the
  * playing song's position, marked with [PlayingBars] (moving while [heard]). Not [editable] (the saved queue of the
- * inactive tab): just the list.
+ * inactive tab): just the list. Each song has an Add to playlist button either way, when [onAddToPlaylist] is given.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,11 +68,12 @@ fun QueueSheet(
     editable: Boolean = true,
     onPlay: (Int) -> Unit = {},
     heard: Boolean = false,
+    onAddToPlaylist: ((Track) -> Unit)? = null,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.navigationBarsPadding()) {
             Text(stringResource(R.string.player_queue), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            if (editable) ReorderableQueue(queue, current, heard, onMove, onRemove, onPlay) else ReadOnlyQueue(queue, current)
+            if (editable) ReorderableQueue(queue, current, heard, onMove, onRemove, onPlay, onAddToPlaylist) else ReadOnlyQueue(queue, current, onAddToPlaylist)
         }
     }
 }
@@ -79,6 +81,7 @@ fun QueueSheet(
 @Composable
 private fun ReorderableQueue(
     queue: List<Track>, current: Int, heard: Boolean, onMove: (Int, Int) -> Unit, onRemove: (Int) -> Unit, onPlay: (Int) -> Unit,
+    onAddToPlaylist: ((Track) -> Unit)?,
 ) {
     var items by remember { mutableStateOf(queue.mapIndexed { i, t -> QueueItem(i, t) }) }
     var dragKey by remember { mutableStateOf<Int?>(null) }
@@ -145,6 +148,7 @@ private fun ReorderableQueue(
                 onMoveBy = { by -> move(index, index + by) },
                 onRemove = { onRemove(index) },
                 onPlay = { if (dragKey == null) onPlay(index) },
+                onAddToPlaylist = onAddToPlaylist,
                 modifier = Modifier
                     .then(if (dragging) Modifier.zIndex(1f).graphicsLayer { translationY = dragOffset } else Modifier.animateItem())
                     .background(if (dragging) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow),
@@ -154,13 +158,14 @@ private fun ReorderableQueue(
 }
 
 @Composable
-private fun ReadOnlyQueue(queue: List<Track>, current: Int) {
+private fun ReadOnlyQueue(queue: List<Track>, current: Int, onAddToPlaylist: ((Track) -> Unit)?) {
     val list = rememberLazyListState(initialFirstVisibleItemIndex = current.coerceIn(0, (queue.size - 1).coerceAtLeast(0)))
     LazyColumn(state = list, modifier = Modifier.fillMaxWidth()) {
         itemsIndexed(queue) { index, track ->
             QueueRow(
                 track, playing = index == current, editable = false, canRemove = false, canMoveUp = false, canMoveDown = false,
                 onMoveBy = {}, onRemove = {}, modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow),
+                onAddToPlaylist = onAddToPlaylist,
             )
         }
     }
@@ -181,6 +186,7 @@ private fun QueueRow(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
     onPlay: (() -> Unit)? = null,
+    onAddToPlaylist: ((Track) -> Unit)? = null,
 ) {
     val playLabel = stringResource(R.string.common_play)
     val moveUp = stringResource(R.string.player_move_up)
@@ -219,6 +225,11 @@ private fun QueueRow(
                 track.artists.ifBlank { track.albumArtists }, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        if (onAddToPlaylist != null) {
+            IconButton(onClick = { onAddToPlaylist(track) }) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.player_add_song_to_playlist, track.title))
+            }
         }
         if (editable) {
             IconButton(onClick = onRemove, enabled = canRemove) {

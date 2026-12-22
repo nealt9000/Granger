@@ -242,9 +242,13 @@ struct PlaylistScreen: View {
     @State private var name = ""
 
     var body: some View {
-        ScrollView {
+        List {
             if let page { content(page) }
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        // The handles; a song still plays by a tap and opens its menu by touch and hold.
+        .environment(\.editMode, .constant((page?.items.count ?? 0) > 1 ? .active : .inactive))
         .background(palette.background)
         .navigationTitle(page?.playlist.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
@@ -276,26 +280,40 @@ struct PlaylistScreen: View {
         let tracks = page.tracks
         let items = page.items
         let source = MusicSources.shared.playlist(p: page.playlist)
-        LazyVStack(alignment: .leading, spacing: 0) {
+        Group {
             PlayShuffleRow(enabled: tracks.contains { $0.status == .ok },
                            onPlay: { play(holder, tracks, nil, source) }, onShuffle: { play(holder, tracks, nil, source, shuffle: true) })
             if tracks.isEmpty {
                 Text("No songs yet. Touch and hold a song or album to add it.").foregroundStyle(palette.onSurfaceVariant).padding(24)
             }
-            // A song can be in a playlist twice, so rows go by entry ordinal.
-            ForEach(Array(items.enumerated()), id: \.element.ordinal) { i, item in
-                SongRow(track: item.track, holder: holder, dialog: $dialog, onPlay: { play(holder, tracks, i, source) }) {
-                    if i > 0 {
-                        Button("Move up") { holder.model?.moveInPlaylist(id: playlistId, from: item.ordinal, to: items[i - 1].ordinal) }
-                    }
-                    if i < items.count - 1 {
-                        Button("Move down") { holder.model?.moveInPlaylist(id: playlistId, from: item.ordinal, to: items[i + 1].ordinal) }
-                    }
-                    Button("Remove from playlist", role: .destructive) { holder.model?.removeFromPlaylist(id: playlistId, ordinal: item.ordinal) }
-                }
-            }
         }
-        .padding(.bottom, 24)
+        .playlistRow()
+        // A song can be in a playlist twice, so rows go by entry ordinal.
+        ForEach(Array(items.enumerated()), id: \.element.ordinal) { i, item in
+            SongRow(track: item.track, holder: holder, dialog: $dialog, onPlay: { play(holder, tracks, i, source) }) {
+                if i > 0 {
+                    Button("Move up") { holder.model?.moveInPlaylist(id: playlistId, from: item.ordinal, to: items[i - 1].ordinal) }
+                }
+                if i < items.count - 1 {
+                    Button("Move down") { holder.model?.moveInPlaylist(id: playlistId, from: item.ordinal, to: items[i + 1].ordinal) }
+                }
+                Button("Remove from playlist", role: .destructive) { holder.model?.removeFromPlaylist(id: playlistId, ordinal: item.ordinal) }
+            }
+            .playlistRow()
+        }
+        .onMove { from, to in
+            guard let f = from.first else { return }
+            // List's destination counts the gap before the moved row; the playlist wants the final position.
+            let target = to > f ? to - 1 : to
+            if target != f { holder.model?.moveInPlaylist(id: playlistId, from: items[f].ordinal, to: items[target].ordinal) }
+        }
+    }
+}
+
+private extension View {
+    /// A row of the playlist's List that looks as it does on the other music pages: edge to edge, no lines.
+    func playlistRow() -> some View {
+        listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 }
 
