@@ -141,7 +141,7 @@ struct ArtistScreen: View {
     @State private var dialog: MusicDialog?
 
     var body: some View {
-        Group {
+        ZStack {                                                          // not a Group: empty until the page loads, it would never run the task
             if let page {
                 let source = MusicSources.shared.artist(name: page.name)
                 AlbumsAndSongs(
@@ -173,7 +173,7 @@ struct GenreScreen: View {
     @State private var dialog: MusicDialog?
 
     var body: some View {
-        Group {
+        ZStack {                                                          // not a Group: empty until the page loads, it would never run the task
             if let page {
                 let source = MusicSources.shared.genre(name: page.name)
                 AlbumsAndSongs(sections: page.albums.isEmpty ? [] : [(L("Albums"), page.albums)], songs: page.songs, holder: holder, dialog: $dialog) { i, shuffle in

@@ -189,7 +189,7 @@ final class MusicUITests: XCTestCase {
         XCTAssertTrue(app.buttons["music-play"].waitForExistence(timeout: 10), "the album")
         song(app, "Moved Song").press(forDuration: 1.2)
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go to ' AND label != 'Go to album'")).firstMatch.tap()
-        XCTAssertTrue(app.buttons["album-Moved Album"].waitForExistence(timeout: 10), "the artist again")
+        XCTAssertTrue(app.buttons["album-cell-Moved Album"].waitForExistence(timeout: 10), "the artist again")
         XCTAssertFalse(song(app, "Kept Song").exists, "a song outside the collection")
     }
 
