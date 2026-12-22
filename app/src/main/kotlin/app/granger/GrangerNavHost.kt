@@ -870,7 +870,9 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
     val crashNotice = crashLog?.notice?.let { it.collectAsStateWithLifecycle().value }
     var feedbackOpen by rememberSaveable { mutableStateOf(false) }
     var crashesCleared by remember { mutableStateOf(0) }
-    val crashReports = remember(feedbackOpen, crashNotice, crashesCleared) { crashLog?.list()?.size ?: 0 }
+    val crashReports by produceState(0, feedbackOpen, crashNotice, crashesCleared) {
+        value = withContext(Dispatchers.IO) { crashLog?.list()?.size ?: 0 }
+    }
     if (feedbackOpen && crashLog != null) {
         val facts by produceState<FeedbackFacts?>(null, crashesCleared) { value = FeedbackMail.facts(container, crashLog) }
         FeedbackSheet(

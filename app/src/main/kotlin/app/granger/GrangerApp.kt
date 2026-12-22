@@ -138,6 +138,7 @@ import app.granger.ebook.ReadingPrefsStore
 import app.granger.ebook.ReadiumBookOpener
 import app.granger.sources.DownloadPrefs
 import app.granger.sources.SharedDownloadPrefs
+import app.granger.launch.MainThreadWatch
 import app.granger.launch.SessionMarker
 import app.granger.library.shelf.LibraryViewPrefs
 import app.granger.widget.PlayerWidget
@@ -232,6 +233,7 @@ open class GrangerApp : Application(), DownloadsHost {
 
     override fun onCreate() {
         super.onCreate()
+        if (BuildConfig.DEBUG) watchMainThread()
         startCrashLog()
         markInstall()
         // Only keeps the context: PdfBox reads its font metrics from assets on the first PDF.
@@ -241,6 +243,9 @@ open class GrangerApp : Application(), DownloadsHost {
         startGutenbergSync()
         resumeDownloads()
     }
+
+    /** Debug builds log disk and network use on the main thread. JVM tests swap this out (`TestGrangerApp`). */
+    protected open fun watchMainThread() = MainThreadWatch().start()
 
     /**
      * Java crashes are written as they happen, then Android's own handler runs. Native crashes and ANRs are read from
@@ -856,7 +861,7 @@ class AppContainer(context: Context) {
         val each = if (onlinePrefs.offlinePictures.value == app.granger.online.OnlinePrefs.OfflinePictures.SAVE) app.granger.online.RoomOffers.EACH_WITH_PICTURES else app.granger.online.RoomOffers.EACH_TEXT
         val lang = app.granger.core.online.OnlineWikipediaArchive.languageOf(packId)
         // The online source's index set is Top's: an article it holds is in the Top pack (its smallest flavour offered).
-        val inTop = lang != null && runCatching { referenceLinks.qidIndexes().qidOf(packId, path) != null }.getOrDefault(false)
+        val inTop = lang != null && withContext(Dispatchers.IO) { runCatching { referenceLinks.qidIndexes().qidOf(packId, path) != null }.getOrDefault(false) }
         val installed = library.packs.first().mapTo(HashSet()) { it.name }
         val pack = if (!inTop) null else catalog.state.value.catalog?.packs.orEmpty()
             .filter { it.id.startsWith("wikipedia_${lang}_top_") && !it.id.startsWith("wikipedia_${lang}_top1m") && it.zimName !in installed }
@@ -978,6 +983,7 @@ class AppContainer(context: Context) {
             online = { Features.ONLINE && networkGate.open },
             onlineLanguages = { if (Features.ONLINE) knowledgeNow.value.toSet() else emptySet() },
             kept = { lang, title -> if (Features.ONLINE) keptStore.get(lang, title)?.withPictures else null },
+            io = Dispatchers.IO,
         )
     }
 
@@ -1706,6 +1712,7 @@ class AppContainer(context: Context) {
                     remoteRecords.record(lang, qid, packId)?.withoutHidden(contentFilter.isOn)
                 }
             },
+            io = io,
         )
     }
 

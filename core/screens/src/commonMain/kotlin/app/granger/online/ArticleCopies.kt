@@ -3,6 +3,9 @@ package app.granger.online
 import app.granger.core.online.OnlineWikipediaArchive
 import app.granger.core.library.Pack
 import app.granger.core.library.QidIndexes
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.withContext
 
 /** One place an article can be read: a pack's copy (full, or shorter: mini or no pictures), or online. */
 data class ArticleCopy(val packId: String, val path: String, val kind: Kind) {
@@ -30,6 +33,8 @@ class ArticleCopies(
     private val onlineLanguages: () -> Set<String>,
     /** Whether an online article is kept, and with its pictures (Plan O2 Task 3): null when it isn't kept. */
     private val kept: (lang: String, title: String) -> Boolean? = { _, _ -> null },
+    /** Where the index queries run: they block. */
+    private val io: CoroutineContext = EmptyCoroutineContext,
 ) {
     /** The copy to open for [packId]/[path]: itself unless the rule picks another. */
     suspend fun choose(packId: String, path: String): ArticleCopy {
@@ -41,7 +46,7 @@ class ArticleCopies(
     }
 
     /** Every copy of the article at [packId]/[path] this phone can open, the asked one included. */
-    suspend fun copies(packId: String, path: String, lang: String, all: List<Pack>): List<ArticleCopy> {
+    suspend fun copies(packId: String, path: String, lang: String, all: List<Pack>): List<ArticleCopy> = withContext(io) {
         val byId = all.associateBy { it.id }
         val index = runCatching { qids() }.getOrNull()
         val qid = index?.let { q -> q.qidOf(packId, path) ?: q.qidOfTitle(path, lang) }
@@ -54,7 +59,7 @@ class ArticleCopies(
         // A kept article is read through its online source, which serves the kept files first (Plan O2).
         val keptCopy = kept(lang, title)?.let { full -> ArticleCopy(source, title, if (full) ArticleCopy.Kind.FULL else ArticleCopy.Kind.SHORT) }
         val asked = byId[packId]?.takeIf { !(OnlineWikipediaArchive.languageOf(it.id) != null) }?.let { ArticleCopy(packId, path, kindOf(it)) }
-        return (listOfNotNull(asked) + kept + listOfNotNull(keptCopy, onlineCopy)).distinctBy { it.packId to it.kind }
+        (listOfNotNull(asked) + kept + listOfNotNull(keptCopy, onlineCopy)).distinctBy { it.packId to it.kind }
     }
 
     companion object {
