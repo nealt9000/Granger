@@ -281,7 +281,7 @@ class MediaBrowse(
         }
     }
 
-    /** Each recent play with its row, or a null play when its source is gone (left out). */
+    /** Each recent play with its row, or a null play when its source is gone or has nothing left in it (left out). */
     private suspend fun recents(): List<Pair<RecentPlay?, BrowseNode>> {
         val plays = playback.observeRecentPlays(RECENT_LIMIT).first()
         val tracks = present()
@@ -299,7 +299,8 @@ class MediaBrowse(
                     cover = book?.coverPath
                 }
                 key.startsWith(MusicSources.PLAYLIST) -> {
-                    available = MusicSources.playlistId(key) in lists
+                    val id = MusicSources.playlistId(key)?.takeIf { it in lists }
+                    available = id != null && playlists.tracks(id).first().any { it.status != PackStatus.MISSING }
                     cover = null
                 }
                 else -> {

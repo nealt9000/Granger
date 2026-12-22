@@ -1,8 +1,12 @@
 package app.granger.media
 
 import android.content.ContentValues
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.pm.ProviderInfo
 import android.database.Cursor
+import android.os.Environment
+import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
@@ -24,6 +28,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowEnvironment
 import app.granger.core.media.write
 import app.granger.core.media.read
 
@@ -235,5 +240,36 @@ class MediaDocumentsProviderTest {
         assertThrows(FileNotFoundException::class.java) {
             provider.openDocumentThumbnail("$holstId/${holst.files[0].name}", null, null)
         }
+    }
+
+    /** Two mounted volumes the framework can't describe (`getStorageVolume` is null for both), both holding Holst. */
+    @Test fun undescribedVolumesAreKeyedApart() {
+        val card = tmp.newFolder("card")
+        val cardDir = File(card, MediaManifests.relativeDir(holst))
+        MediaManifests.write(cardDir, holst)
+        File(cardDir, MediaDocuments.COVER).writeBytes(byteArrayOf(9))
+        fun documents(vararg roots: File): MediaDocuments {
+            roots.forEach { ShadowEnvironment.setExternalStorageState(it, Environment.MEDIA_MOUNTED) }
+            return MediaSharing.documents(object : ContextWrapper(ApplicationProvider.getApplicationContext<Context>()) {
+                override fun getExternalFilesDirs(type: String?): Array<File> = arrayOf(*roots)
+                override fun getExternalFilesDir(type: String?): File = internal
+            })
+        }
+        val storage = ApplicationProvider.getApplicationContext<Context>().getSystemService(StorageManager::class.java)
+        for (root in listOf(internal, card)) assertThat(storage.getStorageVolume(root)).isNull()
+
+        val documents = documents(internal, card)
+        val ids = documents.children("music").map { it.id }
+        assertThat(ids).hasSize(2)
+        // Internal storage keeps the id other apps may have stored.
+        assertThat(ids[0]).isEqualTo(holstId)
+        assertThat(ids[1]).isNotEqualTo(holstId)
+        // Each id opens its own volume's copy.
+        assertThat(documents.file("${ids[0]}/${MediaDocuments.COVER}")!!.readBytes()).isEqualTo(byteArrayOf(1, 2, 3))
+        assertThat(documents.file("${ids[1]}/${MediaDocuments.COVER}")!!.readBytes()).isEqualTo(byteArrayOf(9))
+
+        // The keys belong to the volumes, not their order, and internal storage's id never opens the card.
+        assertThat(documents(card, internal).children("music").map { it.id }).containsExactly(ids[1], ids[0]).inOrder()
+        assertThat(documents(card).file("$holstId/${MediaDocuments.COVER}")).isNull()
     }
 }

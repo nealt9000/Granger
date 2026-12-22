@@ -35,6 +35,7 @@ import app.granger.core.library.LibraryDatabase
 import app.granger.core.library.MediaLibrary
 import app.granger.core.library.MediaOrigin
 import app.granger.core.library.PackStatus
+import app.granger.core.library.PlaybackDao
 import app.granger.core.library.RoomMediaLibrary
 import app.granger.core.library.Track
 import com.google.common.truth.Truth.assertThat
@@ -143,6 +144,7 @@ class PlayerEngineTest {
         requester: FocusRequester = focus,
         clock: FakeClock = this.clock,
         media: MediaLibrary = this.media,
+        playback: PlaybackDao = this.playback,
         artwork: (String) -> Uri = { Uri.fromFile(File(it)) },
     ): PlayerEngine {
         val player = TestExoPlayerBuilder(context).setClock(clock).setMediaSourceFactory(TestSources(context)).build()
@@ -199,21 +201,31 @@ class PlayerEngineTest {
 
     @Test fun audiobookPositionSavedOnPauseAndEveryFiveSeconds() {
         val book = fakeBook("long", 60_000)
-        val engine = newEngine()
+        val saves = mutableListOf<AudiobookState>()
+        val engine = newEngine(playback = object : PlaybackDao by playback {
+            override suspend fun upsertAudiobookState(state: AudiobookState) {
+                saves += state
+                playback.upsertAudiobookState(state)
+            }
+        })
         engine.playAudiobook(book.id)
-        idle()
 
-        run(engine.player).untilPosition(0, 7_000)
-        val first = bookState(book.id)!!.positionMs
-        assertThat(first).isAtLeast(4_000L)          // a tick save at about 5 s
-        assertThat(first).isAtMost(7_000L)
+        // Every save is recorded as it happens, and nothing stops the playback thread on the way. untilPosition() would:
+        // it holds the thread between reading its position and publishing it, and the auto-advancing clock can jump
+        // seconds ahead while the thread wakes. A save on time in that gap gets the old position (6,990 at 10 s).
+        runMainLooperUntil { saves.size >= 3 }
+        val (start, first, second) = saves
+        assertNear(start.positionMs, 0)
+        assertNear(first.positionMs, 5_000)
+        assertNear(second.positionMs, 10_000)
+        assertThat(first.updatedAt - start.updatedAt).isEqualTo(5_000L)
+        assertThat(second.updatedAt - first.updatedAt).isEqualTo(5_000L)
 
-        run(engine.player).untilPosition(0, 12_000)
-        assertThat(bookState(book.id)!!.positionMs).isAtLeast(7_000L)   // the next one, about 5 s later
-
+        val ticked = saves.size
         engine.playPause()
         idle()
         assertThat(engine.player.playWhenReady).isFalse()
+        assertThat(saves.size).isGreaterThan(ticked)
         assertThat(bookState(book.id)!!.positionMs).isEqualTo(engine.player.currentPosition)
     }
 

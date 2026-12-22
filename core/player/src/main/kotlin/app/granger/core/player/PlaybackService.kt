@@ -396,11 +396,12 @@ internal class LibraryCallback(
  *   item for ExoPlayer); they step chapters. The change is announced to the listeners the session gave, and anything
  *   ExoPlayer announces reaches them as these commands, not its own.
  * - A seek to another playlist item (Auto's queue) plays it through the engine, as a queue row tap does.
+ * - A seek in a book, to any of its files, is the engine's too, so it counts as the user's move.
  * - In a book with chapters, positions, the duration and seeks are the chapter's (G16), and each new chapter is
  *   announced, so the notification's and lock screen's bar spans the chapter as the in-app player's does.
  * - The session's hand-back of [LibraryCallback]'s answers (a resumption's, a controller's request) is dropped
- *   ([expectHandBack]), and so are items that are already the engine's: the engine is the only thing that loads the
- *   player.
+ *   ([expectHandBack]), and so are items that are already the engine's, except that another start index moves there:
+ *   the engine is the only thing that loads the player.
  */
 internal class SessionPlayer(player: ExoPlayer, private val engine: PlayerEngine) : ForwardingPlayer(player) {
     private val listeners = LinkedHashMap<Player.Listener, Player.Listener>()   // as given → as registered
@@ -423,17 +424,28 @@ internal class SessionPlayer(player: ExoPlayer, private val engine: PlayerEngine
     override fun seekTo(mediaItemIndex: Int, positionMs: Long) {
         if (isMusic() && mediaItemIndex != currentMediaItemIndex) {
             engine.playMediaItem(mediaItemIndex, if (positionMs == C.TIME_UNSET) 0L else positionMs)
-        } else if (mediaItemIndex == currentMediaItemIndex && positionMs != C.TIME_UNSET && engine.chapterSpan() != null) {
-            engine.seekTo(positionMs)
+        } else if (isBook()) {
+            seekBook(mediaItemIndex, positionMs)
         } else {
             super.seekTo(mediaItemIndex, positionMs)
         }
     }
 
+    /**
+     * A seek in a book, through the engine: within the chapter playing when it's the item on (that is what the session
+     * reports, below), else [positionMs] into that file. It doesn't start a paused book.
+     */
+    @androidx.annotation.OptIn(UnstableApi::class)
+    private fun seekBook(mediaItemIndex: Int, positionMs: Long) {
+        val ms = if (positionMs == C.TIME_UNSET) 0L else positionMs
+        if (mediaItemIndex == currentMediaItemIndex && engine.chapterSpan() != null) engine.seekTo(ms) else engine.seekToFile(mediaItemIndex, ms)
+    }
+
     // A book with chapters (G16): what the session reports, and a seek it sends, are within the chapter playing, so the
     // notification's and lock screen's bar spans the chapter, not the whole file. The engine's seek lands in that
     // chapter (and counts as the user's move, as the in-app bar's does). Otherwise, the file as ExoPlayer has it.
-    override fun seekTo(positionMs: Long) { if (engine.chapterSpan() != null) engine.seekTo(positionMs) else super.seekTo(positionMs) }
+    @androidx.annotation.OptIn(UnstableApi::class)
+    override fun seekTo(positionMs: Long) { if (isBook()) seekBook(currentMediaItemIndex, positionMs) else super.seekTo(positionMs) }
     override fun getCurrentPosition(): Long = inChapter(super.getCurrentPosition())
     override fun getContentPosition(): Long = inChapter(super.getContentPosition())
     override fun getBufferedPosition(): Long = inChapter(super.getBufferedPosition())
@@ -494,11 +506,18 @@ internal class SessionPlayer(player: ExoPlayer, private val engine: PlayerEngine
         )
     }
 
-    override fun seekToDefaultPosition(mediaItemIndex: Int) {
-        if (isMusic()) engine.playMediaItem(mediaItemIndex, 0L) else super.seekToDefaultPosition(mediaItemIndex)
+    @androidx.annotation.OptIn(UnstableApi::class)
+    override fun seekToDefaultPosition() {
+        if (isBook()) seekBook(currentMediaItemIndex, C.TIME_UNSET) else super.seekToDefaultPosition()
+    }
+    override fun seekToDefaultPosition(mediaItemIndex: Int) = when {
+        isMusic() -> engine.playMediaItem(mediaItemIndex, 0L)
+        isBook() -> seekBook(mediaItemIndex, C.TIME_UNSET)
+        else -> super.seekToDefaultPosition(mediaItemIndex)
     }
 
     private fun isMusic() = engine.ui.value.now is NowPlaying.Music
+    private fun isBook() = engine.ui.value.now is NowPlaying.Book
     private fun isVoice() = engine.ui.value.now is NowPlaying.Voice
 
     override fun getAvailableCommands(): Player.Commands = withChapterSteps(super.getAvailableCommands())
@@ -599,8 +618,12 @@ internal class SessionPlayer(player: ExoPlayer, private val engine: PlayerEngine
     override fun setMediaItems(mediaItems: List<MediaItem>, resetPosition: Boolean) {
         if (!dropped(mediaItems)) super.setMediaItems(mediaItems, resetPosition)
     }
+    @androidx.annotation.OptIn(UnstableApi::class)
     override fun setMediaItems(mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long) {
-        if (!dropped(mediaItems)) super.setMediaItems(mediaItems, startIndex, startPositionMs)
+        val answered = handBackExpected
+        if (!dropped(mediaItems)) return super.setMediaItems(mediaItems, startIndex, startPositionMs)
+        // Not an answer's hand-back but the queue already on, sent again to start at another item: go there, no reload.
+        if (!answered && startIndex in mediaItems.indices && startIndex != currentMediaItemIndex) seekTo(startIndex, startPositionMs)
     }
     override fun setMediaItem(mediaItem: MediaItem) { if (!dropped(listOf(mediaItem))) super.setMediaItem(mediaItem) }
     override fun setMediaItem(mediaItem: MediaItem, resetPosition: Boolean) {

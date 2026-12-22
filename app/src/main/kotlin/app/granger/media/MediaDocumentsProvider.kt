@@ -154,7 +154,7 @@ object MediaSharing {
                     .filter { runCatching { Environment.getExternalStorageState(it) == Environment.MEDIA_MOUNTED }.getOrDefault(false) }
                     .map { Volume(it, label = "", removable = false, freeBytes = 0, totalBytes = 0, grangerBytes = 0) }
             },
-            volumeKey = { root -> volumeKey(storage, root) },
+            volumeKey = { root -> volumeKey(storage, root, primaryRoot = context.getExternalFilesDir(null)) },
             titleOf = { dir -> MediaManifests.read(dir)?.let(MediaManifests::displayTitle) },
             shelfName = shelfName(context),
         )
@@ -165,12 +165,14 @@ object MediaSharing {
         context.getString(if (shelf == MediaDocuments.MUSIC) R.string.media_documents_music else R.string.media_documents_audiobooks)
     }
 
-    /** The storage volume's UUID, or "primary" for internal storage. */
-    private fun volumeKey(storage: StorageManager?, root: File): String {
+    /**
+     * "primary" for internal storage, else the volume's UUID, else a key made from [root]'s path. A volume the
+     * framework can't describe is internal storage only when [root] is [primaryRoot]: other apps keep these ids, so
+     * internal storage's never change, and a card must never answer to them.
+     */
+    private fun volumeKey(storage: StorageManager?, root: File, primaryRoot: File?): String {
         val volume = runCatching { storage?.getStorageVolume(root) }.getOrNull()
-        return when {
-            volume == null || volume.isPrimary -> "primary"
-            else -> volume.uuid ?: "v${root.path.hashCode().toUInt()}"
-        }
+        val primary = volume?.isPrimary ?: (root == primaryRoot)
+        return if (primary) "primary" else volume?.uuid ?: "v${root.path.hashCode().toUInt()}"
     }
 }

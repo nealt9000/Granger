@@ -486,7 +486,7 @@ Downloads:
 - `WorkManagerScheduler` has no test (no work-testing dependency). Cancelling or removing one file of a group by its item id doesn't stop a running chain member (its record is gone, so the worker ends GONE and deletes the file).
 - A queued file that hasn't started (no bytes, no error) when the network drops shows "Waiting" only if nothing in the group has come in yet; between files the page reads "Downloading".
 - Android 15's 6-hour `dataSync` limit on very long books.
-- SD cards (the Pixel 6 has no slot); two volumes whose `StorageVolume` is null both key as `primary` (the first wins). The same item on two volumes: the first root wins.
+- SD cards (the Pixel 6 has no slot). ~~Two volumes whose `StorageVolume` is null both key as `primary` (the first wins).~~ Fixed 2026-12-22 (GRA-147): only internal storage keys as `primary`. The same item on two volumes: the first root wins in the library; the Files app lists both copies.
 - A crash can leave a stray `.granger-item.json.*.tmp` (a dotfile, harmless). Embedded chapters in downloaded files are ignored (one file, one chapter).
 - ~~Readiness's row text says "the file", not "a file".~~ Fixed 2026-11-02: "Missing: it isn't on the phone", `cl-cleanup`.
 - ~~The left-over cap plumbing (`capBytes`, `OverCap`) is still there, unused (Plan 10 removes it).~~ Fixed 2026-11-02: removed, `cl-cleanup`.
@@ -555,15 +555,15 @@ Search and the media index:
 - On a cold start, a Search with a query waits for the index's first build.
 
 Player, session and Auto:
-- In book mode, a controller's `seekTo(index, ms)` goes straight to ExoPlayer.
-- `SessionPlayer.isEngines` compares media ids only, so a re-send of the same queue with another start index is swallowed.
+- ~~In book mode, a controller's `seekTo(index, ms)` goes straight to ExoPlayer.~~ Fixed 2026-12-22 (GRA-154): it goes through the engine, so the place is saved and the end-of-chapter timer moves with it.
+- ~~`SessionPlayer.isEngines` compares media ids only, so a re-send of the same queue with another start index is swallowed.~~ Fixed 2026-12-22 (GRA-154): it moves to that item without reloading.
 - ~~Tapping the current song's queue row restarts it from 0.~~ Fixed 2026-11-02: carries on instead, `cl-cleanup`.
 - The queue-row tap has no Compose UI test.
 - ~~Artwork tokens depend on the order of the roots, and the key changes on reinstall or clear data, so URIs cached by Auto or the launcher can stop resolving.~~ Accepted 2026-11-05: a root only moves with a second removable volume, and a new key only comes with a reinstall or cleared data; Auto gets fresh links on its next browse.
 - ~~A cover written after the queue loads stays `file://` until the items are rebuilt.~~ Fixed 2026-11-05, `listen-cleanup`: player items mint their link from the path, so a later cover shows up.
 - ~~`Artwork.uri` touches the disk on the main thread.~~ Fixed 2026-11-05, `listen-cleanup`: `uriFromPath` for player items, checked when served; the key and roots warm on start.
 - ~~Auto doesn't get `notifyChildrenChanged` when the library changes; it refreshes when it browses again.~~ Fixed 2026-11-05, `listen-cleanup`: folders a browser opened are announced once the library settles. Not yet tried on a head unit.
-- Recents whose source is gone are left out. An empty playlist recent is still listed.
+- Recents whose source is gone are left out. ~~An empty playlist recent is still listed.~~ Fixed 2026-12-22 (GRA-154): left out too, in Auto and CarPlay (shared `MediaBrowse`).
 - If the engine takes over 5 s to load, Auto reports a failure while playback still starts.
 - Only an album, an audiobook and search were played on the head unit. A playlist, next and previous, the queue, and switching players were checked on the phone but not on the head unit.
 
