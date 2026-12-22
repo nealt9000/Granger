@@ -197,8 +197,8 @@ sealed interface BookNavigator {
     }
 
     /**
-     * A PDF. [night] and [fitWidth] are read each time PDFium lays the document out, and the reader rebuilds the
-     * navigator when either changes. PDFium has no theme, so Night inverts the page there. Readium leaves the
+     * A PDF. [night] and [fitWidth] are read each time PDFium lays the document out, which Readium has it do again,
+     * at the same page, when the fit it is given changes; [showPdfTheme] changes the theme in between. Readium leaves the
      * viewer's fit at its default, every page scaled by the widest one, so one foldout map shrinks every other page
      * and pushes a page fitted to the width off to the right: each page is fitted on its own instead. Link taps go to
      * [links], not the viewer's own handler, so the reader can follow a link PDFium found but couldn't place.

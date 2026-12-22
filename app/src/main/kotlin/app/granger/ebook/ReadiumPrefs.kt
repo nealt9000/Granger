@@ -57,8 +57,8 @@ fun ReadingPrefs.toEpub(fixedLayout: Boolean = false): EpubPreferences = EpubPre
 )
 
 /**
- * PDFium's preferences. A page turns sideways, or scrolls down when [pdfScroll]; its colours are the document's
- * own, but for Night, which [PdfiumEngineProvider]'s configure hook inverts (PDFium has no theme of its own).
+ * PDFium's preferences. A page turns sideways, or scrolls down when [pdfScroll]. PDFium has no theme of its own:
+ * [showPdfTheme] draws Night and Sepia.
  */
 @OptIn(org.readium.r2.shared.ExperimentalReadiumApi::class)
 fun ReadingPrefs.toPdfium(): PdfiumPreferences = PdfiumPreferences(
@@ -80,8 +80,12 @@ val ReadingPrefs.bookPageColor: Int get() = when {
     else -> Theme.LIGHT.backgroundColor
 }
 
-/** [bookPageColor] for a PDF: PDFium has no theme and fills around its pages in black, or white by day. */
-val ReadingPrefs.pdfPageColor: Int get() = if (pdfNight) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+/** [bookPageColor] for a PDF, as [showPdfTheme] leaves the space around its pages: black, sepia paper, or white. */
+val ReadingPrefs.pdfPageColor: Int get() = when {
+    pdfNight -> android.graphics.Color.BLACK
+    pdfSepia -> Theme.SEPIA.backgroundColor
+    else -> android.graphics.Color.WHITE
+}
 
 
 /** The reading preferences kept in [shared] (the "reading" SharedPreferences file), as they always were. */

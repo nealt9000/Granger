@@ -54,11 +54,11 @@ data class ReadingPrefs(
     /** A wiki page is darkened: Night chosen, or Match app while the app is in [appNight]. Sepia reads as Day there. */
     fun wikiNight(appNight: Boolean): Boolean = theme == ReadingTheme.NIGHT || (theme == ReadingTheme.APP && appNight)
 
-    /** PDF pages are drawn inverted: Night is the one theme a PDF honours. */
+    /** PDF pages are drawn inverted. */
     val pdfNight: Boolean get() = pageNight
 
-    /** What PDFium reads only when it lays a PDF out; the reader rebuilds the navigator when it changes. */
-    val pdfLook: String get() = listOf(if (pdfNight) "night" else "day", if (pdfFitWidth) "width" else "page").joinToString("-")
+    /** PDF pages are drawn on sepia paper. */
+    val pdfSepia: Boolean get() = theme == ReadingTheme.SEPIA
 
     /** The same preferences with every number inside its range. */
     fun clamped(): ReadingPrefs = copy(

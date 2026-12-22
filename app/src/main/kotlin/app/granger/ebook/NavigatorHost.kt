@@ -25,7 +25,7 @@ import org.readium.r2.navigator.VisualNavigator
 /** The fragment container; one id, so the fragment manager restores a navigator into it after rotation. */
 private val ContainerId = R.id.readium_navigator_container
 
-private fun navigatorTag(bookId: String, look: String) = if (look.isEmpty()) "readium:$bookId" else "readium:$bookId:$look"
+private fun navigatorTag(bookId: String) = "readium:$bookId"
 
 /**
  * Readium's navigator fragment (EPUB or PDF) in a [FragmentContainerView]. The fragment is committed only when the
@@ -33,8 +33,7 @@ private fun navigatorTag(bookId: String, look: String) = if (look.isEmpty()) "re
  * reused. A stand-in or foreign fragment there (a [NavigatorStandIn] the activity didn't drop, or another book's) is
  * replaced. Leaving the screen removes the fragment; rotating keeps it. [fragments] builds a new navigator; the reader
  * rebuilds it whenever the place changes, so a navigator rebuilt after rotation opens at the latest place.
- * A change of [look] replaces the navigator with a fresh one (a PDF's Night, which PDFium only applies on layout).
- * So does the death of its pages' renderer ([RendererDeaths]): the fresh one opens at the latest place.
+ * The death of its pages' renderer ([RendererDeaths]) replaces the navigator: the fresh one opens at the latest place.
  * [onReady] gets every navigator shown.
  */
 @SuppressLint("RestrictedApi") // FragmentManager.onContainerAvailable, as androidx.fragment.compose.AndroidFragment uses it.
@@ -47,7 +46,6 @@ fun NavigatorHost(
     modifier: Modifier = Modifier,
     /** The pages' renderer died: a fresh navigator, told to [onReady] next, takes this one's place. */
     onRendererGone: () -> Unit = {},
-    look: String = "",
     /** True once the reader's view model is cleared: a screen still composing on its way out claims nothing. */
     isCleared: () -> Boolean = { false },
 ) {
@@ -70,14 +68,14 @@ fun NavigatorHost(
     )
 
     var rendererDeaths by remember { mutableIntStateOf(0) }
-    DisposableEffect(fragmentManager, bookId, factory, look, rendererDeaths) {
+    DisposableEffect(fragmentManager, bookId, factory, rendererDeaths) {
         val container = holder[0]
         if (container == null) {
             Log.e("Granger", "E-book navigator container missing; the book can't be shown")
             return@DisposableEffect onDispose {}
         }
         if (fragmentManager.isDestroyed) return@DisposableEffect onDispose {}
-        val tag = navigatorTag(bookId, look)
+        val tag = navigatorTag(bookId)
         val deaths = RendererDeaths(fragmentManager) {
             Log.w("Granger", "The book's page renderer died; showing the book again")
             rendererGone()
