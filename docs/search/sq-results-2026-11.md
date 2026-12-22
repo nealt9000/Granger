@@ -532,3 +532,46 @@ Best matches, 148 answerable dev questions:
   before, 0.85 / 1.11 s after.
 - Not measured: a phone's timings (the Pixel 6's first step was 2.39 s at p95 against a 2.5 s bar), Spanish titles and
   readers' own books (neither was in the emulator's library: 0 found, before and after).
+
+### The new held-out set (runs `h3-old`, `h3-new`, 2026-12-22)
+
+102 English and 34 Spanish questions (`dataset/heldout3.json`, `heldout3-es.json`), written and committed by a separate
+agent that had not seen the change, its tuning or its results, with every answer checked in the emulator's library. Each app was scored
+once: before is main `d76346a9`, after is `1b2fb9ba`. Same emulator and library. Search by meaning ran for all 136
+questions in both. The set is now spent.
+
+Best matches, before → after:
+
+| Kind | n | @1 | @5 | @10 | First step @5 |
+|---|---|---|---|---|---|
+| **English, all** | 102 | 31 → 31 | 64 (63%) → **68 (67%)** | 69 → 72 | 62 → 66 |
+| names an author | 16 | 0 → 0 | 6 → **9** | 7 → 10 | 5 → 8 |
+| names a book | 22 | 9 → 9 | 19 → **20** | 20 → 20 | 20 → 20 |
+| names neither | 64 | 22 → 22 | 39 → 39 | 42 → 42 | 37 → 38 |
+| **Spanish, all** | 34 | 17 → 17 | 27 (79%) → 27 (79%) | 28 → 28 | 26 → 26 |
+
+The same English questions by subject (the author, book and neither rows above cut across these):
+
+| Subject | n | @5 | @10 | First step @5 |
+|---|---|---|---|---|
+| literature | 26 | 13 → **16** | 14 → 17 | 12 → 15 |
+| medical | 15 | 12 → 12 | 13 → 13 | 9 → 10 |
+| bible (scripture of any faith) | 13 | 9 → **10** | 11 → 11 | 10 → 10 |
+| who-wrote | 10 | 5 → 5 | 5 → 5 | 5 → 5 |
+| multi-step | 10 | 9 → 9 | 10 → 10 | 10 → 10 |
+| vocab-gap | 8 | 7 → 7 | 7 → 7 | 7 → 7 |
+| follow-up | 4 | 0 → 0 | 0 → 0 | 0 → 0 |
+| the other nine, 1 or 2 each | 16 | 9 → 9 | 9 → 9 | 9 → 9 |
+
+- Four questions gained a place in the first five; none lost one. All four name a book or an author. The gain is the size
+  the dev questions showed (+4 of 148), but four questions is a small number to rest on.
+- All four came in at fifth, the place the step reserves; @1 doesn't move.
+- The final list changed for 15 of the 102 English questions and for no Spanish one.
+- Time on the emulator, English, p50 / p95: Best matches 1.13 / 1.70 s before, 1.12 / 1.65 s after; first step
+  0.84 / 1.07 s before, 0.85 / 1.09 s after.
+- About 37% of the English questions name a book or an author, by design, so the overall gain depends on that share.
+  Read the rows by kind first.
+- Search gets a follow-up's words alone, without the question before it, so those rows say little.
+- Spanish says little about the step itself: only two of its questions name a book, and the library has one Spanish
+  classic.
+- Not measured: a phone's timings and readers' own books.
