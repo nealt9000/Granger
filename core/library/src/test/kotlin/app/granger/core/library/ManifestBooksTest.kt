@@ -135,6 +135,14 @@ class ManifestBooksTest {
         assertThat(parts.map { it.partNo }).containsExactly(1, 2).inOrder()
     }
 
+    @Test fun aManifestTitlesTrailingDashIsDropped() {
+        val file = manifest(example)
+        android.database.sqlite.SQLiteDatabase.openDatabase(file.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("UPDATE items SET title = title || '-' WHERE title = 'Sea Survival Handbook'")
+        }
+        assertThat(BookManifest.items(file)!!.map { it.title }).contains("Sea Survival Handbook")
+    }
+
     @Test fun aKolibriManifestGivesEpubsInTheirLanguagesAndLevels() = test {
         val epub = TestEpubs.build(tmp.newFolder("epub"), name = "goat.epub", title = "The Hungry Goat").readBytes()
         install("u-st", "storybooks_mul_all", mapOf("e1.epub" to ("application/epub+zip" to epub), "e2.epub" to ("application/epub+zip" to epub)))
