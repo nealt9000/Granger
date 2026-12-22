@@ -302,7 +302,7 @@ class IosLibrary(
         OwnedViewModel {
             app.granger.sources.SourceViewModel(
                 scope = scope, catalog = catalogSource, downloads = downloads, library = packLibrary, volumes = volumes,
-                prefs = downloadPrefs, appScope = scope_, removeBook = { },
+                prefs = downloadPrefs, appScope = scope_, books = bookshelf.books, removeBook = { id -> bookshelf.remove(id) },
                 // The iPhone runs the embedder where Android would (Ask is off in every build).
                 canRun = { IosMeaning.canRun(it, totalRamBytes) }, askOn = false, meaningSearch = meaning.on,
                 countsDocuments = { pack -> pack.isBookPack },
@@ -1692,6 +1692,7 @@ class IosLibrary(
                 onboardingPrefs = onboardingPrefs, askOn = false, research = false, dense = false, countryCode = countryCode,
                 offerVoice = true, io = app.granger.screens.ioDispatcher, now = { app.granger.screens.nowMillis() },
                 knowledge = knowledge, setKnowledge = { langs -> knowledge.value = langs; setKnowledge(langs) },
+                books = bookshelf.books,
                 phoneLanguages = { phoneLanguages }, appLanguage = { app.granger.screens.phoneLanguage() },
                 enqueue = { group, items, volume, wifi ->
                     downloads.enqueueGroup(group, items.map { app.granger.core.downloads.downloadSpecOf(it, group) }, volume.root, wifi)

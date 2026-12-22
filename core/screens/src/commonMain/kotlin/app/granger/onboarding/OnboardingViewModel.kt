@@ -14,6 +14,7 @@ import app.granger.core.downloads.DownloadVolumes
 import app.granger.core.downloads.Downloads
 import app.granger.core.downloads.EnqueueResult
 import app.granger.core.downloads.downloadSpecOf
+import app.granger.core.library.Book
 import app.granger.core.library.Library
 import app.granger.core.library.Pack
 import app.granger.core.library.PackStatus
@@ -147,6 +148,8 @@ class OnboardingViewModel(
     /** The library's languages (Plan L3), main first, and how Welcome's offer changes them. */
     knowledge: Flow<List<String>> = flowOf(listOf(ENGLISH)),
     private val setKnowledge: (List<String>) -> Unit = {},
+    /** The shelf's books (`Bookshelf.books`): a Granger book put there by hand counts as held (GRA-127). */
+    books: Flow<List<Book>>,
     /** The phone's languages in order ("es", "en"), whatever the app is set to. */
     private val phoneLanguages: () -> List<String> = { emptyList() },
     /** The app's language, for the catalog's copy (Plan L3). */
@@ -193,9 +196,9 @@ class OnboardingViewModel(
     private class Choices(val step: Step, val startId: String?, val unticked: Set<String>, val regionQuery: String, val regionId: String?, val useCaseIds: Set<String>, val askChosen: Boolean, val voiceChosen: Boolean, val saveSpace: Boolean?, val secondChosen: Boolean)
     private class Setup(val wifiOnly: Boolean, val volumePath: String?, val notice: UiText?, val starting: Boolean)
 
-    private val facts = combine(catalog.state, downloads.records, library.packs, volumeList, knowledge) { c, records, packs, vols, langs ->
+    private val facts = combine(catalog.state, downloads.records, combine(library.packs, books, ::Pair), volumeList, knowledge) { c, records, (packs, onShelf), vols, langs ->
         Facts(
-            c.catalog, c.refreshing, c.catalog == null && !c.refreshing && c.error != null, c.catalog?.let { installedIds(it, records, packs) }.orEmpty(), vols,
+            c.catalog, c.refreshing, c.catalog == null && !c.refreshing && c.error != null, c.catalog?.let { installedIds(it, records, packs, onShelf) }.orEmpty(), vols,
             langs.ifEmpty { listOf(ENGLISH) },
         )
     }
@@ -223,8 +226,8 @@ class OnboardingViewModel(
      * pictures covers the one without, and the other way round), plus every pack an installed ZIM contains, as the
      * readiness model counts them.
      */
-    private fun installedIds(catalog: Catalog, records: List<DownloadRecord>, packs: List<Pack>): Set<String> {
-        val ids = catalog.items.filter { statusOf(it, records, packs, canRun) == ItemStatus.Installed }.mapTo(HashSet()) { it.id }
+    private fun installedIds(catalog: Catalog, records: List<DownloadRecord>, packs: List<Pack>, books: List<Book>): Set<String> {
+        val ids = catalog.items.filter { statusOf(it, records, packs, canRun, books) == ItemStatus.Installed }.mapTo(HashSet()) { it.id }
         val names = packs.filter { it.status == PackStatus.OK }.mapTo(HashSet()) { it.name }
         catalog.packs.filter { it.zimName.isNotBlank() && it.zimName in names }.mapTo(ids) { it.id }
         // A pack whose articles an installed ZIM holds (Top inside Top 1M) is held too (Plan H4, Plan WF Decision 5).

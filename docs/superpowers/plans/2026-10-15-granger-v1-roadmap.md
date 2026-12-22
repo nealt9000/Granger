@@ -233,12 +233,12 @@ Fixed after the walkthrough (merged `f8082c9`): a crash on the first launch afte
 
 Still open:
 - Define with no Wiktionary pack hands the word to another app (`PROCESS_TEXT`); not exercised on the device. Define through a Wiktionary pack is untested on a device too.
-- Classics pushed by hand into `books/granger/` show "Get", not installed: installed status comes from download records only.
+- ~~Classics pushed by hand into `books/granger/` show "Get", not installed: installed status comes from download records only.~~ Fixed 2026-12-22, GRA-127: with no download record the shelf answers; a file of the catalog's size reads Installed, another size Update.
 - ~~A page turn within ~0.3 s before Back is lost (the outgoing reader's reports are ignored once it leaves the screen).~~ Accepted 2026-11-05: a leaving navigator re-lays out and reports a place up to a page back, so its reports must be ignored; the cost is one page in a rare case.
 - ~~System Back from a book opened through the rail goes to the Library, not the previous book (rail destinations replace each other).~~ Fixed in U3c Decision 7: `openTab` stacks an item opened from the rail on the reader, so Back returns to the page.
 - ~~Contents panel tab labels are cut off in landscape.~~ Fixed 2026-11-02: side panels grow by the end inset, `cl-cleanup`.
 - ~~Imported text books are titled by file name, not by their first heading.~~ Fixed 2026-11-02: the title the text names (Markdown heading, Gutenberg Title:, a standalone first line), `cl-cleanup`.
-- Book search results are unranked (`LIMIT 400`); ~~TXT files with single-newline paragraphs become one paragraph per chapter~~ (fixed 2026-11-02, `cl-cleanup`); the shared cover cache (4 MB) re-decodes while scrolling a long grid.
+- ~~Book search results are unranked (`LIMIT 400`)~~ (ranked by BM25 since plan U2; a word in more than 3,000 chunks still scores only its first 3,000); ~~TXT files with single-newline paragraphs become one paragraph per chapter~~ (fixed 2026-11-02, `cl-cleanup`); ~~the shared cover cache (4 MB) re-decodes while scrolling a long grid~~ (fixed 2026-12-22, GRA-127: an eighth of the heap, 4 to 48 MB).
 - Plan 10: import is Pro-only; queueing the whole Classics preset must be checked against the cap as one group (spec §13); `Features.IMPORT` becomes the entitlement check.
 - ~~Plan 7: archive.org books go to `books/archive-org/` with origin `ARCHIVE_ORG`; `Bookshelf.addDownloaded` needs an origin parameter then.~~ Done in Plan 7.
 - ~~Plan 8: `BookIndex` and `BookHit` are the e-book retrieval path for Inquire & Abstract; the `INQUIRE` selection action is already wired.~~ Done in Plan 8 (`BookIndex.passages`; the action is now `RESEARCH`).
