@@ -184,6 +184,53 @@ final class MusicUITests: XCTestCase {
         XCTAssertTrue(again.descendants(matching: .any)["mini-player"].firstMatch.waitForExistence(timeout: 10), "a tap plays the song")
     }
 
+    /// An artist opened from a collection shows only its albums there, and so does the artist opened from one of those.
+    func testACollectionsPagesStayInIt() throws {
+        // Untagged songs: an album per folder, both by the one unknown artist.
+        let dir = try folder("Scope")
+        for (i, name) in ["Kept", "Moved"].enumerated() {
+            let album = dir.appendingPathComponent("\(name) Album", isDirectory: true)
+            try FileManager.default.createDirectory(at: album, withIntermediateDirectories: true)
+            try tone(album.appendingPathComponent("\(name) Song.m4a"), seconds: 3, hz: 330 + 110 * Double(i))
+        }
+        let app = launch(["-debugMusicFolder", dir.path])
+        allMusic(app)
+        _ = album(app, "Kept Album")
+        album(app, "Moved Album").press(forDuration: 1.2)
+        app.buttons["Move to collection…"].tap()
+        let new = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'move-new-'")).firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 5), "New collection…")
+        new.tap()
+        let name = "Shelf \(UUID().uuidString.prefix(4))"
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "its name")
+        field.typeText(name)
+        app.alerts.buttons["Move"].tap()
+
+        for _ in 0..<5 where !app.navigationBars["Listen"].waitForExistence(timeout: 1) { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        let shelf = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        for _ in 0..<4 where !shelf.waitForExistence(timeout: 5) { app.swipeUp() }
+        shelf.tap()
+        let tabs = app.segmentedControls.firstMatch
+        XCTAssertTrue(tabs.waitForExistence(timeout: 10), "the collection's tabs")
+        tabs.buttons["Artists"].tap()
+        let artist = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'artist-'")).firstMatch
+        XCTAssertTrue(artist.waitForExistence(timeout: 10), "the artist")
+        artist.tap()
+        XCTAssertTrue(song(app, "Moved Song").waitForExistence(timeout: 10), "the collection's song")
+        shot(app, "artist-in-collection")
+        XCTAssertFalse(song(app, "Kept Song").exists, "a song outside the collection")
+
+        // On through a song's menu, to its album and back to its artist.
+        song(app, "Moved Song").press(forDuration: 1.2)
+        app.buttons["Go to album"].tap()
+        XCTAssertTrue(app.buttons["music-play"].waitForExistence(timeout: 10), "the album")
+        song(app, "Moved Song").press(forDuration: 1.2)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Go to ' AND label != 'Go to album'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["album-cell-Moved Album"].waitForExistence(timeout: 10), "the artist again")
+        XCTAssertFalse(song(app, "Kept Song").exists, "a song outside the collection")
+    }
+
     /// Rescan now finds a file added to a picked folder.
     func testRescanFindsANewFile() throws {
         let dir = try folder("Rescan")

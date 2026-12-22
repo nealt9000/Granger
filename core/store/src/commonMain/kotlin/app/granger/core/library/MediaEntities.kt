@@ -133,7 +133,10 @@ data class MusicState(
     val updatedAt: Long,
 )
 
-/** [key]: "album:<albumKey>", "audiobook:<id>", "playlist:<id>", "artist:<name>", "genre:<name>", "folder:<path>", "songs". */
+/**
+ * [key]: "album:<albumKey>", "audiobook:<id>", "playlist:<id>", "artist:<name>", "genre:<name>", "folder:<path>", "songs".
+ * The last four end in the collection they were played inside, if any (`MusicSources.inCollection`).
+ */
 @Entity(tableName = "recent_plays", indices = [Index("playedAt")])
 data class RecentPlay(@PrimaryKey val key: String, val title: String, val playedAt: Long)
 

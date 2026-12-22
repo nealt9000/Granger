@@ -58,10 +58,12 @@ enum Route: Hashable {
     /// folder by its stored path, a playlist; the music player; Settings › Music & audiobooks.
     case music(collectionId: String?)
     /// An album, with a song marked for a moment (a Best match's media card: Android's AlbumRoute's trackId).
-    case album(key: String, track: String? = nil)
-    case artist(name: String)
-    case genre(name: String)
-    case musicFolder(path: String)
+    /// `collection` here and below: the Music collection the page was opened from, which its links stay in.
+    case album(key: String, track: String? = nil, collection: String? = nil)
+    case artist(name: String, collection: String? = nil)
+    case genre(name: String, collection: String? = nil)
+    case musicFolder(path: String, collection: String? = nil)
+    /// Playlists span collections, so this carries none.
     case playlist(id: Int64)
     case musicPlayer
     case mediaSettings

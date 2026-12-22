@@ -81,6 +81,39 @@ class MusicViewModelTest {
         assertThat(scoped.playlists.map { it.id }).containsExactly(mix)
     }
 
+    @Test fun aCollectionsPagesShowAndPlayOnlyItsSongs() = runTest(main.dispatcher) {
+        // One artist, genre and folder across two collections.
+        val studio = song("s", title = "So What", album = "Kind of Blue", albumArtists = "Miles", genres = "Jazz", folder = "Miles/")
+        val live = song("l", title = "Agharta", album = "Agharta", albumArtists = "Miles", genres = "Jazz", folder = "Miles/")
+        media.trackList.value = listOf(studio, live)
+        shelves.shelfList.value = listOf(Shelf(music, listOf(row("c-studio", "Studio", listOf(studio)), row("c-live", "Live", listOf(live)))))
+
+        val vm = vm("c-live")
+        val artist = vm.artist("Miles").filterNotNull().first()
+        assertThat(artist.songs.map { it.id }).containsExactly(live.id)
+        assertThat(artist.sections.flatMap { it.albums }.map { it.title }).containsExactly("Agharta")
+        assertThat(vm.genre("Jazz").first().songs.map { it.id }).containsExactly(live.id)
+        assertThat(vm.folder("Miles/").first().songs.map { it.id }).containsExactly(live.id)
+
+        // What's played there is recorded with the collection; an album or a playlist is the same list anywhere.
+        fun played(vm: MusicViewModel, source: PlaySource): String {
+            vm.play(listOf(live), null, source)
+            return hub.plays.last().source!!.key
+        }
+        for (source in listOf(MusicSources.songs("Live"), MusicSources.artist("Miles"), MusicSources.genre("Jazz"), MusicSources.folder(vm.folder("Miles/").first()))) {
+            val key = played(vm, source)
+            assertThat(MusicSources.collectionId(key)).isEqualTo("c-live")
+            assertThat(MusicSources.listKey(key)).isEqualTo(source.key)
+            assertThat(played(vm(null), source)).isEqualTo(source.key)
+        }
+        assertThat(played(vm, PlaySource("album:${live.albumKey}", "Agharta"))).isEqualTo("album:${live.albumKey}")
+        assertThat(played(vm, PlaySource("playlist:7", "Mix"))).isEqualTo("playlist:7")
+
+        // Their last album there moved out while the page was open: an empty page, not an endless wait.
+        shelves.shelfList.value = listOf(Shelf(music, listOf(row("c-studio", "Studio", listOf(studio, live)), row("c-live", "Live", emptyList()))))
+        assertThat(vm.artist("Miles").first()!!.songs).isEmpty()
+    }
+
     @Test fun artistsMergeAlbumArtistsAndTrackArtists() = runTest(main.dispatcher) {
         media.trackList.value = listOf(
             song("a1", album = "Alpha", albumArtists = "Ann", artists = "Ann; Bob"),

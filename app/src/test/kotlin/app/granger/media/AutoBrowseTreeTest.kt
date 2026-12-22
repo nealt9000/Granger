@@ -65,6 +65,7 @@ class AutoBrowseTreeTest {
 
     private lateinit var media: FakeMediaLibrary
     private lateinit var playlists: FakePlaylists
+    private val shelves = app.granger.FakeShelves()
 
     @Before fun setUp() {
         covers = tmp.newFolder("media-covers")
@@ -80,7 +81,7 @@ class AutoBrowseTreeTest {
     private fun TestScope.tree(): AutoBrowseTree {
         val index = MediaIndex(media, backgroundScope, UnconfinedTestDispatcher(testScheduler))
         return AutoBrowseTree(
-            media, playlists, playback, index, PlayResumer(media, playlists, hub), SongPlayer(media, hub), hub, artwork,
+            media, playlists, playback, index, PlayResumer(media, playlists, shelves, hub), SongPlayer(media, hub), hub, artwork,
             androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()::getString,
         )
     }
@@ -227,6 +228,24 @@ class AutoBrowseTreeTest {
         assertThat(hub.plays.single()).isEqualTo(
             FakePlayerHub.Play(listOf(mars.id, venus.id, jupiter.id), 0, false, PlaySource("album:$planetsKey", "The Planets")),
         )
+    }
+
+    @Test fun aRecentPlayedInsideACollectionStaysInIt() = runTest {
+        fun row(id: String, vararg tracks: app.granger.core.library.Track) = app.granger.core.library.CollectionRow(
+            app.granger.core.library.ShelfCollection(id, id, "music", userCreated = true, defaultKey = null),
+            packs = emptyList(), albums = Albums.summaries(tracks.toList()),
+        )
+        shelves.shelfList.value = listOf(
+            app.granger.core.library.Shelf(app.granger.core.library.MediaType("music", "Music", true, 1), listOf(row("rock", money, time), row("empty"))),
+        )
+        val rock = app.granger.music.MusicSources.inCollection(PlaySource("songs", "Rock"), "rock")
+        val empty = app.granger.music.MusicSources.inCollection(PlaySource("songs", "Empty"), "empty")
+        playback.upsertRecentPlay(RecentPlay(rock.key, rock.title, 300L))
+        playback.upsertRecentPlay(RecentPlay(empty.key, empty.title, 200L))
+        val tree = tree()
+        assertThat(tree.ids("recent")).containsExactly("recent:${rock.key}")   // nothing left to play in the other
+        assertThat(tree.play("recent:${rock.key}")).isTrue()
+        assertThat(hub.plays.single()).isEqualTo(FakePlayerHub.Play(listOf(money.id, time.id), 0, false, rock))
     }
 
     @Test fun voicePlayPicksTheBestHit() = runTest {
