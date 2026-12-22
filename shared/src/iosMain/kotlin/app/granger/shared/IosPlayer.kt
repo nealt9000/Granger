@@ -486,6 +486,13 @@ class IosPlayerHub(
         musicChanged()
     }
 
+    override fun previousMusic() = submit {
+        if (!voiceActive || mode != Mode.MUSIC) return@submit
+        val q = musicQueue ?: return@submit
+        loadFile(q.previous(player.positionMs()), 0L)
+        musicChanged()
+    }
+
     override fun seekMusic(positionMs: Long) = submit {
         if (!voiceActive || mode != Mode.MUSIC) return@submit
         val q = musicQueue ?: return@submit

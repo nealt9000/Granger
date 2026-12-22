@@ -214,6 +214,13 @@ class PlayerEngine(
     private var mix = prefs.getFloat(PlayerSettingsKeys.MIX_LEVEL, PlayerSettingsKeys.DEFAULT_MIX).coerceIn(0f, 1f)
     private val voiceOverMusic: Boolean get() = mode == Mode.VOICE && musicUnder != null
 
+    /** The player the music queue is on: the main one, or the second one while the voice reads over it; null without music. */
+    private val musicPlayer: ExoPlayer? get() = when {
+        mode == Mode.MUSIC -> player
+        voiceOverMusic -> musicUnder
+        else -> null
+    }
+
     /** The voice is reading (or about to): music started now goes under it. A paused voice gives way to the music instead. */
     private val voiceReading: Boolean get() = mode == Mode.VOICE && loaded && player.playWhenReady && !voiceEnded
 
@@ -223,12 +230,21 @@ class PlayerEngine(
     private val musicUnderListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val p = musicUnder ?: return
-            musicQueue?.select(p.currentMediaItemIndex)
+            if (!editing) musicQueue?.select(p.currentMediaItemIndex)
             musicUnderGain?.onMediaItemTransition(mediaItem?.mediaId)
+            saveUnder(SaveReason.TRACK)
             refresh()
         }
 
-        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = refresh()
+        override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+            if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) saveUnder(SaveReason.SEEK)
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (!playWhenReady) saveUnder(SaveReason.PAUSE)
+            refresh()
+        }
+
         override fun onPlaybackStateChanged(playbackState: Int) = refresh()
 
         // With the voice paused, the music's own play is all that keeps the ticker (and the Music tab's bar) going.
@@ -259,6 +275,9 @@ class PlayerEngine(
 
     // The snapshot is taken at once (on main); the write then waits its turn on the writer.
     private val saver = PositionSaver(::now) { _ -> snapshot()?.let { withContext(writerDispatcher) { write(it) } } }
+
+    /** The same for the music under the voice, on its own clock: [saver] follows the mode, which is then the voice. */
+    private val underSaver = PositionSaver(::now) { _ -> underSnapshot()?.let { withContext(writerDispatcher) { write(it) } } }
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(state: Int) {
@@ -487,15 +506,13 @@ class PlayerEngine(
     fun saveNow() {
         if (released) return
         runBlocking { withTimeoutOrNull(SAVE_TIMEOUT_MS) { saver.onEvent(SaveReason.STOP) } }
+        if (voiceOverMusic) runBlocking { withTimeoutOrNull(SAVE_TIMEOUT_MS) { underSaver.onEvent(SaveReason.STOP) } }
     }
 
     /** Saves (unless [save] is false, which tests use to stand for the process being killed), then releases all. */
     fun release(save: Boolean = true) {
         if (released) return
-        if (save) {
-            saveNow()
-            if (voiceOverMusic) runBlocking { withTimeoutOrNull(SAVE_TIMEOUT_MS) { saveMusicUnder() } }
-        }
+        if (save) saveNow()
         releaseMusicUnder()
         released = true
         prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
@@ -774,7 +791,7 @@ class PlayerEngine(
 
     override fun setShuffle(on: Boolean) = submit {
         val q = musicQueue ?: return@submit
-        if (mode != Mode.MUSIC) return@submit
+        if (musicPlayer == null) return@submit
         q.setShuffle(on)
         syncShuffle(q)
         updateGains()
@@ -783,16 +800,17 @@ class PlayerEngine(
 
     override fun cycleRepeat() = submit {
         val q = musicQueue ?: return@submit
-        if (mode != Mode.MUSIC) return@submit
+        val p = musicPlayer ?: return@submit
         q.repeat = (q.repeat + 1) % 3
-        player.repeatMode = exoRepeat(q.repeat)
+        p.repeatMode = exoRepeat(q.repeat)
         musicChanged()
     }
 
     override fun moveInQueue(from: Int, to: Int) = submit {
         val q = musicQueue ?: return@submit
-        if (mode != Mode.MUSIC || from !in q.ids.indices || to !in q.ids.indices) return@submit
-        if (!q.shuffle) player.moveMediaItem(from, to)   // with shuffle on only the play order changes
+        val p = musicPlayer ?: return@submit
+        if (from !in q.ids.indices || to !in q.ids.indices) return@submit
+        if (!q.shuffle) p.moveMediaItem(from, to)   // with shuffle on only the play order changes
         q.move(from, to)
         syncShuffle(q)
         musicChanged()
@@ -800,7 +818,7 @@ class PlayerEngine(
 
     override fun removeFromQueue(i: Int) = submit {
         val q = musicQueue ?: return@submit
-        if (mode != Mode.MUSIC || i !in q.ids.indices) return@submit
+        if (musicPlayer == null || i !in q.ids.indices) return@submit
         if (q.ids.size == 1) return@submit                     // the queue never empties itself; play something else
         removeQueueItem(q, i)
         musicChanged()
@@ -808,14 +826,15 @@ class PlayerEngine(
 
     /** Takes play-order position [i] out of [q] and the player; the caller says the music changed. */
     private fun removeQueueItem(q: MusicQueue, i: Int) {
+        val p = musicPlayer ?: return
         val removedIndex = q.playOrder[i]
         q.remove(i)
         editing = true
         try {
-            player.removeMediaItem(removedIndex)
+            p.removeMediaItem(removedIndex)
             syncShuffle(q)
             // Removing the current song: the queue's rule (next in play order, wrap only with repeat all) decides.
-            if (player.currentMediaItemIndex != q.index) player.seekTo(q.index, 0L)
+            if (p.currentMediaItemIndex != q.index) p.seekTo(q.index, 0L)
         } finally {
             editing = false
         }
@@ -823,10 +842,11 @@ class PlayerEngine(
 
     override fun playQueueItem(position: Int) = submit {
         val q = musicQueue ?: return@submit
-        if (mode != Mode.MUSIC || position !in q.ids.indices) return@submit
+        val p = musicPlayer ?: return@submit
+        if (position !in q.ids.indices) return@submit
         val index = q.playOrder[position]
         // The song already on: a tap carries on with it (starting it if paused), not from the top (clean-up list).
-        if (index == player.currentMediaItemIndex) resume() else playItem(index, 0L)
+        if (index == p.currentMediaItemIndex) resumeMusic() else playItem(index, 0L)
     }
 
     /** A controller's seek to playlist item [index] (Auto's queue): plays it, as a tap on its queue row does. */
@@ -838,9 +858,12 @@ class PlayerEngine(
 
     private fun playItem(index: Int, positionMs: Long) {
         // The transition re-points the queue at the item (select); the play order is left as it is.
-        player.seekTo(index, positionMs.coerceAtLeast(0L))
-        resume()
+        musicPlayer?.seekTo(index, positionMs.coerceAtLeast(0L))
+        resumeMusic()
     }
+
+    /** Plays the music where it is: as the mode, or under the voice (which a pause of its own keeps paused). */
+    private fun resumeMusic() = if (voiceOverMusic) musicUnderPlay() else resume()
 
     override fun playNext(trackIds: List<String>) = submit { insert(trackIds, next = true) }
 
@@ -876,6 +899,13 @@ class PlayerEngine(
         val p = musicUnder ?: return@submit
         val target = p.nextMediaItemIndex
         if (target != C.INDEX_UNSET) p.seekTo(target, 0L)
+    }
+
+    override fun previousMusic() = submit {
+        val p = musicUnder ?: return@submit
+        val q = musicQueue ?: return@submit
+        if (!voiceOverMusic) return@submit
+        p.seekTo(q.previous(p.currentPosition), 0L)
     }
 
     override fun setVoice(voice: VoiceId) = submit {
@@ -920,6 +950,7 @@ class PlayerEngine(
         if (play) p.play()
         _queue.value = q.playOrder.map { byId.getValue(q.ids[it]) }
         Log.i(VOICE_TAG, "Voice: music under the voice at ${"%.2f".format(java.util.Locale.ROOT, mix)}: ${q.ids.size} tracks from #${q.index}")
+        saveUnder(SaveReason.TRACK)
         refresh()
         return true
     }
@@ -945,14 +976,6 @@ class PlayerEngine(
         if (p.playbackState == Player.STATE_IDLE) p.prepare()
         p.play()
         refresh()
-    }
-
-    /** Writes the music's place from the second player (the saver only follows the active mode, the voice). */
-    private suspend fun saveMusicUnder() {
-        val p = musicUnder ?: return
-        val q = musicQueue ?: return
-        val state = q.toState(p.currentPosition.coerceAtLeast(0L), sourceKey, now())
-        withContext(writerDispatcher) { write(Snapshot.Music(state)) }
     }
 
     /** The voice ended or was stopped with music under it: the queue goes back to the main player where it was, at full volume, as the mode. */
@@ -1046,7 +1069,7 @@ class PlayerEngine(
 
     /** Saves the active mode (STOP) and empties the player, so the other mode can load. */
     private suspend fun stopCurrent(keepMusicUnder: Boolean = false) {
-        if (voiceOverMusic && !keepMusicUnder) saveMusicUnder()
+        if (voiceOverMusic && !keepMusicUnder) underSaver.onEvent(SaveReason.STOP)
         if (mode != Mode.NONE) saver.onEvent(SaveReason.STOP)   // waits for the write, so a reload reads it
         cancelSleep()
         loaded = false
@@ -1436,13 +1459,14 @@ class PlayerEngine(
 
     private suspend fun insert(trackIds: List<String>, next: Boolean) {
         val q = musicQueue
-        if (mode != Mode.MUSIC || q == null) return
+        if (musicPlayer == null || q == null) return
         val added = trackIds.mapNotNull { media.track(it) }
         if (added.isEmpty()) return
         tracks = tracks + added.associateBy { it.id }
+        val p = musicPlayer ?: return                      // asked again: reading the tracks can wait
         val at = if (next) q.index + 1 else q.ids.size
         if (next) q.playNext(added.map { it.id }) else q.add(added.map { it.id })
-        player.addMediaItems(at, added.map { item(it, null) })
+        p.addMediaItems(at, added.map { item(it, null) })
         syncShuffle(q)
         updateGains()
         musicChanged()
@@ -1450,22 +1474,22 @@ class PlayerEngine(
 
     /** ExoPlayer's shuffle order is always the queue's play order (identity when shuffle is off). */
     private fun syncShuffle(q: MusicQueue) {
-        player.setShuffleOrder(ShuffleOrder.DefaultShuffleOrder(q.playOrder.toIntArray(), random.nextLong()))
-        player.shuffleModeEnabled = q.shuffle
+        val p = musicPlayer ?: return
+        p.setShuffleOrder(ShuffleOrder.DefaultShuffleOrder(q.playOrder.toIntArray(), random.nextLong()))
+        p.shuffleModeEnabled = q.shuffle
     }
 
     private fun musicChanged() {
         val q = musicQueue ?: return
         _queue.value = q.playOrder.map { tracks.getValue(q.ids[it]) }
-        save(SaveReason.TRACK)
+        if (voiceOverMusic) saveUnder(SaveReason.TRACK) else save(SaveReason.TRACK)
         refresh()
     }
 
     private fun updateGains() {
-        val rg = replayGain ?: return
-        val q = musicQueue
-        if (mode != Mode.MUSIC || q == null) return rg.setGains(emptyMap())
-        rg.setGains(gainsFor(q))
+        val gains = musicQueue?.takeIf { musicPlayer != null }?.let(::gainsFor) ?: emptyMap()
+        replayGain?.setGains(if (mode == Mode.MUSIC) gains else emptyMap())
+        if (voiceOverMusic) musicUnderGain?.setGains(gains)
     }
 
     /** Each track's ReplayGain factor for [q] under the chosen mode (album gain only for an album played in order). */
@@ -1480,6 +1504,10 @@ class PlayerEngine(
 
     private fun save(reason: SaveReason) {
         scope.launch(start = CoroutineStart.UNDISPATCHED) { saver.onEvent(reason) }
+    }
+
+    private fun saveUnder(reason: SaveReason) {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { underSaver.onEvent(reason) }
     }
 
     private sealed interface Snapshot {
@@ -1508,6 +1536,13 @@ class PlayerEngine(
             Mode.MUSIC -> musicQueue?.let { Snapshot.Music(it.toState(position, sourceKey, now())) }
             Mode.NONE -> null
         }
+    }
+
+    /** The music's place on the second player; null without music under the voice. */
+    private fun underSnapshot(): Snapshot? {
+        if (!voiceOverMusic) return null
+        val p = musicUnder?.takeIf { it.mediaItemCount > 0 } ?: return null
+        return musicQueue?.let { Snapshot.Music(it.toState(p.currentPosition.coerceAtLeast(0L), sourceKey, now())) }
     }
 
     private suspend fun write(snapshot: Snapshot) = try {
@@ -1542,6 +1577,7 @@ class PlayerEngine(
             scope.launch(start = CoroutineStart.UNDISPATCHED) { saver.onTick(interval) }
             checkChapter()
         }
+        if (musicUnder?.isPlaying == true) scope.launch(start = CoroutineStart.UNDISPATCHED) { underSaver.onTick(MUSIC_SAVE_MS) }
         if (sleep.remainingMs != null) {
             if (sleep.expired()) {
                 if (player.playWhenReady) player.pause()   // pause, then cancel and restore the volume

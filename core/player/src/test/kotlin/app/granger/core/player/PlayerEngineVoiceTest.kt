@@ -431,6 +431,8 @@ class PlayerEngineVoiceTest {
     private fun mixEngine(): PlayerEngine =
         rig.engine(focus = focus, speechOutput = output, voices = voices, readSources = { key, _ -> sources[key] }, musicUnder = true)
 
+    private fun musicUnder(e: PlayerEngine): NowPlaying.Music = (e.ui.value.now as NowPlaying.Voice).music!!
+
     /** Music playing, then the voice over it, two sentences in. */
     private fun PlayerEngine.readOverMusic(ids: List<String>) {
         playTracks(ids, 0, shuffle = false, source = PlaySource("songs", "Songs"))
@@ -526,6 +528,144 @@ class PlayerEngineVoiceTest {
         assertThat(e.musicUnderPlayer!!.currentPosition).isAtLeast(30_000L)
         assertThat((e.ui.value.now as NowPlaying.Voice).musicPositionMs).isAtLeast(30_000L)
         assertThat(e.voiceProgress.value?.utterance?.text).isEqualTo(sentence)
+    }
+
+    @Test fun previousMusicRestartsTheSongThenStepsBackAndLeavesTheVoice() {
+        val e = mixEngine()
+        val ids = rig.songs()
+        e.readOverMusic(ids)
+        e.playPause()                                   // the voice waits, so its sentence can be compared
+        e.nextMusic(); rig.idle()
+        val under = e.musicUnderPlayer!!
+        val sentence = e.voiceProgress.value?.utterance?.text
+        e.seekMusic(30_000L); rig.idle()
+        e.previousMusic(); rig.idle()                   // well into the song: back to its start
+        assertThat(under.currentMediaItemIndex).isEqualTo(1)
+        assertThat(under.currentPosition).isLessThan(3_000L)
+        e.previousMusic(); rig.idle()                   // at its start: the song before
+        assertThat(under.currentMediaItemIndex).isEqualTo(0)
+        assertThat(musicUnder(e).track.id).isEqualTo(ids[0])
+        assertThat(e.voiceProgress.value?.utterance?.text).isEqualTo(sentence)
+    }
+
+    @Test fun shuffleAndRepeatWorkOnTheMusicUnderTheVoice() {
+        val e = mixEngine()
+        val ids = rig.songs()
+        e.readOverMusic(ids)
+        val under = e.musicUnderPlayer!!
+        e.setShuffle(true); rig.idle()
+        assertThat(musicUnder(e).shuffle).isTrue()
+        assertThat(under.shuffleModeEnabled).isTrue()
+        val order = e.queue.value.map { it.id }
+        assertThat(order).isNotEqualTo(ids)
+        assertThat(order.first()).isEqualTo(ids[0])     // the song that's on stays on
+        assertThat(ids[under.nextMediaItemIndex]).isEqualTo(order[1])       // the player goes on in the shown order
+        e.setShuffle(false); rig.idle()
+        assertThat(e.queue.value.map { it.id }).isEqualTo(ids)
+
+        e.cycleRepeat(); rig.idle()
+        assertThat(musicUnder(e).repeat).isEqualTo(1)
+        assertThat(under.repeatMode).isEqualTo(Player.REPEAT_MODE_ALL)
+        e.cycleRepeat(); rig.idle()
+        assertThat(musicUnder(e).repeat).isEqualTo(2)
+        assertThat(under.repeatMode).isEqualTo(Player.REPEAT_MODE_ONE)
+        assertThat(e.player.repeatMode).isEqualTo(Player.REPEAT_MODE_OFF)   // the voice's own player is left alone
+        assertThat(runBlocking { rig.playback.musicState() }!!.repeatMode).isEqualTo(2)
+    }
+
+    @Test fun theQueueSheetEditsTheMusicUnderTheVoice() {
+        val e = mixEngine()
+        val ids = rig.songs()
+        e.readOverMusic(ids)
+        val under = e.musicUnderPlayer!!
+        fun items() = (0 until under.mediaItemCount).map { under.getMediaItemAt(it).mediaId }
+
+        e.moveInQueue(4, 1); rig.idle()
+        val moved = listOf(ids[0], ids[4], ids[1], ids[2], ids[3])
+        assertThat(e.queue.value.map { it.id }).isEqualTo(moved)
+        assertThat(items()).isEqualTo(moved)
+
+        e.removeFromQueue(0); rig.idle()                // the song that's on: the next one takes over
+        assertThat(items()).isEqualTo(moved.drop(1))
+        assertThat(musicUnder(e).track.id).isEqualTo(ids[4])
+        assertThat(musicUnder(e).index).isEqualTo(0)
+
+        e.playPauseMusic(); rig.idle()                  // paused: a tap on a row plays it
+        e.playQueueItem(2); rig.idle()
+        assertThat(musicUnder(e).track.id).isEqualTo(ids[2])
+        assertThat(under.playWhenReady).isTrue()
+
+        e.playNext(listOf(ids[0])); rig.idle()
+        assertThat(items()).isEqualTo(listOf(ids[4], ids[1], ids[2], ids[0], ids[3]))
+        e.addToQueue(listOf(ids[1])); rig.idle()
+        assertThat(items().last()).isEqualTo(ids[1])
+        assertThat(e.queue.value.map { it.id }).isEqualTo(items())
+
+        assertThat(e.player.mediaItemCount).isEqualTo(1)                    // still only the voice's carrier
+        assertThat(e.ui.value.now).isInstanceOf(NowPlaying.Voice::class.java)
+        val saved = runBlocking { rig.playback.musicState() }!!
+        assertThat(saved.queue.split("\n")).isEqualTo(items())
+        assertThat(saved.index).isEqualTo(2)
+    }
+
+    @Test fun removingALaterRowOfAShuffledQueueKeepsTheSongUnderTheVoice() {
+        val e = mixEngine()
+        e.readOverMusic(rig.songs())
+        e.setShuffle(true); rig.idle()
+        e.nextMusic(); rig.idle()
+        val playing = musicUnder(e).track.id
+        e.removeFromQueue(0); rig.idle()
+        assertThat(musicUnder(e).track.id).isEqualTo(playing)
+        assertThat(musicUnder(e).index).isEqualTo(0)
+        assertThat(e.musicUnderPlayer!!.currentMediaItem?.mediaId).isEqualTo(playing)
+    }
+
+    @Test fun theMusicUnderTheVoiceSavesItsPlaceEveryFifteenSeconds() {
+        val e = mixEngine()
+        val ids = rig.songs()
+        e.readOverMusic(ids)
+        e.playPause()                                   // even with the voice paused
+        rig.idle()
+        run(e.musicUnderPlayer!!).untilPosition(0, 20_000)
+        rig.idle()
+        val first = runBlocking { rig.playback.musicState() }!!
+        assertThat(first.positionMs).isAtLeast(4_000L)
+        run(e.musicUnderPlayer!!).untilPosition(0, 40_000)
+        rig.idle()
+        assertThat(runBlocking { rig.playback.musicState() }!!.positionMs).isAtLeast(20_000L)
+        e.release(save = false)                         // killed: nothing more is written
+
+        val second = mixEngine()
+        second.activate(PlayerMode.MUSIC)
+        rig.idle()
+        assertThat((second.ui.value.now as NowPlaying.Music).track.id).isEqualTo(ids[0])
+        assertThat(second.player.currentPosition).isAtLeast(20_000L)
+    }
+
+    @Test fun theMusicUnderTheVoiceSavesOnPauseSeekTrackAndStart() {
+        val e = mixEngine()
+        e.readAloud(source(), null, null)
+        rig.idle(); e.untilReady(); speak(2)
+        val ids = rig.songs()
+        fun saved() = runBlocking { rig.playback.musicState() }!!
+        e.playTracks(ids, 1, shuffle = false, source = PlaySource("songs", "Songs"))
+        rig.idle()
+        assertThat(saved().index).isEqualTo(1)          // the new queue, at once
+        e.playPauseMusic(); rig.idle()
+        assertThat(saved().positionMs).isEqualTo(e.musicUnderPlayer!!.currentPosition)
+        e.seekMusic(30_000L); rig.idle()
+        assertThat(saved().positionMs).isEqualTo(30_000L)
+        e.nextMusic(); rig.idle()
+        assertThat(saved().index).isEqualTo(2)
+        assertThat(runBlocking { rig.playback.voiceState("text:article") }).isNotNull()
+    }
+
+    @Test fun clearingTheAppSavesTheMusicUnderTheVoice() {
+        val e = mixEngine()
+        e.readOverMusic(rig.songs())
+        run(e.musicUnderPlayer!!).untilPosition(0, 9_000)
+        e.saveNow()
+        assertThat(runBlocking { rig.playback.musicState() }!!.positionMs).isAtLeast(8_500L)   // no tick is due before 15 s
     }
 
     @Test fun startingMusicWhileTheVoiceIsPausedPlaysItOnItsOwn() {
