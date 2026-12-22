@@ -7,17 +7,29 @@ The upkeep loop keeps Granger's catalog current with as little of Neal's time as
 ~/.venvs/granger-catalog/bin/python tools/upkeep/upkeep.py check          # ~15 min: a catalog build + every link
 ```
 
-It runs weekly by itself (Mondays 07:00) as the launchd agent `org.opengranger.upkeep`:
+## On GitHub
 
-```sh
-tools/upkeep/schedule.sh install     # or uninstall | status | run-now
-```
+It runs every Monday on GitHub (`.github/workflows/upkeep.yml`), against the catalog on main:
+- The issue **Upkeep** (label `upkeep`) is rewritten with the report. If a run breaks, a line on top says so and the last
+  good report stays.
+- The run's files (the ones below, plus `proposal.json`) are kept with it for 60 days.
+- Packs that are ready are tried out: the candidate is put in place, its packs are read, and the catalog tools' tests run.
+  With the pull request turned on, the first run of a month that passes puts it on the branch `upkeep/<year-month>` as a
+  **draft**, unsigned. That is the apply-candidate playbook up to its step 4; Neal signs and merges (step 5).
 
-The agent runs `weekly.sh` from the main checkout. That fetches origin, exports origin/main to a temp dir and checks
-it, so it checks the published catalog, never a working tree. It adds `run.log` beside the report and posts a macOS
-notification with the counts. A Mac asleep at 07:00 runs it on wake.
+To run it now: `gh workflow run upkeep.yml`. Two things are off until Neal sets them up in the repository's settings:
+- **Heartbeat.** GitHub stops a scheduled workflow after 60 days without activity in the repository, and says nothing
+  on the issue. So each run that worked pings an outside monitor, which emails when a week is missed. Make a check there
+  with a period of 7 days and 1 day of grace, and save its ping address as the Actions secret `UPKEEP_HEARTBEAT_URL`.
+- **Monthly pull request.** Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests",
+  then the Actions variable `UPKEEP_PROPOSE_PRS` = `true`.
 
-Each run writes `~/granger-upkeep/<date>/`:
+This replaces the Mac's launchd agent, dead since 2026-11-20. To remove it from a Mac that still has it:
+`launchctl bootout gui/$(id -u)/org.opengranger.upkeep; rm ~/Library/LaunchAgents/org.opengranger.upkeep.plist`.
+
+## What a run writes
+
+`upkeep.py check` writes `~/granger-upkeep/<date>/` (or `--out`):
 - `report.md`: what to read.
 - `findings.json`: the same findings, for an agent.
 - `candidate.json`: the candidate catalog. It is unsigned and keeps the published pins of packs that aren't ready to move.
