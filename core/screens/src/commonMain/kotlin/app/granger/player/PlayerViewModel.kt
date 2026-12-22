@@ -172,6 +172,26 @@ class PlayerViewModel(
         }
     }
 
+    /** Adds [track], a song in the queue, to [playlistId]. */
+    fun addQueuedToPlaylist(playlistId: Long, track: Track) {
+        val lists = playlists ?: return
+        viewModelScope.launch {
+            lists.add(playlistId, listOf(track.id))
+            val name = allPlaylists.value.firstOrNull { it.id == playlistId }?.name
+            ownNotices.tryEmit(if (name != null) UiText.Res("player_added_to", name) else UiText.Res("player_added_to_playlist"))
+        }
+    }
+
+    /** Makes a playlist named [name] holding [track], a song in the queue. */
+    fun createPlaylistWithQueued(name: String, track: Track) {
+        val lists = playlists ?: return
+        if (name.isBlank()) return
+        viewModelScope.launch {
+            lists.create(name.trim(), listOf(track.id))
+            ownNotices.tryEmit(UiText.Res("player_added_to", name.trim()))
+        }
+    }
+
     /** What the mini-player shows: the voice, or the music under it ([PlayerFocus]). */
     val mini: StateFlow<PlayerUi> = combine(hub.ui, focus.prefersMusic, PlayerUi::oneSide)
         .stateIn(viewModelScope, SharingStarted.Eagerly, hub.ui.value.oneSide(focus.prefersMusic.value))

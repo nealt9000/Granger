@@ -88,6 +88,7 @@
     <string name="player_move_up">Subir</string>
     <string name="player_move_down">Bajar</string>
     <string name="player_remove_from_queue">Quitar %1$s de la cola</string>
+    <string name="player_add_song_to_playlist">Agregar %1$s a una lista</string>
 
     <string name="player_speed">Velocidad</string>
     <string name="player_reading_speed">Velocidad de lectura</string>
