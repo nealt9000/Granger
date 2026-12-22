@@ -8,8 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -32,6 +34,7 @@ private fun navigatorTag(bookId: String, look: String) = if (look.isEmpty()) "re
  * replaced. Leaving the screen removes the fragment; rotating keeps it. [fragments] builds a new navigator; the reader
  * rebuilds it whenever the place changes, so a navigator rebuilt after rotation opens at the latest place.
  * A change of [look] replaces the navigator with a fresh one (a PDF's Night, which PDFium only applies on layout).
+ * So does the death of its pages' renderer ([RendererDeaths]): the fresh one opens at the latest place.
  * [onReady] gets every navigator shown.
  */
 @SuppressLint("RestrictedApi") // FragmentManager.onContainerAvailable, as androidx.fragment.compose.AndroidFragment uses it.
@@ -42,6 +45,8 @@ fun NavigatorHost(
     fragments: FragmentFactory,
     onReady: (VisualNavigator) -> Unit,
     modifier: Modifier = Modifier,
+    /** The pages' renderer died: a fresh navigator, told to [onReady] next, takes this one's place. */
+    onRendererGone: () -> Unit = {},
     look: String = "",
     /** True once the reader's view model is cleared: a screen still composing on its way out claims nothing. */
     isCleared: () -> Boolean = { false },
@@ -49,6 +54,7 @@ fun NavigatorHost(
     val activity = LocalContext.current.findFragmentActivity()
     val fragmentManager = activity.supportFragmentManager
     val ready by rememberUpdatedState(onReady)
+    val rendererGone by rememberUpdatedState(onRendererGone)
     // What ReadiumFragmentFactory builds a restored navigator with. This reader is current again, too, when it
     // returns to the top after another reader of the same book took over and was cleared.
     SideEffect {
@@ -63,7 +69,8 @@ fun NavigatorHost(
         factory = { context -> FragmentContainerView(context).apply { id = ContainerId }.also { holder[0] = it } },
     )
 
-    DisposableEffect(fragmentManager, bookId, factory, look) {
+    var rendererDeaths by remember { mutableIntStateOf(0) }
+    DisposableEffect(fragmentManager, bookId, factory, look, rendererDeaths) {
         val container = holder[0]
         if (container == null) {
             Log.e("Granger", "E-book navigator container missing; the book can't be shown")
@@ -71,12 +78,19 @@ fun NavigatorHost(
         }
         if (fragmentManager.isDestroyed) return@DisposableEffect onDispose {}
         val tag = navigatorTag(bookId, look)
+        val deaths = RendererDeaths(fragmentManager) {
+            Log.w("Granger", "The book's page renderer died; showing the book again")
+            rendererGone()
+            rendererDeaths++
+        }
+        deaths.watch()
         var navigator: Fragment? = fragmentManager.findFragmentByTag(tag)?.takeIf { it is VisualNavigator }
         if (navigator != null) {
             // Restored before this container existed: its view was created detached; attach it here.
             if (navigator.view?.parent == null) fragmentManager.onContainerAvailable(container)
             val view = navigator.view
             if (view != null && view.parent !== container) navigator = null
+            navigator?.view?.let(deaths::guard)
         }
         if (navigator == null) {
             val transaction = fragmentManager.beginTransaction().setReorderingAllowed(true)
@@ -91,6 +105,7 @@ fun NavigatorHost(
         ready(navigator as VisualNavigator)
         val shown: Fragment = navigator
         onDispose {
+            deaths.stop()
             // Rotation keeps the fragment so the system restores it into the next activity.
             if (!activity.isChangingConfigurations && !fragmentManager.isDestroyed && shown.isAdded) {
                 fragmentManager.beginTransaction().remove(shown).commitNowAllowingStateLoss()

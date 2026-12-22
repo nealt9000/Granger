@@ -1,6 +1,7 @@
 package app.granger.offers
 
 import android.annotation.SuppressLint
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -17,6 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -53,6 +56,8 @@ data class OnlineDefinition(val word: String, val url: String)
 fun OnlineDefineDialog(definition: OnlineDefinition, offers: KeepOffers, onDismiss: () -> Unit) {
     val offer by produceState<KeepOffer?>(null, definition) { value = offers.dictionaryOffer() }
     var answered by remember(definition) { mutableStateOf(false) }
+    var shownUrl by remember(definition) { mutableStateOf(definition.url) }
+    var rendererDeaths by remember { mutableIntStateOf(0) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(modifier = Modifier.fillMaxSize().testTag(OnlineDefineTags.SHEET), color = MaterialTheme.colorScheme.surface) {
             Column {
@@ -63,16 +68,20 @@ fun OnlineDefineDialog(definition: OnlineDefinition, offers: KeepOffers, onDismi
                     }
                     TextButton(onClick = onDismiss, modifier = Modifier.testTag(OnlineDefineTags.CLOSE)) { Text(stringResource(R.string.gx_define_close)) }
                 }
-                AndroidView(
-                    factory = { context ->
-                        WebView(context).apply {
-                            settings.javaScriptEnabled = true
-                            webViewClient = WebViewClient()
-                            loadUrl(definition.url)
-                        }
-                    },
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                )
+                // A dead renderer (killed for memory, or crashed) leaves a dead WebView: a new one opens the page shown last.
+                key(definition, rendererDeaths) {
+                    AndroidView(
+                        factory = { context ->
+                            WebView(context).apply {
+                                settings.javaScriptEnabled = true
+                                webViewClient = DefineWebViewClient(onVisited = { shownUrl = it }, onRendererGone = { rendererDeaths++ })
+                                loadUrl(shownUrl)
+                            }
+                        },
+                        onRelease = WebView::destroy,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    )
+                }
                 val o = offer
                 if (o != null && !answered) {
                     Column(
@@ -92,5 +101,17 @@ fun OnlineDefineDialog(definition: OnlineDefinition, offers: KeepOffers, onDismi
                 }
             }
         }
+    }
+}
+
+/** Says which page is shown, and takes a dead renderer, which would close the app if nothing did. */
+// The check flags the superclass call even where the callback is there; it stays on so a new client has to handle it.
+@SuppressLint("MissingOnRenderProcessGone")
+private class DefineWebViewClient(private val onVisited: (String) -> Unit, private val onRendererGone: () -> Unit) : WebViewClient() {
+    override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) = onVisited(url)
+
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        onRendererGone()
+        return true
     }
 }

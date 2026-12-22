@@ -13,6 +13,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -171,10 +172,16 @@ fun EbookReaderScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.flush() }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // Where the reader was when the pages' renderer died, until the fresh navigator settles there.
+    val heldPlace = remember { arrayOfNulls<HeldPlace>(1) }
     // A page change is the user's unless the voice just turned the page (the view model keeps that moment: this
     // screen can be composed again while the voice reads on).
     LaunchedEffect(navigator, lifecycle) {
         navigator?.currentLocator?.collect {
+            if (state.reading?.following != true && heldPlace[0]?.lost(it, SystemClock.elapsedRealtime()) == true) {
+                heldPlace[0]?.let { held -> navigator?.go(held.place, animated = false) }
+                return@collect
+            }
             viewModel.onLocator(it, onScreen = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
             Log.d(VOICE_LOG, "Voice: page ${it.href} p=${it.locations.progression}")
             viewModel.onUserMoved()
@@ -301,7 +308,8 @@ fun EbookReaderScreen(
         epub?.clearSelection()
         selectionMenu?.finish()
     }
-    DisposableEffect(Unit) { onDispose { SelectionBridge.openMenu.value?.finish() } }
+    // Keyed on the navigator: one replaced because its renderer died takes its menu with it.
+    DisposableEffect(navigator) { onDispose { SelectionBridge.openMenu.value?.finish() } }
     LaunchedEffect(navigator, state.prefs) {
         when (val shown = navigator) {
             is EpubNavigatorFragment -> shown.submitPreferences(state.prefs.toEpub(state.fixedLayout))
@@ -405,6 +413,9 @@ fun EbookReaderScreen(
                     fragments = navigatorFragments(factory, state.locator ?: state.initial, state.prefs, state.fixedLayout, listener, config),
                     // PDFium inverts a page only as it lays the document out: Night on a PDF needs a fresh navigator.
                     look = if (factory is BookNavigator.Pdf) state.prefs.pdfLook else "",
+                    onRendererGone = {
+                        heldPlace[0] = (state.locator ?: state.initial)?.let { HeldPlace(it, SystemClock.elapsedRealtime()) }
+                    },
                     isCleared = { viewModel.isCleared },
                     onReady = { fragment ->
                         val turns = DirectionalNavigationAdapter(

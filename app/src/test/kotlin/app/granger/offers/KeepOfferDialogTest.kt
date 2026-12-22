@@ -1,5 +1,9 @@
 package app.granger.offers
 
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebView
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -22,7 +26,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 /** Plan GX: the map (G21), WikiMed (G22) and Wiktionary (G19) offers on Android, each once, with its size. */
 @RunWith(RobolectricTestRunner::class)
@@ -95,6 +101,31 @@ class KeepOfferDialogTest {
         shown.value = 1
         compose.onNodeWithText("casa1").assertIsDisplayed()
         compose.onNodeWithTag(OnlineDefineTags.OFFER).assertDoesNotExist()
+    }
+
+    /** A dead renderer closes the app unless the page takes it; the sheet stays, on the page shown last. */
+    @Test fun aDeadRendererOpensTheOnlineDefinePageAgain() {
+        compose.setContent { OnlineDefineDialog(OnlineDefinition("casa", "https://en.m.wiktionary.org/wiki/casa"), offers) {} }
+        val dead = compose.runOnIdle { sheetWebView() }
+        val killed = object : RenderProcessGoneDetail() {
+            override fun didCrash() = false
+            override fun rendererPriorityAtExit() = 0
+        }
+        compose.runOnUiThread {
+            dead.webViewClient.doUpdateVisitedHistory(dead, "https://en.m.wiktionary.org/wiki/casar", false)
+            assertThat(dead.webViewClient.onRenderProcessGone(dead, killed)).isTrue()
+        }
+        val fresh = compose.runOnIdle { sheetWebView() }
+        assertThat(fresh).isNotSameInstanceAs(dead)
+        assertThat(shadowOf(fresh).lastLoadedUrl).isEqualTo("https://en.m.wiktionary.org/wiki/casar")
+        assertThat(shadowOf(dead).wasDestroyCalled()).isTrue()
+        compose.onNodeWithText("casa").assertIsDisplayed()
+    }
+
+    private fun sheetWebView(): WebView {
+        fun find(view: View): WebView? = view as? WebView
+            ?: (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it)) } }
+        return find(ShadowDialog.getLatestDialog().window!!.decorView)!!
     }
 
     @Test fun aSpanishStartIsToldPlainlyThatThePhonesVoiceReads() {

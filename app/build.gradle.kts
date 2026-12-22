@@ -119,6 +119,21 @@ android {
             it.inputs.files(rootProject.files("catalog/catalog.json", "catalog/catalog.json.sig")).withPathSensitivity(PathSensitivity.NONE)
         }
     }
+    // The lint ratchet (Plan TD Phase 1 item 3): tools/dev/verify.sh runs :app:lintDebug over the app and every module
+    // it uses. Findings from before it are in lint-baseline.xml; any new one, warning or error, fails.
+    // Fix a new finding, or suppress it where it is with the reason. Fixed old ones: ./gradlew :app:updateLintBaselineDebug
+    lint {
+        baseline = file("lint-baseline.xml")
+        checkDependencies = true
+        warningsAsErrors = true
+        abortOnError = true
+        // These change when Google or a library publishes something, not when the code does.
+        disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
+        // Timber isn't used here (the check comes with Readium).
+        disable += "LogNotTimber"
+        // proguard-rules.pro keeps every app.granger enum.
+        disable += "MissingKeepAnnotation"
+    }
     compileOptions {
         // Readium's AARs require it (checkDebugAarMetadata).
         isCoreLibraryDesugaringEnabled = true
