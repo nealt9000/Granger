@@ -1,10 +1,15 @@
 package app.granger.core.player
 
+import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.session.MediaController
 import androidx.media3.session.MediaSession
 import androidx.media3.test.utils.robolectric.TestPlayerRunHelper.run
+import app.granger.core.library.Audiobook
+import app.granger.core.library.AudiobookState
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -137,6 +142,122 @@ class SessionPlayerTest {
         assertThat(engine.player.currentMediaItem!!.mediaId).isEqualTo(ids[1])
         assertThat((engine.ui.value.now as NowPlaying.Music).index).isEqualTo(queue.indexOf(ids[1]))
     }
+
+    /** A saved place whose file is gone is kept until the user picks one; a controller's seek is such a pick. */
+    @Test fun aBookSeekToAnotherItemCountsAsTheUsersMove() {
+        val seeks = listOf<Pair<Long, (SessionPlayer) -> Unit>>(
+            4_000L to { it.seekTo(1, 4_000L) },
+            0L to { it.seekTo(1, C.TIME_UNSET) },
+            0L to { it.seekToDefaultPosition(1) },
+        )
+        seeks.forEachIndexed { i, (expected, seek) ->
+            val book = rig.fakeBook("lost$i", 30_000, 30_000)
+            val old = AudiobookState(book.id, "track:phone:gone", 12_000L, 1f, false, 0, finished = false, updatedAt = 5L)
+            runBlocking { rig.playback.upsertAudiobookState(old) }
+            val engine = pausedOn(book)
+            val player = session(engine)
+            assertThat(rig.savedPlace(book)).isEqualTo(old.trackId to old.positionMs)
+
+            seek(player)
+            rig.idle()
+            assertThat(engine.player.currentMediaItemIndex).isEqualTo(1)
+            assertThat(engine.player.playWhenReady).isFalse()          // a seek in a book doesn't start it
+            assertThat(rig.savedPlace(book)).isEqualTo("track:phone:lost$i-1" to expected)
+        }
+    }
+
+    @Test fun aBookSeekToAnotherItemMovesTheEndOfChapterTimer() {
+        val book = rig.fakeBook("sleep", 30_000, 60_000)
+        val engine = pausedOn(book)
+        val player = session(engine)
+        engine.startSleepTimer(SleepSetting.EndOfChapter)
+        rig.idle()
+
+        player.seekTo(1, 10_000L)
+        rig.idle()
+        assertThat(engine.ui.value.sleepRemainingMs).isEqualTo(50_000L)      // the end of the chapter sought to
+    }
+
+    /** What the session reports is within the chapter, so its item's default position is the chapter's start. */
+    @Test fun aBooksDefaultPositionIsTheStartOfTheChapterPlaying() {
+        val engine = pausedOn(rig.chapterBook())
+        val player = session(engine)
+        val seeks = listOf<(SessionPlayer) -> Unit>(
+            { it.seekToDefaultPosition() }, { it.seekToDefaultPosition(0) }, { it.seekTo(0, C.TIME_UNSET) },
+        )
+        for (seek in seeks) {
+            engine.seekToChapter(1)
+            engine.seekTo(400L)
+            rig.idle()
+            assertThat(engine.player.currentPosition).isEqualTo(1_400L)
+            seek(player)
+            rig.idle()
+            assertThat(engine.player.currentPosition).isEqualTo(1_000L)
+        }
+    }
+
+    @Test fun aBookSeekToAnItemItDoesntHaveChangesNothing() {
+        val engine = pausedOn(rig.fakeBook("short", 30_000, 30_000))
+        val player = session(engine)
+        player.seekTo(1, 4_000L)
+        player.seekTo(5, 1_000L)
+        rig.idle()
+        assertThat(engine.player.currentMediaItemIndex).isEqualTo(1)
+        assertThat(engine.player.currentPosition).isEqualTo(4_000L)
+    }
+
+    /** The same queue sent again with another start moves there, through the engine, without loading it again. */
+    @Test fun theSameQueueSentAgainWithAnotherStartMovesToIt() {
+        val ids = rig.songs()
+        val engine = rig.engine()
+        val player = session(engine)
+        engine.playTracks(ids, 1, false, PlaySource("songs", "Songs"))
+        rig.idle()
+        run(engine.player).untilState(Player.STATE_READY)
+        engine.playPause(); rig.idle()
+        val items = (0 until engine.player.mediaItemCount).map { engine.player.getMediaItemAt(it) }
+        var loads = 0
+        engine.player.addListener(object : Player.Listener {
+            override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+                if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) loads++
+            }
+        })
+
+        player.setMediaItems(items, 3, 5_000L)
+        rig.idle()
+        assertThat(engine.player.currentMediaItemIndex).isEqualTo(3)
+        assertThat(engine.player.currentPosition).isAtLeast(5_000L)
+        assertThat((engine.ui.value.now as NowPlaying.Music).track.id).isEqualTo(ids[3])
+        assertThat(loads).isEqualTo(0)
+
+        // The start it is already on, or none given, is a hand-back: nothing moves.
+        engine.playPause(); rig.idle()
+        val position = engine.player.currentPosition
+        player.setMediaItems(items, 3, 0L)
+        player.setMediaItems(items, C.INDEX_UNSET, C.TIME_UNSET)
+        rig.idle()
+        assertThat(engine.player.currentMediaItemIndex).isEqualTo(3)
+        assertThat(engine.player.currentPosition).isEqualTo(position)
+
+        // An answer's hand-back is dropped even when the player has moved on since.
+        player.expectHandBack()
+        player.setMediaItems(items, 1, 0L)
+        rig.idle()
+        assertThat(engine.player.currentMediaItemIndex).isEqualTo(3)
+    }
+
+    private fun pausedOn(book: Audiobook): PlayerEngine {
+        val engine = rig.engine()
+        engine.playAudiobook(book.id)
+        engine.pause()
+        rig.idle()
+        run(engine.player).untilState(Player.STATE_READY)
+        rig.idle()
+        return engine
+    }
+
+    private fun PlayerTestRig.savedPlace(book: Audiobook): Pair<String, Long>? =
+        runBlocking { playback.audiobookState(book.id) }?.let { it.trackId to it.positionMs }
 
     @Test fun theEnginesOwnItemsHandedBackAreNotReloaded() {
         val book = rig.chapterBook()

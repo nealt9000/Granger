@@ -230,6 +230,18 @@ class AutoBrowseTreeTest {
         )
     }
 
+    /** As an album whose songs are gone: a playlist with nothing left in it can't play, so Recent leaves it out. */
+    @Test fun anEmptyPlaylistIsLeftOutOfRecent() = runTest {
+        val full = playlists.create("Mix", listOf(gone.id, money.id))
+        val empty = playlists.create("Empty", emptyList())
+        val lost = playlists.create("Lost", listOf(gone.id))
+        listOf(full, empty, lost).forEach { playback.upsertRecentPlay(RecentPlay("playlist:$it", "List $it", 100L + it)) }
+        val tree = tree()
+        assertThat(tree.ids("recent")).containsExactly("recent:playlist:$full")
+        assertThat(tree.item("recent:playlist:$empty")).isNull()
+        assertThat(tree.play("recent:playlist:$empty")).isFalse()
+    }
+
     @Test fun aRecentPlayedInsideACollectionStaysInIt() = runTest {
         fun row(id: String, vararg tracks: app.granger.core.library.Track) = app.granger.core.library.CollectionRow(
             app.granger.core.library.ShelfCollection(id, id, "music", userCreated = true, defaultKey = null),

@@ -789,6 +789,14 @@ class PlayerEngine(
         retargetSleep()
     }
 
+    /** A controller's seek to [positionMs] into the book's file [index]: the user's move, as a picked chapter is. */
+    internal fun seekToFile(index: Int, positionMs: Long) = submit {
+        if (mode != Mode.BOOK || index !in 0 until player.mediaItemCount) return@submit
+        userMoved()
+        player.seekTo(index, positionMs.coerceIn(0L, fileDuration(index).takeIf { it > 0 } ?: Long.MAX_VALUE))
+        retargetSleep()
+    }
+
     override fun setShuffle(on: Boolean) = submit {
         val q = musicQueue ?: return@submit
         if (musicPlayer == null) return@submit
