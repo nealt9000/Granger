@@ -25,6 +25,7 @@ enum PageBridge {
             // Read aloud's side of the page (Plan I5 Task 8): Android's script, marks by the CSS Custom Highlight API.
             WKUserScript(source: GrangerCoreEntry.shared.readAloudScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true),
             WKUserScript(source: paperGround, injectionTime: .atDocumentEnd, forMainFrameOnly: true),
+            WKUserScript(source: spokenIPA, injectionTime: .atDocumentEnd, forMainFrameOnly: true),
         ]
     }
 
@@ -57,6 +58,36 @@ enum PageBridge {
       }
       fit();
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fit);
+    })();
+    """
+
+    /// What VoiceOver says for a pronunciation in phonetic letters (GRA-198). "/ˈaɪ.lənd/" on Island is letters VoiceOver
+    /// can't read, broken into pieces. English Wikipedia says each sound in its tooltip ("'i' in 'tide'"), so the label
+    /// says those, one after another ("; or" before a second way to say it); a pronunciation without them (another
+    /// language's) keeps its letters, named for what they are in the page's language. `role="text"` makes it one element;
+    /// inside its link, so the link still opens the key. Only what's spoken changes: the page's look and text stay.
+    static let spokenIPA = """
+    (function () {
+      var es = /^es/i.test(document.documentElement.lang || (document.body && document.body.lang) || '');
+      document.querySelectorAll('.IPA').forEach(function (ipa) {
+        if (!ipa.textContent.trim()) return;
+        var sounds = '', group = null;
+        ipa.querySelectorAll('[title]').forEach(function (e) {
+          var m = e.title.match(/'([^']+)' in '([^']+)'/);
+          if (!m) return;
+          sounds += (!sounds ? '' : e.parentNode === group ? ', ' : '; or ') + m[1] + ' in ' + m[2];
+          group = e.parentNode;
+        });
+        var spoken = ipa, link = ipa.querySelector('a[href]');
+        if (link) {
+          spoken = document.createElement('span');
+          while (link.firstChild) spoken.appendChild(link.firstChild);
+          link.appendChild(spoken);
+        }
+        spoken.setAttribute('role', 'text');
+        spoken.lang = es ? 'es' : 'en';
+        spoken.setAttribute('aria-label', (es ? 'Pronunciación: ' : 'Pronunciation: ') + (sounds || ipa.textContent.trim()));
+      });
     })();
     """
 
