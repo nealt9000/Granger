@@ -134,8 +134,9 @@ private fun MediaTab(mode: PlayerMode, live: Boolean, ui: PlayerUi, queue: List<
                     val progress by viewModel.progress.collectAsStateWithLifecycle()
                     AudiobookPlayer(ui, chapters, bookmarks, progress, live = true, viewModel) { onShelf(PlayerMode.AUDIOBOOK) }
                 }
-                book != null -> AudiobookPlayer(book.toUi(), book.chapters, emptyList(), book.progress(), live = false, viewModel) {
-                    onShelf(PlayerMode.AUDIOBOOK)
+                book != null -> {
+                    val bookmarks by viewModel.bookBookmarks.collectAsStateWithLifecycle()
+                    AudiobookPlayer(book.toUi(), book.chapters, bookmarks, book.progress(), live = false, viewModel) { onShelf(PlayerMode.AUDIOBOOK) }
                 }
                 saved.loaded -> NothingPlayed(PlayerMode.AUDIOBOOK) { onShelf(PlayerMode.AUDIOBOOK) }
             }

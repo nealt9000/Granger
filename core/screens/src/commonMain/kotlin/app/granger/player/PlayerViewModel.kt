@@ -247,8 +247,9 @@ class PlayerViewModel(
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else chapters(id).map { list -> list.sortedBy { it.ordinal } } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** The loaded audiobook's bookmarks; empty for music. */
-    val bookBookmarks: StateFlow<List<AudioBookmark>> = bookId
+    /** The bookmarks of the audiobook the player shows: the loaded one, else the saved one. */
+    val bookBookmarks: StateFlow<List<AudioBookmark>> = combine(bookId, hub.saved) { live, saved -> live ?: saved.book?.book?.id }
+        .distinctUntilChanged()
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else bookmarks(id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -333,9 +334,10 @@ class PlayerViewModel(
         list.getOrNull(i + by)?.let { hub.seekToChapter(it.ordinal) }
     }
 
+    /** Shuffle and repeat, of the saved queue too while no music is loaded; that doesn't play it. */
     fun toggleShuffle() {
-        val music = musicNow() ?: return
-        hub.setShuffle(!music.shuffle)
+        val on = musicNow()?.shuffle ?: hub.saved.value.music?.shuffle ?: return
+        hub.setShuffle(!on)
     }
 
     fun cycleRepeat() = hub.cycleRepeat()
@@ -346,7 +348,8 @@ class PlayerViewModel(
     /** A tap on a queue row: plays that song (its play-order position). */
     fun playQueueItem(position: Int) = hub.playQueueItem(position)
 
-    fun setSpeed(speed: Float) = hub.setSpeed(speed)
+    /** The audiobook's speed, like [setSkipSilence] and [setVolumeBoost] the saved one's while none is loaded; the voice's is [setVoiceSpeed]. */
+    fun setSpeed(speed: Float) = hub.setBookSpeed(speed)
 
     /** The voice's speed, kept as the user's for every read after this one. */
     fun setVoiceSpeed(speed: Float) {
@@ -367,11 +370,11 @@ class PlayerViewModel(
     val notices: Flow<UiText> = merge(ownNotices, hub.notices.map(::playerNotice))
 
     /**
-     * A bookmark here, titled with the chapter and the time in it; [resolve] turns that title into text to save, and
+     * A bookmark here (the saved book's place while none is loaded), titled with the chapter and the time in it; [resolve] turns that title into text to save, and
      * [notices] says whether it was kept.
      */
     fun addBookmark(resolve: (UiText) -> String) {
-        val ui = hub.ui.value
+        val ui = hub.ui.value.takeIf { it.now is NowPlaying.Book } ?: hub.saved.value.book?.toUi() ?: return
         val book = ui.now as? NowPlaying.Book ?: return
         val title = resolve(UiText.Res("player_bookmark_title", chapterName(book), formatTime(ui.positionMs)))
         viewModelScope.launch {

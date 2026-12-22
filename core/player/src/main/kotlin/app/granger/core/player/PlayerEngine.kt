@@ -131,6 +131,7 @@ class PlayerEngine(
     override val queue: StateFlow<List<Track>> = _queue
 
     private val writerDispatcher = writer
+    private val savedEditor = SavedStateEditor(media, playback, SharedPlayerPrefs(prefs), random, ::now)
     private val commands = Channel<suspend () -> Unit>(Channel.UNLIMITED)
     private val ticker: HandlerWrapper = clock.createHandler(player.applicationLooper, null)
     private val tickRunnable = Runnable { tick() }
@@ -656,6 +657,7 @@ class PlayerEngine(
                     val restored = restoreQueue(state, random) { media.track(it) } ?: return@submit
                     sourceKey = state.sourceKey
                     startMusicUnder(restored.queue, restored.tracks, state.positionMs, play = focus.request(speech = true))
+                    addResumedPlay(state, restored)
                     return@submit
                 }
                 if (this.mode != Mode.MUSIC) {
@@ -664,6 +666,7 @@ class PlayerEngine(
                     val restored = restoreQueue(state, random) { media.track(it) } ?: return@submit
                     stopCurrent()                             // saves the audiobook (STOP) and waits for the write
                     loadMusicState(state, restored)
+                    addResumedPlay(state, restored)
                 }
                 resume()
             }
@@ -674,6 +677,15 @@ class PlayerEngine(
             }
         }
     }
+
+    /** The saved queue plays again: its Recent row moves up, as a fresh play's would. */
+    private suspend fun addResumedPlay(state: MusicState, restored: RestoredQueue) {
+        val track = restored.tracks.getValue(restored.queue.ids[restored.queue.index])
+        resumedPlay(playback, state, track, now())?.let { playback.upsertRecentPlay(it) }
+    }
+
+    /** The saved state of a mode that isn't loaded, changed on the thread the saves are written on. */
+    private suspend fun <T> editSaved(edit: suspend SavedStateEditor.() -> T): T = withContext(writerDispatcher) { savedEditor.edit() }
 
     override fun setFinished(audiobookId: String, finished: Boolean) = submit {
         if (mode != Mode.BOOK || book?.id != audiobookId) return@submit
@@ -790,8 +802,8 @@ class PlayerEngine(
     }
 
     override fun setShuffle(on: Boolean) = submit {
+        if (musicPlayer == null) return@submit editSaved { setShuffle(on) }
         val q = musicQueue ?: return@submit
-        if (musicPlayer == null) return@submit
         q.setShuffle(on)
         syncShuffle(q)
         updateGains()
@@ -799,8 +811,8 @@ class PlayerEngine(
     }
 
     override fun cycleRepeat() = submit {
+        val p = musicPlayer ?: return@submit editSaved { cycleRepeat() }
         val q = musicQueue ?: return@submit
-        val p = musicPlayer ?: return@submit
         q.repeat = (q.repeat + 1) % 3
         p.repeatMode = exoRepeat(q.repeat)
         musicChanged()
@@ -1016,7 +1028,14 @@ class PlayerEngine(
             refresh()
             return@submit
         }
-        if (mode != Mode.BOOK) return@submit
+        if (mode == Mode.BOOK) applyBookSpeed(speed)
+    }
+
+    override fun setBookSpeed(speed: Float) = submit {
+        if (mode == Mode.BOOK) applyBookSpeed(speed) else editSaved { setSpeed(speed.coerceIn(MIN_SPEED, MAX_SPEED)) }
+    }
+
+    private fun applyBookSpeed(speed: Float) {
         this.speed = speed.coerceIn(MIN_SPEED, MAX_SPEED)
         player.setPlaybackSpeed(this.speed)
         save(SaveReason.SEEK)
@@ -1024,7 +1043,7 @@ class PlayerEngine(
     }
 
     override fun setSkipSilence(on: Boolean) = submit {
-        if (mode != Mode.BOOK) return@submit
+        if (mode != Mode.BOOK) return@submit editSaved { setSkipSilence(on) }
         skipSilence = on
         player.skipSilenceEnabled = on
         save(SaveReason.SEEK)
@@ -1032,7 +1051,7 @@ class PlayerEngine(
     }
 
     override fun setVolumeBoost(mb: Int) = submit {
-        if (mode != Mode.BOOK) return@submit
+        if (mode != Mode.BOOK) return@submit editSaved { setVolumeBoost(mb) }
         boostMb = mb.coerceAtLeast(0)
         effects.setBoost(boostMb)
         save(SaveReason.SEEK)
@@ -1058,9 +1077,10 @@ class PlayerEngine(
     override fun cancelSleepTimer() = submit { cancelSleep() }
 
     override suspend fun addBookmark(title: String): Long {
+        if (mode != Mode.BOOK) return editSaved { addBookmark(title) }
         val b = book ?: return -1L
         val m = map ?: return -1L
-        if (mode != Mode.BOOK || !loaded) return -1L
+        if (!loaded) return -1L
         val mark = AudioBookmark(0L, b.id, m.files[player.currentMediaItemIndex], player.currentPosition.coerceAtLeast(0L), title, "", now())
         return withContext(writerDispatcher) { playback.insertBookmark(mark) }
     }

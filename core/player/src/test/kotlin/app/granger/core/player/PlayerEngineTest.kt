@@ -31,6 +31,7 @@ import app.granger.core.library.Audiobook
 import app.granger.core.library.AudiobookChapter
 import app.granger.core.library.AudiobookState
 import app.granger.core.library.LibraryDatabase
+import app.granger.core.library.MediaLibrary
 import app.granger.core.library.MediaOrigin
 import app.granger.core.library.PackStatus
 import app.granger.core.library.RoomMediaLibrary
@@ -41,7 +42,9 @@ import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -138,6 +141,7 @@ class PlayerEngineTest {
         replayGain: ReplayGainProcessor? = null,
         requester: FocusRequester = focus,
         clock: FakeClock = this.clock,
+        media: MediaLibrary = this.media,
         artwork: (String) -> Uri = { Uri.fromFile(File(it)) },
     ): PlayerEngine {
         val player = TestExoPlayerBuilder(context).setClock(clock).setMediaSourceFactory(TestSources(context)).build()
@@ -972,6 +976,151 @@ class PlayerEngineTest {
         engine.activate(PlayerMode.AUDIOBOOK); idle()
         assertThat(engine.player.playWhenReady).isTrue()
         assertThat((engine.ui.value.now as NowPlaying.Book).book.id).isEqualTo(book.id)
+    }
+
+    // ---- the inactive media tab (GRA-140) ----
+
+    private fun recentKeys() = runBlocking { playback.observeRecentPlays(10).first() }.map { it.key }
+
+    @Test fun startingTheSavedMusicMovesItsRecentRowUp() {
+        val ids = musicFixtures()
+        val book = fakeBook("recent", 60_000)
+        val engine = newEngine()
+        engine.playTracks(ids, 0, false, PlaySource("album:artist|album", "Album"))
+        idle()
+        run(engine.player).untilPosition(0, 500)
+        engine.playAudiobook(book.id)
+        idle()
+        run(engine.player).untilPosition(0, 2_000)
+        assertThat(recentKeys().first()).isNotEqualTo("album:artist|album")
+        val before = runBlocking { playback.recentPlay("album:artist|album") }!!
+
+        engine.activate(PlayerMode.MUSIC)
+        idle()
+        val after = runBlocking { playback.recentPlay("album:artist|album") }!!
+        assertThat(recentKeys().first()).isEqualTo("album:artist|album")
+        assertThat(after.playedAt).isGreaterThan(before.playedAt)
+        assertThat(after.title).isEqualTo("Album")
+    }
+
+    @Test fun startingTheSavedMusicAfterHistoryWasClearedWritesItsRecentRowAgain() {
+        val ids = musicFixtures()
+        val book = fakeBook("cleared", 60_000)
+        val engine = newEngine()
+        engine.playTracks(ids, 0, false, PlaySource("album:artist|album", "Album"))
+        idle()
+        run(engine.player).untilPosition(0, 500)
+        engine.playAudiobook(book.id)
+        idle()
+        runBlocking { playback.deleteRecentPlays() }
+
+        engine.activate(PlayerMode.MUSIC)
+        idle()
+        assertThat(runBlocking { playback.recentPlay("album:artist|album") }?.title).isEqualTo("Album")
+    }
+
+    @Test fun shuffleAndRepeatChangeTheSavedMusicWithoutPlayingIt() {
+        val ids = musicFixtures()
+        val book = fakeBook("under", 60_000)
+        val engine = newEngine()
+        engine.playTracks(ids, 1, false, PlaySource("songs", "Songs"))
+        idle()
+        run(engine.player).untilPosition(1, 500)
+        engine.playAudiobook(book.id)
+        idle()
+        engine.saved
+        idle()
+        assertThat(engine.saved.value.music!!.shuffle).isFalse()
+
+        engine.setShuffle(true)
+        engine.cycleRepeat()
+        idle()
+        val music = engine.saved.value.music!!
+        assertThat(music.shuffle).isTrue()
+        assertThat(music.repeat).isEqualTo(1)
+        assertThat(music.track.id).isEqualTo(ids[1])
+        assertThat(music.queue.map { it.id }).containsExactlyElementsIn(ids)
+        // The book is still the one loaded, and still plays.
+        assertThat((engine.ui.value.now as NowPlaying.Book).book.id).isEqualTo(book.id)
+        assertThat(engine.player.playWhenReady).isTrue()
+
+        engine.activate(PlayerMode.MUSIC)
+        idle()
+        val now = engine.ui.value.now as NowPlaying.Music
+        assertThat(now.shuffle).isTrue()
+        assertThat(now.repeat).isEqualTo(1)
+        assertThat(now.track.id).isEqualTo(ids[1])
+        assertThat(engine.queue.value.map { it.id }).isEqualTo(music.queue.map { it.id })
+    }
+
+    @Test fun theSavedBooksSettingsAndBookmarkChangeWithoutPlayingIt() {
+        val ids = musicFixtures()
+        val book = fakeBook("quiet", 30_000, 30_000)
+        val engine = newEngine()
+        engine.playAudiobook(book.id)
+        idle()
+        run(engine.player).untilPosition(1, 4_000)
+        engine.playTracks(ids, 0, false, PlaySource("songs", "Songs"))
+        idle()
+        engine.playPause(); idle()
+        val before = bookState(book.id)!!
+        engine.saved
+        idle()
+
+        engine.setBookSpeed(1.5f)
+        engine.setSkipSilence(true)
+        engine.setVolumeBoost(600)
+        idle()
+        val mark = runBlocking { engine.addBookmark("Here") }
+        idle()
+        assertThat(bookState(book.id)).isEqualTo(before.copy(speed = 1.5f, skipSilence = true, volumeBoostMb = 600))
+        val saved = engine.saved.value.book!!
+        assertThat(saved.speed).isEqualTo(1.5f)
+        assertThat(saved.skipSilence).isTrue()
+        assertThat(saved.volumeBoostMb).isEqualTo(600)
+        val marks = runBlocking { playback.observeBookmarks(book.id).first() }
+        assertThat(marks.map { it.id }).containsExactly(mark)
+        assertThat(marks[0].trackId).isEqualTo(before.trackId)
+        assertThat(marks[0].positionMs).isEqualTo(before.positionMs)
+        // The music is still the one loaded, still paused.
+        assertThat(engine.ui.value.now).isInstanceOf(NowPlaying.Music::class.java)
+        assertThat(engine.player.playWhenReady).isFalse()
+
+        engine.activate(PlayerMode.AUDIOBOOK)
+        idle()
+        val now = engine.ui.value.now as NowPlaying.Book
+        assertThat(now.speed).isEqualTo(1.5f)
+        assertThat(now.skipSilence).isTrue()
+        assertThat(now.volumeBoostMb).isEqualTo(600)
+        assertThat(engine.player.playbackParameters.speed).isEqualTo(1.5f)
+    }
+
+    @Test fun aSavedBooksChaptersAreReadOnceAndFollowTheLibrary() {
+        val book = fakeBook("live", 60_000)
+        var reads = 0
+        val counting = object : MediaLibrary by media {
+            override fun chapters(audiobookId: String): Flow<List<AudiobookChapter>> = media.chapters(audiobookId).onEach { reads++ }
+        }
+        val state = AudiobookState(book.id, "track:phone:live-0", 5_000L, 1f, false, 0, false, 1L)
+        runBlocking { playback.upsertAudiobookState(state) }
+        val engine = newEngine(media = counting)
+        engine.saved
+        idle()
+        assertThat(engine.saved.value.book!!.inChapterMs).isEqualTo(5_000L)
+        val first = reads
+
+        // Its place saved again and again, as while it plays: no chapters read.
+        for (i in 1..3) {
+            runBlocking { playback.upsertAudiobookState(state.copy(positionMs = 5_000L + i * 1_000L, updatedAt = 1L + i)) }
+            idle()
+        }
+        assertThat(engine.saved.value.book!!.inChapterMs).isEqualTo(8_000L)
+        assertThat(reads).isEqualTo(first)
+
+        // A rescan finds more chapters: shown at once, with no state change.
+        runBlocking { db.mediaDao().insertChapters(listOf(AudiobookChapter(book.id, 1, "Coda", "track:phone:live-0", 50_000L, 10_000L))) }
+        idle()
+        assertThat(engine.saved.value.book!!.chapters.map { it.title }).containsExactly("Chapter 1", "Coda").inOrder()
     }
 
     @Test fun activatingAModeNeverUsedDoesNothing() {

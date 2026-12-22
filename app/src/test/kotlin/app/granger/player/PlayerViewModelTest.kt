@@ -67,6 +67,7 @@ class PlayerViewModelTest {
         // The audiobook's speed is the book's own.
         vm.setSpeed(1.5f)
         assertThat(chosen).containsExactly(0.9f)
+        assertThat(hub.calls).containsExactly("speed:0.9", "bookSpeed:1.5").inOrder()
     }
 
     @Test fun bookProgressAddsEarlierChaptersToThePositionInThisOne() = runTest(main.dispatcher) {

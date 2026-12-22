@@ -476,6 +476,36 @@ class PlayerEngineVoiceTest {
         assertThat(e.musicUnderPlayer!!.volume).isWithin(0.001f).of(0.3f)
     }
 
+    /** GRA-140: the inactive Music tab's play, while the voice reads. */
+    @Test fun startingTheSavedMusicUnderTheVoiceMovesItsRecentRowUp() {
+        val e = mixEngine()
+        val ids = rig.songs()
+        e.playTracks(ids, 1, shuffle = false, source = PlaySource("album:artist|album", "Album"))
+        rig.idle(); e.untilReady()
+        e.playAudiobook(rig.fakeBook("between", 60_000).id)   // a book in between: the music is only saved
+        rig.idle(); e.untilReady()
+        e.readAloud(source(), null, null)
+        rig.idle(); e.untilReady(); speak(2)
+        runBlocking { rig.playback.deleteRecentPlays() }
+
+        e.activate(PlayerMode.MUSIC)
+        rig.idle()
+        assertThat(musicUnder(e).track.id).isEqualTo(ids[1])
+        assertThat(runBlocking { rig.playback.recentPlay("album:artist|album") }?.title).isEqualTo("Album")
+    }
+
+    /** GRA-140: the audiobook tab's speed while the voice reads is the saved book's, not the voice's. */
+    @Test fun theBooksSpeedLeavesTheVoicesAlone() {
+        val e = engine()
+        e.readAloud(source(), null, null)
+        rig.idle(); e.untilReady(); speak(2)
+        val before = (e.ui.value.now as NowPlaying.Voice).speed
+        e.setBookSpeed(1.7f)
+        rig.idle()
+        assertThat((e.ui.value.now as NowPlaying.Voice).speed).isEqualTo(before)
+        assertThat(e.ui.value.playing).isTrue()
+    }
+
     @Test fun transportDrivesTheVoiceAndTheMusicRowDrivesTheMusic() {
         val e = mixEngine()
         val ids = rig.songs()
