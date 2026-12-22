@@ -69,6 +69,9 @@ class FocusPolicy(private val requester: FocusRequester) {
 
         /** Something brief wants to talk over us: lower the volume until [onGain]. */
         fun onDuck()
+
+        /** A new request was granted while ducked: full volume again, as no [onGain] comes for the replaced one. */
+        fun onDuckEnd()
     }
 
     var listener: Listener? = null
@@ -81,17 +84,28 @@ class FocusPolicy(private val requester: FocusRequester) {
     var suspended = false
         private set
 
+    /** What the request with the system says we play: speech or music. */
+    private var heldSpeech = false
+    private var ducked = false
+
+    /** Counts requests, so a change still on its way to a replaced one isn't taken for the current one's. */
+    private var requestNo = 0
+
     /**
-     * True when we may play now: focus held (already, or granted now). During a transient loss the system is asked
+     * True when we may play now: focus held for this content type (already, or granted now). Held for the other one (the
+     * mode switched), it's requested again, so other apps and the system see what plays now. During a transient loss the system is asked
      * again, so play pressed mid-call doesn't play over the call. The request accepts a delayed gain, so a call still
      * on answers DELAYED: false now, and [Listener.onGain] when the call ends.
      */
     fun request(speech: Boolean): Boolean {
-        if (held && !suspended) return true
-        val result = requester.request(speech, ::onChange)
+        if (held && !suspended && heldSpeech == speech) return true
+        val no = ++requestNo
+        val result = requester.request(speech) { if (no == requestNo) onChange(it) }
         Log.i(TAG, "request(${if (speech) "speech" else "music"}) -> $result")
         held = result != FocusRequester.Result.FAILED
         suspended = result == FocusRequester.Result.DELAYED
+        heldSpeech = speech
+        if (ducked && result == FocusRequester.Result.GRANTED) { ducked = false; listener?.onDuckEnd() }
         return result == FocusRequester.Result.GRANTED
     }
 
@@ -107,10 +121,10 @@ class FocusPolicy(private val requester: FocusRequester) {
         Log.i(TAG, "onAudioFocusChange(${name(change)}) held=$held suspended=$suspended")
         val l = listener ?: run { Log.i(TAG, "no player: ignored"); return }
         when (change) {
-            AudioManager.AUDIOFOCUS_GAIN -> { held = true; suspended = false; l.onGain() }
+            AudioManager.AUDIOFOCUS_GAIN -> { held = true; suspended = false; ducked = false; l.onGain() }
             AudioManager.AUDIOFOCUS_LOSS -> { held = false; suspended = false; requester.abandon(); l.onLoss() }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { suspended = true; l.onTransientLoss() }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> l.onDuck()
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> { ducked = true; l.onDuck() }
         }
     }
 

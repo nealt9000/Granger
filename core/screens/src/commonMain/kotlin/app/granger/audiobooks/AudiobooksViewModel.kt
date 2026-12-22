@@ -11,12 +11,12 @@ import app.granger.core.library.MediaLibrary
 import app.granger.core.library.PackStatus
 import app.granger.core.library.PlaybackDao
 import app.granger.core.library.Shelves
+import app.granger.core.player.ChapterMap
 import app.granger.core.player.NowPlaying
 import app.granger.core.player.PlayerHub
 import app.granger.core.player.PlayerUi
 import app.granger.player.BookProgress
 import app.granger.player.bookProgressAt
-import app.granger.player.chapterAt
 import app.granger.core.downloads.DownloadRecord
 import app.granger.media.MediaDownloads
 import app.granger.core.library.SearchText
@@ -272,7 +272,7 @@ class AudiobooksViewModel(
         book ?: return@combine null
         val ordered = chapters.sortedBy { it.ordinal }
         val l = AudiobookShelf.listening(state)
-        val current = if (l == Listening.IN_PROGRESS && state != null) chapterAt(ordered, state.trackId, state.positionMs)?.first?.ordinal else null
+        val current = if (l == Listening.IN_PROGRESS && state != null) ChapterMap.of(ordered)?.placeOf(state.trackId, state.positionMs)?.chapter?.ordinal else null
         val group = MediaDownloads.groupOf(book)
         val download = group?.let { g ->
             val count = fileCounts[g] ?: MediaDownloads.manifestFileCount(g, records)?.also { fileCounts[g] = it }

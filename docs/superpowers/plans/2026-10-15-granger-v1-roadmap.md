@@ -420,10 +420,10 @@ Data and scanner:
 Player and engine:
 - Parity gaps for M3, with the service work for Android Auto: tapping a queue row doesn't play it (`PlayerHub` has no play-at-index call); no `onPlaybackResumption`, so a headset play press after process death does nothing; a single-file book shows no next/previous in the notification, which shows the book's title, not the chapter's.
 - `MediaControllerPlayerHub` and `PlaybackService` have no automated test; they're covered only through `PlayerEngine`.
-- The focus content type (speech or music) isn't requested again when the mode switches while focus is held.
+- ~~The focus content type (speech or music) isn't requested again when the mode switches while focus is held.~~ Fixed 2026-12-22, GRA-136: `FocusPolicy` asks again when the type changes (`switchingModeAsksForFocusWithTheNewContentType`).
 - ~~Pressing play in the mini-player on a book that just ended, without leaving it, hits the end again at once; reloading it from the book page restarts it.~~ Fixed 2026-11-02: play on an ended book starts it over, `cl-cleanup`.
 - ~~A finished book restored after process death loads at the start, but the database says finished until the next save.~~ Works as intended, 2026-11-05: the mark stays until the user plays (`finishedMarkOnTheLoadedBookSurvivesItsNextSave`).
-- The chapter-lookup rule exists twice, in the app (`chapterAt`) and in the engine (`ChapterMap`, internal); keep them in step.
+- ~~The chapter-lookup rule exists twice, in the app (`chapterAt`) and in the engine (`ChapterMap`, internal); keep them in step.~~ Fixed 2026-12-22, GRA-136: `ChapterMap` is the only one, for both players and the screens.
 - ~~Worst-case position loss after process death is about 6 s (a 1 s tick on a 5 s interval).~~ Accepted 2026-11-05: writing more often costs battery for seconds that auto-rewind mostly covers anyway.
 - ~~After play is refused mid-call, the end of the call doesn't resume.~~ Fixed in `c41b868` (`playDuringACallPlaysWhenTheCallEnds`).
 

@@ -1,6 +1,7 @@
 package app.granger.core.player
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Handler
@@ -401,6 +402,88 @@ class PlayerEngineTest {
         focus.grant = true                           // the call ended (or the other app let go)
         engine.playPause()
         assertThat(focus.requests).isEqualTo(before + 2)
+        assertThat(engine.player.playWhenReady).isTrue()
+    }
+
+    // ---- GRA-136: focus follows the mode ----
+
+    private val focusContentType get() = audio.lastAudioFocusRequest.audioFocusRequest.audioAttributes.contentType
+
+    /** Music, an audiobook, music again, all without losing focus: the system is told speech or music each time. */
+    @Test fun switchingModeAsksForFocusWithTheNewContentType() {
+        val ids = musicFixtures()
+        val book = fakeBook("switch", 60_000)
+        val engine = newEngine(requester = SystemFocusRequester(context))
+        engine.playTracks(ids, 0, false, PlaySource("songs", "Songs"))
+        idle()
+        run(engine.player).untilPosition(0, 500)
+        assertThat(focusContentType).isEqualTo(AudioAttributes.CONTENT_TYPE_MUSIC)
+
+        engine.playAudiobook(book.id)
+        idle()
+        run(engine.player).untilPosition(0, 1_000)
+        assertThat(focusContentType).isEqualTo(AudioAttributes.CONTENT_TYPE_SPEECH)
+        assertThat(engine.player.playWhenReady).isTrue()
+
+        engine.activate(PlayerMode.MUSIC)
+        idle()
+        assertThat(focusContentType).isEqualTo(AudioAttributes.CONTENT_TYPE_MUSIC)
+        assertThat(engine.player.playWhenReady).isTrue()
+
+        // The new request is the live one: a call still pauses, and its end resumes.
+        systemFocusChange(engine, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertThat(engine.player.playWhenReady).isFalse()
+        systemFocusChange(engine, AudioManager.AUDIOFOCUS_GAIN)
+        assertThat(engine.player.playWhenReady).isTrue()
+    }
+
+    /** Pause and play, or another song, in the same mode keeps the focus we hold: no needless request. */
+    @Test fun sameModeKeepsTheFocusItHolds() {
+        val ids = musicFixtures()
+        val engine = newEngine()
+        engine.playTracks(ids, 0, false, PlaySource("songs", "Songs"))
+        idle()
+        run(engine.player).untilPosition(0, 500)
+        engine.playPause()
+        idle()
+        engine.playPause()
+        idle()
+        engine.playTracks(ids, 1, false, PlaySource("songs", "Songs"))
+        idle()
+        assertThat(focus.requests).isEqualTo(1)
+    }
+
+    /** Switched while a prompt ducks us: the new request ends the duck (the old one's GAIN never comes), so the volume is full. */
+    @Test fun switchingModeWhileDuckedRestoresTheVolume() {
+        val ids = musicFixtures()
+        val book = fakeBook("ducked", 60_000)
+        val engine = newEngine(requester = SystemFocusRequester(context))
+        engine.playTracks(ids, 0, false, PlaySource("songs", "Songs"))
+        idle()
+        run(engine.player).untilPosition(0, 500)
+        systemFocusChange(engine, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK)
+        assertThat(engine.player.volume).isLessThan(1f)
+
+        engine.playAudiobook(book.id)
+        idle()
+        assertThat(engine.player.playWhenReady).isTrue()
+        assertThat(engine.player.volume).isEqualTo(1f)
+    }
+
+    /** A change already on its way to the replaced request when the mode switched isn't about the new one. */
+    @Test fun aLateChangeForTheReplacedRequestIsIgnored() {
+        val ids = musicFixtures()
+        val book = fakeBook("late", 60_000)
+        val engine = newEngine(requester = SystemFocusRequester(context))
+        engine.playTracks(ids, 0, false, PlaySource("songs", "Songs"))
+        idle()
+        run(engine.player).untilPosition(0, 500)
+        val replaced = audio.lastAudioFocusRequest.listener
+
+        engine.playAudiobook(book.id)
+        idle()
+        replaced.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS)
+        idle()
         assertThat(engine.player.playWhenReady).isTrue()
     }
 
@@ -1315,10 +1398,15 @@ class FakeFocusRequester : FocusRequester {
     var grant = true
     var requests = 0
         private set
+
+    /** What the last request was for: speech (true) or music. */
+    var speech: Boolean? = null
+        private set
     private var onChange: ((Int) -> Unit)? = null
 
     override fun request(speech: Boolean, onChange: (Int) -> Unit): FocusRequester.Result {
         requests++
+        this.speech = speech
         this.onChange = onChange
         held = grant
         return if (grant) FocusRequester.Result.GRANTED else FocusRequester.Result.FAILED

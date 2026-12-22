@@ -145,7 +145,8 @@ class SavedModesReader(
         return combine(row, media.chapters(id).distinctUntilChanged()) { _, chapters -> chapters }
             .flatMapLatest { chapters ->
                 val book = media.audiobook(id)
-                if (book == null || chapters.isEmpty()) firstWithChapters(ids.drop(1)) else flowOf(book to chapters.sortedBy { it.ordinal })
+                val map = ChapterMap.of(chapters)
+                if (book == null || map == null) firstWithChapters(ids.drop(1)) else flowOf(book to map.chapters)
             }
     }
 
@@ -154,15 +155,13 @@ class SavedModesReader(
         return playback.observeAudiobookStates()
             .map { states -> states.firstOrNull { it.audiobookId == book.id } }
             .distinctUntilChanged()
-            .map { savedBook(book, chapters, map, it) }
+            .map { savedBook(book, map, it) }
     }
 
-    private fun savedBook(book: Audiobook, chapters: List<AudiobookChapter>, map: ChapterMap, state: AudiobookState?): SavedBook {
-        val file = state?.let { map.files.indexOf(it.trackId) }?.takeIf { it >= 0 }
-        val chapter = if (file == null) chapters.first() else map.chapterAt(file, state.positionMs)
-        val inChapter = if (file == null) 0L else map.inChapter(file, state.positionMs)
+    private fun savedBook(book: Audiobook, map: ChapterMap, state: AudiobookState?): SavedBook {
+        val at = state?.let { map.placeOf(it.trackId, it.positionMs) } ?: ChapterMap.Place(map.chapters.first(), 0L)
         return SavedBook(
-            book, chapters, chapter, inChapter,
+            book, map.chapters, at.chapter, at.inChapterMs,
             speed = state?.speed ?: 1f,
             skipSilence = state?.skipSilence ?: false,
             volumeBoostMb = state?.volumeBoostMb ?: 0,

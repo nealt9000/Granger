@@ -101,6 +101,19 @@ class PlayerViewModelTest {
         assertThat(bookProgress(emptyList(), c, 20_000L, book.durationMs)).isEqualTo(BookProgress(20_000L, 500_000L))
     }
 
+    /** GRA-136: the shelf's place in a book comes from the players' ChapterMap, chapters given in any order. */
+    @Test fun bookProgressAtFollowsThePlayersChapterRule() {
+        val book = audiobook("b", durationMs = 500_000L)
+        fun ch(ordinal: Int, file: String, startMs: Long, ms: Long) = chapter(book, ordinal, ms).copy(trackId = file, startMs = startMs)
+        val chapters = listOf(ch(2, "f2", 0L, 30_000L), ch(0, "f1", 0L, 60_000L), ch(1, "f1", 60_000L, 90_000L))
+        fun at(file: String, ms: Long) = bookProgressAt(chapters, file, ms, book.durationMs)
+        assertThat(at("f1", 59_999L)).isEqualTo(BookProgress(59_999L, 180_000L))
+        assertThat(at("f1", 70_000L)).isEqualTo(BookProgress(70_000L, 180_000L))
+        assertThat(at("f2", 5_000L)).isEqualTo(BookProgress(155_000L, 180_000L))
+        assertThat(at("gone", 5_000L)).isEqualTo(BookProgress(0L, 180_000L))
+        assertThat(bookProgressAt(emptyList(), "f1", 5_000L, book.durationMs)).isEqualTo(BookProgress(0L, 500_000L))
+    }
+
     @Test fun chapterStepsStopAtEitherEnd() = runTest(main.dispatcher) {
         val book = audiobook("b")
         val chapters = listOf(chapter(book, 0, 60_000L), chapter(book, 1, 60_000L))
