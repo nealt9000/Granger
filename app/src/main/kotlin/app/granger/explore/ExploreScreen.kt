@@ -90,6 +90,8 @@ object ExploreTags {
     /** A subject's plate in the landing's mosaic. */
     fun door(subject: Subject) = PlateTags.plate("door:${subject.id}")
     fun era(era: Era) = "explore_era_${era.name.lowercase()}"
+    /** The landing before its first build is done. */
+    const val LOADING = "explore_loading"
     const val NO_SUBJECTS = "explore_no_subjects"
     const val GET_MORE = "explore_get_more"
     /** Today's spread: its plates (each opens it), its button, and the way to another. */
