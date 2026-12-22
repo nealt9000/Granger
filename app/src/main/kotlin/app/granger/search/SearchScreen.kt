@@ -195,7 +195,7 @@ fun SearchScreen(
                     }
                 }
             }
-            LazyColumn(Modifier.fillMaxSize(), state = list) {
+            LazyColumn(Modifier.fillMaxSize().ignoreTapsOnMovedRows(list), state = list) {
                 (dictationState as? Dictation.State.Failed)?.let { failed ->
                     item(key = "voice-failed") {
                         Text(failed.message.resolve(), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)

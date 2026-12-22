@@ -20,6 +20,7 @@
     <string name="shell_subtitle_not_available_reading_aloud">%1$s · no disponible · leyendo en voz alta</string>
     <string name="shell_pinned">Fijados</string>
     <string name="shell_history">Historial</string>
+    <string name="shell_open_full_rail">Mostrar la barra completa</string>
     <string name="shell_unavailable">Este paquete o libro no está disponible. Revisa que siga en el teléfono o en la tarjeta SD.</string>
     <string name="shell_unpin_or_remove">Dejar de fijar o quitar de la barra</string>
     <string name="shell_pin_or_remove">Fijar arriba o quitar de la barra</string>

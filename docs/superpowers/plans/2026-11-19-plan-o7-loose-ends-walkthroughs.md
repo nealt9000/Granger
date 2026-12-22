@@ -141,3 +141,10 @@ Tasks 1–5 are independent and small; then the walkthroughs, which test them to
 8. The whole rail is one tappable node carrying every rail label as well as its own items: listen for a double read in the by-ear check.
 9. A title search row reads "Best of Wikipedia · Also in Best of Wikipedia" (Lake Mega Chad).
 10. Ready offline counted a Spanish online article as working offline (Saved for now) but showed no subject bar for it.
+
+**Checked again for GRA-074 (2026-12-22).** Fixed: 4 (greyed with "Needs internet"; a tap offers what it would take), 6 (a
+tap within 0.4 s of another row taking that place opens nothing; `MovedRows`), 8 (the narrow rail's empty space is a
+button behind the items, "Show the full rail"; the by-ear check stays Neal's), 9 (a pack's second page with the same
+folded title, "Lake Mega-chad", gets its own row) and 10 (`QidIndexes.qidInAnyLanguage` finds the subject by the title in
+the other language). Neal's choice: 1, 2 and 7 (7 is today's rule: only the chosen languages show in Search). Left: 3 (a
+cache), and 5, which nobody has tried to reproduce.

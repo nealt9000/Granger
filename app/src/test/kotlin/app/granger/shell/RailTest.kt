@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.unit.dp
@@ -219,6 +221,28 @@ class RailTest {
         for (title in listOf("Birds of the world", "A removed pack · not available", "cats", "About owls", "Blue")) {
             compose.onNode(hasText(title, substring = true) and hasClickAction() and labelled).assertExists()
         }
+    }
+
+    /** A tappable rail behind its items was one TalkBack stop that read them all, before each on its own (GRA-074). */
+    @Test fun noTappableThingInEitherRailHoldsAnother() {
+        shell()
+        val nested = hasClickAction() and hasAnyAncestor(hasClickAction())
+        compose.onAllNodes(nested, useUnmergedTree = true).assertCountEquals(0)
+        compose.onNodeWithContentDescription("Show the full rail").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        assertThat(expanded).isTrue()
+        compose.onNodeWithText("Pinned").assertExists()
+        compose.onAllNodes(nested, useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test fun tappingTheFullRailsEmptySpaceKeepsItOpen() {
+        rail = RailUi(listOf(cats))
+        expanded = true
+        shell()
+        compose.onRoot().performTouchInput { click(Offset(100.dp.toPx(), 600.dp.toPx())) }
+        compose.waitForIdle()
+        assertThat(expanded).isTrue()
+        assertThat(calls).isEmpty()
     }
 
     @Test fun fullRailShowsOneListWithAPinnedLabelThenHistory() {
