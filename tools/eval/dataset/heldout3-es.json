@@ -1,0 +1,775 @@
+[
+ {
+  "id": "h3-es-history-001",
+  "group": "history",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "por que se construyo el muro de adriano",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Muro_de_Adriano",
+    "quote": "aelium) es una antigua fortificación defensiva de la provincia romana de britania"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-history-002",
+  "group": "history",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "quien fue moctezuma y como murio",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Moctezuma_Xocoyotzin",
+    "quote": "era el bisnieto de moctezuma i , quien murió pocos meses después de su nacimiento, a partir de"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-history-003",
+  "group": "history",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "en que año fue la batalla de lepanto",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Batalla_de_Lepanto",
+    "quote": "7 de octubre de 1571"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-history-004",
+  "group": "history",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "quien mando construir la alhambra",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Alhambra",
+    "quote": "nombre en femenino de su fundador, abu al-ahmar (muhammad i, reinado 1238-1273), que en"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-science-001",
+  "group": "science",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "por que flota el hielo en el agua",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Hielo",
+    "quote": ", granizo , etc. [ 3 ] volumen y densidad del agua al solidificarse el agua es una de las"
+   },
+   {
+    "source": "wikipedia_es_top",
+    "location": "Agua",
+    "quote": "lo que explica el hecho de que el hielo flote sobre el agua líquida. sabor, olor y"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-science-002",
+  "group": "science",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "cuanto tarda la luz del sol en llegar a la tierra",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Sol",
+    "quote": "8 minutos y 20 segundos. la energía del sol, en"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-science-003",
+  "group": "science",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "como se forma un arcoiris",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Arcoíris",
+    "quote": "en el espectro visible . se produce por refracción , cuando la luz atraviesa gotas de agua. está"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-who-wrote-001",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "quien escribio la casa de los espiritus",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Isabel_Allende",
+    "quote": "la casa de los espíritus"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-es-who-wrote-002",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "quien escribio la novela en el tranvia",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-es-la-novela-en-el-tranvia",
+    "location": "c001.xhtml",
+    "quote": "b. pérez galdós"
+   },
+   {
+    "source": "wikipedia_es_top",
+    "location": "Benito_Pérez_Galdós",
+    "quote": "enero de 1920 ) [ 1 ] fue un novelista, dramaturgo, cronista y diputado"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-es-who-wrote-003",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "quien escribio los versos puedo escribir los versos mas tristes esta noche",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Pablo_Neruda",
+    "quote": "veinte poemas de amor y una canción desesperada"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-geography-general-001",
+  "group": "geography-general",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "cual es el pais mas grande de sudamerica",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Brasil",
+    "quote": "de 8 500 000 km² , [ 3 ] es el tercer mayor país de américa y el quinto mayor del mundo en"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-geography-general-002",
+  "group": "geography-general",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "en que pais queda la patagonia",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Patagonia",
+    "quote": "localización administrativa país argentina argentina chile chile división oriental"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-geography-general-003",
+  "group": "geography-general",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "en que oceano estan las islas canarias",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Canarias",
+    "quote": "volcánico situado en el océano atlántico al noroeste de áfrica , que"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-words-001",
+  "group": "words",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "que quiere decir guagua en cuba",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wiktionary_es_all",
+    "location": "guagua",
+    "quote": "femenino guagu a ¦ plural: guagu as una guagua 1 transporte vehículo con ruedas, cerrado y de gran tamaño destinado al"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-words-002",
+  "group": "words",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "que significa la palabra efimero",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wiktionary_es_all",
+    "location": "efímero",
+    "quote": "efímer as 1 que dura un solo día. uso: poco usado. ejemplo:"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-words-003",
+  "group": "words",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "que es un tocayo",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wiktionary_es_all",
+    "location": "tocayo",
+    "quote": "que tiene el mismo nombre que otra persona"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-travel-001",
+  "group": "travel",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "como me muevo en metro por ciudad de mexico",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikivoyage_es_all",
+    "location": "Ciudad_de_México",
+    "quote": "paga, como museos, estaciones del metro y ruinas arquitectónicas. normalmente, te pedirán que"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-travel-002",
+  "group": "travel",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "como llego del aeropuerto al centro de madrid",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikivoyage_es_all",
+    "location": "Madrid",
+    "quote": "llegar en avión artículo principal: aeropuerto adolfo suárez de madrid-barajas . boeing 787 de lan"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-travel-003",
+  "group": "travel",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "que ver en cartagena de indias",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikivoyage_es_all",
+    "location": "Cartagena_de_Indias",
+    "quote": "del reloj, la catedral, las bóvedas, el castillo de san felipe de barajas y el fuerte"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-vocab-gap-001",
+  "group": "vocab-gap",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "de que esta hecho el chicle",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Goma_de_mascar",
+    "quote": "polímero gomoso que se obtiene de la savia"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-vocab-gap-002",
+  "group": "vocab-gap",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "el choclo es lo mismo que el maiz",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Zea_mays",
+    "quote": "choclo y en ella crecen granos comestibles. su"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-literature-001",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "que escritor peruano gano el nobel de literatura",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Mario_Vargas_Llosa",
+    "quote": "destacan el premio nobel de literatura 2010, el premio cervantes 1994"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-medical-001",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "por que da el asma",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Asma",
+    "quote": "obstructiva del sueño causas factores genéticos y ambientales [ 1 ] factores de"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-medical-002",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "que es el reumatismo o la artritis reumatoide",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Artritis_reumatoide",
+    "quote": "musculoesquelético secundario crónico. articulaciones calientes, hinchadas y dolorosas. diagnóstico basado en"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-medical-003",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "como se contagia la varicela",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Varicela",
+    "quote": "[ 8 ] epidemiología el virus solo se transmite de persona a persona, ya sea por contacto"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-medical-004",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "la migraña es hereditaria",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Migraña",
+    "quote": "origen es una combinación de factores genéticos y ambientales, que afecta al 11-16"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-medical-005",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "que causa la gastritis",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Gastritis",
+    "quote": ", ketoprofeno, etc.), infección por helicobacter pylori y trastornos autoinmunes como en"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-medical-006",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "que es la anemia y que se siente",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Anemia",
+    "quote": "eritrocitos están pálidos por falta de hemoglobina y tienen variado tamaño y forma."
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-multi-step-001",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "en que ciudad murio el pintor del guernica",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Pablo_Picasso",
+    "quote": "mougins (francia) causa de muerte edema"
+   },
+   {
+    "source": "wikipedia_es_top",
+    "location": "Guernica_(cuadro)",
+    "quote": "1937 autor pablo picasso técnica óleo sobre lienzo estilo"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-multi-step-002",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "cuantos años tenia frida kahlo cuando se caso con diego rivera",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Frida_Kahlo",
+    "quote": "(padre) cónyuge diego rivera ( matr. 1929 ; div. 1940) diego rivera ( matr. 1940"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-multi-step-003",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "cual es la moneda del pais donde estan las islas galapagos",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Islas_Galápagos",
+    "quote": "ubicación administrativa país ecuador ecuador división provincia de"
+   },
+   {
+    "source": "wikipedia_es_top",
+    "location": "Ecuador",
+    "quote": "dólar estadounidense ($, usd ) [ 3 ] huso"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-multi-step-004",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "que idioma hablaban los que construyeron tenochtitlan",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "México-Tenochtitlan",
+    "quote": "16 346,15 hab/km² habitantes mexicas (tenochcas) religión religión mexica"
+   },
+   {
+    "source": "wikipedia_es_top",
+    "location": "Civilización_mexica",
+    "quote": "náhuatl clásico religión religión mexica"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-follow-up-001",
+  "group": "follow-up",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "y cuantos hijos tuvo?",
+  "priorQuestion": "quien fue benito juarez",
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Benito_Juárez",
+    "quote": "maza ( matr. 1843 ; viu. 1871) hijos benito juárez maza josé maría juárez maza"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-es-follow-up-002",
+  "group": "follow-up",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "cuanto mide?",
+  "priorQuestion": "cual es la montaña mas alta del mundo",
+  "answers": [
+   {
+    "source": "wikipedia_es_top",
+    "location": "Monte_Everest",
+    "quote": "8848,86 m s. n. m. (2020) [ 1 ]"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ }
+]
