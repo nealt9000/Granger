@@ -1,14 +1,16 @@
 package app.granger.librivox
 
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import app.granger.FakeDownloads
@@ -101,6 +103,12 @@ class LibriVoxScreenTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    /** Waits for [done], running the main thread's queued work, where the app's scope does its downloads and removals. */
+    private fun awaitIdle(done: () -> Boolean) = compose.waitUntil(10_000) {
+        compose.waitForIdle()
+        done()
+    }
+
     /** The Time Machine, every chapter in. */
     private fun install() {
         downloads.list.value = MediaDownloads.specs(MediaFixtures.timeMachine()).map { spec ->
@@ -132,7 +140,7 @@ class LibriVoxScreenTest {
     @Test fun offlineSaysSoAndRetryLoadsTheList() {
         offline = true
         show()
-        awaitShown("Couldn't reach LibriVox. Check your connection and try again.")
+        awaitShown("Couldn't reach LibriVox")
         compose.onNodeWithText("Nothing matches that search.").assertDoesNotExist()
         offline = false
         compose.onNodeWithText("Retry").performClick()
@@ -162,7 +170,7 @@ class LibriVoxScreenTest {
 
         compose.onNodeWithText("Remove").performClick()
         compose.onAllNodesWithText("Remove")[1].performClick()      // the dialog's, over the row's
-        compose.waitUntil(10_000) { downloads.calls.isNotEmpty() }
+        awaitIdle { downloads.calls.isNotEmpty() }
         assertThat(downloads.calls.all { it.startsWith("remove") }).isTrue()
         compose.onNodeWithText("Remove Time Machine?").assertDoesNotExist()
     }
@@ -174,10 +182,12 @@ class LibriVoxScreenTest {
         awaitShown("Time Machine (Version 4)")
         compose.onAllNodesWithText("Time Machine")[1].performClick()      // the row, under the search box
         awaitShown("View on LibriVox")
-        assertThat(downloads.enqueuedSpecs).isEmpty()
-        compose.onAllNodesWithText("Keep").onLast().performClick()      // the sheet's, over the rows'
-        val chapters = MediaFixtures.timeMachineOffer.files.size
-        compose.waitUntil(10_000) { downloads.enqueuedSpecs.count { !it.itemId.endsWith("/000") } == chapters }
-        assertThat(downloads.enqueuedSpecs.map { it.groupId }.toSet()).containsExactly(group)
+        assertThat(downloads.enqueuedGroups).isEmpty()
+        // The sheet's, not a row's.
+        compose.onNode(hasText("Keep") and hasAnyAncestor(hasAnyDescendant(hasText("View on LibriVox")))).performScrollTo().performClick()
+        awaitIdle { downloads.enqueuedGroups.isNotEmpty() }
+        val (queued, files) = downloads.enqueuedGroups.single()
+        assertThat(queued).isEqualTo(group)
+        assertThat(files.map { it.itemId }).isEqualTo(MediaDownloads.specs(MediaFixtures.timeMachine()).map { it.itemId })
     }
 }

@@ -26,7 +26,6 @@ struct MusicScreen: View {
     let collectionId: String?
     @Environment(\.voice) private var voice
     @Environment(\.palette) private var palette
-    @Environment(\.openRoute) private var openRoute
     @State private var holder = MusicHolder()
     @State private var tab: MusicTab = .albums
     @State private var dialog: MusicDialog?
@@ -50,7 +49,8 @@ struct MusicScreen: View {
             .padding(.vertical, 6)
             if let ui = holder.ui {
                 if ui.songs.isEmpty && tab != .playlists {
-                    empty
+                    NoMusicYet().padding(24)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 } else {
                     switch tab {
                     case .albums: AlbumsTab(ui: ui, holder: holder, dialog: $dialog)
@@ -72,19 +72,21 @@ struct MusicScreen: View {
         .modifier(MusicDialogHost(holder: holder, dialog: $dialog))
         .accessibilityIdentifier("music-root")
     }
+}
 
-    /// Android's EmptyMedia: the line, archive.org's music, and Music & audiobooks settings.
-    private var empty: some View {
+/// Android's EmptyMedia: the line, archive.org's music, and Music & audiobooks settings.
+private struct NoMusicYet: View {
+    @Environment(\.palette) private var palette
+    @Environment(\.openRoute) private var openRoute
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("No music yet").font(.body).foregroundStyle(palette.onSurfaceVariant)
             Button("Archive.org music") { openRoute(.archiveAudio(kind: ArchiveKind.music.name)) }.buttonStyle(.bordered)
                 .accessibilityIdentifier("music-archive")
             Button("Music & audiobooks settings") { openRoute(.mediaSettings) }.buttonStyle(.bordered)
                 .accessibilityIdentifier("music-media-settings")
-            Spacer()
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
@@ -315,6 +317,7 @@ private struct PlaylistsTab: View {
         List {
             Button { name = ""; naming = .new } label: { Label("New playlist", systemImage: "plus") }
                 .accessibilityIdentifier("new-playlist")
+            if ui.songs.isEmpty && ui.playlists.isEmpty { NoMusicYet().padding(.vertical, 12).listRowSeparator(.hidden) }
             ForEach(ui.playlists, id: \.id) { p in
                 NavigationLink(value: Route.playlist(id: p.id)) { Text(p.name) }
                     .contextMenu {
