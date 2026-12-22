@@ -297,6 +297,9 @@ def _fix_nesting(wrapper: Tag) -> None:
                 changed = True
         for link in wrapper.find_all("a"):
             if link.find(_BLOCK_TAGS) is not None:
+                if link.get("id") or link.get("name"):  # its own empty span: a span round the blocks would nest again
+                    link.insert_before(BeautifulSoup("", "lxml").new_tag(
+                        "span", attrs={"id": link.get("id") or link["name"]}))
                 link.unwrap()
                 changed = True
 

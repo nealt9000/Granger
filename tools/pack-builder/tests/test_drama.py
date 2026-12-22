@@ -133,3 +133,19 @@ def test_labels_display_and_act_lines():
 def test_the_gloss_rule_wants_a_gloss():
     assert verse.is_gloss("*sweet") and verse.is_gloss("crowd")
     assert not verse.is_gloss("Never, my lord. I have told you") and not verse.is_gloss("CARIOLA")
+
+
+def test_an_act_or_scene_label_keeps_its_note_link_and_ids():
+    link = '<a href="#linknote-1" id="linknoteref-1">[1]</a>'
+    for nodes in (f"SCENE I{link}", f"<b>SCENE I</b>{link}"):
+        block = BeautifulSoup(f'<p id="s1">{nodes}</p>', "lxml").p
+        heading = drama._heading("scene", [block], (2, 3))
+        assert str(heading.contents[0]) == "Scene I"
+        assert heading.select_one("sup.gx-ref > a#linknoteref-1")["href"] == "#linknote-1"
+        assert heading.find(id="s1") is not None
+
+
+def test_a_label_that_is_a_link_is_not_doubled():
+    block = BeautifulSoup('<p><a href="#top" id="act1">ACT I</a></p>', "lxml").p
+    heading = drama._heading("act", [block], (2, 3))
+    assert heading.get_text() == "Act I" and heading.find(id="act1") is not None

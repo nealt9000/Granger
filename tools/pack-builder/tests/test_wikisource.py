@@ -148,3 +148,10 @@ def test_blocks_inside_phrasing_become_valid_nesting():
     assert holder.name == "div" and "reference-text" in holder["class"]
     for tag in body.find_all(["span", "i", "b", "p"]):
         assert tag.find(["div", "p"]) is None, tag
+
+
+def test_a_link_unwrapped_from_around_blocks_leaves_its_id():
+    from bs4 import BeautifulSoup
+    wrapper = BeautifulSoup('<div><a id="n1" href="#x"><p>One</p><p>Two</p></a></div>', "lxml").div
+    wikisource._fix_nesting(wrapper)
+    assert wrapper.a is None and wrapper.find(id="n1").find_next("p").get_text() == "One"

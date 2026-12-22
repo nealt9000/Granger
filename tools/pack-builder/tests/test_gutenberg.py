@@ -176,6 +176,15 @@ def test_a_list_of_illustrations_goes_with_its_heading():
     assert "ILLUSTRATIONS" not in body and "The ball" not in body and "It is a truth." in body
 
 
+def test_a_chapter_anchor_after_the_list_of_illustrations_stays():
+    html = (b"<html><body><div id='pg-start-separator'></div><p><a href='#c1'>THREE EDITORS</a></p>"
+            b"<h3>ILLUSTRATIONS</h3><p><a href='#i1'>The ball</a> 40</p><hr/><p><a id='c1'></a> </p>"
+            b"<h3>Chapter I</h3><p>It is a truth.</p><div id='pg-end-separator'></div></body></html>")
+    body = gutenberg.clean(html).body
+    assert "The ball" not in str(body)
+    assert body.find(id="c1").find_next("h3").get_text() == "Chapter I"
+
+
 def test_cover_art_transcribers_note_is_dropped():
     note = ('<div style="margin-top: 5%; border: 1px solid;"><div style="text-align: center;">'
             '<b>Transcriber’s Notes</b></div><ul><li>New original cover art included with this eBook is granted '
