@@ -389,6 +389,23 @@ class BookshelfTest {
         assertThat(book.id).isEqualTo("book:archive-org:x")
     }
 
+    /** Two readings of the same words: a scan's, cleaned of its line-end hyphens, and an uploader's own, left alone. */
+    @Test fun onlyAScansTextIsCleaned() = test {
+        val words = "He spoke with great deter-\nmination that day."
+        fun chapter(file: File) = java.util.zip.ZipFile(file).use { zip ->
+            zip.entries().asSequence().filter { it.name.endsWith(".xhtml") }.joinToString { zip.getInputStream(it).reader().readText() }
+        }
+        val scan = File(archiveDir, "scan.txt").apply { writeText(words) }
+        shelf.addDownloaded(scan, BookOrigin.ARCHIVE_ORG, "scan", BookDetails("Scan", "", "", emptyList(), "", "", scanText = true))!!
+        assertThat(chapter(File(archiveDir, "scan.epub"))).contains("determination")
+        // The download itself is kept as it came.
+        assertThat(scan.readText()).isEqualTo(words)
+
+        val own = File(archiveDir, "own.txt").apply { writeText(words) }
+        shelf.addDownloaded(own, BookOrigin.ARCHIVE_ORG, "own", BookDetails("Own", "", "", emptyList(), "", ""))!!
+        assertThat(chapter(File(archiveDir, "own.epub"))).contains("deter-")
+    }
+
     private fun comic(name: String): File {
         val bitmap = android.graphics.Bitmap.createBitmap(20, 30, android.graphics.Bitmap.Config.ARGB_8888)
         val jpeg = java.io.ByteArrayOutputStream().also { bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()

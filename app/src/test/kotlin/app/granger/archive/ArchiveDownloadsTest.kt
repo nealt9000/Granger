@@ -114,6 +114,9 @@ class ArchiveDownloadsTest {
         assertThat(details.subjects).containsExactly("a", "b").inOrder()
         assertThat(details.description).isEqualTo("D")
         assertThat(details.language).isEqualTo("eng")
+        // Only OCR's text is cleaned (GRA-128); an uploader's own is filed as it came.
+        assertThat(details.scanText).isFalse()
+        assertThat(ArchiveDownloads.readSidecar(ArchiveDownloads.writeSidecar(dir, rich, TextKind.OCR_TEXT))!!.first.scanText).isTrue()
     }
 
     @Test fun unreadableSidecarIsNull() {
