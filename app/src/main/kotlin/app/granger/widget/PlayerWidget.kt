@@ -57,7 +57,13 @@ import app.granger.theme.FieldColors
 import app.granger.theme.FieldKit
 import app.granger.theme.NightColors
 import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 object PlayerWidgetTags {
     const val ROOT = "widget_root"
@@ -88,10 +94,13 @@ class PlayerWidget : GlanceAppWidget() {
         }
         // One per session, outside the per-size content: every size gets the same Bitmap, which RemoteViews sends once.
         val covers = CoverCache()
+        // Glance composes on the main thread, so covers are decoded before a frame reaches the content.
+        val frames = models.filterNotNull().withCovers(covers, Dispatchers.IO)
+        val first = withContext(Dispatchers.IO) { WidgetFrame(initial, covers.get(initial.coverPath)) }
         provideContent {
-            val model by models.filterNotNull().collectAsState(initial)
-            val cover = remember(model.coverPath) { covers.get(model.coverPath)?.let(::ImageProvider) }
-            PlayerWidgetContent(model, cover)
+            val frame by frames.collectAsState(first)
+            val cover = remember(frame.cover) { frame.cover?.let(::ImageProvider) }
+            PlayerWidgetContent(frame.model, cover)
         }
     }
 
@@ -218,6 +227,16 @@ private fun Button(icon: Int, label: String, action: Action, tag: String) {
             modifier = GlanceModifier.size(28.dp))
     }
 }
+
+/** What one draw needs: the model and its cover, already decoded (null: draw the placeholder). */
+internal data class WidgetFrame(val model: WidgetModel, val cover: Bitmap?)
+
+/**
+ * Each model with its cover, decoded on [io]. The two arrive together, so a new title never shows the last cover.
+ * From a StateFlow, models that come and go during a decode are skipped.
+ */
+internal fun Flow<WidgetModel>.withCovers(covers: CoverCache, io: CoroutineDispatcher): Flow<WidgetFrame> =
+    map { WidgetFrame(it, covers.get(it.coverPath)) }.flowOn(io)
 
 /**
  * The last cover decoded, by path: Responsive content composes once per size, and each must get the same Bitmap

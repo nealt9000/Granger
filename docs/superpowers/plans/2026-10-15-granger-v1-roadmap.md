@@ -568,8 +568,9 @@ Player, session and Auto:
 - Only an album, an audiobook and search were played on the head unit. A playlist, next and previous, the queue, and switching players were checked on the phone but not on the head unit.
 
 Widget:
-- No `previewLayout`; the picker uses the generic preview, which Neal found usable.
-- The cover is decoded on the drawing path (cached, ≤ 300 px). Every change also calls `updateAll` (not profiled).
+- ~~No `previewLayout`; the picker uses the generic preview, which Neal found usable.~~ Fixed 2026-12-22, `gra-155-widget-preview`: the medium layout with a sample chapter (API 31+).
+- ~~The cover is decoded on the drawing path (cached, ≤ 300 px).~~ Fixed 2026-12-22, `gra-155-widget-preview`: decoded on the IO dispatcher before the frame is drawn.
+- Every change also calls `updateAll` (not profiled). It is what starts a render when Glance's session has ended, so it stays.
 - ~~The second button's label is "Back" and doesn't follow the skip setting.~~ Fixed 2026-11-02: "Back 30 seconds" from the setting, `cl-cleanup`.
 - A boot or resize update starts the process, which binds the service and restores the player paused.
 

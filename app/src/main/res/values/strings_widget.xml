@@ -13,4 +13,7 @@
     <string name="widget_next_track">Next track</string>
     <string name="widget_open_player">Open player</string>
     <string name="widget_back_seconds">Back %1$d seconds</string>
+    <!-- The widget picker's preview: a chapter of an audiobook, as the widget shows one. -->
+    <string name="widget_preview_title">Kaa\'s Hunting</string>
+    <string name="widget_preview_subtitle">The Jungle Book</string>
 </resources>
