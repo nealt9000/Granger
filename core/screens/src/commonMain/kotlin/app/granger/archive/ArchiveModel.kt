@@ -23,6 +23,7 @@ import app.granger.core.downloads.DownloadVolumes
 import app.granger.core.downloads.Downloads
 import app.granger.core.downloads.EnqueueResult
 import app.granger.core.downloads.isActive
+import app.granger.core.downloads.working
 import app.granger.core.library.BookIds
 import app.granger.core.library.BookOrigin
 import app.granger.core.library.Bookshelf
@@ -220,7 +221,7 @@ open class ArchiveModel(
     private val fileCounts = ConcurrentCache<String, Int>()
 
     // Built on [io]: the Installed tab reads sidecars from disk.
-    val ui: StateFlow<ArchiveUi> = combine(state, downloads.records, ::buildUi)
+    val ui: StateFlow<ArchiveUi> = combine(state, downloads.records, downloads.working, ::buildUi)
         .flowOn(io)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initialUi())
 
@@ -592,8 +593,8 @@ open class ArchiveModel(
         )
     }
 
-    private fun buildUi(s: State, records: List<DownloadRecord>): ArchiveUi =
-        if (audio) buildAudioUi(s, records) else buildTextsUi(s, records)
+    private fun buildUi(s: State, records: List<DownloadRecord>, working: Boolean): ArchiveUi =
+        if (audio) buildAudioUi(s, records, working) else buildTextsUi(s, records)
 
     /** This view's media folder: an item got from Music lives under `music/`, one from Audiobooks under `audiobooks/`. */
     private val mediaFolder = "/" + (if (kind == ArchiveKind.MUSIC) "music" else "audiobooks") + "/${ArchiveAudio.SOURCE}/"
@@ -603,7 +604,7 @@ open class ArchiveModel(
     private val otherShelf = if (kind == ArchiveKind.MUSIC) app.granger.sources.LibraryShelf.AUDIOBOOKS else app.granger.sources.LibraryShelf.MUSIC
     private val otherFolder = "/$otherRoot/${ArchiveAudio.SOURCE}/"
 
-    private fun buildAudioUi(s: State, records: List<DownloadRecord>): ArchiveUi {
+    private fun buildAudioUi(s: State, records: List<DownloadRecord>, working: Boolean): ArchiveUi {
         val ours = records.filter { it.groupId?.startsWith(media!!.groupOf("")) == true }
         val rows = when (s.tab) {
             ArchiveTab.BROWSE -> s.docs.map { doc ->
@@ -612,7 +613,7 @@ open class ArchiveModel(
                     title = doc.title.ifBlank { doc.identifier },
                     details = listOfNotNull(doc.creator.ifBlank { null }, doc.year?.toString()).joinToString(" · "),
                     preview = null,
-                    status = audioStatus(doc.identifier, ours, offerFiles = null),
+                    status = audioStatus(doc.identifier, ours, working, offerFiles = null),
                     audio = ArchiveAudioOffers.preview(doc),
                 )
             }
@@ -624,7 +625,7 @@ open class ArchiveModel(
                     title = files.first().title.ifBlank { identifier },
                     details = bytesText(files.sumOf { it.sizeBytes }),
                     preview = null,
-                    status = audioStatus(identifier, ours, offerFiles = null),
+                    status = audioStatus(identifier, ours, working, offerFiles = null),
                 )
             }
         }
@@ -651,7 +652,7 @@ open class ArchiveModel(
                     offer = null,
                     sizeBytes = tracks?.totalBytes,
                     error = sheet.error,
-                    status = audioStatus(sheet.identifier, ours, offerFiles = tracks?.files?.size),
+                    status = audioStatus(sheet.identifier, ours, working, offerFiles = tracks?.files?.size),
                     filesDone = filesDone(group, ours),
                     filesTotal = total,
                 )
@@ -669,7 +670,7 @@ open class ArchiveModel(
         .map { it.itemId }.distinct().size
 
     /** By the media downloads' status ([ArchiveAudio.statusOf]), counting the files from the offer, else the item's manifest, else its records. */
-    private fun audioStatus(identifier: String, records: List<DownloadRecord>, offerFiles: Int?): ItemStatus {
+    private fun audioStatus(identifier: String, records: List<DownloadRecord>, working: Boolean, offerFiles: Int?): ItemStatus {
         val group = groupOf(identifier)
         val mine = records.filter { it.groupId == group }
         if (mine.isEmpty()) return ItemStatus.NotInstalled
@@ -679,7 +680,7 @@ open class ArchiveModel(
             ?: mine.firstNotNullOfOrNull { r -> media!!.manifestFileCount(r.filePath) }
                 ?.also { fileCounts[group] = it }
             ?: mine.filterNot(media!!::isCover).map { it.itemId }.distinct().size
-        return media!!.statusOf(group, count, records)
+        return media!!.statusOf(group, count, records, working)
     }
 
     private fun buildTextsUi(s: State, records: List<DownloadRecord>): ArchiveUi {

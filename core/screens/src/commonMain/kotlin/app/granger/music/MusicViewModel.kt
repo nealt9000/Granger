@@ -430,12 +430,16 @@ class MusicViewModel(
     private val remover: (groupId: String) -> Unit = {},
     /** The Songs, Albums and Artists shelves' remembered sorts and the Albums view (Plan LV). */
     private val viewPrefs: ShelfChoices = ShelfChoices(),
+    /** Whether the download queue is at work (`Downloads.working`): a group between two files is still downloading. */
+    working: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
     /** Groups' file counts from their manifests, read once (on [compute]). */
     private val fileCounts = ConcurrentCache<String, Int>()
 
-    private val mediaRecords: Flow<List<DownloadRecord>> =
-        downloads.map { all -> all.filter { it.groupId?.startsWith(MediaDownloads.PREFIX) == true } }.distinctUntilChanged()
+    /** The media groups' records, and whether the queue is at work. */
+    private val mediaRecords: Flow<Pair<List<DownloadRecord>, Boolean>> = combine(
+        downloads.map { all -> all.filter { it.groupId?.startsWith(MediaDownloads.PREFIX) == true } }.distinctUntilChanged(), working, ::Pair,
+    )
 
     private val sort = viewPrefs.sort(ShelfKind.SONGS).map { sortNamed(it, SongSort.TITLE) }
     private val albumSort = viewPrefs.sort(ShelfKind.ALBUMS).map { sortNamed(it, AlbumSort.TITLE) }
@@ -492,13 +496,13 @@ class MusicViewModel(
 
     fun toggleAlbumView() = viewPrefs.setView(ShelfKind.ALBUMS, albumView.value.toggled())
 
-    fun album(key: String): Flow<AlbumPage?> = combine(tracks, mediaRecords) { all, records ->
+    fun album(key: String): Flow<AlbumPage?> = combine(tracks, mediaRecords) { all, (records, atWork) ->
         val tracksOf = MusicCatalog.albumTracks(key, all)
         val album = MusicCatalog.albums(tracksOf).firstOrNull() ?: return@combine null
         val group = MediaDownloads.groupOfAlbum(album.key)
         val download = group?.let { g ->
             val count = fileCounts[g] ?: MediaDownloads.manifestFileCount(g, records)?.also { fileCounts[g] = it }
-            MediaDownloads.progress(g, records, count)
+            MediaDownloads.progress(g, records, count, atWork)
         }
         AlbumPage(
             album, tracksOf,

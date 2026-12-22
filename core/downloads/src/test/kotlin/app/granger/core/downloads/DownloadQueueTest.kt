@@ -192,6 +192,28 @@ class DownloadQueueTest {
         assertThat(dao.getAll().map { it.itemId }).containsExactly("b")
     }
 
+    @Test fun removingTheRunningFileOfAGroupStopsItAndMovesOn() = runTest {
+        group("onboarding:1", "a", "b")
+        runner.holds["a"] = CompletableDeferred()
+        val drain = drainInBackground()
+        runner.started.getOrPut("a") { CompletableDeferred() }.await()
+        manager.remove("a")
+        drain.join()
+        assertThat(runner.ran).containsExactly("a", "b").inOrder()
+        assertThat(dao.getAll().map { it.itemId }).containsExactly("b")
+    }
+
+    @Test fun progressNamesAFileUntilTheQueueRests() = runTest {
+        group("onboarding:1", "a", "b")
+        // As a finishes nothing is running yet, but the queue is still at work: a page mustn't say "Waiting" there.
+        var between: QueueProgress? = null
+        runner.onInstalled = { id -> if (id == "a") launch { between = queue.progress.value } }
+        assertThat(queue.progress.value.itemId).isNull()
+        queue.drain()
+        assertThat(between!!.itemId).isNotNull()
+        assertThat(queue.progress.value.itemId).isNull()
+    }
+
     @Test fun aTransientFailureMovesOnAndComesBackAfterItsRetryTime() = runTest {
         group("onboarding:1", "flaky", "steady")
         runner.outcomes["flaky"] = ArrayDeque(listOf(RunOutcome.RETRY))
