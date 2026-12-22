@@ -51,7 +51,7 @@ class MediaDocumentsProvider : DocumentsProvider() {
                 .add(Root.COLUMN_DOCUMENT_ID, MediaDocuments.ROOT)
                 .add(Root.COLUMN_TITLE, "Granger")
                 .add(Root.COLUMN_SUMMARY, context?.getString(R.string.media_documents_summary))
-                .add(Root.COLUMN_FLAGS, Root.FLAG_LOCAL_ONLY or Root.FLAG_SUPPORTS_IS_CHILD)
+                .add(Root.COLUMN_FLAGS, Root.FLAG_LOCAL_ONLY or Root.FLAG_SUPPORTS_IS_CHILD or Root.FLAG_SUPPORTS_SEARCH)
                 .add(Root.COLUMN_ICON, R.mipmap.ic_launcher)
                 .add(Root.COLUMN_MIME_TYPES, "audio/*\nimage/*")
             setNotificationUri(context?.contentResolver, DocumentsContract.buildRootsUri(MediaSharing.AUTHORITY))
@@ -70,6 +70,18 @@ class MediaDocumentsProvider : DocumentsProvider() {
             setNotificationUri(
                 context?.contentResolver,
                 DocumentsContract.buildChildDocumentsUri(MediaSharing.AUTHORITY, parentDocumentId),
+            )
+        }
+    }
+
+    /** The Files app's search box: item titles and file names ([MediaDocuments.search]). */
+    override fun querySearchDocuments(rootId: String, query: String, projection: Array<out String>?): Cursor {
+        if (rootId != ROOT_ID) throw FileNotFoundException("No root $rootId")
+        return MatrixCursor(projection ?: DOCUMENT_COLUMNS).apply {
+            documents.search(query).forEach { add(it) }
+            setNotificationUri(
+                context?.contentResolver,
+                DocumentsContract.buildSearchDocumentsUri(MediaSharing.AUTHORITY, rootId, query),
             )
         }
     }
