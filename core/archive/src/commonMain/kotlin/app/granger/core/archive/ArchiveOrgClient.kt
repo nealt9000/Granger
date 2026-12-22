@@ -16,13 +16,13 @@ class ArchiveOrgClient(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun search(query: String, page: Int, rows: Int = 50, sortByDownloads: Boolean = true): SearchPage {
+    suspend fun search(query: String, page: Int, rows: Int = 50, sort: ArchiveSort = ArchiveSort.DOWNLOADS): SearchPage {
         val url = urlWithQuery(
             "$baseUrl/advancedsearch.php",
             buildList {
                 add("q" to query)
                 for (field in SEARCH_FIELDS) add("fl[]" to field)
-                if (sortByDownloads) add("sort[]" to "downloads desc")
+                add("sort[]" to sort.value)
                 add("rows" to rows.toString())
                 add("page" to page.toString())
                 add("output" to "json")

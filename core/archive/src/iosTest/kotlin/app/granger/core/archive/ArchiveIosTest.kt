@@ -23,7 +23,7 @@ class ArchiveIosTest {
         assertEquals(1341, page.total)
         assertEquals(1902, page.docs[1].year)
         assertEquals("1", io.ktor.http.Url(seen.single()).parameters["page"])
-        assertEquals("mediatype:texts AND (steam engine) AND year:[* TO 1930]", io.ktor.http.Url(seen.single()).parameters["q"])
+        assertEquals("mediatype:texts AND ((title:(steam) OR creator:(steam)) AND (title:(engine) OR creator:(engine))) AND year:[* TO 1930]", io.ktor.http.Url(seen.single()).parameters["q"])
     }
 
     @Test fun librivoxsNoResultsIsAnEmptyPageAndLocalOnlySendsNothing() = runTest {

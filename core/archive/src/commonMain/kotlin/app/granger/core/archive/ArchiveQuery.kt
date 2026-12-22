@@ -58,6 +58,9 @@ enum class ArchiveShelf(val kind: ArchiveKind, val titleKey: String, val clause:
     }
 }
 
+/** The order search results come in: [value] is archive.org's `sort[]`. With none sent, the order is arbitrary, not relevance. */
+enum class ArchiveSort(val value: String) { DOWNLOADS("downloads desc"), RELEVANCE("_score desc") }
+
 object ArchiveQuery {
     /**
      * Date only: published 1930 or earlier. Changed 2026-10-17 after the Pixel 6 walkthrough: uploader licence tags
@@ -84,9 +87,9 @@ object ArchiveQuery {
     /**
      * Texts keep Plan 7's date-only filter. An audio kind is filtered by the rolling recording range for this [year]; a
      * filtered audio kind without [ArchiveKind.datedRecordings] (spoken word) has nothing it may show, so it throws,
-     * as does a [shelf] of another kind. An audio kind's [text] matches titles and creators only (matched against every
-     * field and ranked by downloads, popular items that merely mention the words came first), and unfiltered it searches
-     * [ArchiveKind.wideBase].
+     * as does a [shelf] of another kind. [text] matches titles and creators only (matched against every field, items that
+     * merely mention the words came up), each word in either one, so "origin of species darwin" finds Darwin's book.
+     * An audio kind's unfiltered search covers [ArchiveKind.wideBase]. Ask for the results in [sortFor]'s order.
      */
     fun build(
         text: String,
@@ -101,14 +104,10 @@ object ArchiveQuery {
         require(!filtered || kind == ArchiveKind.TEXTS || kind.datedRecordings) {
             "archive.org ${kind.noun} have no recording date to filter by"
         }
-        val cleaned = balance(text).trim()
-        val audio = kind != ArchiveKind.TEXTS
+        val words = titleOrCreator(text)
         return buildString {
-            append(if (audio && !filtered && cleaned.isNotEmpty()) kind.wideBase else kind.base)
-            if (cleaned.isNotEmpty()) {
-                if (audio) append(" AND (title:(").append(cleaned).append(") OR creator:(").append(cleaned).append("))")
-                else append(" AND (").append(cleaned).append(')')
-            }
+            append(if (!filtered && words != null) kind.wideBase else kind.base)
+            if (words != null) append(" AND (").append(words).append(')')
             if (shelf != null && shelf.clause.isNotEmpty()) append(" AND ").append(shelf.clause(languages))
             languageClause(languages, kind)?.let { append(" AND ").append(it) }
             if (filtered) append(" AND ").append(PublicDomain.clause(kind, year))
@@ -117,13 +116,41 @@ object ArchiveQuery {
 
     fun isValidIdentifier(id: String): Boolean = identifier.matches(id) && !id.startsWith(".")
 
+    /** A search for words comes in archive.org's relevance order; a shelf, or text with no word in it, by downloads. */
+    fun sortFor(text: String): ArchiveSort = if (titleOrCreator(text) == null) ArchiveSort.DOWNLOADS else ArchiveSort.RELEVANCE
+
     /**
-     * Drops all quotes if they don't pair up, and every parenthesis: counting them can't tell one inside a quoted
-     * phrase from one outside, so any of them could close the `AND (…)` group early.
+     * [text]'s words and quoted phrases, each asked of the title or the creator, or null when it has none. AND, OR, NOT
+     * and a leading minus keep their meaning, with OR between groups of words: left bare, archive.org reads
+     * `a AND b OR c` as something looser. All other query syntax is dropped: archive.org answers a stray `:`, `/`
+     * or `&` with an error, and a parenthesis could close the group early. So are quotes that don't pair up.
      */
-    private fun balance(text: String): String {
-        var out = text.replace("(", "").replace(")", "")
-        if (out.count { it == '"' } % 2 != 0) out = out.replace("\"", "")
-        return out
+    private fun titleOrCreator(text: String): String? {
+        // A word starting with a straight apostrophe ('tis) is an error too; the curly one finds the same items.
+        var plain = text.replace(SYNTAX, " ").replace('\'', '\u2019')
+        if (plain.count { it == '"' } % 2 != 0) plain = plain.replace('"', ' ')
+        val groups = mutableListOf(mutableListOf<String>())
+        var not = false
+        for (token in TOKEN.findAll(plain).map { it.value }) {
+            when {
+                token == "AND" -> Unit
+                token == "OR" -> { groups.add(mutableListOf()); not = false }
+                token == "NOT" -> not = true
+                token.any(Char::isLetterOrDigit) -> {
+                    val word = token.trim('-')
+                    val exclude = if (not || token.startsWith('-')) "NOT " else ""
+                    groups.last().add("$exclude(title:($word) OR creator:($word))")
+                    not = false
+                }
+            }
+        }
+        val asked = groups.filter { it.isNotEmpty() }
+        return asked.joinToString(" OR ") { words ->
+            words.joinToString(" AND ").let { if (asked.size > 1 && words.size > 1) "($it)" else it }
+        }.ifEmpty { null }
     }
+
+    /** Characters archive.org's query parser or its backend fails on, less the quote, the minus and the `*` wildcard. */
+    private val SYNTAX = Regex("""[+&|!(){}\[\]^~?:;\\/<>=%`]""")
+    private val TOKEN = Regex("-?\"[^\"]*\"|[^\\s\"]+")
 }
