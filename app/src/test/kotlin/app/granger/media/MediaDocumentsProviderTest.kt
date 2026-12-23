@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ProviderInfo
 import android.database.Cursor
+import android.os.Bundle
 import android.os.Environment
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
@@ -175,7 +176,7 @@ class MediaDocumentsProviderTest {
         assertThat((cover[Document.COLUMN_FLAGS] as Long).toInt()).isEqualTo(Document.FLAG_SUPPORTS_THUMBNAIL)
         val rootFlags = (provider.queryRoots(null).rows().single()[Root.COLUMN_FLAGS] as Long).toInt()
         assertThat(rootFlags and Root.FLAG_SUPPORTS_CREATE).isEqualTo(0)
-        assertThat(rootFlags).isEqualTo(Root.FLAG_LOCAL_ONLY or Root.FLAG_SUPPORTS_IS_CHILD)
+        assertThat(rootFlags).isEqualTo(Root.FLAG_LOCAL_ONLY or Root.FLAG_SUPPORTS_IS_CHILD or Root.FLAG_SUPPORTS_SEARCH)
     }
 
     @Test fun partFilesAndHiddenFilesAreNotListed() {
@@ -221,6 +222,79 @@ class MediaDocumentsProviderTest {
             assertThat(provider.isChildDocument("root", id)).isFalse()
         }
         assertThat(provider.documentsOverride!!.file("primary:music/../packs/x.zim")).isNull()
+    }
+
+    /**
+     * Links that stay inside the media roots, so only the canonical path tells them from the real thing: to a hidden
+     * file, to an unfinished download, to another item's file, and to a whole item folder.
+     */
+    @Test fun linksInsideTheMediaRootsAreRefused() {
+        val bookFile = File(File(internal, MediaManifests.relativeDir(book)), book.files[0].name)
+        val fileLinks = mapOf(
+            "manifest.mp3" to File(holstDir, ".granger-item.json"),
+            "unfinished.mp3" to File(holstDir, "${holst.files[5].name}.part"),
+            "other-item.mp3" to bookFile,
+        )
+        for ((name, target) in fileLinks) {
+            assertThat(target.isFile).isTrue()
+            Files.createSymbolicLink(File(holstDir, name).toPath(), target.toPath())
+        }
+        Files.createSymbolicLink(File(internal, "music/archive-org/linked-item").toPath(), holstDir.toPath())
+
+        for (name in fileLinks.keys) {
+            assertThat(names(holstId)).doesNotContain(name)
+            assertThrows(name, FileNotFoundException::class.java) { provider.openDocument("$holstId/$name", "r", null) }
+            assertThrows(name, FileNotFoundException::class.java) { provider.queryDocument("$holstId/$name", null) }
+        }
+        val linked = "primary:music/archive-org/linked-item"
+        assertThat(children("music").map { it[Document.COLUMN_DOCUMENT_ID] }).containsExactly(holstId)
+        assertThrows(FileNotFoundException::class.java) { provider.queryDocument(linked, null) }
+        assertThrows(FileNotFoundException::class.java) { provider.openDocument("$linked/${holst.files[0].name}", "r", null) }
+    }
+
+    /** A volume the system reaches through a link (as /sdcard is) still shows its items: the root may be a link, nothing below it. */
+    @Test fun aVolumeBehindALinkStillWorks() {
+        val link = File(tmp.root, "sdcard")
+        Files.createSymbolicLink(link.toPath(), internal.toPath())
+        val documents = MediaDocuments(
+            volumes = { listOf(volume(link.path, "Internal storage")) },
+            volumeKey = { "primary" },
+            titleOf = { dir -> MediaManifests.read(dir)?.let(MediaManifests::displayTitle) },
+            shelfName = { it },
+        )
+        assertThat(documents.children("music").map { it.id }).containsExactly(holstId)
+        assertThat(documents.file("$holstId/${holst.files[0].name}")).isNotNull()
+        assertThat(documents.file("$holstId/link.zim")).isNull()
+    }
+
+    /** Asked as the Files app asks: the words in the query arguments. */
+    private fun search(query: String) = provider.query(
+        DocumentsContract.buildSearchDocumentsUri(MediaSharing.AUTHORITY, MediaDocumentsProvider.ROOT_ID, query),
+        null,
+        Bundle().apply { putString(DocumentsContract.QUERY_ARG_DISPLAY_NAME, query) },
+        null,
+    )!!.rows()
+
+    private fun found(query: String) = search(query).map { it[Document.COLUMN_DOCUMENT_ID] }
+
+    @Test fun searchFindsItemsByTitleAndFilesByName() {
+        assertThat(found("planets")).contains(holstId)
+        assertThat(found("  PLÁNETS   the ")).contains(holstId)
+        assertThat(found("time machine")).contains("primary:${MediaManifests.relativeDir(book)}")
+        val mars = holst.files[0].name
+        val hit = search(mars).single()
+        assertThat(hit[Document.COLUMN_DOCUMENT_ID]).isEqualTo("$holstId/$mars")
+        // What it finds opens.
+        provider.openDocument(hit[Document.COLUMN_DOCUMENT_ID] as String, "r", null).close()
+        assertThat(found("planets zzz")).isEmpty()
+        assertThat(found("   ")).isEmpty()
+    }
+
+    @Test fun searchNeverFindsWhatIsNotListed() {
+        for (query in listOf("granger-item", "nomedia", ".cover", "stray", ".part", "link.zim", "x.zim", "x.epub", "song", "not-an-item")) {
+            assertThat(found(query)).isEmpty()
+        }
+        assertThrows(FileNotFoundException::class.java) { provider.querySearchDocuments("other", "planets", null as Array<String>?) }
     }
 
     @Test fun isChildFollowsTheTree() {

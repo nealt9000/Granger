@@ -1,5 +1,6 @@
 package app.granger
 
+import app.granger.core.downloads.working
 import app.granger.core.speech.of
 import app.granger.home.Prefs
 import app.granger.explore.label
@@ -1453,6 +1454,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                 MusicViewModel(
                     collectionId, container.media, container.shelves, container.playlists, container.playerHub,
                     downloads = container.downloads.records, remover = removeDownload, viewPrefs = container.libraryViews,
+                    working = container.downloads.working,
                 )
             composable<MusicRoute> { backStackEntry ->
                 val id = backStackEntry.toRoute<MusicRoute>().collectionId
@@ -1487,6 +1489,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
             fun audiobooksViewModel(collectionId: String?) = AudiobooksViewModel(
                 collectionId, container.media, container.shelves, DaoListening(container.playback), container.playerHub,
                 downloads = container.downloads.records, remover = removeDownload, viewPrefs = container.libraryViews,
+                working = container.downloads.working,
                 coverFiles = ChosenCovers(appContext.contentResolver, appContext.filesDir),
             )
             composable<AudiobookShelfRoute> { backStackEntry ->

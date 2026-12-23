@@ -4,6 +4,7 @@ import android.provider.DocumentsContract.Document
 import android.webkit.MimeTypeMap
 import app.granger.core.downloads.Volume
 import app.granger.core.media.MediaManifest
+import app.granger.core.research.ResearchLanguage
 import java.io.File
 import java.io.IOException
 
@@ -69,6 +70,20 @@ class MediaDocuments(
         if (id == ROOT || id in SHELVES || depth(id) != FILE_DEPTH) return null
         val (_, file) = resolve(id) ?: return null
         return file.takeIf { it.isFile }
+    }
+
+    /**
+     * Item folders whose title, and listed files whose name, hold every word of [query]: any order, case and accents
+     * ignored. Folders first. Only what [children] lists is searched, so a hidden file is never found.
+     */
+    fun search(query: String): List<Doc> {
+        val words = ResearchLanguage.fold(query).split(SPACES).filter { it.isNotEmpty() }
+        if (words.isEmpty()) return emptyList()
+        val items = SHELVES.flatMap { children(it) }
+        return (items + items.flatMap { children(it.id) }).filter { doc ->
+            val name = ResearchLanguage.fold(doc.displayName)
+            words.all { it in name }
+        }
     }
 
     /** True when [id] is a valid document somewhere below [parentId]. */
@@ -146,6 +161,7 @@ class MediaDocuments(
         private const val ITEM_DEPTH = 3
         private const val FILE_DEPTH = 4
         const val COVER = "cover.jpg"
+        private val SPACES = Regex("\\s+")
 
         /** Not a dotfile (manifest, `.nomedia`, `.cover-*`, temp files) and not a download in progress. */
         fun isVisible(name: String): Boolean =

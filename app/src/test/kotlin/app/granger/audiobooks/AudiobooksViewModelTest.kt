@@ -67,6 +67,7 @@ class AudiobooksViewModelTest {
     private val hub = FakePlayerHub()
 
     private val records = MutableStateFlow<List<DownloadRecord>>(emptyList())
+    private val working = MutableStateFlow(true)
     private val viewPrefs = app.granger.library.shelf.LibraryViewPrefs()
     private val removed = mutableListOf<String>()
 
@@ -80,7 +81,7 @@ class AudiobooksViewModelTest {
     private fun TestScope.vm(collectionId: String? = null): AudiobooksViewModel {
         val vm = AudiobooksViewModel(
             collectionId, media, shelves, listening, hub, now = { 1_000L }, compute = main.dispatcher,
-            downloads = records, remover = { removed += it }, viewPrefs = viewPrefs, coverFiles = coverFiles,
+            downloads = records, remover = { removed += it }, viewPrefs = viewPrefs, coverFiles = coverFiles, working = working,
         )
         backgroundScope.launch { vm.shelf.collect {} }
         return vm
@@ -368,6 +369,16 @@ class AudiobooksViewModelTest {
         assertThat(page.filesDone).isEqualTo(3)
         assertThat(page.filesTotal).isEqualTo(13)
         assertThat(page.onRemoveDownload).isNotNull()
+    }
+
+    @Test fun aBookBetweenChaptersIsWaitingOnlyOnceTheQueueRests() = runTest(main.dispatcher) {
+        val b = librivoxBook()
+        add(b, listOf(AudiobookChapter(b.id, 0, "Chapter 1", "track:librivox:817:0", 0L, 10_000L)))
+        records.value = listOf(file(1, DownloadState.INSTALLED), file(2, DownloadState.QUEUED).copy(bytesDone = 0))
+        val model = vm()
+        assertThat(model.book(b.id).filterNotNull().first().download).isInstanceOf(ItemStatus.Downloading::class.java)
+        working.value = false
+        assertThat(model.book(b.id).filterNotNull().first().download).isInstanceOf(ItemStatus.Queued::class.java)
     }
 
     @Test fun phoneBookHasNoRemoveDownload() = runTest(main.dispatcher) {
