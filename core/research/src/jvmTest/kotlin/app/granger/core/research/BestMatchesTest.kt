@@ -72,6 +72,25 @@ class BestMatchesTest {
         assertThat(result.matches.map { it.passage.location }).containsExactly("Burn")
     }
 
+    /** GRA-204: two of the words apart (a poet's name, foreign aid) against two of them together. */
+    @Test fun wordsAskedSideBySideBeatTheSameWordsApart() = runTest {
+        val poet = passage("wp", "Edmund_Stone", "Edmund Stone", "Edmund Stone was a poet. His first book was printed in 1786.")
+        val house = passage("wp", "Stone_wall", "Stone wall", "A dry stone wall is laid without mortar.")
+        val result = BestMatches(PassageFinder { listOf(poet, house) }).find("dry stone first")
+        assertThat(result.matches.map { it.passage.location }).containsExactly("Stone_wall", "Edmund_Stone").inOrder()
+    }
+
+    @Test fun aPassageWithItsOwnCosineGetsNoPhraseBonus() = runTest {
+        // Same words, same keyword score: the nearer in meaning leads, though the other holds the phrase.
+        val near = passage("wp", "A", "A", "The wall is dry and of stone.", cosine = 0.80)
+        val phrase = passage("wp", "B", "B", "The wall is of dry stone.", cosine = 0.79)
+        val result = BestMatches(
+            PassageFinder { listOf(phrase.copy(cosine = null), near.copy(cosine = null)) },
+            dense = DenseFinder { listOf(near, phrase) }, embed = { FloatArray(4) },
+        ).find("dry stone wall")
+        assertThat(result.matches.map { it.passage.location }).containsExactly("A", "B").inOrder()
+    }
+
     @Test fun aQuotesPassageComesFirstInBothSteps() = runTest {
         val hamlet = Passage(SourceKind.BOOK, "book:hamlet", "Hamlet", location = "OEBPS/c002.xhtml",
             text = "The grave is dug. Alas, poor Yorick! I knew him, Horatio.", language = ResearchLanguage.EN)

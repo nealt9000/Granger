@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import app.granger.theme.Chevron
+import app.granger.theme.CountedIconButton
 import app.granger.theme.GroupLabel
 import app.granger.theme.GroupedItem
 import app.granger.theme.GroupedRow
@@ -36,8 +37,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -169,10 +168,8 @@ fun BrowseContent(ui: BrowseUi?, packsFolder: String, downloadsBadge: Int, actio
                 actions = {
                     IconButton(onClick = { actions.onGetPacks(null) }) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.browse_get_more)) }
                     Box {
-                        IconButton(onClick = { menuOpen = true }) {
-                            BadgedBox(badge = { if (downloadsBadge > 0) Badge { Text("$downloadsBadge") } }) {
-                                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.common_more))
-                            }
+                        CountedIconButton(downloadsBadge, onClick = { menuOpen = true }) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.common_more))
                         }
                         DropdownMenu(menuOpen, { menuOpen = false }) {
                             DropdownMenuItem(
