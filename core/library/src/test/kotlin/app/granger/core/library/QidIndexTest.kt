@@ -341,4 +341,22 @@ class QidIndexTest {
         assertThat(f.hides(2L)).isFalse()
         assertThat(f.noPicture("en", "Vertigo")).isFalse()
     }
+
+    @Test fun withoutAPackItsArticlesAndCountsAreGoneAndTheContentFilterStillApplies() {
+        val all = QidIndexes(listOf(
+            QidIndex.open(gqid("en", listOf(listOf("Atom", 9121L, 90, null), listOf("Bomb", 5L, 50, null)), subjects = listOf(listOf(9121L, 0, "science"), listOf(5L, 0, "science"))), "en")!!,
+            QidIndex.open(gqid("es", listOf(listOf("Átomo", 9121L, 95, null), listOf("Botijo", 7L, 40, null)), subjects = listOf(listOf(9121L, 0, "science"), listOf(7L, 0, "science"))), "es")!!,
+        ))
+        assertThat(all.packIds).containsExactly("en", "es").inOrder()
+        assertThat(all.subjectCounts(listOf("science"))["science"]).isEqualTo(3)
+        val en = all.without(setOf("es"))
+        assertThat(en.packIds).containsExactly("en")
+        assertThat(en.subjectCounts(listOf("science"))["science"]).isEqualTo(2)
+        assertThat(en.topIn("science", 10).map { it.path }).containsExactly("Atom", "Bomb").inOrder()
+        assertThat(all.without(emptySet())).isSameInstanceAs(all)
+        // The filter is set after the indexes open, and can be set again: the view follows it.
+        all.hide = { it == 5L }
+        assertThat(en.hide(5L)).isTrue()
+        assertThat(en.hide(9121L)).isFalse()
+    }
 }

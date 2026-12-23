@@ -10,6 +10,8 @@ import app.granger.core.library.TimeIndexes
 import app.granger.pack
 import com.google.common.truth.Truth.assertThat
 import java.io.File
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -74,6 +76,25 @@ class SubjectViewModelTest {
         }
     }
 
+    /** The Spanish pack: a copy of the English one's tables with one article of its own, Reconquista (722, in Wars). */
+    private fun spanishGqid(): File = File(tmp.root, "es.gqid").also { f ->
+        File(tmp.root, "top.gqid").copyTo(f, overwrite = true)
+        SQLiteDatabase.openOrCreateDatabase(f, null).use { db ->
+            listOf("articles", "subjects", "facets").forEach { db.execSQL("DELETE FROM $it") }
+            db.execSQL("INSERT INTO articles VALUES ('Reconquista', 12544, 500, NULL)")
+            db.execSQL("INSERT INTO subjects VALUES (12544, 0, 'history')")
+            db.execSQL("INSERT INTO facets VALUES (0, 12544)")
+        }
+    }
+
+    private fun spanishGtime(): File = File(tmp.root, "es.gtime").also { f ->
+        File(tmp.root, "top.gtime").copyTo(f, overwrite = true)
+        SQLiteDatabase.openOrCreateDatabase(f, null).use { db ->
+            db.execSQL("DELETE FROM marks")
+            db.execSQL("INSERT INTO marks VALUES (12544, 'Reconquista', 'Reconquista', 0, 722, 0, NULL, NULL, 9, 0, 500, NULL, NULL)")
+        }
+    }
+
     private operator fun <T> List<T>.component6() = this[5]
 
     private val seen = SeenStore.Memory()
@@ -81,12 +102,15 @@ class SubjectViewModelTest {
     private fun model(
         facet: String? = null, listing: Boolean = facet != null, look: (String, String) -> ArticleLook? = { _, _ -> null },
         extraFacets: String = "", describe: (String, String) -> String? = { _, _ -> null }, picture: (String, String) -> String? = { _, _ -> null },
+        languages: Flow<Set<String>?> = flowOf(null), spanish: Boolean = false,
     ): SubjectViewModel {
-        val qids = QidIndexes(listOf(QidIndex.open(gqid(extraFacets), "top")!!))
-        val times = TimeIndexes(listOf(TimeIndex.open(gtime(), "top")!!))
-        val sources = ExploreSources({ qids }, { times }, picture, flowOf(listOf(pack("c", "History pack") to null)), { true }, look = look, roomDescription = describe, seen = seen)
+        val qids = QidIndexes(listOfNotNull(QidIndex.open(gqid(extraFacets), "top")!!, if (spanish) QidIndex.open(spanishGqid(), "es")!! else null))
+        val times = TimeIndexes(listOfNotNull(TimeIndex.open(gtime(), "top")!!, if (spanish) TimeIndex.open(spanishGtime(), "es")!! else null))
+        val sources = ExploreSources({ qids }, { times }, picture, flowOf(listOf(pack("c", "History pack") to null)), { true }, look = look, roomDescription = describe, seen = seen,
+            languages = languages, languageOf = { if (it == "es") "spa" else "eng" })
         return SubjectViewModel(Subject.HISTORY, sources, books = {
-            listOf(ExploreBook("gc-pp", "Pride and Prejudice", null, 170583L), ExploreBook("gc-g", "Decline and Fall", null, 2277L))
+            listOf(ExploreBook("gc-pp", "Pride and Prejudice", null, 170583L), ExploreBook("gc-g", "Decline and Fall", null, 2277L)) +
+                if (spanish) listOf(ExploreBook("gc-h", "Historia de Roma", null, 2277L, "es")) else emptyList()
         }, facetId = facet, listing = listing)
     }
 
@@ -267,5 +291,32 @@ class SubjectViewModelTest {
         val last = SeenStore.Prefs(prefs).state.value
         assertThat(last.first).isEmpty()
         assertThat(last.on).isFalse()
+    }
+
+    /** GRA-066: a subject keeps to the library's languages, and opens afresh when they change. */
+    @Test fun aSubjectLeavesOutLanguagesNotTickedAndTakesThemInOnceTicked() {
+        val languages = MutableStateFlow<Set<String>?>(setOf("en"))
+        val vm = model(languages = languages, spanish = true)
+        val en = vm.until { it.eras.isNotEmpty() && it.books.isNotEmpty() && it.facets.isNotEmpty() }
+        assertThat(en.count).isEqualTo(4)
+        assertThat(en.articles.map { it.path }).doesNotContain("Reconquista")
+        assertThat(en.dated).isEqualTo(3)
+        assertThat(en.eras).contains(Era.MIDDLE_AGES to 1)
+        assertThat(en.facets.first { it.facet.id == "war" }.count).isEqualTo(2)
+        assertThat(en.books.map { it.bookId }).containsExactly("gc-g")
+
+        languages.value = setOf("en", "es")
+        val both = vm.until { it.count == 5 && it.eras.isNotEmpty() && it.books.size == 2 && it.facets.isNotEmpty() }
+        assertThat(both.articles.first().path).isEqualTo("Reconquista")
+        assertThat(both.dated).isEqualTo(4)
+        assertThat(both.eras).contains(Era.MIDDLE_AGES to 2)
+        assertThat(both.facets.first { it.facet.id == "war" }.count).isEqualTo(3)
+
+        // Unticked again: gone from the lists read since, too.
+        languages.value = setOf("en")
+        vm.until { it.count == 4 && it.dated == 3 }
+        vm.sort(SubjectSort.OLDEST)
+        assertThat(vm.until { it.sort == SubjectSort.OLDEST && !it.loading }.articles.map { it.path })
+            .containsExactly("Roman_Empire", "Battle_of_Hastings", "Napoleon").inOrder()
     }
 }

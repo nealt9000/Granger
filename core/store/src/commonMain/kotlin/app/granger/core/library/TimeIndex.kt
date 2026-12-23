@@ -246,7 +246,10 @@ class TimeIndexes(private val indexes: List<TimeIndex>) {
      * with the same [hide]; nothing is closed through it.
      */
     fun without(packIds: Set<String>): TimeIndexes =
-        if (packIds.isEmpty()) this else TimeIndexes(indexes.filterNot { it.packId in packIds }).also { it.hide = hide }
+        if (packIds.isEmpty()) this else TimeIndexes(indexes.filterNot { it.packId in packIds }).also { view -> view.hide = { hide(it) } }
+
+    /** The packs these indexes are of. */
+    val packIds: Set<String> get() = indexes.mapTo(LinkedHashSet()) { it.packId }
 
     /**
      * Items the volunteered lists leave out ([ContentFilter.hides], set by the app): [marks], [around], [spread], [top],

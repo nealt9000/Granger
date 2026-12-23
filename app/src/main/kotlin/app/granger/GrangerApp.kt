@@ -1810,7 +1810,7 @@ class AppContainer(context: Context) {
         val allowed = knowledgeNow.value.toSet()
         val packLanguages = library.packs.first().associate { it.id to it.language }
         suspend fun allowedSource(p: app.granger.core.research.Passage): Boolean = when (p.kind) {
-            app.granger.core.research.SourceKind.ARTICLE -> packLanguages[p.sourceId]?.let { l -> allowed.any { app.granger.core.library.TitleMatch.inLanguage(l, it) } } ?: true
+            app.granger.core.research.SourceKind.ARTICLE -> app.granger.core.library.TitleMatch.inLanguages(packLanguages[p.sourceId], allowed)
             app.granger.core.research.SourceKind.BOOK -> (bookLanguages[p.sourceId] ?: bookshelf.book(p.sourceId)?.language?.let(::twoLetter)?.also { bookLanguages[p.sourceId] = it })
                 ?.let { it in allowed } ?: true
             else -> true

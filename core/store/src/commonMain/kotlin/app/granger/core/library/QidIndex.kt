@@ -279,6 +279,19 @@ class QidIndex private constructor(private val db: SqlFile, val packId: String, 
 class QidIndexes(private val indexes: List<QidIndex>) : AutoCloseable {
     val isEmpty: Boolean get() = indexes.isEmpty()
 
+    /** The packs these indexes are of. */
+    val packIds: Set<String> get() = indexes.mapTo(LinkedHashSet()) { it.packId }
+
+    /**
+     * The same indexes without [packIds]' (Explore keeps to the library's languages), sharing the open files, with the
+     * same [hide] and [noPicture]. Never close it: these own the files.
+     */
+    fun without(packIds: Set<String>): QidIndexes =
+        if (packIds.isEmpty()) this else QidIndexes(indexes.filterNot { it.packId in packIds }).also { view ->
+            view.hide = { hide(it) }
+            view.noPicture = { noPicture(it) }
+        }
+
     /** Every pack's adult-content flags as one (a topic in any pack is a topic everywhere: flags are per item). */
     val flags: ContentFlags by lazy {
         val topics = HashSet<Long>(); val pictures = HashSet<Long>()

@@ -80,4 +80,12 @@ class TitleMatchTest {
         assertThat(TitleMatch.inLanguage("", "es")).isTrue()
         assertThat(TitleMatch.inLanguage("mul", "en")).isTrue()
     }
+
+    @Test fun aSourceShowsWithAnyOfTheLibrarysLanguagesOrWhenItsOwnIsUnknown() {
+        assertThat(TitleMatch.inLanguages("spa", setOf("en"))).isFalse()
+        assertThat(TitleMatch.inLanguages("spa", setOf("en", "es"))).isTrue()
+        assertThat(TitleMatch.inLanguages("es", setOf("en"))).isFalse()   // a book's own two letters
+        assertThat(TitleMatch.inLanguages("mul", setOf("en"))).isTrue()
+        assertThat(TitleMatch.inLanguages(null, setOf("en"))).isTrue()
+    }
 }

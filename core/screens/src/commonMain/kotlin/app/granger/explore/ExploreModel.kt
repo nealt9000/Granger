@@ -8,6 +8,7 @@ import app.granger.core.library.QidIndexes
 import app.granger.core.library.SubjectTime
 import app.granger.core.library.TimeIndexes
 import app.granger.core.library.TimeMark
+import app.granger.core.library.TitleMatch
 import app.granger.side
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
@@ -110,16 +112,17 @@ enum class Era(
  */
 data class ExploreCollection(val id: String, val title: String, val books: Int = 0)
 
-/** One installed book or book pack and its catalog subjects (main first), for [collectionsBySubject]. */
-data class CollectionMember(val collectionId: String, val title: String, val subjects: List<String>, val pack: Boolean = false)
+/** One installed book or book pack, its catalog subjects (main first) and its language, for [collectionsBySubject]. */
+data class CollectionMember(val collectionId: String, val title: String, val subjects: List<String>, val pack: Boolean = false, val language: String? = null)
 
 /**
  * Each subject id's book collections (pure, for tests): the members grouped by collection under every subject they
- * carry. A collection with more books on a subject comes first; packs, then titles, break ties.
+ * carry. A collection with more books on a subject comes first; packs, then titles, break ties. Members outside the
+ * library's [languages] are left out, as in Search (null: none are).
  */
-fun collectionsBySubject(members: List<CollectionMember>): Map<String, List<ExploreCollection>> {
+fun collectionsBySubject(members: List<CollectionMember>, languages: Set<String>? = null): Map<String, List<ExploreCollection>> {
     val out = HashMap<String, LinkedHashMap<String, ExploreCollection>>()
-    for (m in members) for (sub in m.subjects.distinct()) {
+    for (m in members) if (languages == null || TitleMatch.inLanguages(m.language, languages)) for (sub in m.subjects.distinct()) {
         val byId = out.getOrPut(sub) { LinkedHashMap() }
         val was = byId[m.collectionId]
         byId[m.collectionId] = if (m.pack) was ?: ExploreCollection(m.collectionId, m.title)
@@ -252,7 +255,7 @@ data class ExploreUi(
     val articles: Int,
     val doors: List<SubjectDoor>,
     val eras: List<EraRow>,
-    /** Every pack Your sources lists (Browse's), by title. */
+    /** The packs Explore draws on, by title: those in the library's languages. */
     val sources: List<String>,
     /** Today's subject and its topic; null with no subjects. */
     val featured: FeaturedTopic? = null,
@@ -315,12 +318,12 @@ fun eraExamples(marks: List<TimeMark>, subjectsOf: (Long) -> List<String>, n: In
 
 /** What Explore reads; the app's comes from the container (QID and time indexes, thumbnails, the shelves). */
 class ExploreSources(
-    val qids: suspend () -> QidIndexes,
-    val times: suspend () -> TimeIndexes,
+    qids: suspend () -> QidIndexes,
+    times: suspend () -> TimeIndexes,
     /** The article's picture, cached; null when it has none. Blocking. */
     val picture: (packId: String, path: String) -> String?,
     /** Every installed pack that isn't a book pack, with its catalog knowledge area (null when unknown), as Browse lists them. */
-    val packs: Flow<List<Pair<Pack, String?>>>,
+    packs: Flow<List<Pair<Pack, String?>>>,
     /** Whether [pack] is a Wikipedia (its articles are in the doors already, through its QID index). */
     val isWikipedia: (Pack) -> Boolean,
     /** Loads the catalog, as Browse does, so the QID indexes with subjects arrive (the sidecars follow the catalog). */
@@ -337,7 +340,54 @@ class ExploreSources(
     val seen: SeenStore = SeenStore.Memory(),
     /** Wikipedia online's index set on its way (Plan O1 Task 8): what the landing says while it comes. */
     val onlineIndex: Flow<app.granger.online.IndexWait> = kotlinx.coroutines.flow.flowOf(app.granger.online.IndexWait.NONE),
-)
+    /**
+     * The library's languages (Settings, two letters): Explore shows and counts only what is in them, by Search's rule
+     * ([TitleMatch.inLanguages]; Neal, 2026-12-23). Null: all.
+     */
+    languages: Flow<Set<String>?> = kotlinx.coroutines.flow.flowOf(null),
+    /** The language of a pack or online source with an index; null when unknown, which shows. */
+    private val languageOf: suspend (packId: String) -> String? = { null },
+) {
+    val languages: Flow<Set<String>?> = languages.distinctUntilChanged()
+
+    val packs: Flow<List<Pair<Pack, String?>>> = kotlinx.coroutines.flow.combine(packs, this.languages) { list, allowed ->
+        if (allowed == null) list else list.filter { TitleMatch.inLanguages(it.first.language, allowed) }
+    }
+
+    private val shownQids = Shown(qids, { it.packIds }, { all, hidden -> all.without(hidden) })
+    private val shownTimes = Shown(times, { it.packIds }, { all, hidden -> all.without(hidden) })
+
+    /** The QID indexes of the packs in the library's languages. */
+    suspend fun qids(): QidIndexes = shownQids.get()
+
+    /** The time indexes of the packs in the library's languages. */
+    suspend fun times(): TimeIndexes = shownTimes.get()
+
+    /**
+     * [all] without the packs of other languages, the same object until the indexes or the languages change: it keeps the
+     * counts it has made, a second's work each time otherwise.
+     */
+    private inner class Shown<T : Any>(
+        private val all: suspend () -> T, private val packIds: (T) -> Set<String>, private val without: (T, Set<String>) -> T,
+    ) {
+        private val lock = kotlinx.coroutines.sync.Mutex()
+        private var from: T? = null
+        private var allowed: Set<String>? = null
+        private var view: T? = null
+
+        suspend fun get(): T {
+            val now = all()
+            val ticked = languages.first() ?: return now
+            return lock.withLock {
+                view?.takeIf { from === now && allowed == ticked } ?: without(now, packIds(now).filterNotTo(HashSet()) { TitleMatch.inLanguages(languageOf(it), ticked) }).also {
+                    from = now
+                    allowed = ticked
+                    view = it
+                }
+            }
+        }
+    }
+}
 
 /** An article as a feature shows it: its lead picture, larger than a thumbnail, and its opening sentence. */
 data class ArticleLook(val picture: String?, val sentence: String?)
@@ -392,7 +442,9 @@ class ExploreViewModel(
             kotlinx.coroutines.flow.combine(
                 sources.packs.map { list -> list.sortedBy { it.first.id } }.distinctUntilChanged(),
                 sources.collections.distinctUntilChanged(),
-            ) { list, c -> list to c }.collect { (list, c) ->
+                // A language ticked or not changes the indexes' articles and counts, whatever the packs.
+                sources.languages,
+            ) { list, c, _ -> list to c }.collect { (list, c) ->
                 packs = list
                 collections = c
                 rebuild(list)
@@ -671,8 +723,8 @@ class ExploreViewModel(
     }
 }
 
-/** A book on the shelf with a Wikidata work (from its links file): In your books on a subject page. */
-data class ExploreBook(val bookId: String, val title: String, val cover: String?, val work: Long)
+/** A book on the shelf with a Wikidata work (from its links file), and its language: In your books on a subject page. */
+data class ExploreBook(val bookId: String, val title: String, val cover: String?, val work: Long, val language: String? = null)
 
 /** The order a subject's articles take: most linked (main subject first), or oldest first (dated ones only). */
 enum class SubjectSort { LINKED, OLDEST, AZ }
@@ -791,6 +843,8 @@ class SubjectViewModel(
     private var az: List<ExploreArticle>? = null
     private var azStart = 0
     private var viewing: Job? = null
+    /** The first page's pictures, the eras and the rooms, being read. */
+    private var opening: List<Job> = emptyList()
     private var seen: Set<String>? = null
 
     /** A listing shows fewer at a time, so its foot (where its topics also hang, the ways on) stays in reach. */
@@ -801,7 +855,8 @@ class SubjectViewModel(
         if (!listing) sources.seen.mark(SeenKind.SUBJECT, subject.id) else if (facetId != null) sources.seen.mark(SeenKind.ROOM, "${subject.id}.$facetId")
         viewModelScope.launch { sources.seen.state.collect { s -> seen = s.ids(SeenKind.ROOM); state.value = state.value?.copy(seen = seen) } }
         viewModelScope.launch {
-            kotlinx.coroutines.flow.combine(sources.packs, sources.collections) { p, c -> p to c }.collect { (packs, c) ->
+            var languages: Set<String>? = null
+            kotlinx.coroutines.flow.combine(sources.packs, sources.collections, sources.languages, ::Triple).collect { (packs, c, ticked) ->
                 val shelved = c[subject.id].orEmpty()
                 val others = packs.filterNot { sources.isWikipedia(it.first) }
                     .filter { Subject.ofDomain(it.second) == subject }.map { it.first }.sortedBy { it.title.lowercase() }
@@ -829,16 +884,33 @@ class SubjectViewModel(
                         collections = if (listing) emptyList() else shelved, facet = facet, loading = listing, room = room, doors = doors,
                         openingPending = !listing, roomsPending = !listing, seen = seen) to page
                 }
+                // Other languages ticked: every list here is of other articles, so the page opens afresh.
+                if (ticked != languages) startOver()
+                languages = ticked
                 val was = state.value
                 state.value = was?.copy(count = first.first.count, packs = first.first.packs, collections = if (listing) emptyList() else shelved, doors = first.first.doors)
                     ?: first.first
                 if (was == null) {
-                    if (listing) launch { appendWithPictures(first.second, total = first.first.count) }
-                    launch { details() }
-                    if (!listing) launch { page() }
+                    opening = listOfNotNull(
+                        if (listing) launch { appendWithPictures(first.second, total = first.first.count) } else null,
+                        launch { details() },
+                        if (!listing) launch { page() } else null,
+                    )
                 }
             }
         }
+    }
+
+    /** Forgets what was read, and stops what is being read. */
+    private suspend fun startOver() {
+        (opening + listOfNotNull(viewing)).forEach { it.cancel(); it.join() }
+        opening = emptyList()
+        viewing = null
+        time = null
+        order = null
+        az = null
+        azStart = 0
+        state.value = null
     }
 
     /** The articles most linked first, from [offset]: the facet's, or the subject's (main subject first). Blocking. */
@@ -1002,7 +1074,8 @@ class SubjectViewModel(
     private suspend fun inYourBooks(): List<ExploreBook> {
         val qids = sources.qids()
         if (!qids.hasSubjects) return emptyList()
-        return books().filter { subject.id in qids.subjectsOf(it.work) }
+        val allowed = sources.languages.first()
+        return books().filter { allowed == null || TitleMatch.inLanguages(it.language, allowed) }.filter { subject.id in qids.subjectsOf(it.work) }
             .sortedWith(compareByDescending<ExploreBook> { b -> qids.articlesOf(b.work).maxOfOrNull { it.rank } ?: 0 }.thenBy { it.title.lowercase() })
     }
 

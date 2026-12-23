@@ -64,6 +64,7 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | --- | --- | --- | --- |
 | Landing (editorial, doors), rooms, room screen, subject spreads, broad topic spread, plates, A–Z, quilt map, Through time, Your sources, seen rooms | Same | I3 (Your sources lists packs: I4) | [x] (Your sources: Wikipedia online, packs by area, Maps, Books. I7 Task 6: a broad topic's spread has Read in the other language, as Android's `BroadSpread`; it was missing, so a Spanish spread's topic page had no Read in English) |
 | Browse a pack's files | Same | I4 | [x] |
+| Only the library's languages, counts included, by Search's rule (GRA-066): the landing, subjects, rooms, eras, a subject's quiz, Wander from Explore, In your books, collections | Same (shared `ExploreSources`; the phone's one index set is the main language's, and In your books and collections aren't wired on iPhone) | GRA-066 | [x] |
 
 ## Search
 
