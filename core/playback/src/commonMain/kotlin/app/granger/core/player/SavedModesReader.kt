@@ -1,5 +1,7 @@
 package app.granger.core.player
 
+import app.granger.core.library.Audiobook
+import app.granger.core.library.AudiobookChapter
 import app.granger.core.library.AudiobookState
 import app.granger.core.library.MediaLibrary
 import app.granger.core.library.MusicState
@@ -17,6 +19,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 
@@ -56,10 +60,12 @@ suspend fun restoreQueue(state: MusicState, random: Random, track: suspend (Stri
  * [states] row; the first of them the library still holds with chapters.
  */
 suspend fun lastAudiobookId(prefs: PlayerPrefs, states: List<AudiobookState>, media: MediaLibrary): String? {
-    val candidates = (listOfNotNull(prefs.getString(PlayerSettingsKeys.LAST_AUDIOBOOK)) +
-        states.sortedByDescending { it.updatedAt }.map { it.audiobookId }).distinct()
-    return candidates.firstOrNull { media.audiobook(it) != null && media.chapters(it).first().isNotEmpty() }
+    return audiobookCandidates(prefs, states).firstOrNull { media.audiobook(it) != null && media.chapters(it).first().isNotEmpty() }
 }
+
+private fun audiobookCandidates(prefs: PlayerPrefs, states: List<AudiobookState>): List<String> =
+    (listOfNotNull(prefs.getString(PlayerSettingsKeys.LAST_AUDIOBOOK)) +
+        states.sortedByDescending { it.updatedAt }.map { it.audiobookId }).distinct()
 
 /** The voice's last place: [PlayerSettingsKeys.LAST_VOICE]'s row, else the most recently saved one. */
 fun lastVoice(prefs: PlayerPrefs, states: List<VoiceState>): SavedVoice? {
@@ -85,9 +91,13 @@ class SavedModesReader(
 
     fun flow(): Flow<SavedModes> {
         val music = playback.observeMusicState().distinctUntilChanged().mapLatest { it?.let { s -> music(s) } }
-        val book = combine(prefChanges(), playback.observeAudiobookStates()) { _, states -> states }
-            .conflate()
-            .mapLatest { states -> book(states) }
+        // Which book, then its chapters, then its place: a save of the place (every 15 s while it plays) reads no
+        // chapters, and a rescan that changes the chapters shows at once.
+        val book = combine(prefChanges(), playback.observeAudiobookStates()) { _, states -> audiobookCandidates(prefs, states) }
+            .distinctUntilChanged()
+            .flatMapLatest { firstWithChapters(it) }
+            .distinctUntilChanged()
+            .flatMapLatest { found -> found?.let { (book, chapters) -> savedBook(book, chapters) } ?: flowOf(null) }
             .distinctUntilChanged()
         val voice = combine(prefChanges(), playback.observeVoiceStates()) { _, states -> lastVoice(prefs, states) }
             .distinctUntilChanged()
@@ -128,11 +138,27 @@ class SavedModesReader(
         )
     }
 
-    private suspend fun book(states: List<AudiobookState>): SavedBook? {
-        val id = lastAudiobookId(prefs, states, media) ?: return null
-        val book = media.audiobook(id) ?: return null
-        val map = ChapterMap.of(media.chapters(id).first()) ?: return null
-        val state = states.firstOrNull { it.audiobookId == id }
+    /** The first of [ids] the library holds with chapters, as [lastAudiobookId] picks it, with them in order; follows the library. */
+    private fun firstWithChapters(ids: List<String>): Flow<Pair<Audiobook, List<AudiobookChapter>>?> {
+        val id = ids.firstOrNull() ?: return flowOf(null)
+        val row = media.audiobooks.map { all -> all.firstOrNull { it.id == id } }.distinctUntilChanged()
+        return combine(row, media.chapters(id).distinctUntilChanged()) { _, chapters -> chapters }
+            .flatMapLatest { chapters ->
+                val book = media.audiobook(id)
+                val map = ChapterMap.of(chapters)
+                if (book == null || map == null) firstWithChapters(ids.drop(1)) else flowOf(book to map.chapters)
+            }
+    }
+
+    private fun savedBook(book: Audiobook, chapters: List<AudiobookChapter>): Flow<SavedBook> {
+        val map = ChapterMap(chapters)
+        return playback.observeAudiobookStates()
+            .map { states -> states.firstOrNull { it.audiobookId == book.id } }
+            .distinctUntilChanged()
+            .map { savedBook(book, map, it) }
+    }
+
+    private fun savedBook(book: Audiobook, map: ChapterMap, state: AudiobookState?): SavedBook {
         val at = state?.let { map.placeOf(it.trackId, it.positionMs) } ?: ChapterMap.Place(map.chapters.first(), 0L)
         return SavedBook(
             book, map.chapters, at.chapter, at.inChapterMs,

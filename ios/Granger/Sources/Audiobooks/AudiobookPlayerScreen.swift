@@ -28,8 +28,8 @@ extension PlayerHolder {
 /// The audiobook player (Android's AudiobookPlayer, Voice-style): the cover, book and chapter, a seek bar in the chapter
 /// with the whole book's progress under it, big skip back and forward, chapter steps; then Chapters, the speed, the
 /// sleep timer, a bookmark here and the bookmarks; Skip silence and Volume boost per book; and the way to the shelf. On
-/// the saved book (audiobooks aren't the player's mode) it shows paused and the per-book actions are left out; a
-/// control makes the audiobook the mode and plays from there.
+/// the saved book (audiobooks aren't the player's mode) it shows paused: a control, a chapter or a sleep timer makes the
+/// audiobook the mode and plays from there; the speed, the toggles and a new bookmark change it without playing it.
 struct AudiobookPlayerScreen: View {
     @Environment(\.voice) private var voice
     @Environment(\.palette) private var palette
@@ -138,7 +138,7 @@ struct AudiobookPlayerScreen: View {
                     .font(.title2)
                     // Five buttons in a row were wider than the phone at the largest sizes (I6 Task 9's walk).
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    if shown.live { actions(shown) }
+                    actions(shown)
                     Button("Audiobooks shelf") { openRoute(.audiobooks(collectionId: nil)) }.font(.subheadline)
                 }
                 // The phone's width, so long lines wrap rather than push the page past its edges.
@@ -222,13 +222,13 @@ struct AudiobookPlayerScreen: View {
         if let shown = holder.shownBook, let model = holder.model {
             switch which {
             case .chapters:
-                BookChaptersSheet(chapters: shown.chapters, current: Int(shown.book.chapter.ordinal)) { model.seekToChapter(ordinal: $0); sheet = nil }
+                BookChaptersSheet(chapters: shown.chapters, current: Int(shown.book.chapter.ordinal)) { c in control(shown.live) { $0.seekToChapter(ordinal: c) }; sheet = nil }
             case .speed:
                 SpeedSheet(speed: Double(shown.book.speed)) { model.setSpeed(speed: Float($0)) }
                     .halfSheet([.medium])
             case .sleep:
                 MediaSleepSheet(remainingMs: shown.ui.sleepRemainingMs?.int64Value,
-                                onStart: { model.startSleepTimer(setting: $0); sheet = nil },
+                                onStart: { s in control(shown.live) { $0.startSleepTimer(setting: s) }; sheet = nil },
                                 onCancel: { model.cancelSleepTimer(); sheet = nil })
                     .halfSheet([.medium, .large])
             case .bookmarks:

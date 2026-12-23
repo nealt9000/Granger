@@ -27,11 +27,13 @@ import app.granger.core.player.ReplayGainMath
 import app.granger.core.player.ReplayGainMode
 import app.granger.core.player.SavedModes
 import app.granger.core.player.SavedModesReader
+import app.granger.core.player.SavedStateEditor
 import app.granger.core.player.SleepSetting
 import app.granger.core.player.SleepTimer
 import app.granger.core.player.VoiceChapters
 import app.granger.core.player.lastAudiobookId
 import app.granger.core.player.restoreQueue
+import app.granger.core.player.resumedPlay
 import app.granger.core.player.voice.VoiceProgress
 import app.granger.core.speech.ReadAddress
 import app.granger.core.speech.ReadSource
@@ -133,6 +135,7 @@ class IosPlayerHub(
     private val player = MediaFilePlayer(graph)
     private val commands = Channel<suspend () -> Unit>(Channel.UNLIMITED)
     private val random = Random.Default
+    private val savedEditor = SavedStateEditor(media, playback, prefs, random, now)
 
     private val _ui = MutableStateFlow(PlayerUi.IDLE)
     override val ui: StateFlow<PlayerUi> = _ui.asStateFlow()
@@ -265,6 +268,9 @@ class IosPlayerHub(
                     stopCurrent()
                     sourceKey = state.sourceKey
                     startMusic(restored.queue, restored.tracks, state.positionMs)
+                    // The saved queue plays again: its Recent row moves up, as a fresh play's would.
+                    val track = restored.tracks.getValue(restored.queue.ids[restored.queue.index])
+                    resumedPlay(playback, state, track, now())?.let { playback.upsertRecentPlay(it) }
                 }
                 resume()
             }
@@ -400,8 +406,8 @@ class IosPlayerHub(
     }
 
     override fun setShuffle(on: Boolean) = submit {
+        if (mode != Mode.MUSIC) return@submit savedEditor.setShuffle(on)
         val q = musicQueue ?: return@submit
-        if (mode != Mode.MUSIC) return@submit
         q.setShuffle(on)
         updateGain()
         scheduleNext()
@@ -409,8 +415,8 @@ class IosPlayerHub(
     }
 
     override fun cycleRepeat() = submit {
+        if (mode != Mode.MUSIC) return@submit savedEditor.cycleRepeat()
         val q = musicQueue ?: return@submit
-        if (mode != Mode.MUSIC) return@submit
         q.repeat = (q.repeat + 1) % 3
         scheduleNext()
         musicChanged()
@@ -504,7 +510,14 @@ class IosPlayerHub(
 
     override fun setSpeed(speed: Float) = submit {
         if (voiceActive && mode != Mode.BOOK) { voice?.setSpeed(speed); return@submit }
-        if (mode != Mode.BOOK) return@submit
+        if (mode == Mode.BOOK) applyBookSpeed(speed)
+    }
+
+    override fun setBookSpeed(speed: Float) = submit {
+        if (mode == Mode.BOOK) applyBookSpeed(speed) else savedEditor.setSpeed(speed.coerceIn(MIN_SPEED, MAX_SPEED))
+    }
+
+    private suspend fun applyBookSpeed(speed: Float) {
         this.speed = speed.coerceIn(MIN_SPEED, MAX_SPEED)
         player.speed = this.speed
         saver.onEvent(SaveReason.SEEK)
@@ -513,14 +526,14 @@ class IosPlayerHub(
 
     /** Kept and saved, not applied: the iPhone has no silence skipping yet (call 10, "≈ later"). */
     override fun setSkipSilence(on: Boolean) = submit {
-        if (mode != Mode.BOOK) return@submit
+        if (mode != Mode.BOOK) return@submit savedEditor.setSkipSilence(on)
         skipSilence = on
         saver.onEvent(SaveReason.SEEK)
         refresh()
     }
 
     override fun setVolumeBoost(mb: Int) = submit {
-        if (mode != Mode.BOOK) return@submit
+        if (mode != Mode.BOOK) return@submit savedEditor.setVolumeBoost(mb)
         boostMb = mb.coerceAtLeast(0)
         player.setGainDb(boostMb / 100f)
         saver.onEvent(SaveReason.SEEK)
@@ -544,10 +557,11 @@ class IosPlayerHub(
     }
 
     override suspend fun addBookmark(title: String): Long = inTurn {
+        if (mode != Mode.BOOK) return@inTurn savedEditor.addBookmark(title)
         val b = book ?: return@inTurn -1L
         val m = map ?: return@inTurn -1L
         val key = player.currentKey ?: return@inTurn -1L
-        if (mode != Mode.BOOK || !loaded) return@inTurn -1L
+        if (!loaded) return@inTurn -1L
         playback.insertBookmark(AudioBookmark(0L, b.id, m.files[key], player.positionMs(), title, "", now()))
     }
 
