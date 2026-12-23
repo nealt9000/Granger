@@ -7,6 +7,7 @@ import app.granger.core.books.PdfFixtures
 import app.granger.core.books.TextPdfFixtures
 import app.granger.core.books.TestEpubs
 import app.granger.core.books.inspect
+import app.granger.core.research.SourceKind
 import com.google.common.truth.Truth.assertThat
 import java.io.File
 import java.security.MessageDigest
@@ -872,5 +873,150 @@ class BookshelfTest {
         assertThat(db.bookDao().chunkCount()).isEqualTo(0)
         assertThat(shelf.position(book.id)).isNotNull()
         assertThat(shelf.marks(book.id).first()).hasSize(1)
+    }
+
+    // ---- a book got before its item was a set becomes the set's part (GRA-174) ----
+
+    private val setTitle = "The Dark Knight Returns · 01 (of 04)"
+
+    private fun details(title: String) = BookDetails(title, "", "", emptyList(), "", "")
+
+    private fun researchTurn() = ResearchTurn(0, 1, "Who?", TurnOutcome.ANSWERED, "Him.", false, false, false, "", 1L)
+
+    private fun citation(turn: Long, bookId: String) = ResearchPassage(
+        turn, 0, PassageRole.SHOWN, SourceKind.BOOK, bookId, "Title", "", "p1", null, 0.0, "", "text", "", "", "", "",
+    )
+
+    /** Gives [bookId] all that a reader leaves behind: a place, a highlight, a tab, history and a spoken place. */
+    private suspend fun read(bookId: String, at: Long) {
+        db.bookDao().upsertPosition(BookPosition(bookId, "{\"at\":$at}", 0.5, "Two", at))
+        db.bookDao().insertMark(mark(bookId))
+        db.sessionDao().insertTab(ReadingTab(0, bookId, "", "Tab", at, onRail = true))
+        db.sessionDao().upsertHistory(HistoryEntry(bookId, "", "Read", at))
+        db.playbackDao().upsertVoiceState(VoiceState("book:$bookId", "book:$bookId@{\"at\":$at}:3", 1.5f, "Spoken", null, "v", at))
+    }
+
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    @Test fun aSinglePartBookBecomesItsSetsPartWithAllItsReading() = test {
+        val old = pdfShelf.addDownloaded(comic("dkr.cbr"), BookOrigin.ARCHIVE_ORG, "dkr", details("The Dark Knight Returns"))!!
+        read(old.id, 7)
+        val chunk = db.bookDao().insertChunk(BookChunk(0, old.id, "p1", 0, 0.0))
+        db.bookDao().setIndexed(old.id, 5)
+        db.shelfDao().upsertPlacement(Placement(old.id, "c:archive-org", userSet = false))
+        val turn = db.researchDao().insertTurn(researchTurn())
+        db.researchDao().insertPassages(listOf(citation(turn, old.id)))
+
+        assertThat(pdfShelf.foldIntoPart("dkr", "dkr~01", setTitle)).isTrue()
+
+        val part = "book:archive-org:dkr~01"
+        assertThat(pdfShelf.book(old.id)).isNull()
+        assertThat(pdfShelf.book(part)).isEqualTo(old.copy(id = part, sourceRef = "dkr~01", title = setTitle, indexedAt = 5))
+        assertThat(File(old.filePath).exists()).isTrue()
+        assertThat(File(old.coverPath!!).exists()).isTrue()
+        assertThat(pdfShelf.position(old.id)).isNull()
+        assertThat(pdfShelf.position(part)!!.locatorJson).isEqualTo("{\"at\":7}")
+        assertThat(pdfShelf.marks(part).first()).hasSize(1)
+        assertThat(db.sessionDao().latestTab()!!.packId).isEqualTo(part)
+        assertThat(db.sessionDao().hasHistory(part, "")).isTrue()
+        assertThat(db.sessionDao().hasHistory(old.id, "")).isFalse()
+        assertThat(db.playbackDao().voiceState("book:${old.id}")).isNull()
+        assertThat(db.playbackDao().voiceState("book:$part")!!.address).isEqualTo("book:$part@{\"at\":7}:3")
+        assertThat(db.bookDao().chunk(chunk)!!.bookId).isEqualTo(part)
+        assertThat(db.researchDao().observePassages(1).first().map { it.sourceId }).containsExactly(part)
+        // Filed by the app, it goes to its set's collection; the shelves file it when it has no placement.
+        assertThat(db.shelfDao().placement(old.id)).isNull()
+        assertThat(db.shelfDao().placement(part)).isNull()
+
+        // A scan finds nothing new, and a second call has nothing left to do.
+        pdfShelf.refresh()
+        assertThat(pdfShelf.books.first().map { it.id }).containsExactly(part)
+        assertThat(pdfShelf.foldIntoPart("dkr", "dkr~01", setTitle)).isTrue()
+
+        // Removed, it takes its files, so it doesn't come back.
+        assertThat(pdfShelf.remove(part)).isTrue()
+        pdfShelf.refresh()
+        assertThat(pdfShelf.books.first()).isEmpty()
+        assertThat(archiveDir.list()!!.toList()).isEmpty()
+    }
+
+    @Test fun aFoldedBookStaysInTheCollectionItsReaderChose() = test {
+        val old = shelf.addDownloaded(TestEpubs.build(archiveDir, "set.epub"), BookOrigin.ARCHIVE_ORG, "set")!!
+        db.shelfDao().upsertPlacement(Placement(old.id, "mine", userSet = true))
+        assertThat(shelf.foldIntoPart("set", "set~01", "Set · 1")).isTrue()
+        assertThat(db.shelfDao().placement("book:archive-org:set~01")).isEqualTo(Placement("book:archive-org:set~01", "mine", userSet = true))
+        assertThat(db.shelfDao().placement(old.id)).isNull()
+    }
+
+    @Test fun aFoldedPdfEbookKeepsItsPagesAndTheirPlace() = test {
+        val pdf = prosePdf(archiveDir, "prose.pdf")
+        val old = pdfShelf.addDownloaded(pdf, BookOrigin.ARCHIVE_ORG, "prose", details("Prose"))!!
+        val oldPages = pdfShelf.originalPages(old.id)!!
+        read(oldPages.id, 4)
+        assertThat(pdfShelf.foldIntoPart("prose", "prose~01", "Prose · 1")).isTrue()
+        val part = "book:archive-org:prose~01"
+        val pages = pdfShelf.originalPages(part)!!
+        assertThat(pages.id).isEqualTo(BookIds.pagesOf(part))
+        assertThat(pages.sourceRef).isEqualTo("archive-org:prose~01")
+        assertThat(pdfShelf.position(pages.id)!!.updatedAt).isEqualTo(4)
+        assertThat(pdfShelf.marks(pages.id).first()).hasSize(1)
+        assertThat(pdfShelf.book(oldPages.id)).isNull()
+        pdfShelf.refresh()
+        assertThat(pdfShelf.books.first().filter { it.onShelf }.map { it.id }).containsExactly(part)
+    }
+
+    @Test fun aFoldedPdfEbookWhosePagesWereNeverOpenedIsNotFiledTwice() = test {
+        val pdf = prosePdf(archiveDir, "prose.pdf")
+        pdfShelf.addDownloaded(pdf, BookOrigin.ARCHIVE_ORG, "prose", details("Prose"))!!
+        assertThat(pdfShelf.foldIntoPart("prose", "prose~01", "Prose · 1")).isTrue()
+        pdfShelf.refresh()
+        assertThat(pdfShelf.books.first().filter { it.onShelf }.map { it.id }).containsExactly("book:archive-org:prose~01")
+    }
+
+    @Test fun aSecondCopyJoinsThePartAndTheLaterPlaceWins() = test {
+        val old = shelf.addDownloaded(TestEpubs.build(archiveDir, "set.epub"), BookOrigin.ARCHIVE_ORG, "set")!!
+        val part = shelf.addDownloaded(TestEpubs.build(archiveDir, "set~01.epub"), BookOrigin.ARCHIVE_ORG, "set~01")!!
+        read(old.id, 9)
+        read(part.id, 3)
+        assertThat(shelf.foldIntoPart("set", "set~01", "Set · 1")).isTrue()
+        assertThat(shelf.position(part.id)!!.updatedAt).isEqualTo(9)
+        assertThat(db.playbackDao().voiceState("book:${part.id}")!!.updatedAt).isEqualTo(9)
+        assertThat(shelf.marks(part.id).first()).hasSize(2)
+        assertThat(shelf.books.first().map { it.id }).containsExactly(part.id)
+        assertThat(archiveDir.list()!!.toList()).containsExactly("set~01.epub")
+    }
+
+    @Test fun anOlderPlaceNeverReplacesThePartsOwn() = test {
+        val old = shelf.addDownloaded(TestEpubs.build(archiveDir, "set.epub"), BookOrigin.ARCHIVE_ORG, "set")!!
+        val part = shelf.addDownloaded(TestEpubs.build(archiveDir, "set~01.epub"), BookOrigin.ARCHIVE_ORG, "set~01")!!
+        read(old.id, 3)
+        read(part.id, 9)
+        assertThat(shelf.foldIntoPart("set", "set~01", "Set · 1")).isTrue()
+        assertThat(shelf.position(part.id)!!.updatedAt).isEqualTo(9)
+        assertThat(shelf.position(old.id)).isNull()
+    }
+
+    @Test fun aPdfsPlaceGoesToThePagesOfAPartReadAsAnEbook() = test {
+        // The old copy was filed as a plain PDF, before Plan IA made ebooks of them.
+        val old = book("prose", BookOrigin.ARCHIVE_ORG).copy(filePath = prosePdf(archiveDir, "prose.pdf").absolutePath, format = BookFormat.PDF)
+        db.bookDao().upsert(old)
+        val part = pdfShelf.addDownloaded(prosePdf(archiveDir, "prose~01.pdf"), BookOrigin.ARCHIVE_ORG, "prose~01", details("Prose · 1"))!!
+        read(old.id, 9)
+        assertThat(pdfShelf.foldIntoPart("prose", "prose~01", "Prose · 1")).isTrue()
+        assertThat(pdfShelf.position(part.id)).isNull()
+        assertThat(pdfShelf.position(BookIds.pagesOf(part.id))!!.updatedAt).isEqualTo(9)
+        assertThat(pdfShelf.book(old.id)).isNull()
+    }
+
+    @Test fun nothingIsFoldedOntoAPartWhoseFileIsGone() = test {
+        val file = TestEpubs.build(archiveDir, "set.epub")
+        val old = shelf.addDownloaded(file, BookOrigin.ARCHIVE_ORG, "set")!!
+        val gone = TestEpubs.build(archiveDir, "set~01.epub")
+        shelf.addDownloaded(gone, BookOrigin.ARCHIVE_ORG, "set~01")!!
+        gone.delete()
+        read(old.id, 9)
+        assertThat(shelf.foldIntoPart("set", "set~01", "Set · 1")).isFalse()
+        assertThat(file.exists()).isTrue()
+        assertThat(shelf.position(old.id)!!.updatedAt).isEqualTo(9)
+        assertThat(shelf.foldIntoPart("none", "none~01", "None")).isFalse()
     }
 }

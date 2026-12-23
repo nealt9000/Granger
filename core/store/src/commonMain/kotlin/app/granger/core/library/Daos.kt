@@ -291,6 +291,10 @@ interface BookDao {
     @Query("UPDATE book_marks SET bookId = :to WHERE bookId = :from")
     suspend fun moveMarks(from: String, to: String)
 
+    /** Gives a book's indexed text to another book id; the index itself goes by chunk id, so nothing is indexed again. */
+    @Query("UPDATE book_chunks SET bookId = :to WHERE bookId = :from")
+    suspend fun moveChunks(from: String, to: String)
+
     @Query("DELETE FROM book_positions WHERE bookId LIKE :prefix || '%' AND bookId NOT IN (SELECT id FROM books)")
     suspend fun deleteOrphanPositions(prefix: String)
 
@@ -367,6 +371,10 @@ interface ResearchDao {
 
     @Query("DELETE FROM research_passages WHERE turnId = :turnId")
     suspend fun deletePassages(turnId: Long)
+
+    /** Points kept citations of book [from] at book [to]. */
+    @Query("UPDATE research_passages SET sourceId = :to WHERE sourceId = :from")
+    suspend fun movePassages(from: String, to: String)
 
     @Query("UPDATE research_turns SET outcome = 'INTERRUPTED' WHERE outcome = 'PENDING'")
     suspend fun interruptPending(): Int

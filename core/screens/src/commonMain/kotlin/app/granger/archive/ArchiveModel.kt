@@ -15,6 +15,7 @@ import app.granger.core.archive.ArchiveQuery
 import app.granger.core.archive.ArchiveShelf
 import app.granger.core.archive.AudioOffer
 import app.granger.core.archive.Offer
+import app.granger.core.archive.Part
 import app.granger.core.archive.PublicDomain
 import app.granger.core.archive.TextKind
 import app.granger.core.downloads.DownloadRecord
@@ -22,11 +23,13 @@ import app.granger.core.downloads.DownloadState
 import app.granger.core.downloads.DownloadVolumes
 import app.granger.core.downloads.Downloads
 import app.granger.core.downloads.EnqueueResult
+import app.granger.core.downloads.HashAlgorithm
 import app.granger.core.downloads.isActive
 import app.granger.core.downloads.working
 import app.granger.core.library.BookIds
 import app.granger.core.library.BookOrigin
 import app.granger.core.library.Bookshelf
+import app.granger.screens.logWarn
 import app.granger.sources.DownloadPrefs
 import app.granger.sources.ItemStatus
 import app.granger.core.library.ConcurrentCache
@@ -50,6 +53,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 // Shared since Plan I5 Task 2: the archive.org source's model for both phones. Android's `ArchiveViewModel` is a thin
@@ -214,6 +219,9 @@ open class ArchiveModel(
     /** Installed items' [TextKind]s read from their sidecars on [io]; a missing sidecar isn't cached, so a later one is seen. */
     private val sidecarKinds = ConcurrentCache<String, TextKind>()
 
+    /** One fold at a time: opening a set and its Get can both start one. */
+    private val foldLock = Mutex()
+
     /** Offers read from items' metadata this session: a search row shows a set's parts once its sheet has been opened. */
     private val knownOffers = ConcurrentCache<String, Offer>()
 
@@ -288,6 +296,9 @@ open class ArchiveModel(
                 Sheet(identifier, loading = false, item = null, offer = null, error = messageOf(e))
             }
             state.update { if (it.sheet?.identifier == identifier) it.copy(sheet = sheet) else it }
+            val (item, offer) = (sheet.item ?: return@launch) to (sheet.offer as? Offer.Download ?: return@launch)
+            // On the app's scope: closing the page doesn't stop it half-way.
+            appScope.launch { foldIntoSet(item, offer) }
         }
     }
 
@@ -488,7 +499,10 @@ open class ArchiveModel(
         val all = withContext(io) { volumes.list() }
         val volume = all.firstOrNull { it.root == downloadPrefs.volumePath } ?: all.firstOrNull()
             ?: return UiText.Res("archive_no_storage")
-        if (offer.isSet && !pdf) return enqueueParts(item, offer, part, confirmed, volume.root, volume.label)
+        if (offer.isSet && !pdf) {
+            foldIntoSet(item, offer)
+            return enqueueParts(item, offer, part, confirmed, volume.root, volume.label)
+        }
         val spec = ArchiveDownloads.spec(item, offer, client, pdfCopy = pdf)
         if (!confirmed && downloadPrefs.askBeforeLarge && spec.sizeBytes > DownloadPrefs.LARGE_DOWNLOAD_BYTES) {
             val isPdf = pdf || offer.kind == TextKind.PDF
@@ -515,6 +529,60 @@ open class ArchiveModel(
             is EnqueueResult.NoSpace ->
                 UiText.Res("archive_no_space", volume.label, spec.title, bytesText(result.neededBytes))
         }
+    }
+
+    /**
+     * Before Plan IA an item of several files was got as one of them, under the item's own key. When that file is one
+     * of the set's parts, it becomes that part, with its place, bookmarks and file (GRA-174); any other file, such as
+     * the EPUB archive.org made, is a different book and stays. A failure is logged and tried again the next time.
+     */
+    private suspend fun foldIntoSet(item: ArchiveItem, offer: Offer.Download) {
+        if (!offer.isSet) return
+        try {
+            foldLock.withLock { fold(item, offer) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            runCatching { logWarn("Folding ${item.identifier} into its set failed", e) }
+        }
+    }
+
+    private suspend fun fold(item: ArchiveItem, offer: Offer.Download) {
+        val identifier = item.identifier
+        val from = ArchiveDownloads.itemId(identifier)
+        val records = downloads.records.first()
+        val old = records.filter { it.itemId == from }.singleOrNull()?.takeIf { it.state == DownloadState.INSTALLED } ?: return
+        fun sameUrl(p: Part) = client.downloadUrl(identifier, p.file.name) in old.urls
+        fun sameBytes(p: Part) = when (old.hashAlgorithm) {
+            HashAlgorithm.SHA1 -> p.file.sha1
+            HashAlgorithm.MD5 -> p.file.md5
+            HashAlgorithm.SHA256 -> null
+        }.equals(old.hash, ignoreCase = true)
+        val part = offer.parts.filter(::sameBytes).let { same -> same.firstOrNull(::sameUrl) ?: same.firstOrNull() }
+            ?: offer.parts.firstOrNull(::sameUrl) ?: return
+        val spec = ArchiveDownloads.spec(item, offer, client, part = part)
+        val there = records.filter { it.itemId == spec.itemId }
+        // A part that was got too is joined only when it's in, and the very same file: this copy is deleted then.
+        if (there.any { it.state != DownloadState.INSTALLED || !it.hash.equals(old.hash, ignoreCase = true) }) return
+
+        val key = ArchiveDownloads.partKey(identifier, part.number, offer.parts.size)
+        val dir = sidecarPath()
+        val hadSidecar = withContext(io) { ArchiveDownloads.exists(ArchiveDownloads.sidecarPath(dir, key)) }
+        var folded = false
+        try {
+            if (!hadSidecar) withContext(io) { ArchiveDownloads.writeSidecar(dir, item, offer.kind, part, offer.parts.size) }
+            folded = bookshelf.foldIntoPart(identifier, key, spec.title)
+        } finally {
+            if (!folded && !hadSidecar) withContext(NonCancellable + io) { ArchiveDownloads.deleteSidecar(dir, key) }
+        }
+        if (!folded) return
+        // The book first: cut short here, the next try finds it moved and does the rest.
+        if (there.isNotEmpty()) downloads.remove(from) else if (!downloads.rekey(from, spec.itemId, spec.title, spec.groupId)) return
+        // The PDF got beside a text is filed with the item's sidecar too.
+        if (records.none { it.itemId == ArchiveDownloads.pdfItemId(identifier) }) {
+            withContext(io) { ArchiveDownloads.deleteSidecar(dir, identifier) }
+        }
+        sidecarKinds.remove(identifier)
     }
 
     /**

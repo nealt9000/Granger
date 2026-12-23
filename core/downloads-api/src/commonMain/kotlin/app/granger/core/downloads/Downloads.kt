@@ -66,6 +66,12 @@ interface Downloads {
     /** Deletes one installed version of [itemId] (its record and file), when it isn't downloading. */
     suspend fun removeVersion(itemId: String, hash: String)
 
+    /**
+     * Makes the installed download [itemId] the download [to], named [title], in group [groupId]; its file stays where it
+     * is. False, changing nothing, unless [itemId] is installed and not downloading, and [to] has no record.
+     */
+    suspend fun rekey(itemId: String, to: String, title: String, groupId: String?): Boolean = false
+
     /** Downloads an installed item again, e.g. after Readiness found it damaged. */
     suspend fun repair(itemId: String)
 
@@ -360,6 +366,11 @@ class DownloadManager(
         val shared = dao.forItem(itemId).any { it.hash != hash && it.filePath == record.filePath }
         dao.delete(itemId, hash)
         if (!shared) withContext(io) { Files.delete(record.filePath) }
+    }
+
+    override suspend fun rekey(itemId: String, to: String, title: String, groupId: String?): Boolean = mutex.withLock {
+        if (dao.forItem(itemId).any { it.state != DownloadState.INSTALLED } || dao.forItem(to).isNotEmpty()) return@withLock false
+        dao.rekeyInstalled(itemId, to, title, groupId, now()) > 0
     }
 
     private suspend fun removeLocked(itemId: String) {
