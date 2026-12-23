@@ -21,7 +21,9 @@ import app.granger.core.archive.okHttpArchiveHttp
 import app.granger.core.downloads.DownloadRecord
 import app.granger.core.downloads.DownloadState
 import app.granger.core.downloads.EnqueueResult
+import app.granger.core.downloads.HashAlgorithm
 import app.granger.core.downloads.ItemKind
+import app.granger.core.library.BookOrigin
 import app.granger.core.media.DownloadedMediaScanner
 import app.granger.core.media.FileTags
 import app.granger.core.media.MediaManifest
@@ -395,6 +397,111 @@ class ArchiveViewModelTest {
         assertThat(downloads.calls).containsAtLeast("remove:${part(1)}", "remove:${part(2)}")
         assertThat(bookshelf.removed).containsAtLeast("book:archive-org:$COMIC_RUN~01", "book:archive-org:$COMIC_RUN~02")
         assertThat(File(sidecars, "$COMIC_RUN~01.json").exists()).isFalse()
+    }
+
+    // ---- a book got before its item was a set (GRA-174) ----
+
+    private val firstPartSha1 = "d6cb7f712a1629d3661f6d5e2e04756795d32a39"
+    private val legacy = "archive-org:$COMIC_RUN"
+
+    private fun legacyRecord(hash: String = firstPartSha1, state: DownloadState = DownloadState.INSTALLED) = record(
+        legacy, state, sha256 = hash, kind = ItemKind.BOOK, filePath = "/internal/books/archive-org/$COMIC_RUN.cbr",
+        hashAlgorithm = HashAlgorithm.SHA1,
+    )
+
+    private fun legacyBook() = app.granger.book("book:$legacy").copy(origin = BookOrigin.ARCHIVE_ORG, sourceRef = COMIC_RUN)
+
+    private fun TestScope.openRun(): ArchiveViewModel {
+        val vm = viewModel()
+        vm.openItem(COMIC_RUN)
+        settle { vm.ui.value.sheet?.loading == false }
+        testScheduler.advanceUntilIdle()
+        return vm
+    }
+
+    @Test fun openingASetFoldsItsOldSingleBookIn() = runTest(main.dispatcher) {
+        downloads.list.value = listOf(legacyRecord())
+        bookshelf.bookList.value = listOf(legacyBook())
+        File(sidecars, "$COMIC_RUN.json").writeText("{}")
+        val vm = openRun()
+        settle { vm.ui.value.sheet?.status is ItemStatus.Partial && !File(sidecars, "$COMIC_RUN.json").exists() }
+        val title = "Batman The Dark Knight Returns (1986) · 01 (of 04) (1986)"
+        assertThat(bookshelf.folds).containsExactly(Triple(COMIC_RUN, "$COMIC_RUN~01", title))
+        val record = downloads.list.value.single()
+        assertThat(record.itemId).isEqualTo(part(1))
+        assertThat(record.title).isEqualTo(title)
+        assertThat(record.groupId).isEqualTo(legacy)
+        assertThat(record.filePath).isEqualTo("/internal/books/archive-org/$COMIC_RUN.cbr")
+        assertThat(vm.ui.value.sheet!!.status).isEqualTo(ItemStatus.Partial(1, 4))
+        assertThat(ArchiveDownloads.readSidecar(File(sidecars, "$COMIC_RUN~01.json"))!!.first.title).isEqualTo(title)
+        assertThat(File(sidecars, "$COMIC_RUN.json").exists()).isFalse()
+        assertThat(downloads.calls.filter { it.startsWith("remove") }).isEmpty()
+    }
+
+    @Test fun gettingTheRestOfASetDoesNotFetchTheOldBookAgain() = runTest(main.dispatcher) {
+        prefs.accept()
+        downloadPrefs.askBeforeLarge = false
+        val vm = openRun()
+        // It arrives after the page was opened, so Get is what folds it.
+        downloads.list.value = listOf(legacyRecord())
+        bookshelf.bookList.value = listOf(legacyBook())
+        vm.get(COMIC_RUN)
+        settle { downloads.enqueuedSpecs.size == 3 }
+        assertThat(downloads.enqueuedSpecs.map { it.itemId }).containsExactly(part(2), part(3), part(4)).inOrder()
+    }
+
+    @Test fun anOldBookBesideItsOwnPartIsJoinedAndItsDownloadRemoved() = runTest(main.dispatcher) {
+        downloads.list.value = listOf(
+            legacyRecord(),
+            record(part(1), DownloadState.INSTALLED, sha256 = firstPartSha1, kind = ItemKind.BOOK, hashAlgorithm = HashAlgorithm.SHA1),
+        )
+        bookshelf.bookList.value = listOf(legacyBook(), legacyBook().copy(id = "book:${part(1)}", sourceRef = "$COMIC_RUN~01"))
+        openRun()
+        settle { "remove:$legacy" in downloads.calls }
+        assertThat(downloads.calls).contains("remove:$legacy")
+        assertThat(bookshelf.bookList.value.map { it.id }).containsExactly("book:${part(1)}")
+    }
+
+    @Test fun anOldBookThatIsNoPartOfTheSetIsLeftAlone() = runTest(main.dispatcher) {
+        // Such as the EPUB archive.org made, which older versions chose.
+        for (old in listOf(legacyRecord(hash = "0".repeat(40)), legacyRecord(state = DownloadState.RUNNING))) {
+            downloads.list.value = listOf(old)
+            openRun()
+            assertThat(downloads.list.value).containsExactly(old)
+        }
+        // A part still on its way, or one with other bytes, isn't replaced either.
+        for (there in listOf(record(part(1), DownloadState.RUNNING), record(part(1), DownloadState.INSTALLED))) {
+            downloads.list.value = listOf(legacyRecord(), there)
+            openRun()
+            assertThat(downloads.list.value).containsExactly(legacyRecord(), there)
+        }
+        assertThat(bookshelf.folds).isEmpty()
+        assertThat(sidecars.list()!!.toList()).isEmpty()
+    }
+
+    @Test fun aFoldThatFailsOrIsRefusedChangesNothingAndThePageStillOpens() = runTest(main.dispatcher) {
+        for (fails in listOf(true, false)) {
+            bookshelf.foldFails = fails
+            bookshelf.foldRefused = !fails
+            downloads.list.value = listOf(legacyRecord())
+            File(sidecars, "$COMIC_RUN.json").writeText("{}")
+            val vm = openRun()
+            settle { !File(sidecars, "$COMIC_RUN~01.json").exists() && bookshelf.folds.isNotEmpty() }
+            assertThat(vm.ui.value.sheet!!.parts).hasSize(4)
+            assertThat(downloads.list.value).containsExactly(legacyRecord())
+            assertThat(sidecars.list()!!.toList()).containsExactly("$COMIC_RUN.json")
+            bookshelf.folds.clear()
+        }
+    }
+
+    @Test fun theSidecarStaysForThePdfGotBesideTheOldBook() = runTest(main.dispatcher) {
+        downloads.list.value = listOf(legacyRecord(), record("$legacy#pdf", DownloadState.INSTALLED, kind = ItemKind.BOOK))
+        bookshelf.bookList.value = listOf(legacyBook())
+        File(sidecars, "$COMIC_RUN.json").writeText("{}")
+        openRun()
+        settle { downloads.list.value.any { it.itemId == part(1) } }
+        assertThat(downloads.list.value.map { it.itemId }).containsExactly(part(1), "$legacy#pdf")
+        assertThat(File(sidecars, "$COMIC_RUN.json").exists()).isTrue()
     }
 
     @Test fun anInstalledSetIsOneRow() = runTest(main.dispatcher) {

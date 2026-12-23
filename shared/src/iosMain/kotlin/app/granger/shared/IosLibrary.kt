@@ -1562,10 +1562,12 @@ class IosLibrary(
      * The readiness report now. Blocking reads of the packs, books and records. The shelf's books count, as on Android
      * (Plan I8 G14: without them a Granger Classics book never counted as held).
      */
-    suspend fun readinessReport(): app.granger.readiness.ReadinessReport = app.granger.readiness.ReadinessModel.report(
-        catalog, packLibrary.packs.first(), bookshelf.books.first(), downloads.records.first(), app.granger.screens.todayEpochDay(),
-        languages(), app.granger.screens.phoneLanguage(),
-    )
+    suspend fun readinessReport(): app.granger.readiness.ReadinessReport = bookshelf.books.first().let { books ->
+        app.granger.readiness.ReadinessModel.report(
+            catalog, packLibrary.packs.first(), books, downloads.records.first(), app.granger.screens.todayEpochDay(),
+            languages(), app.granger.screens.phoneLanguage(), app.granger.readiness.CopiedBooks.bytes(books),
+        )
+    }
 
     /** This session's full checks of Outfitting's files, by file key, and the rows being checked now (Plan I8 G14). */
     private val fileResults = kotlinx.coroutines.flow.MutableStateFlow<Map<String, app.granger.core.downloads.Integrity>>(emptyMap())

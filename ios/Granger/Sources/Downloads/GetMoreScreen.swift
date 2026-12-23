@@ -138,6 +138,10 @@ struct SourceScreen: View {
     @State private var readFailed = false
 
     var body: some View {
+        ScrollViewReader { proxy in list(proxy) }
+    }
+
+    private func list(_ proxy: ScrollViewProxy) -> some View {
         List {
             if let ui = holder.ui, let model = holder.model {
                 Section {
@@ -156,11 +160,11 @@ struct SourceScreen: View {
                 }
                 if !ui.presets.isEmpty && ui.tab == .browse {
                     Section(header: heading(L("Sets"))) {
-                        ForEach(ui.presets, id: \.id) { p in preset(p, model) }
+                        ForEach(ui.presets, id: \.id) { p in preset(p, model, proxy) }
                     }
                 }
-                ForEach(ui.sections, id: \.title) { section in
-                    Section(header: heading(section.heading.words)) {
+                ForEach(Array(ui.sections.enumerated()), id: \.element.title) { index, section in
+                    Section(header: heading(section.heading.words).id(sectionId(index))) {
                         ForEach(section.rows, id: \.id) { row in itemRow(row, model) }
                     }
                 }
@@ -233,14 +237,33 @@ struct SourceScreen: View {
 
     private func heading(_ s: String) -> some View { Text(s).font(Spectral.medium(16)).foregroundStyle(palette.tertiary) }
 
-    private func preset(_ p: PresetRow, _ model: SourceViewModel) -> some View {
+    /// Just below the top: at `.top` the heading ends up behind the search field.
+    private static let underSearch = UnitPoint(x: 0.5, y: 0.06)
+
+    /// A section heading's place in the list, for a volume's tap to scroll to.
+    private func sectionId(_ index: Int) -> String { "section-\(index)" }
+
+    private func presetText(_ p: PresetRow) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(p.title).font(Spectral.regular(19)).foregroundStyle(palette.onSurface)
+            Text(PresetText.shared.summary(row: p).words).font(.callout).foregroundStyle(palette.onSurfaceVariant)
+            Text(PresetText.shared.status(row: p).words).font(.caption).foregroundStyle(palette.tertiary)
+        }
+    }
+
+    private func preset(_ p: PresetRow, _ model: SourceViewModel, _ proxy: ScrollViewProxy) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(p.title).font(Spectral.regular(19)).foregroundStyle(palette.onSurface)
-                Text(PresetText.shared.summary(row: p).words).font(.callout).foregroundStyle(palette.onSurfaceVariant)
-                Text(PresetText.shared.status(row: p).words).font(.caption).foregroundStyle(palette.tertiary)
+            // A volume's tap goes to its books, further down (Android's PresetItem); Get stays its own button.
+            if p.booksAt >= 0 {
+                Button { withAnimation { proxy.scrollTo(sectionId(Int(p.booksAt)), anchor: Self.underSearch) } } label: {
+                    HStack { presetText(p); Spacer() }.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("volume-\(p.id)")
+            } else {
+                presetText(p)
+                Spacer()
             }
-            Spacer()
             if p.remainingCount > 0 { Button("Get") { model.getPreset(presetId: p.id) }.buttonStyle(.bordered) }
         }
         // A collection's volume (classics volumes, Android's PresetItem) sits indented under it.

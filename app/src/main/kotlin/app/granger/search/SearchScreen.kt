@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -83,6 +84,8 @@ import app.granger.core.library.BookHit
 import app.granger.core.library.SearchHit
 import app.granger.core.library.Track
 import app.granger.music.AlbumCover
+import app.granger.music.MusicNow
+import app.granger.player.PlayingBars
 import app.granger.theme.MediaKind
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
@@ -105,6 +108,8 @@ fun SearchScreen(
     onGetMore: (() -> Unit)? = null,
     /** Voice input's settings (Plan A1), for the mic's permission prompt; null hides the mic. */
     voicePrefs: VoiceInputPrefs? = null,
+    /** The music the player holds: its song's row is marked, so a tapped song shows it plays (GRA-152). */
+    musicNow: MusicNow? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Back from a book opened since (and so indexed) searches again, so the book is found (Plan GB walkthrough).
@@ -346,7 +351,10 @@ fun SearchScreen(
                     }
                 }
                 results(state, SearchGroup.SONGS, music.songs, { _, track -> "ms:${track.id}" }, ::toggle) { track ->
-                    MediaRow(track.title, SearchRows.song(track).resolve(), { AlbumCover(track.coverPath, track.title, it) }) {
+                    MediaRow(
+                        track.title, SearchRows.song(track).resolve(), { AlbumCover(track.coverPath, track.title, it) },
+                        playing = musicNow?.takeIf { it.trackId == track.id }?.playing,
+                    ) {
                         media { onPlaySong(track) }
                     }
                 }
@@ -463,18 +471,26 @@ internal object SearchRows {
     fun defineText(entry: String): String = SearchDefine.text(entry)
 }
 
+/** A music or audiobook result. [playing] marks the player's song as the album page does: heard or paused, null for others. */
 @Composable
 private fun MediaRow(
     title: String,
     line: String,
     cover: @Composable (Modifier) -> Unit,
+    playing: Boolean? = null,
     onClick: () -> Unit,
 ) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         leadingContent = { cover(Modifier.size(48.dp)) },
-        headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        headlineContent = {
+            Text(
+                title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = if (playing != null) MaterialTheme.colorScheme.primary else Color.Unspecified,
+            )
+        },
         supportingContent = { Text(line, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        trailingContent = playing?.let { heard -> { PlayingBars(heard = heard) } },
     )
 }
 

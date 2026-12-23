@@ -200,11 +200,15 @@ data class PresetRow(
     val updates: Int = 0,
     /** The collection preset this row is a volume of (classics volumes spec), shown under it; blank for a collection. */
     val setOf: String = "",
+    /** How many volumes this collection has, where they aren't listed under it (Books by kind); 0 where they are. */
+    val volumes: Int = 0,
+    /** For a volume: where its books are in [SourceUi.sections], so a tap can go there; -1 when none are listed. */
+    val booksAt: Int = -1,
 )
 
 /** A preset's lines (Plan U3b Decision 13). */
 object PresetText {
-    /** "12 packs and 347 books · 17.7 GB". */
+    /** "12 packs and 347 books · 17.7 GB"; a collection whose volumes aren't listed counts them: "437 books · 10 volumes · 1.2 GB". */
     fun summary(row: PresetRow): UiText {
         val kinds = listOfNotNull(
             row.packs.takeIf { it > 0 }?.let { UiText.Plural("sources_packs", it, it) },
@@ -217,7 +221,8 @@ object PresetText {
             2 -> UiText.Res("sources_two_kinds", kinds[0], kinds[1])
             else -> UiText.Res("sources_three_kinds", kinds[0], kinds[1], kinds[2])
         }
-        return KiwixList.dotted(listOf(joined, UiText.Raw(bytesText(row.totalBytes))))
+        val volumes = row.volumes.takeIf { it > 0 }?.let { UiText.Plural("sources_volumes", it, it) }
+        return KiwixList.dotted(listOfNotNull(joined, volumes, UiText.Raw(bytesText(row.totalBytes))))
     }
 
     /** "All on this phone"; else "3 downloading", "9 of 12 to get", "437 to update", or several. */
@@ -1003,8 +1008,7 @@ class SourceViewModel(
         }
         // Granger's screen is Get more's Granger Classics, under Books: only a set of books is offered there. Starter,
         // Efficient and Comprehensive bring Kiwix's wikis and the models, which aren't books (Plan GB walkthrough).
-        val presetList = if (setScope) theSet?.presets.orEmpty()
-        else if (scope != CatalogScope.GRANGER && scope != CatalogScope.BOOKS) emptyList() else nestVolumes(current?.presets.orEmpty().filter { preset ->
+        val offered = if (scope != CatalogScope.GRANGER && scope != CatalogScope.BOOKS) emptyList() else current?.presets.orEmpty().filter { preset ->
             preset.items.isNotEmpty() && preset.items.all { current?.item(it) is BookEntry } &&
                 // A collection in another language (Clásicos Granger for an English library) waits for All languages (Plan L3).
                 (lang.all || app.granger.core.catalog.Languages.normalise(preset.language) in lang.languages)
@@ -1014,7 +1018,8 @@ class SourceViewModel(
                 { it.id !in GRANGER_PRESETS },
                 { lang.languages.indexOf(app.granger.core.catalog.Languages.normalise(it.language)).let { i -> if (i < 0) Int.MAX_VALUE else i } },
             ),
-        ), withVolumes = scope == CatalogScope.GRANGER)
+        )
+        val presetList = if (setScope) theSet?.presets.orEmpty() else nestVolumes(offered, withVolumes = scope == CatalogScope.GRANGER)
         val presets = presetList.map { preset ->
             val items = preset.items.mapNotNull { current?.item(it) }
             val statuses = items.map(::status)
@@ -1030,6 +1035,12 @@ class SourceViewModel(
                 downloading = statuses.count { it is ItemStatus.Queued || it is ItemStatus.Downloading },
                 updates = statuses.count { it == ItemStatus.UpdateAvailable },
                 setOf = preset.setOf,
+                volumes = if (booksScope) offered.count { it.setOf == preset.id } else 0,
+                booksAt = if (preset.setOf.isEmpty()) -1 else {
+                    // A volume's books share its category, and a pack category can have the same name.
+                    val category = (items.firstOrNull() as? BookEntry)?.category
+                    sections.indexOfFirst { it.noun == SectionNoun.BOOKS && it.title == category }
+                },
             )
         }
         return SourceUi(

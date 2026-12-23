@@ -314,6 +314,22 @@ class FakeBookshelf : Bookshelf {
         return true
     }
 
+    /** Each fold as (ref, partRef, title); [foldFails] throws and [foldRefused] refuses, as the real one may. */
+    val folds = mutableListOf<Triple<String, String, String>>()
+    var foldFails = false
+    var foldRefused = false
+    override suspend fun foldIntoPart(ref: String, partRef: String, title: String): Boolean {
+        folds += Triple(ref, partRef, title)
+        if (foldFails) error("disk full")
+        if (foldRefused) return false
+        val from = BookIds.of(BookOrigin.ARCHIVE_ORG, ref)
+        val to = BookIds.of(BookOrigin.ARCHIVE_ORG, partRef)
+        val there = book(to) != null
+        val old = book(from) ?: return there
+        bookList.update { list -> list - old + (if (there) emptyList() else listOf(old.copy(id = to, sourceRef = partRef, title = title))) }
+        return true
+    }
+
     /** Ids put back by Show removed (Plan KB2 Task 4.3); the books lose [Book.hidden]. */
     val unhidden = mutableListOf<String>()
     override suspend fun unhide(ids: Collection<String>) {
@@ -459,13 +475,15 @@ fun testPublicationWithContent(
     toc: List<Pair<String, List<String>>> = emptyList(),
     /** Contents titles by href; an entry without one is titled with its href. */
     tocTitles: Map<String, String> = emptyMap(),
+    /** Told each file as it's opened to be read. */
+    onRead: (String) -> Unit = {},
 ): Publication {
     val resources = chapters.mapKeys { Url.fromDecodedPath(it.key)!! }.mapValues { (_, body) ->
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>c</title></head><body>$body</body></html>".toByteArray()
     }
     val container = object : Container<Resource> {
         override val entries: Set<Url> = resources.keys
-        override fun get(url: Url): Resource? = resources[url]?.let { InMemoryResource(it) }
+        override fun get(url: Url): Resource? = resources[url]?.let { onRead(url.toString()); InMemoryResource(it) }
         override fun close() {}
     }
     return Publication(

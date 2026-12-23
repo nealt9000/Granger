@@ -19,6 +19,7 @@ import app.granger.core.library.Library
 import app.granger.core.library.MediaLibrary
 import app.granger.core.library.PackStatus
 import app.granger.core.library.Shelves
+import app.granger.readiness.CopiedBooks
 import app.granger.readiness.ReadinessModel
 import app.granger.readiness.ReadinessReport
 import app.granger.shell.RailEntry
@@ -162,7 +163,7 @@ class HomeViewModel(
     private val appLanguageFlow = appLanguage
 
     private val strip = combine(catalog.state, library.packs, bookshelf.books, downloads.records, languages) { c, packs, books, records, (langs, app) ->
-        ReadinessModel.report(c.catalog, packs, books, records, day.value.toEpochDay(), langs, app)
+        ReadinessModel.report(c.catalog, packs, books, records, day.value.toEpochDay(), langs, app, CopiedBooks.bytes(books))
     }.flowOn(io)
 
     private val mediaItems = combine(media.tracks, media.audiobooks) { tracks, audiobooks -> Albums.summaries(tracks) to audiobooks }

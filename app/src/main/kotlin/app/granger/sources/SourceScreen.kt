@@ -146,6 +146,12 @@ fun SourceScreen(
         }
     }
 
+    /** To the heading of [SourceUi.sections]' [index]th section. The sections end the list, so it's counted from there. */
+    fun goToSection(index: Int) {
+        val fromEnd = ui.sections.drop(index).sumOf { 1 + it.rows.size + if (it.foldable) 1 else 0 }
+        scope.launch { list.animateScrollToItem((list.layoutInfo.totalItemsCount - fromEnd).coerceAtLeast(0)) }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -253,10 +259,14 @@ fun SourceScreen(
                 }
             }
             items(ui.presets, key = { "preset-${it.id}" }) { preset ->
-                PresetItem(preset) {
-                    beforeDownload()
-                    viewModel.getPreset(preset.id)
-                }
+                PresetItem(
+                    preset,
+                    onGoToBooks = if (preset.booksAt >= 0) ({ goToSection(preset.booksAt) }) else null,
+                    onGet = {
+                        beforeDownload()
+                        viewModel.getPreset(preset.id)
+                    },
+                )
                 HorizontalDivider()
             }
         }
@@ -368,11 +378,13 @@ internal fun storageSummary(ui: SourceUi): UiText? {
     return UiText.Res(R.string.sources_storage_summary, formatBytes(volume.freeBytes), volume.label, formatBytes(volume.grangerBytes))
 }
 
+/** A preset's row. A volume's tap goes to its books further down ([onGoToBooks]); null when they aren't listed. */
 @Composable
-private fun PresetItem(preset: PresetRow, onGet: () -> Unit) {
+private fun PresetItem(preset: PresetRow, onGoToBooks: (() -> Unit)?, onGet: () -> Unit) {
     ListItem(
         // A collection's volume (classics volumes spec) sits indented under it.
-        modifier = if (preset.setOf.isNotEmpty()) Modifier.padding(start = 24.dp) else Modifier,
+        modifier = (if (preset.setOf.isNotEmpty()) Modifier.padding(start = 24.dp) else Modifier)
+            .then(if (onGoToBooks != null) Modifier.clickable(onClick = onGoToBooks) else Modifier),
         headlineContent = { Text(stringResource(R.string.sources_preset_title, preset.title)) },
         supportingContent = {
             Column {

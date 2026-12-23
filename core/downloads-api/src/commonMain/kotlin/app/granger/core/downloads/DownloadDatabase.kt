@@ -62,6 +62,13 @@ interface DownloadDao {
     @Query("DELETE FROM downloads WHERE itemId = :itemId AND hash = :hash")
     suspend fun delete(itemId: String, hash: String)
 
+    /** Gives an installed download another item id, title and group, its file kept; returns the rows changed. */
+    @Query(
+        "UPDATE downloads SET itemId = :to, title = :title, groupId = :groupId, updatedAt = :now " +
+            "WHERE itemId = :itemId AND state = 'INSTALLED'",
+    )
+    suspend fun rekeyInstalled(itemId: String, to: String, title: String, groupId: String?, now: Long): Int
+
     /** Updates in place and returns the rows changed; 0 means the record was cancelled or removed. */
     @Query(
         "UPDATE downloads SET state = :state, error = :error, bytesDone = :bytesDone, hashFailures = :hashFailures, " +

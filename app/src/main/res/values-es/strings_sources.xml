@@ -42,6 +42,11 @@
         <item quantity="many">%1$d temas</item>
         <item quantity="other">%1$d temas</item>
     </plurals>
+    <plurals name="sources_volumes">
+        <item quantity="one">%1$d volumen</item>
+        <item quantity="many">%1$d volúmenes</item>
+        <item quantity="other">%1$d volúmenes</item>
+    </plurals>
     <plurals name="sources_on_this_phone">
         <item quantity="one">%1$d en este teléfono</item>
         <item quantity="many">%1$d en este teléfono</item>
