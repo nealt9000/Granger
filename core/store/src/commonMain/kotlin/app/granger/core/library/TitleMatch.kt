@@ -104,6 +104,12 @@ object TitleMatch {
         return codes.isEmpty() || "mul" in codes || tag in codes || THREE[tag] in codes
     }
 
+    /**
+     * The library's languages rule (Neal, 2026-11-16), one for Search and Explore: whether a pack or book in
+     * [packLanguage] shows with [allowed] ticked. One whose language isn't known (null) shows, as a blank or "mul" one does.
+     */
+    fun inLanguages(packLanguage: String?, allowed: Set<String>): Boolean = packLanguage == null || allowed.any { inLanguage(packLanguage, it) }
+
     /** A pack name's family, the packs sharing article paths: its first two parts ("wikipedia_en_history" → "wikipedia_en"). */
     fun family(packName: String): String = packName.split('_').take(2).joinToString("_")
 

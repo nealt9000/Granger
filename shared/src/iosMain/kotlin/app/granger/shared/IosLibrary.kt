@@ -636,7 +636,7 @@ class IosLibrary(
         val bookLanguages = HashMap<String, String?>()
         suspend fun allowedSource(p: app.granger.core.research.Passage): Boolean = when (p.kind) {
             app.granger.core.research.SourceKind.ARTICLE ->
-                packLanguages[p.sourceId]?.let { l -> allowed.any { app.granger.core.library.TitleMatch.inLanguage(l, it) } } ?: true
+                app.granger.core.library.TitleMatch.inLanguages(packLanguages[p.sourceId], allowed)
             app.granger.core.research.SourceKind.BOOK ->
                 bookLanguages.getOrPut(p.sourceId) { bookshelf.book(p.sourceId)?.language?.let(::twoLetterLanguage) }?.let { it in allowed } ?: true
             else -> true
@@ -1958,6 +1958,9 @@ class IosLibrary(
         roomDescription = { key, language -> roomDescriptions.of(key, language) },
         seen = seen,
         onlineIndex = indexWait,
+        // Only the library's languages, as Search and Android (Neal, 2026-12-23); read afresh each time it's asked.
+        languages = kotlinx.coroutines.flow.flow { emit(languages().toSet()) },
+        languageOf = { langOf(it) },
     )
 
     /** Explore's landing model; [close] clears it. */
@@ -1982,8 +1985,10 @@ class IosLibrary(
         app.granger.home.GameModel(
             scope = scope,
             indexes = {
-                val s = set ?: (indexes ?: QidIndexes(emptyList())).subjectSet(subjectId).also { set = it }
-                volunteeredTimes().only { s.isMain(it) }
+                val s = set ?: exploreSources.qids().subjectSet(subjectId).also { set = it }
+                val open = volunteeredTimes().packIds
+                val t = exploreSources.times()
+                t.without(t.packIds - open).only { s.isMain(it) }
             },
             picture = { p, a -> volunteeredPicture(p, a) },
             store = DefaultsGameStore("games_$subjectId"),
@@ -1993,7 +1998,7 @@ class IosLibrary(
 
     /** Where Wander starts in a subject, or in one of its rooms ([facetId]): one of its articles at random. */
     suspend fun wanderStart(subjectId: String, facetId: String?): app.granger.explore.ExploreArticle? {
-        val q = indexes ?: return null
+        val q = exploreSources.qids()
         val pool = if (facetId != null) q.topInFacet("$subjectId.$facetId", WANDER_POOL) else q.topIn(subjectId, WANDER_POOL, mainOnly = true)
         return pool.filterNot { contentFilter.hides(it.packId, it.path) }.takeIf { it.isNotEmpty() }?.random()?.let { app.granger.explore.ExploreArticle(it.packId, it.path, app.granger.explore.titleOf(it.path)) }
     }

@@ -771,6 +771,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
     // Explore (Plan EX): the QID indexes' subjects, the time indexes' eras and the packs, as Browse lists them.
     val exploreSources = remember {
         val thumbs = ArticleThumbnails(File(appContext.cacheDir, "home-thumbs"))
+        val languages = container.knowledgeNow.map { it.toSet() }
         app.granger.explore.ExploreSources(
             qids = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { container.referenceLinks.qidIndexes() } },
             times = { timeIndexes() },
@@ -797,8 +798,8 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
             ) { records, unmetered -> app.granger.online.OnlineIndexes.waitOf(records, unmetered) },
             // Book collections join subjects by the catalog's own `subjects` (KB2): book packs, Classics and book sets.
             collections = kotlinx.coroutines.flow.combine(
-                container.library.packs, container.bookshelf.books, container.catalog.state, container.downloads.records,
-            ) { packs, books, state, records ->
+                container.library.packs, container.bookshelf.books, container.catalog.state, container.downloads.records, languages,
+            ) { packs, books, state, records, allowed ->
                 val catalog = state?.catalog
                 val bookSubjects = HashMap<String, List<String>>()
                 catalog?.books?.forEach { bookSubjects[it.id] = it.subjects }
@@ -806,15 +807,15 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                 val members = packs.filter { it.isBookPack }.mapNotNull { pack ->
                     app.granger.browse.installedEntry(pack, catalog, records)?.subjects?.takeIf { it.isNotEmpty() }?.let {
                         val key = app.granger.core.library.Filing.defaultKey(pack)
-                        app.granger.explore.CollectionMember("c:$key", app.granger.core.library.Filing.defaultName(key, pack), it, pack = true)
+                        app.granger.explore.CollectionMember("c:$key", app.granger.core.library.Filing.defaultName(key, pack), it, pack = true, language = pack.language)
                     }
                 } + books.filter { it.origin == app.granger.core.library.BookOrigin.GRANGER }.mapNotNull { book ->
                     bookSubjects[book.sourceRef]?.takeIf { it.isNotEmpty() }?.let {
                         val key = app.granger.core.library.Filing.defaultKey(book)
-                        app.granger.explore.CollectionMember("c:$key", app.granger.core.library.Filing.defaultName(key, book, packs), it)
+                        app.granger.explore.CollectionMember("c:$key", app.granger.core.library.Filing.defaultName(key, book, packs), it, language = book.language)
                     }
                 }
-                app.granger.explore.collectionsBySubject(members)
+                app.granger.explore.collectionsBySubject(members, allowed)
             }.flowOn(kotlinx.coroutines.Dispatchers.Default),
             look = { packId, path ->
                 container.library.archive(packId)?.let { archive ->
@@ -824,6 +825,11 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                             app.granger.explore.ArticleLook(thumbnail, it.summary.takeIf { s -> s.isNotBlank() })
                         }
                 }
+            },
+            // Only the library's languages, as Search (Neal, 2026-12-23).
+            languages = languages,
+            languageOf = { id ->
+                app.granger.core.online.OnlineWikipediaArchive.languageOf(id) ?: container.library.packs.first().firstOrNull { it.id == id }?.language
             },
         )
     }
@@ -874,9 +880,9 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
         return GameModel(
             scope = scope,
             indexes = {
-                val s = set ?: container.referenceLinks.qidIndexes().subjectSet(subject).also { set = it }
+                val s = set ?: exploreSources.qids().subjectSet(subject).also { set = it }
                 // Articles whose main subject it is: countries carry History second, and a History quiz isn't El Salvador vs Russia.
-                timeIndexes().only { s.isMain(it) }
+                exploreSources.times().only { s.isMain(it) }
             },
             picture = { packId, path -> volunteeredThumbnail(thumbs, packId, path) },
             store = GameStore.Prefs(appContext.getSharedPreferences("games_$subject", android.content.Context.MODE_PRIVATE)),
@@ -1343,7 +1349,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                 SubjectScreen(
                     viewModel(key = "subject:$id") {
                         SubjectViewModel(subject, exploreSources, books = {
-                            container.referenceLinks.booksWithWorks().map { (b, work) -> app.granger.explore.ExploreBook(b.bookId, b.title, b.cover, work) }
+                            container.referenceLinks.booksWithWorks().map { (b, work) -> app.granger.explore.ExploreBook(b.bookId, b.title, b.cover, work, container.bookshelf.book(b.bookId)?.language) }
                         })
                     },
                     exploreActions,

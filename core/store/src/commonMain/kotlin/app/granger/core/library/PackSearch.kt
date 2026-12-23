@@ -125,8 +125,6 @@ open class PackSearch(
         return fuzzy(query, q, shown.map { it.packId to it.path }.toSet()).distinctBy { family(it) to it.path }
     }
 
-    private fun inLanguages(language: String, allowed: Set<String>) = allowed.any { TitleMatch.inLanguage(language, it) }
-
     /** The query's language when it is plainly one ([ResearchLanguage.of] gives it alone), else null. */
     private fun queryLanguage(query: String): ResearchLanguage? = ResearchLanguage.of(query).singleOrNull()
 
@@ -170,7 +168,7 @@ open class PackSearch(
     /** The shelf's books matching [query] by title or author, as title hits that open the book. */
     private suspend fun bookTitles(query: String): List<Pair<BookTitleSearch.Rank?, SearchHit>> {
         val allowed = languages()
-        val shelf = shelf?.invoke()?.filter { allowed == null || inLanguages(it.language, allowed) } ?: return emptyList()
+        val shelf = shelf?.invoke()?.filter { allowed == null || TitleMatch.inLanguages(it.language, allowed) } ?: return emptyList()
         val found = BookTitleSearch.search(shelf, query)
         // The packs name a pack book's collection ("A Library of Knots", not "zimgit-knots_en").
         val packs = if (found.any { it.second.origin.isPackBook }) library.packs.first() else emptyList()
@@ -237,7 +235,7 @@ open class PackSearch(
         val packs = library.packs.first().filter { it.status == PackStatus.OK }
         val allowed = languages()
         val asked = packs.filterNot { suggesting && TitleMatch.skipsSuggest(it.name, query) }
-            .filter { allowed == null || inLanguages(it.language, allowed) }
+            .filter { allowed == null || TitleMatch.inLanguages(it.language, allowed) }
         val asBook = bookHits(asked)
         // A few packs at a time, in their order (each archive reads under its own lock): one after another, 31 packs' title
         // suggestions added up to 1–2 s on the emulator.
