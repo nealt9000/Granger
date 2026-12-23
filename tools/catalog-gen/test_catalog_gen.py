@@ -120,6 +120,17 @@ def test_pack_entry_picks_the_flavour_and_builds_urls():
     ]
 
 
+@pytest.mark.parametrize("suffix", [".zim.meta4", ".zim"])
+def test_the_feed_may_link_the_metalink_or_the_zim(suffix):
+    # Kiwix's feed linked the metalink until 2026-12, then the ZIM itself. Both must pin from the metalink.
+    linked = OPDS.replace(".zim.meta4", suffix)
+    assert [e["meta4"] for e in cg.opds_entries(linked.encode())] == [
+        "https://lb.download.kiwix.org/zim/wikipedia/wikipedia_en_medicine_nopic_2026-10.zim.meta4",
+        "https://lb.download.kiwix.org/zim/wikipedia/wikipedia_en_medicine_maxi_2026-10.zim.meta4"]
+    routes = {**ROUTES, "https://library.kiwix.org/catalog/v2/entries?name=wikipedia_en_medicine": linked}
+    assert cg.pack_entry(CURATED_MED, fake_fetch(routes)) == cg.pack_entry(CURATED_MED, fake_fetch(ROUTES))
+
+
 def test_non_commercial_flag_passes_through():
     plain = cg.pack_entry(CURATED_MED, fake_fetch(ROUTES))
     assert "nonCommercial" not in plain
