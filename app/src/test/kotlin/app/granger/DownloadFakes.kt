@@ -166,6 +166,14 @@ class FakeDownloads : Downloads {
     override suspend fun cancel(itemId: String) { calls += "cancel:$itemId" }
     override suspend fun remove(itemId: String) { calls += "remove:$itemId" }
     override suspend fun removeVersion(itemId: String, hash: String) { calls += "removeVersion:$itemId:$hash" }
+    /** As the real one: only an installed item, and never onto one that has a record. */
+    override suspend fun rekey(itemId: String, to: String, title: String, groupId: String?): Boolean {
+        calls += "rekey:$itemId:$to"
+        val versions = list.value.filter { it.itemId == itemId }
+        if (versions.isEmpty() || versions.any { it.state != DownloadState.INSTALLED } || list.value.any { it.itemId == to }) return false
+        list.update { all -> all.map { if (it.itemId == itemId) it.copy(itemId = to, title = title, groupId = groupId) else it } }
+        return true
+    }
     override suspend fun repair(itemId: String) { calls += "repair:$itemId" }
     override suspend fun recordCheck(itemId: String, hash: String, verified: Boolean) { calls += "check:$itemId:$verified" }
     override suspend fun setWifiOnly(wifiOnly: Boolean) { calls += "wifi:$wifiOnly" }

@@ -102,6 +102,15 @@ interface Bookshelf {
     suspend fun keepLoose(id: String, to: String): Book? = null
 
     /**
+     * Makes the archive.org book [ref], got before its item was a set, the set's part [partRef], titled [title]
+     * (GRA-174): its place, bookmarks, highlights, tabs, history, spoken place and Research citations go with it, and
+     * its file stays where it is. When the part is on the shelf too, the later place wins and this copy is deleted, so
+     * the caller must know that both are the same file. True when [partRef] now stands for both, also when a call cut
+     * short had already done it; false, changing nothing, when there's no such book or the two can't be joined.
+     */
+    suspend fun foldIntoPart(ref: String, partRef: String, title: String): Boolean = false
+
+    /**
      * The PDF the ebook [bookId] was made from (Plan IA), as a hidden book to open ([BookOrigin.PAGES]); null when it
      * has none (it wasn't made from one, or its original pages were removed).
      */
@@ -280,6 +289,76 @@ open class BookshelfStore(
         true
     }
 
+    override suspend fun foldIntoPart(ref: String, partRef: String, title: String): Boolean = withContext(io) {
+        val from = BookIds.of(BookOrigin.ARCHIVE_ORG, ref)
+        val to = BookIds.of(BookOrigin.ARCHIVE_ORG, partRef)
+        val old = dao.get(from)
+        val part = dao.get(to)
+        if (old == null) return@withContext part != null
+        if (part != null) return@withContext joinPart(old, part)
+        val shelves = db.shelfDao()
+        db.inTransaction {
+            dao.upsert(old.copy(id = to, sourceRef = partRef, title = title))
+            dao.moveChunks(from, to)
+            moveReading(from, to)
+            val pages = BookIds.pagesOf(to)
+            dao.get(BookIds.pagesOf(from))?.let {
+                dao.upsert(it.copy(id = pages, sourceRef = to.removePrefix("book:"), title = title))
+                dao.delete(it.id)
+            }
+            moveReading(BookIds.pagesOf(from), pages)
+            // A collection the reader chose stays; one the app chose gives way to the set's own.
+            shelves.placement(from)?.takeIf { it.userSet }?.let { shelves.upsertPlacement(it.copy(packKey = to)) }
+            shelves.deletePlacement(from)
+            dao.delete(from)
+        }
+        true
+    }
+
+    /** [old] is a second copy of [part]: its reading goes to [part], then it and its files go. */
+    private suspend fun joinPart(old: Book, part: Book): Boolean {
+        if (!Disk.isFile(part.filePath) || sameFile(old.filePath, part.filePath)) return false
+        val oldPages = pagesFile(old.filePath) != null
+        val partPages = pagesFile(part.filePath) != null
+        // A place in a PDF is a page, so it belongs to the pages of a part read as an ebook; no other two kinds match.
+        val to = when {
+            old.format == part.format && oldPages == partPages -> part.id
+            old.format == BookFormat.PDF && partPages -> BookIds.pagesOf(part.id)
+            else -> return false
+        }
+        db.inTransaction {
+            moveReading(old.id, to)
+            if (oldPages) moveReading(BookIds.pagesOf(old.id), BookIds.pagesOf(part.id))
+            db.shelfDao().deletePlacement(old.id)
+        }
+        return remove(old.id)
+    }
+
+    /**
+     * Gives [to] everything a reader left in book [from]: its place, by eye and spoken, where the later one wins;
+     * bookmarks and highlights; tabs and history; and Research's citations of it.
+     */
+    private suspend fun moveReading(from: String, to: String) {
+        val place = dao.position(from)
+        if (place != null && place.updatedAt >= (dao.position(to)?.updatedAt ?: Long.MIN_VALUE)) dao.movePosition(from, to)
+        dao.deletePosition(from)
+        dao.moveMarks(from, to)
+        db.sessionDao().run {
+            moveTabsToPack(from, to)
+            moveHistoryToPack(from, to)
+            deleteHistoryForPack(from)
+        }
+        db.researchDao().movePassages(from, to)
+        // A spoken place is keyed "book:<book id>", and its address starts with that key.
+        val voices = db.playbackDao()
+        val (fromKey, toKey) = "book:$from" to "book:$to"
+        val spoken = voices.voiceState(fromKey) ?: return
+        if (spoken.updatedAt >= (voices.voiceState(toKey)?.updatedAt ?: Long.MIN_VALUE)) {
+            voices.upsertVoiceState(spoken.copy(sourceKey = toKey, address = toKey + spoken.address.removePrefix(fromKey)))
+        }
+        voices.deleteVoiceState(fromKey)
+    }
+
     /** Forgets [bookId]'s original pages' row, cover and, unless [keepMarks], place and marks. */
     private suspend fun dropPages(bookId: String, keepMarks: Boolean = false) {
         val id = BookIds.pagesOf(bookId)
@@ -443,7 +522,11 @@ open class BookshelfStore(
                 }
             }
         }
-        val archiveFiles = archiveDirs.flatMap { strays(it, knownPaths) }
+        // A PDF beside its ebook is that book's original pages, whatever the book's ref (a set's part can keep the file
+        // names from before it was one, GRA-174).
+        val archiveFiles = archiveDirs.flatMap { strays(it, knownPaths) }.filterNot { file ->
+            isPdfName(nameOf(file)) && PdfEbooks.ebookOf(file).let { Disk.absolute(it) in knownPaths && Disk.exists(it) }
+        }
         val candidates =
             grangerFiles.map { Triple(BookOrigin.GRANGER, stemOf(it).substringBeforeLast('_'), it) } +
                 archiveFiles.map { Triple(BookOrigin.ARCHIVE_ORG, nameOf(it).removeSuffix(EBOOK_FROM_PDF).let { n -> if (n == nameOf(it)) stemOf(it) else n }, it) } +

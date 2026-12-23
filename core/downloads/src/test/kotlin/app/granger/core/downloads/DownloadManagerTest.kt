@@ -410,4 +410,32 @@ class DownloadManagerTest {
         manager.retry("g/000")
         assertThat(dao.waiting().map { it.itemId }).containsExactly("g/000", "g/001").inOrder()
     }
+
+    // ---- rekey (GRA-174) ----
+
+    @Test fun rekeyRenamesAnInstalledDownloadAndLeavesItsFile() = test {
+        val old = member(0).copy(itemId = "set", groupId = null, title = "Set")
+        installedMember(old)
+        val before = records().single()
+        assertThat(manager.rekey("set", "set~01", "Set · 01", "set")).isTrue()
+        val after = records().single()
+        assertThat(after).isEqualTo(before.copy(itemId = "set~01", title = "Set · 01", groupId = "set", updatedAt = after.updatedAt))
+        assertThat(File(after.filePath).readText()).isEqualTo("done")
+    }
+
+    @Test fun rekeyLeavesAnUnfinishedDownloadAlone() = test {
+        manager.enqueueGroup("g", listOf(member(0)), internal, true)
+        val before = records()
+        assertThat(manager.rekey("g/000", "g~01", "One", "g")).isFalse()
+        assertThat(records()).isEqualTo(before)
+    }
+
+    @Test fun rekeyNeverReplacesAnotherDownload() = test {
+        installedMember(member(0))
+        installedMember(member(1))
+        val before = records()
+        assertThat(manager.rekey("g/000", "g/001", "One", "g")).isFalse()
+        assertThat(manager.rekey("g/404", "g/405", "None", "g")).isFalse()
+        assertThat(records()).isEqualTo(before)
+    }
 }

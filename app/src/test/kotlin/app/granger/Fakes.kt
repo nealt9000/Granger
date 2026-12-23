@@ -314,6 +314,22 @@ class FakeBookshelf : Bookshelf {
         return true
     }
 
+    /** Each fold as (ref, partRef, title); [foldFails] throws and [foldRefused] refuses, as the real one may. */
+    val folds = mutableListOf<Triple<String, String, String>>()
+    var foldFails = false
+    var foldRefused = false
+    override suspend fun foldIntoPart(ref: String, partRef: String, title: String): Boolean {
+        folds += Triple(ref, partRef, title)
+        if (foldFails) error("disk full")
+        if (foldRefused) return false
+        val from = BookIds.of(BookOrigin.ARCHIVE_ORG, ref)
+        val to = BookIds.of(BookOrigin.ARCHIVE_ORG, partRef)
+        val there = book(to) != null
+        val old = book(from) ?: return there
+        bookList.update { list -> list - old + (if (there) emptyList() else listOf(old.copy(id = to, sourceRef = partRef, title = title))) }
+        return true
+    }
+
     /** Ids put back by Show removed (Plan KB2 Task 4.3); the books lose [Book.hidden]. */
     val unhidden = mutableListOf<String>()
     override suspend fun unhide(ids: Collection<String>) {
