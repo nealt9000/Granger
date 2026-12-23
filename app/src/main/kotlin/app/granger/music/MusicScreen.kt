@@ -88,14 +88,9 @@ fun MusicScreen(vm: MusicViewModel, nav: MusicNav) {
     ) { padding ->
         val ui = loaded ?: return@Scaffold
         Box(Modifier.padding(padding).fillMaxSize()) {
-            // Nothing in this scope at all: say so once, with where to get some (playlists still work).
+            // Nothing in this scope at all: every tab says so, with where to get some. Playlists still work.
             if (ui.songs.isEmpty() && tab != MusicTab.PLAYLISTS) {
-                EmptyMedia(
-                    stringResource(R.string.music_none_yet),
-                    links = listOf(SourceLink.ARCHIVE_ORG_MUSIC),
-                    onOpenSource = nav.onOpenSource,
-                    onMediaSettings = nav.onMediaSettings,
-                )
+                NoMusicYet(nav)
                 return@Box
             }
             when (tab) {
@@ -118,7 +113,7 @@ fun MusicScreen(vm: MusicViewModel, nav: MusicNav) {
                         )
                     }
                 }
-                MusicTab.PLAYLISTS -> PlaylistsTab(ui.playlists, vm, nav)
+                MusicTab.PLAYLISTS -> PlaylistsTab(ui.playlists, noMusic = ui.songs.isEmpty(), vm, nav)
                 MusicTab.FOLDERS -> LazyColumn(Modifier.fillMaxSize()) {
                     if (ui.folders.isEmpty()) item { Empty(stringResource(R.string.music_no_folders)) }
                     items(ui.folders, key = { it.path }) { folder ->
@@ -150,6 +145,14 @@ fun EmptyMedia(text: String, links: List<SourceLink>, onOpenSource: ((SourceLink
         }
     }
 }
+
+@Composable
+private fun NoMusicYet(nav: MusicNav) = EmptyMedia(
+    stringResource(R.string.music_none_yet),
+    links = listOf(SourceLink.ARCHIVE_ORG_MUSIC),
+    onOpenSource = nav.onOpenSource,
+    onMediaSettings = nav.onMediaSettings,
+)
 
 @Composable
 internal fun Empty(text: String) {
@@ -219,7 +222,7 @@ private sealed interface PlaylistDialog {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PlaylistsTab(playlists: List<Playlist>, vm: MusicViewModel, nav: MusicNav) {
+private fun PlaylistsTab(playlists: List<Playlist>, noMusic: Boolean, vm: MusicViewModel, nav: MusicNav) {
     var dialog by remember { mutableStateOf<PlaylistDialog?>(null) }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
@@ -229,6 +232,7 @@ private fun PlaylistsTab(playlists: List<Playlist>, vm: MusicViewModel, nav: Mus
                 headlineContent = { Text(stringResource(R.string.music_new_playlist)) },
             )
         }
+        if (noMusic && playlists.isEmpty()) item { NoMusicYet(nav) }
         items(playlists, key = { it.id }) { playlist ->
             Box {
                 var menu by remember { mutableStateOf(false) }
