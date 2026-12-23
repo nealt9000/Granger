@@ -154,6 +154,7 @@ def opds_entries(xml_bytes):
         link = next((l for l in entry.findall(f"{ATOM}link") if l.get("rel") == ACQUISITION), None)
         if link is None:
             continue
+        href = link.get("href")
         entries.append({
             "uuid": text("id").removeprefix("urn:uuid:"),
             "title": text("title"),
@@ -164,7 +165,8 @@ def opds_entries(xml_bytes):
             "updated": text("updated"),
             "tags": text("tags").split(";"),
             "category": text("category"),
-            "meta4": link.get("href"),
+            # Kiwix linked the metalink until 2026-12, then the ZIM itself; the metalink is still beside it.
+            "meta4": href if href.endswith(".meta4") else href + ".meta4",
             "length": int(link.get("length")),
         })
     return entries
