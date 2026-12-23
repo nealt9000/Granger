@@ -79,6 +79,8 @@ def restore(body: Tag, min_hidden: int = MIN_HIDDEN) -> dict:
                 and text.strip() and not (len(text.strip()) < 80 and text.strip().upper() == text.strip())
                 and not _LABEL_START.match(text)):  # a page break that fell at "CHAP. X." starts a paragraph
             before.append("\n")
+            if p.get("id"):
+                before.append(_anchor(p["id"]))
             for child in list(p.contents):
                 before.append(child.extract())
             p.decompose()
@@ -108,8 +110,8 @@ def _split(p: Tag) -> int:
                 if part:
                     pieces[-1].append(NavigableString(part))
         else:
-            pieces[-1].append(child.extract() if isinstance(child, Tag) else NavigableString(str(child)))
-    pieces = [piece for piece in pieces if "".join(_text(n) for n in piece).strip()]
+            pieces[-1].append(child)  # still in p: one that turns out to be a single piece stays as it is
+    pieces = _with_text(pieces)
     if len(pieces) <= 1:
         return 0
     attrs = {k: v for k, v in p.attrs.items() if k != "id"}
@@ -123,6 +125,30 @@ def _split(p: Tag) -> int:
         new.append(para)
     p.insert_after(*new[1:])
     return len(pieces) - 1
+
+
+def _anchor(id_: str) -> Tag:
+    return _HOLDER.new_tag("span", attrs={"id": id_})
+
+
+def _ids(nodes: list[PageElement]) -> list[Tag]:
+    """The ids the nodes hold, as empty spans, so links to them still land when the nodes go."""
+    return [_anchor(t["id"]) for n in nodes if isinstance(n, Tag) for t in [n, *n.find_all(id=True)] if t.get("id")]
+
+
+def _with_text(pieces: list[list[PageElement]]) -> list[list[PageElement]]:
+    """The pieces that have words; an anchor alone in one goes to the piece after it, else the one before."""
+    out: list[list[PageElement]] = []
+    carry: list[PageElement] = []
+    for piece in pieces:
+        if "".join(_text(n) for n in piece).strip():
+            out.append(carry + piece)
+            carry = []
+        else:
+            carry += _ids(piece)
+    if out:
+        out[-1] += carry
+    return out
 
 
 def _text(node: PageElement) -> str:
@@ -186,6 +212,7 @@ def promote(body: Tag) -> dict:
             chapters += 1
             text = p.get_text()
             if not text.strip():
+                heading.extend(_ids([p]))
                 p.decompose()
                 continue
         if current and (v := _VERSE.match(text)):
@@ -249,6 +276,8 @@ def verse_refs(body: Tag) -> int:
                     pieces[-1].append(NavigableString(text[at:]))
             else:
                 pieces[-1].append(child.extract() if isinstance(child, Tag) else NavigableString(str(child)))
+        if len(refs) > 1 and not "".join(_text(n) for n in pieces[0]).strip():
+            pieces[1][:0] = _ids(pieces[0])  # an anchor before the first reference stays with it
         keep = [(r, piece) for r, piece in zip(refs, pieces) if r or "".join(_text(n) for n in piece).strip()]
         attrs = {k: v for k, v in p.attrs.items() if k != "id"}
         out = []
@@ -274,21 +303,28 @@ def verse_refs(body: Tag) -> int:
 
 _LETTER_MARK = re.compile(r"(?<=[,;:.!?])([a-z])(?=\s|$|[)\]])")
 _DIGIT_MARK = re.compile(r"(?<=[a-z,;:.!?])(\d{1,3})(?=[\s,;:.!?)\]]|$)")
+# "<12>", with the spaces before it unless it opens the line; "<l>" is the Canterbury file's typo for "<1>"
+_ANGLE_MARK = re.compile(r"(?:(?<=\S)[ \t]+)?<(\d{1,3}|l)>")
+_HEADING_NAMES = ["h1", "h2", "h3", "h4", "h5", "h6"]
 
 
 def note_markers(body: Tag, kind: str) -> int:
-    """Note marks glued to the words become `sup.gx-ref`: a letter after punctuation ("thee,g") or digits after
-    a word ("orphan2")."""
-    pattern = _LETTER_MARK if kind == "letters" else _DIGIT_MARK
+    """Note marks set in the text become `sup.gx-ref`: a letter after punctuation ("thee,g"), digits after a word
+    ("orphan2"), or digits in angle brackets ("Lancaster <10>", Canterbury Tales: 1,196). Angle brackets can't be
+    anything else, so those count in headings too; a passage that explains the brackets keeps them."""
+    pattern = {"letters": _LETTER_MARK, "digits": _DIGIT_MARK, "angles": _ANGLE_MARK}[kind]
+    skip = ["sup"] if kind == "angles" else ["a", "sup", *_HEADING_NAMES]
     count = 0
     for string in list(body.find_all(string=pattern)):
-        if string.parent is None or string.find_parent(["a", "sup", "h1", "h2", "h3", "h4", "h5", "h6"]) is not None:
+        if string.parent is None or string.find_parent(skip) is not None:
+            continue
+        if kind == "angles" and "angle brackets" in string:
             continue
         text, at, out = str(string), 0, []
         for m in pattern.finditer(text):
             out.append(NavigableString(text[at:m.start()]))
             sup = _HOLDER.new_tag("sup", attrs={"class": "gx-ref"})
-            sup.string = m.group(1)
+            sup.string = "1" if kind == "angles" and m.group(1) == "l" else m.group(1)
             out.append(sup)
             at = m.end()
             count += 1

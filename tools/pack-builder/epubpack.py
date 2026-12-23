@@ -21,6 +21,7 @@ import textfix
 import editions
 import verse
 from chapters import PAGE_NUMBER, clean_title, drop_full_stop, shouting, title_case
+from gutenberg import unwrap_link
 from zimpack import Work
 
 COLLECTION = "Granger Classics"
@@ -298,7 +299,7 @@ def _wrap_stray_definitions(soup: BeautifulSoup) -> None:
 
 
 def _prepare(html: str, line_numbers: str = "margin", reads_as_verse: bool = False,
-             language: str = "en", is_drama: bool = False) -> BeautifulSoup:
+             language: str = "en", is_drama: bool = False, angle_marks: bool = False) -> BeautifulSoup:
     soup = BeautifulSoup(html, "lxml")
     _drop_page_numbers(soup)
     if line_numbers == "drop":
@@ -308,6 +309,8 @@ def _prepare(html: str, line_numbers: str = "margin", reads_as_verse: bool = Fal
         verse.mark(soup, gloss=not is_drama)
     else:
         verse.mark_pre(soup)
+    if angle_marks:  # after the verse, whose margin glosses hold marks too: "*implore <12>"
+        textfix.note_markers(soup, "angles")
     if language == "en":  # title case follows English rules
         _quiet_headings(soup)
     for heading in soup.find_all(["h1", "h2", "h3"]):
@@ -350,7 +353,7 @@ def _unwrap_dangling_links(soups: list[BeautifulSoup]) -> None:
             file, _, fragment = href.partition("#")
             file = file or chapter_href(i)
             if file not in ids or (fragment and fragment not in ids[file]):
-                link.unwrap()
+                unwrap_link(link)
 
 
 def _page(title: str, language: str, body: str) -> str:
@@ -509,7 +512,8 @@ def write_epub(out: Path, work: Work, meta: BookMeta, cover_jpeg: bytes) -> None
                                     f'<div class="cover"><img src="cover.jpg" alt="{escape(title)}"/></div>')),
         ("OEBPS/colophon.xhtml", _colophon(work, meta)),
     ]
-    soups = [_prepare(chapter.html, work.line_numbers, work.verse, meta.language, work.drama)
+    soups = [_prepare(chapter.html, work.line_numbers, work.verse, meta.language, work.drama,
+                      work.angle_marks)
              for chapter in work.chapters]
     if meta.editor_note and soups:
         editions.front_note(soups[0].body or soups[0], meta.editor_note)

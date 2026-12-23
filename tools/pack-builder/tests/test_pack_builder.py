@@ -8,7 +8,7 @@ from libzim.reader import Archive
 from conftest import fixture
 from gutenberg import BRANDING
 from manifest import load
-from pack_builder import build, describe
+from pack_builder import BuildError, build, describe
 from sources import FetchError
 
 
@@ -47,8 +47,9 @@ def test_build_writes_a_branding_free_zim(tmp_path):
 
 
 def test_failed_fetch_names_the_work_and_leaves_no_zim(tmp_path):
-    with pytest.raises(FetchError, match="2800"):
+    with pytest.raises(BuildError, match=r"^koran-rodwell \(#2800\): ") as caught:
         build(two_works(tmp_path), FakeSource(failing=2800), tmp_path, "2026-10-16")
+    assert isinstance(caught.value.__cause__, FetchError)
     assert list(tmp_path.glob("*.zim*")) == []
 
 
@@ -69,8 +70,9 @@ def test_book_without_markers_names_the_work(tmp_path):
         def html(self, book_id):
             return fixture("pg-nomarkers.html") if book_id == 1342 else super().html(book_id)
 
-    with pytest.raises(NotAGutenbergBook, match="modern-book"):
+    with pytest.raises(BuildError, match=r"^modern-book \(#1342\): no Project") as caught:
         build(two_works(tmp_path), NoMarkers(), tmp_path, "2026-10-16")
+    assert isinstance(caught.value.__cause__, NotAGutenbergBook)
 
 
 def test_every_page_stays_under_the_page_limit(tmp_path):
@@ -135,14 +137,15 @@ def test_describe_epubs_hashes_and_lists(tmp_path):
 
 def test_any_exception_type_is_wrapped_with_the_slug(tmp_path, monkeypatch):
     import pack_builder
-    from pack_builder import BuildError, build_epubs
+    from pack_builder import build_epubs
 
     def boom(*args, **kwargs):
         raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "bad")
     monkeypatch.setattr(pack_builder.chapters, "split", boom)
-    with pytest.raises(BuildError, match=r"^modern-book \(#1342\): ") as caught:
-        build_epubs(two_works(tmp_path), FakeSource(), tmp_path, "2026-10-17")
-    assert isinstance(caught.value.__cause__, UnicodeDecodeError)
+    for builder in (build_epubs, build):
+        with pytest.raises(BuildError, match=r"^modern-book \(#1342\): ") as caught:
+            builder(two_works(tmp_path), FakeSource(), tmp_path, "2026-10-17")
+        assert isinstance(caught.value.__cause__, UnicodeDecodeError)
 
 
 def test_validate_command_refuses_a_copyrighted_work(tmp_path, monkeypatch, capsys):
