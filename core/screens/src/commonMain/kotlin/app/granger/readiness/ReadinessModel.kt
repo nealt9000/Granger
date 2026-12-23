@@ -16,6 +16,7 @@ import app.granger.core.downloads.isCompanion
 import app.granger.core.library.Book
 import app.granger.core.library.BookOrigin
 import app.granger.core.library.Pack
+import app.granger.core.library.PackBooks
 import app.granger.core.library.PackStatus
 import app.granger.sources.CatalogScope
 import app.granger.sources.scopeOf
@@ -100,7 +101,8 @@ object ReadinessModel {
 
     /**
      * [languages] are the knowledge languages, main first (Plan L3): each domain is measured over all of them, its best
-     * coverage. [appLanguage] picks the domain titles' copy.
+     * coverage. [appLanguage] picks the domain titles' copy. [copied] is what each pack book copied out of its pack takes,
+     * by book id ([CopiedBooks.bytes]).
      */
     fun report(
         catalog: Catalog?,
@@ -111,6 +113,7 @@ object ReadinessModel {
         today: Long,
         languages: List<String> = listOf(ENGLISH),
         appLanguage: String = ENGLISH,
+        copied: Map<String, Long> = emptyMap(),
     ): ReadinessReport {
         val installed = records.filter { it.state == DownloadState.INSTALLED }
         val wholePacks = packs.filter { it.status == PackStatus.OK }
@@ -121,7 +124,7 @@ object ReadinessModel {
         return ReadinessReport(
             domains = domains,
             signals = signals(domains, resolved, wholePacks, installed, CivilDate.ofEpochDay(today)),
-            storage = storage(resolved, packs, books, installed),
+            storage = storage(resolved, packs, books, installed, copied),
             needsCatalogRefresh = catalog?.readiness == null,
         )
     }
@@ -168,6 +171,8 @@ object ReadinessModel {
         private val installedBookIds = granger.values.mapTo(HashSet()) { it.id }
 
         fun entryOf(pack: Pack): PackEntry? = packEntries[pack]
+
+        fun entryOfPackNamed(name: String): PackEntry? = byName[name]?.firstOrNull()
 
         /**
          * [domain] over the knowledge [languages] (Plan L3): Comprehensive when one language's comprehensive tier is all
@@ -294,7 +299,7 @@ object ReadinessModel {
 
     private fun parseDate(text: String): CivilDate? = CivilDate.parse(text)
 
-    private fun storage(resolved: Resolved, packs: List<Pack>, books: List<Book>, installed: List<DownloadRecord>): List<StorageRow> {
+    private fun storage(resolved: Resolved, packs: List<Pack>, books: List<Book>, installed: List<DownloadRecord>, copied: Map<String, Long>): List<StorageRow> {
         val bytes = LongArray(Source.entries.size)
         val items = IntArray(Source.entries.size)
         fun add(source: Source, size: Long, count: Int = 1) {
@@ -324,6 +329,11 @@ object ReadinessModel {
         }
         for (book in books) {
             if (book.origin == BookOrigin.IMPORT && book.status != PackStatus.MISSING) add(Source.MY_BOOKS, book.sizeBytes)
+            // A pack's book copied out to be read is a second file, and part of its pack: its source, its count.
+            val copy = copied[book.id] ?: continue
+            if (book.filePath in recordedPaths) continue
+            val entry = resolved.entryOfPackNamed(PackBooks.packNameOf(book))
+            add(if (entry != null && scopeOf(entry) == CatalogScope.GRANGER) Source.GRANGER else Source.KIWIX, copy, 0)
         }
         return Source.entries.map { source ->
             StorageRow(source, bytes[source.ordinal], items[source.ordinal], referencedOnly = source == Source.PHONE_MEDIA)

@@ -21,6 +21,8 @@ import org.readium.r2.shared.publication.Link
 import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.util.Url
+import org.readium.r2.shared.util.getOrElse
+import org.readium.r2.shared.util.use
 import org.readium.r2.shared.publication.services.content.Content
 import org.readium.r2.shared.publication.services.content.content
 
@@ -111,8 +113,10 @@ class BookReadSource(
         out
     }
 
-    // Each entry's first sentence once found; an entry that points at an anchor is found by reading its file.
+    // Each entry's first sentence once found; the entries that point at anchors are found a file at a time ([placeAnchors]).
     private val starts = ConcurrentHashMap<Int, ReadAddress.Book>()
+    private val placing = Mutex()
+    private val placedFiles = HashSet<Int>()             // files by order in the reading order, under [placing]
 
     override suspend fun chapters(): List<ReadChapter> = toc.map { ReadChapter(it.title, it.depth) }
 
@@ -122,12 +126,42 @@ class BookReadSource(
         val entry = toc.getOrNull(index) ?: return null
         val link = publication.linkWithHref(entry.href) ?: return null
         val locator = publication.locatorFromLink(link) ?: return null
+        if (entry.fragment != null && entry.order >= 0) {
+            placeAnchors(entry.order, link, locator)
+            starts[index]?.let { return it }
+        }
         val at = if (entry.fragment == null) locator else {
             // Readium's content iterator starts at a CSS selector's element; an attribute selector takes any id.
             locator.copy(locations = locator.locations.copy(otherLocations = locator.locations.otherLocations + ("cssSelector" to "[id=\"${entry.fragment}\"]")))
         }
         val found = runCatching { addressAt(at) }.getOrNull() ?: if (entry.fragment != null) addressAt(locator) else null
         return found?.also { starts[index] = it }
+    }
+
+    /**
+     * Finds the start of every entry anchored in file [order] at once, with two reads of it: its elements as Readium's
+     * iterator gives them, and its markup for where the anchors are ([AnchorStarts]). An entry it can't place (nothing
+     * readable is left in its file) is left to [chapterStart].
+     */
+    private suspend fun placeAnchors(order: Int, link: Link, top: Locator) = placing.withLock {
+        if (order in placedFiles) return@withLock
+        withContext(io) {
+            val entries = toc.withIndex().filter { (_, e) -> e.order == order && e.fragment != null }
+            val iterator = publication.content(top)?.iterator() ?: return@withContext
+            val elements = ArrayList<Content.TextElement>()
+            while (iterator.hasNext()) {
+                val element = iterator.next()
+                if (!element.locator.href.isEquivalent(top.href)) break
+                if (isReadable(element)) elements += element as Content.TextElement
+            }
+            val html = publication.get(link)?.use { it.read().getOrElse { null } }?.decodeToString() ?: return@withContext
+            val found = AnchorStarts.of(html, entries.mapNotNull { it.value.fragment }, elements.map { selectorOf(it.locator) })
+            for ((i, entry) in entries) {
+                val element = found[entry.fragment]?.let(elements::get) ?: continue
+                toUtterances(element, paragraph = 0)?.let { starts[i] = it.first().address as ReadAddress.Book }
+            }
+        }
+        placedFiles += order
     }
 
     /**
@@ -333,13 +367,19 @@ class BookReadSource(
         }
     }
 
+    /** Whether the voice reads [element]: text with words in it, and not a footnote. */
+    private fun isReadable(element: Content.Element): Boolean {
+        val text = element as? Content.TextElement ?: return false
+        if (text.role is Content.TextElement.Role.Footnote || isFootnote(text.locator)) return false
+        return text.text.orEmpty().any { c -> c.isLetterOrDigit() }
+    }
+
     /** A text element as sentences with their locators, or null for one the voice skips (footnotes, empty, non-text). */
     private fun toUtterances(element: Content.Element, paragraph: Int): List<Utterance>? {
-        val text = element as? Content.TextElement ?: return null
+        if (!isReadable(element)) return null
+        val text = element as Content.TextElement
         val role = text.role
-        if (role is Content.TextElement.Role.Footnote || isFootnote(text.locator)) return null
         val body = Sentences.fold(text.text)
-        if (body.none { c -> c.isLetterOrDigit() }) return null
         val elementJson = text.locator.toJSON().toString()
         val heading = role is Content.TextElement.Role.Heading || isHeading(text.locator)
         val sentences = if (heading) listOf(Sentence(body, 0, body.length)) else Sentences.sentences(body)

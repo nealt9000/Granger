@@ -34,6 +34,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -41,6 +42,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ReadinessViewModelTest {
+    @get:Rule val files = TemporaryFolder()
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private fun UiText?.text() = this?.resolve(context)
     @get:Rule val main = MainDispatcherRule()
@@ -316,6 +318,20 @@ class ReadinessViewModelTest {
         assertThat(storage.getValue(Source.GRANGER).bytes).isEqualTo(1_000)
         assertThat(storage.getValue(Source.MODELS).bytes).isEqualTo(1_000)
         assertThat(storage.getValue(Source.MY_BOOKS).bytes).isEqualTo(42)
+    }
+
+    @Test fun aBookCopiedOutOfItsPackCountsWhatItsFileTakes() = runTest(main.dispatcher) {
+        val folder = files.newFolder("gutenberg")
+        val opened = book("opened").copy(origin = BookOrigin.GUTENBERG, sourceRef = "gutenberg_en/Opened.1.epub", filePath = "$folder/opened.epub")
+        val ebook = opened.copy(id = "ebook", filePath = "$folder/ebook.pdf.epub")
+        val never = opened.copy(id = "never", filePath = "$folder/never.epub")
+        val elsewhere = opened.copy(id = "elsewhere", filePath = "$folder/no-such-folder/x.epub")
+        java.io.File(opened.filePath).writeBytes(ByteArray(300))
+        java.io.File(ebook.filePath).writeBytes(ByteArray(20))
+        java.io.File(folder, "ebook.pdf").writeBytes(ByteArray(7))   // its original pages
+        bookshelf.bookList.value = listOf(opened, ebook, never, elsewhere)
+        val storage = viewModel().ui.value.report.storage.associateBy { it.source }
+        assertThat(storage.getValue(Source.KIWIX).bytes).isEqualTo(327)
     }
 
     @Test fun shownSignalsCapAtThreeUntilShowAll() {

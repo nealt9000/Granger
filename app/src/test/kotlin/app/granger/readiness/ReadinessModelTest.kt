@@ -290,6 +290,23 @@ class ReadinessModelTest {
         assertThat(r.storage.map { it.source }).isEqualTo(Source.entries)
     }
 
+    @Test fun booksCopiedOutOfTheirPacksCountWithTheirPacksSource() {
+        val opened = book("opened").copy(origin = BookOrigin.GUTENBERG, sourceRef = "gutenberg_en_lcc-m/Opened.1.epub", filePath = "/internal/books/opened.epub", sizeBytes = 70)
+        val listed = opened.copy(id = "listed", filePath = "/internal/books/listed.epub")
+        val recorded = opened.copy(id = "recorded", filePath = "/internal/books/recorded.epub")
+        val record = record("recorded", DownloadState.INSTALLED, kind = ItemKind.BOOK, sizeBytes = 5, filePath = recorded.filePath)
+            .copy(urls = listOf("https://download.kiwix.org/recorded.epub"))
+        val r = ReadinessModel.report(
+            catalog, listOf(installed(medNopic)), listOf(opened, listed, recorded), listOf(record), today.toEpochDay(),
+            copied = mapOf("opened" to 75L, "recorded" to 5L),
+        )
+        val kiwix = r.storage.single { it.source == Source.KIWIX }
+        // The pack, the copy's own size, and the ledger's file once; a copy is part of its pack, not an item of its own.
+        assertThat(kiwix.bytes).isEqualTo(1_000 + 75 + 5)
+        assertThat(kiwix.items).isEqualTo(2)
+        assertThat(r.storage.sumOf { it.bytes }).isEqualTo(1_080)
+    }
+
     @Test fun anOlderCatalogAsksForARefresh() {
         val old = catalog.copy(readiness = null)
         val r = report(packs = listOf(installed(ifixit)), cat = old)
