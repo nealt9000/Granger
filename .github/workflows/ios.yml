@@ -59,7 +59,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ios/Vendor
-          key: ios-vendor-${{ hashFiles('tools/ios/fetch-*.sh', 'tools/ios/build-taglib.sh') }}-${{ steps.versions.outputs.taglib }}
+          key: ios-vendor-${{ hashFiles('tools/vendor.json', 'tools/ios/fetch-*.sh', 'tools/ios/build-taglib.sh') }}-${{ steps.versions.outputs.taglib }}
 
       - name: Restore the Swift packages
         id: packages
