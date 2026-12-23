@@ -1266,13 +1266,13 @@ open class ThemeShots {
     }
 
     /** Plan SQ Phase 5: Search's results page. The view model searches on the main looper, so it is idled past Best matches' pause. */
-    private fun shootSearch(name: String, vm: app.granger.search.SearchViewModel) {
+    private fun shootSearch(name: String, vm: app.granger.search.SearchViewModel, musicNow: app.granger.music.MusicNow? = null) {
         var night by mutableStateOf(true)
         compose.setContent {
             GrangerTheme(night = night) {
                 app.granger.search.SearchScreen(
                     vm, onOpenTab = {}, onOpenBook = { _, _ -> }, onOpenAlbum = {}, onOpenArtist = {}, onOpenAudiobook = {},
-                    onPlaySong = {}, onBack = {}, onGetMore = {},
+                    onPlaySong = {}, onBack = {}, onGetMore = {}, musicNow = musicNow,
                 )
             }
         }
@@ -1284,6 +1284,19 @@ open class ThemeShots {
             File(out).mkdirs()
             File(out, "$name-${if (n) "night" else "field"}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
+    }
+
+    /** GRA-152: the song the player holds is marked among Search's songs. */
+    @Test fun searchSongPlaying() {
+        val songs = listOf("Blue in Green", "Almost Blue", "A song whose blue title is much too long for one row of the list").mapIndexed { i, t ->
+            app.granger.music.song("s$i", title = t, album = "Kind of Blue", albumArtists = "Miles Davis", trackNo = i + 1)
+        }
+        val found = app.granger.core.library.MediaResults(albums = app.granger.core.library.Albums.summaries(songs), songs = songs)
+        shootSearch(
+            "search-song-playing",
+            app.granger.search.SearchViewModel(ShotSearch(), app.granger.FakeReadingSessions(), "blue", media = app.granger.search.MediaSearch { found }),
+            app.granger.music.MusicNow(songs[2].id, "album:x", playing = true),
+        )
     }
 
     private class ShotSearch(

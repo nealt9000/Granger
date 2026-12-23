@@ -103,6 +103,7 @@ import app.granger.music.ArtistScreen
 import app.granger.music.FolderScreen
 import app.granger.music.GenreScreen
 import app.granger.music.MusicNav
+import app.granger.music.MusicNow
 import app.granger.music.MusicScreen
 import app.granger.music.MusicViewModel
 import app.granger.music.PlaylistScreen
@@ -175,6 +176,7 @@ import app.granger.sources.SourceViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
@@ -1628,6 +1630,9 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
             }
             composable<SearchRoute> { backStackEntry ->
                 val query = backStackEntry.toRoute<SearchRoute>().query
+                val musicNow by remember(player) {
+                    player?.ui?.map(MusicNow::of)?.distinctUntilChanged() ?: flowOf(null)
+                }.collectAsStateWithLifecycle(null)
                 SearchScreen(
                     viewModel = viewModel {
                         SearchViewModel(
@@ -1665,6 +1670,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     onBack = { nav.popBackStack() },
                     onGetMore = { nav.navigate(GetMoreRoute()) { launchSingleTop = true } },
                     voicePrefs = container.voiceInput.prefs,
+                    musicNow = musicNow,
                 )
             }
             composable<ResearchRoute> { backStackEntry ->
