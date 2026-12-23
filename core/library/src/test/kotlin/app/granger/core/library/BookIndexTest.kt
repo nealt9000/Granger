@@ -173,6 +173,19 @@ class BookIndexTest {
         assertThat(index.quoted("Yorick fellow name battlements")).isEmpty()
     }
 
+    @Test fun aWordIsRareWhenOnlyItsOwnBooksUseIt() = test {
+        val hamlet = add("hamlet", "<p>Hamlet speaks.</p>", "<p>Hamlet broods.</p>", title = "Hamlet")
+        val nature = add("nature", "<p>Nature wears the colors of the spirit.</p>", title = "Nature")
+        add("other", "<p>The nature of things.</p>", "<p>Human nature.</p>", title = "Other")
+        index.indexPending()
+
+        assertThat(index.isRare("hamlet", setOf(hamlet.id), minChunks = 1)).isTrue()
+        assertThat(index.isRare("hamlet", emptySet(), minChunks = 1)).isFalse()
+        assertThat(index.isRare("nature", setOf(nature.id), minChunks = 1)).isFalse()
+        // Too few books to tell.
+        assertThat(index.isRare("hamlet", setOf(hamlet.id))).isFalse()
+    }
+
     @Test fun aQuotedLineGoesToTheOldestBookThatHasIt() = test {
         // Indexed first, and each quotes the line once, as Hamlet says it once.
         add("shandy", "<p>Alas, poor Yorick! said my uncle Toby.</p>", title = "Tristram Shandy", date = "1759")

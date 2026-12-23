@@ -433,7 +433,7 @@ private fun ArchiveResultRow(
             }
         },
         trailingContent = {
-            when (row.status) {
+            when (val status = row.status) {
                 ItemStatus.NotInstalled -> if (row.preview is Offer.Download || row.audio is AudioOffer.Tracks) {
                     TextButton(onClick = onGet) { Text(stringResource(R.string.common_get)) }
                 }
@@ -455,7 +455,7 @@ private fun ArchiveResultRow(
                     TextButton(onClick = onRemove) { Text(stringResource(R.string.common_remove)) }
                     TextButton(onClick = onGet) { Text(stringResource(R.string.archive_get_the_rest)) }
                 }
-                is ItemStatus.InLibrary -> TextButton(onClick = onOpenInLibrary) { Text(stringResource(R.string.common_open)) }
+                is ItemStatus.InLibrary -> if (status.ready) TextButton(onClick = onOpenInLibrary) { Text(stringResource(R.string.common_open)) }
                 ItemStatus.NeedsMoreMemory -> Unit
             }
         },

@@ -20,6 +20,16 @@ object MediaNames {
     fun trackArtistsOf(t: Track): List<String> =
         split(t.artists).ifEmpty { split(t.albumArtists) }.ifEmpty { listOf(Albums.UNKNOWN_ARTIST) }
 
+    /**
+     * Each of [names]' own part of the artist sort tag [sortTag], by position. One name takes the whole tag. Several
+     * take one part each, only when the tag has exactly as many parts as there are names; otherwise it can't be told
+     * whose part is whose (or it's one combined string), and every name gets null.
+     */
+    fun sortTagsOf(names: List<String>, sortTag: String): List<String?> {
+        val parts = if (names.size == 1) listOf(sortTag.trim()).filter { it.isNotEmpty() } else split(sortTag)
+        return if (parts.size == names.size) parts else names.map { null }
+    }
+
     fun genresOf(t: Track): List<String> = split(t.genres).ifEmpty { listOf(UNKNOWN_GENRE) }
 
     /** Artists are matched without regard to case or surrounding space. */

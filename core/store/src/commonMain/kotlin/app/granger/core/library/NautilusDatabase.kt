@@ -15,6 +15,12 @@ data class NautilusRecord(
 )
 
 /**
+ * A document's title as a pack lists it, without the dash some end in ("Knots, Splices, and Rope Work-", left where the
+ * pack's maker cut a longer one). A title of nothing but dashes stays as it is.
+ */
+internal fun listedTitle(raw: String): String = raw.trim().let { t -> t.trimEnd { it.isWhitespace() || it in "-–—" }.ifEmpty { t } }
+
+/**
  * The document list of a Kiwix "nautilus" pack (the zimgit-* and prunelle packs). The pack lists its documents from
  * JavaScript, in an entry `database.js`: `var DATABASE = [{'_id': '00001', 'ti': 'Camping Recipes', 'dsc': '…',
  * 'aut': 'Various', 'fp': ['Food Preparation (2).pdf']}, …]`, Python-style dicts with single- or double-quoted strings.
@@ -78,7 +84,7 @@ object NautilusDatabase {
                 }
                 '}' -> {
                     if (depth == 1) {
-                        val title = fields["ti"]?.trim().orEmpty()
+                        val title = listedTitle(fields["ti"].orEmpty())
                         val kept = files.filter { it.isNotBlank() }
                         if (title.isNotEmpty() && kept.isNotEmpty()) {
                             out += NautilusRecord(

@@ -60,8 +60,9 @@ private enum class BookSheet { CHAPTERS, SPEED, SLEEP, BOOKMARKS }
  * bookmarks. Skip silence and volume boost are per-book toggles.
  *
  * [live]: the audiobook is the active mode and [ui] is the player's. Otherwise [ui], [chapters] and [progress] are the
- * last book's saved state ([SavedBook.toUi][app.granger.core.player.SavedBook]), shown paused: any transport control
- * first makes the audiobook the active mode, playing from there, and the per-book actions are left out.
+ * last book's saved state ([SavedBook.toUi][app.granger.core.player.SavedBook]), shown paused: any transport control, a
+ * chapter or a sleep timer first makes the audiobook the active mode, playing from there. The speed, the toggles and a
+ * new bookmark change the saved book without playing it.
  */
 @Composable
 internal fun AudiobookPlayer(
@@ -130,37 +131,34 @@ internal fun AudiobookPlayer(
                     Icon(painterResource(R.drawable.ic_skip_next), contentDescription = stringResource(R.string.player_next_chapter))
                 }
             }
-            if (live) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    PlayerAction(rememberVectorPainter(Icons.AutoMirrored.Filled.List), stringResource(R.string.player_chapters), stringResource(R.string.player_chapters)) { sheet = BookSheet.CHAPTERS }
-                    PlayerAction(painterResource(R.drawable.ic_speed), speedLabel(book.speed), stringResource(R.string.player_playback_speed_value, speedLabel(book.speed))) {
-                        sheet = BookSheet.SPEED
-                    }
-                    val sleep = ui.sleepRemainingMs
-                    PlayerAction(
-                        painterResource(R.drawable.ic_timer),
-                        if (sleep != null) formatTime(sleep) else stringResource(R.string.player_sleep),
-                        if (sleep != null) stringResource(R.string.player_sleep_timer_left, formatTime(sleep)) else stringResource(R.string.player_sleep_timer),
-                        active = sleep != null,
-                    ) { sheet = BookSheet.SLEEP }
-                    PlayerAction(painterResource(R.drawable.ic_bookmark_border), stringResource(R.string.player_bookmark), stringResource(R.string.player_add_bookmark), onClick = addBookmark)
-                    PlayerAction(rememberVectorPainter(Icons.Filled.Star), stringResource(R.string.player_bookmarks), stringResource(R.string.player_bookmarks)) { sheet = BookSheet.BOOKMARKS }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                PlayerAction(rememberVectorPainter(Icons.AutoMirrored.Filled.List), stringResource(R.string.player_chapters), stringResource(R.string.player_chapters)) { sheet = BookSheet.CHAPTERS }
+                PlayerAction(painterResource(R.drawable.ic_speed), speedLabel(book.speed), stringResource(R.string.player_playback_speed_value, speedLabel(book.speed))) {
+                    sheet = BookSheet.SPEED
                 }
-                ToggleRow(stringResource(R.string.player_skip_silence), book.skipSilence, viewModel::setSkipSilence)
-                ToggleRow(stringResource(R.string.player_volume_boost), book.volumeBoostMb > 0, viewModel::setVolumeBoost)
+                val sleep = ui.sleepRemainingMs
+                PlayerAction(
+                    painterResource(R.drawable.ic_timer),
+                    if (sleep != null) formatTime(sleep) else stringResource(R.string.player_sleep),
+                    if (sleep != null) stringResource(R.string.player_sleep_timer_left, formatTime(sleep)) else stringResource(R.string.player_sleep_timer),
+                    active = sleep != null,
+                ) { sheet = BookSheet.SLEEP }
+                PlayerAction(painterResource(R.drawable.ic_bookmark_border), stringResource(R.string.player_bookmark), stringResource(R.string.player_add_bookmark), onClick = addBookmark)
+                PlayerAction(rememberVectorPainter(Icons.Filled.Star), stringResource(R.string.player_bookmarks), stringResource(R.string.player_bookmarks)) { sheet = BookSheet.BOOKMARKS }
             }
+            ToggleRow(stringResource(R.string.player_skip_silence), book.skipSilence, viewModel::setSkipSilence)
+            ToggleRow(stringResource(R.string.player_volume_boost), book.volumeBoostMb > 0, viewModel::setVolumeBoost)
             ShelfLink(PlayerMode.AUDIOBOOK, onShelf)
             Spacer(Modifier.height(8.dp))
         }
     }
 
-    if (!live) return
     when (sheet) {
-        BookSheet.CHAPTERS -> ChaptersSheet(chapters, book.chapter.ordinal, onPick = { viewModel.seekToChapter(it); sheet = null }, onDismiss = { sheet = null })
+        BookSheet.CHAPTERS -> ChaptersSheet(chapters, book.chapter.ordinal, onPick = { c -> control { seekToChapter(c) }; sheet = null }, onDismiss = { sheet = null })
         BookSheet.SPEED -> SpeedSheet(book.speed, viewModel::setSpeed, onDismiss = { sheet = null })
         BookSheet.SLEEP -> SleepTimerSheet(
             remainingMs = ui.sleepRemainingMs,
-            onStart = { viewModel.startSleepTimer(it); sheet = null },
+            onStart = { s -> control { startSleepTimer(s) }; sheet = null },
             onCancel = viewModel::cancelSleepTimer,
             onDismiss = { sheet = null },
         )

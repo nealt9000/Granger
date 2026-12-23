@@ -3,7 +3,10 @@ package app.granger.core.media
 /** ReplayGain values in dB (ReplayGain 2.0 reference, -18 LUFS) and linear peaks; null where the file has none. */
 data class ReplayGain(val trackGainDb: Float?, val trackPeak: Float?, val albumGainDb: Float?, val albumPeak: Float?)
 
-/** Sort-order tags; "" where the file has none. */
+/**
+ * Sort-order tags; "" where the file has none. [artist] and [albumArtist] hold every value, split as the artist names
+ * are and joined with "; ", in the file's order.
+ */
 data class SortTags(val title: String, val album: String, val artist: String, val albumArtist: String)
 
 /**

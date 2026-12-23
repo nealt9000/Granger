@@ -15,6 +15,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -625,12 +626,12 @@ private class ExternalLinkListener(private val appContext: Context) : EpubNaviga
     override fun onExternalLinkActivated(url: AbsoluteUrl) = openInBrowser(appContext, url.toString())
 }
 
-/** Opens [url] in the phone's browser, when it has one. */
-private fun openInBrowser(appContext: Context, url: String) {
+/** Opens [url] outside Granger; with no app for it, says so. */
+internal fun openInBrowser(appContext: Context, url: String) {
     try {
         appContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: ActivityNotFoundException) {
-        Log.w("Granger", "No app can open $url")
+        Toast.makeText(appContext, R.string.reader_no_app_for_link, Toast.LENGTH_SHORT).show()
     }
 }
 

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -177,11 +178,42 @@ class ListenTabsTest {
         compose.onNodeWithText("Paused · 2 of 3").assertExists()
         compose.onNodeWithContentDescription("Shuffle on").assertExists()
         compose.onNodeWithContentDescription("Repeat one").assertExists()
-        compose.onNodeWithContentDescription("Shuffle on").performClick()   // shows the state only
-        assertThat(hub.calls).isEmpty()
+        // Shuffle and repeat change the saved queue without playing it (GRA-140).
+        compose.onNodeWithContentDescription("Shuffle on").performClick()
+        compose.onNodeWithContentDescription("Repeat one").performClick()
+        assertThat(hub.calls).containsExactly("shuffle:false", "cycleRepeat").inOrder()
 
+        hub.calls.clear()
         compose.onNodeWithContentDescription("Next track").performClick()
         assertThat(hub.calls).containsExactly("activate:MUSIC", "next").inOrder()
+    }
+
+    /** GRA-140: the saved book's own settings change without playing it; a chapter or a sleep timer plays it. */
+    @Test fun inactiveAudiobookSettingsWorkWithoutPlayingIt() {
+        val hub = FakePlayerHub().apply { saved.value = SavedModes(savedMusic, savedBook, PlayerMode.AUDIOBOOK) }
+        show(hub)
+        mediaTitle("Audiobook")
+        compose.onNodeWithContentDescription("Playback speed 1.2×").performScrollTo().performClick()
+        compose.onNodeWithText("1.5×").performClick()
+        assertThat(hub.calls).containsExactly("bookSpeed:1.5")
+    }
+
+    @Test fun inactiveAudiobookTogglesAndBookmarkWorkWithoutPlayingIt() {
+        val hub = FakePlayerHub().apply { saved.value = SavedModes(savedMusic, savedBook, PlayerMode.AUDIOBOOK) }
+        show(hub)
+        compose.onNodeWithText("Skip silence").performScrollTo().performClick()
+        compose.onNodeWithText("Volume boost").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Add bookmark").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertThat(hub.calls).containsExactly("skipSilence:true", "boost:600", "bookmark:Roast Mutton · 1:05").inOrder()
+    }
+
+    @Test fun inactiveAudiobookChapterPlaysItFromThere() {
+        val hub = FakePlayerHub().apply { saved.value = SavedModes(savedMusic, savedBook, PlayerMode.AUDIOBOOK) }
+        show(hub)
+        compose.onNodeWithContentDescription("Chapters").performScrollTo().performClick()
+        compose.onNodeWithText(chapters[0].title).performClick()
+        assertThat(hub.calls).containsExactly("activate:AUDIOBOOK", "seekToChapter:0").inOrder()
     }
 
     @Test fun nothingEverPlayedSaysSoOnMusic() {

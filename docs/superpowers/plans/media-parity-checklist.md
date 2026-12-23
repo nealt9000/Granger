@@ -23,7 +23,7 @@ Paths are short: `core/player/…` is `core/player/src/main/kotlin/app/granger/c
 | Release types | ✅ | `releaseTypeFromMusicBrainzOrReleaseType`; an artist page groups albums by release type (`MusicViewModel.releaseGroup`) |
 | Exact dates | ✅ | `Track.date`; an album's year is its tracks' earliest date (`core/library/Albums.kt`, `summaryTakesYearAndCoverFromItsTracks`) |
 | Original dates | ❌ | Read and stored (`Track.originalDate`), but nothing shows it or sorts by it; album years use `date` only. Later (media polish) |
-| Sort tags | ✅ | Songs sort with the sort tags (`songsSortByTheChosenKeyUsingSortTags`); albums sort by `sortAlbumArtist`, year, `sortAlbum` (`Albums.summaries`). The artist list uses an artist sort tag only from single-artist tracks |
+| Sort tags | ✅ | Songs sort with the sort tags (`songsSortByTheChosenKeyUsingSortTags`); albums sort by `sortAlbumArtist`, year, `sortAlbum` (`Albums.summaries`). The artist list uses artist sort tags, on multi-artist tracks each artist's own part (`eachArtistOfAMultiArtistTrackTakesItsOwnSortTag`) |
 | Artists merged with album artists | ✅ | `artistsMergeAlbumArtistsAndTrackArtists` (`MusicViewModelTest`) |
 | Folder management: add folders | ✅ | Picked SAF folders, music or audiobook kind: `core/media/FolderSource.kt`, `app/settings/MediaSettingsSection.kt` (`addingAFolderTakesAReadGrantStoresItAndRescans`, `removingAFolderReleasesItsGrantAndRescans`, `folderGrantLostMarksOnlyThatFoldersItemsMissing`). Folders tab: `app/music/FolderScreen.kt` |
 | Folder management: exclude folders | ❌ | Auxio can leave folders out; Granger has no setting. The scan only skips `Android/` and recordings by rule (`skipsFilesInAppOwnedAndroidFolders`, `skipsRecordingsWhereTheColumnExists`). Later (media polish) |

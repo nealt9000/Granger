@@ -37,7 +37,10 @@ object TagParser {
             originalDate = first("ORIGINALDATE"),
             releaseType = first("RELEASETYPE", "MUSICBRAINZ_ALBUMTYPE", "RELEASE TYPE")
                 .split(SEPARATORS).first().trim().lowercase(),
-            sort = SortTags(first("TITLESORT"), first("ALBUMSORT"), first("ARTISTSORT"), first("ALBUMARTISTSORT")),
+            sort = SortTags(
+                title = first("TITLESORT"), album = first("ALBUMSORT"),
+                artist = multi("ARTISTSORT").joinToString("; "), albumArtist = multi("ALBUMARTISTSORT").joinToString("; "),
+            ),
             replayGain = replayGain { first(it) },
             durationMs = raw?.durationMs?.takeIf { it > 0 } ?: durationMsFallback,
         )

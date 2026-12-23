@@ -104,6 +104,24 @@ class DensePassageFinderTest {
         assertThat(finder.find(floatArrayOf(1f, 0f, 0f, 0f))).isEmpty()
     }
 
+    @Test fun findInReadsOnlyTheNamedBooks() = test {
+        val dir = File(booksDir, "granger").apply { mkdirs() }
+        val sources = listOf("walden" to unit(1f, 0f, 0f, 0f), "emma" to unit(0.6f, 0.8f, 0f, 0f)).map { (name, vector) ->
+            val epub = TestEpubs.build(dir, "gc-${name}_2026-01-01.epub", title = name, chapters = listOf("<p>" + "The text of $name goes on. ".repeat(20) + "</p>"))
+            val chunk = ZipFile(epub).use { XhtmlText.chunks(it, "OEBPS/c001.xhtml") }.first()
+            val book = shelf.addDownloaded(epub, BookOrigin.GRANGER, "gc-$name")!!
+            book to VectorSource(vectors(name, listOf(Triple(vector, ChunkKey("OEBPS/c001.xhtml", 0), Chunkers.hash(chunk.text)))), SourceKind.BOOK, book.id)
+        }
+        val finder = DensePassageFinder(StubLibrary(emptyList()), StubBookshelf(sources.map { it.first }), FakeShelves(), { sources.map { it.second } }, pool, dispatcher, k = 1)
+        val query = floatArrayOf(1f, 0f, 0f, 0f)
+        val emma = sources[1].first.id
+        assertThat(finder.find(query).single().sourceId).isEqualTo(sources[0].first.id)
+        val found = finder.findIn(query, setOf(emma))!!
+        assertThat(found.sourceId).isEqualTo(emma)
+        assertThat(found.cosine!!).isWithin(0.02).of(0.6)
+        assertThat(finder.findIn(query, setOf("book:granger:gc-none"))).isNull()
+    }
+
     @Test fun bookHitsBecomeBookPassages() = test {
         val epub = TestEpubs.build(File(booksDir, "granger").apply { mkdirs() }, "gc-walden_2026-01-01.epub", title = "Walden",
             chapters = listOf("<p>" + "I went to the woods because I wished to live deliberately. ".repeat(12) + "</p>"))

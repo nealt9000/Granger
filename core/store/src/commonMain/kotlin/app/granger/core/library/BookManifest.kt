@@ -134,7 +134,7 @@ object BookManifest {
                     } ?: continue
                     add(
                         ManifestItem(
-                            key = c.text(0).orEmpty(), path = c.text(1).orEmpty(), format = format, title = c.text(3).orEmpty(),
+                            key = c.text(0).orEmpty(), path = c.text(1).orEmpty(), format = format, title = listedTitle(c.text(3).orEmpty()),
                             author = c.text(4).orEmpty(), description = c.text(5).orEmpty(),
                             language = c.text(6).orEmpty(), groupName = c.text(7).orEmpty(), ord = c.getInt(8),
                             bytes = c.getLong(9), partOf = c.text(10)?.ifBlank { null },

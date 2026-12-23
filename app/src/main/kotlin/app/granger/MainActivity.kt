@@ -221,7 +221,10 @@ class MainActivity : FragmentActivity() {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         // The UI is hidden: free the models' memory (deferred while a reply is still being written).
-        if (level >= TRIM_MEMORY_UI_HIDDEN) container.modelManager.releaseNow()
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+            container.modelManager.releaseNow()
+            app.granger.shell.RailCovers.trim()
+        }
     }
 
     override fun onStop() {

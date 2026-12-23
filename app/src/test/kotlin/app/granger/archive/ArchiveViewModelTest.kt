@@ -82,6 +82,7 @@ class ArchiveViewModelTest {
             HOLST -> resource("item-holst-planets.json")
             AUDIO_LENDING -> resource("item-audio-lending.json")
             COMIC_RUN -> resource("item-comic-run.json")
+            HOLLOW -> """{"metadata":{"identifier":"$HOLLOW","title":"Hollow"},"files":[]}"""
             else -> "{}"
         }
     }
@@ -940,6 +941,41 @@ class ArchiveViewModelTest {
         assertThat(downloads.enqueuedGroups).isEmpty()
     }
 
+    /** Search can list a format whose files aren't there: once the metadata has said so, the row stops offering Get. */
+    @Test fun anAudioRowStopsOfferingGetOnceItsSheetFoundNothing() = runTest(main.dispatcher) {
+        searchBody = { _, _ -> audioSearchJson(2, HOLLOW, HOLST) }
+        val vm = audioViewModel(ArchiveKind.MUSIC)
+        fun row(id: String) = vm.ui.value.rows.first { it.identifier == id }
+        assertThat(row(HOLLOW).audio).isInstanceOf(AudioOffer.Tracks::class.java)
+        vm.openItem(HOLLOW)
+        settle { vm.ui.value.sheet?.loading == false }
+        vm.closeItem()
+        testScheduler.advanceUntilIdle()
+        assertThat(row(HOLLOW).audio).isEqualTo(AudioOffer.Nothing)
+        assertThat(row(HOLST).audio).isInstanceOf(AudioOffer.Tracks::class.java)
+    }
+
+    @Test fun anAudioRowStopsOfferingGetOnceGetFoundNothing() = runTest(main.dispatcher) {
+        searchBody = { _, _ -> audioSearchJson(1, HOLLOW) }
+        prefs.accept()
+        val vm = audioViewModel(ArchiveKind.MUSIC)
+        vm.get(HOLLOW)
+        settle { vm.ui.value.notice != null }
+        assertThat(vm.ui.value.notice).isEqualTo(UiText.Res("archive_nothing_to_download"))
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.ui.value.rows.single().audio).isEqualTo(AudioOffer.Nothing)
+    }
+
+    @Test fun aTextRowStopsOfferingGetOnceGetFoundNothing() = runTest(main.dispatcher) {
+        searchBody = { _, _ -> searchJson(1, HOLLOW) }
+        val vm = viewModel()
+        assertThat(vm.ui.value.rows.single().preview).isInstanceOf(Offer.Download::class.java)
+        vm.get(HOLLOW)
+        settle { vm.ui.value.notice != null }
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.ui.value.rows.single().preview).isEqualTo(Offer.Nothing)
+    }
+
     @Test fun audioRowStatusFollowsTheGroup() = runTest(main.dispatcher) {
         audioSearch(ArchiveKind.MUSIC)
         searchBody = { _, _ -> audioSearchJson(2, HOLST, "other") }
@@ -1028,16 +1064,35 @@ class ArchiveViewModelTest {
     @Test fun itemGotUnderAudiobooksShowsAsInYourAudiobooksInTheMusicView() = runTest(main.dispatcher) {
         prefs.accept()
         searchBody = { _, _ -> audioSearchJson(1, HOLST) }
-        // Still downloading there: it's theirs all the same.
+        // Still downloading there: it's theirs all the same, with nothing to open yet.
         downloads.list.value = holstRecords("audiobooks", DownloadState.QUEUED)
         val vm = audioViewModel(ArchiveKind.MUSIC)
         settle { vm.ui.value.rows.isNotEmpty() }
-        assertThat(vm.ui.value.rows.single().status).isEqualTo(ItemStatus.InLibrary(app.granger.sources.LibraryShelf.AUDIOBOOKS))
+        assertThat(vm.ui.value.rows.single().status).isEqualTo(ItemStatus.InLibrary(app.granger.sources.LibraryShelf.AUDIOBOOKS, ready = false))
         vm.get(HOLST)
         settle { vm.ui.value.notice != null }
         assertThat(vm.ui.value.notice).isEqualTo(UiText.Res("archive_already_in_audiobooks"))
         assertThat(downloads.enqueuedGroups).isEmpty()
         assertThat(File(mediaRoot, "music/archive-org/$HOLST").exists()).isFalse()
+    }
+
+    /** Open would land on a blank page until the first audio file is filed; the cover alone files nothing. */
+    @Test fun anItemInTheOtherShelfOpensOnceItsFirstAudioFileIsIn() = runTest(main.dispatcher) {
+        prefs.accept()
+        searchBody = { _, _ -> audioSearchJson(1, HOLST) }
+        val queued = holstRecords("audiobooks", DownloadState.QUEUED)
+        fun with(vararg installed: DownloadRecord) =
+            queued.map { r -> if (installed.any { it.itemId == r.itemId }) r.copy(state = DownloadState.INSTALLED) else r }
+        val cover = queued.first { MediaDownloads.isCover(it) }
+        val track = queued.first { !MediaDownloads.isCover(it) }
+        downloads.list.value = with(cover)
+        val vm = audioViewModel(ArchiveKind.MUSIC)
+        settle { vm.ui.value.rows.isNotEmpty() }
+        val books = app.granger.sources.LibraryShelf.AUDIOBOOKS
+        assertThat(vm.ui.value.rows.single().status).isEqualTo(ItemStatus.InLibrary(books, ready = false))
+        downloads.list.value = with(cover, track)
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.ui.value.rows.single().status).isEqualTo(ItemStatus.InLibrary(books, ready = true))
     }
 
     /** With no ledger rows (cleared), the other view's folder on disk still says where the item is. */
@@ -1092,6 +1147,8 @@ class ArchiveViewModelTest {
                 ids.joinToString(",") { """{"identifier":"$it","title":"Title $it","creator":"C","year":1920,"mediatype":"audio","format":["VBR MP3","Item Tile"]}""" } +
                 "]}}"
 
+        /** Search lists a format for it, and its metadata has no files. */
+        const val HOLLOW = "hollowitem"
         const val MODERN = "modern1950"
         const val COMIC_RUN = "BatmanTheDarkKnightReturns03of041986"
         val MODERN_JSON = """

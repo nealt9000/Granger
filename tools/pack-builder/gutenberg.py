@@ -314,6 +314,10 @@ def _drop_illustration_lists(root: Tag) -> None:
                 len(" ".join(e.get_text().split())) > 300 and e.name not in ("table", "ul", "ol", "dl", "div")
                 for e in entries):
             continue
+        for n in run[run.index(entries[-1]) + 1:]:  # an anchor after the list belongs to the chapter it opens
+            for tag in [n, *n.find_all(id=True)] if isinstance(n, Tag) else []:
+                if tag.get("id"):
+                    heading.insert_before(BeautifulSoup("", "lxml").new_tag("span", attrs={"id": tag["id"]}))
         for n in run:
             n.extract()
         heading.decompose()

@@ -51,14 +51,14 @@ class SearchViewModelTest {
     private val sessions = FakeReadingSessions()
 
     @Test fun theSearchFieldTextUpdatesSynchronously() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "pho")
+        val vm = SearchViewModel(search, sessions, "pho", matching = main.dispatcher)
         assertThat(vm.searchText).isEqualTo("pho")
         vm.onQueryChange("phot"); vm.onQueryChange("photo")
         assertThat(vm.searchText).isEqualTo("photo")
     }
 
     @Test fun typingIsDebouncedToTheLastQuery() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange("p")
         vm.onQueryChange("ph")
         vm.onQueryChange("pho")
@@ -68,7 +68,7 @@ class SearchViewModelTest {
     }
 
     @Test fun showsTitlesThenFullTextWithoutDuplicates() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange("photo")
         testScheduler.advanceUntilIdle()
         val state = vm.state.value
@@ -84,7 +84,7 @@ class SearchViewModelTest {
             SearchHit("book:gutenberg:12", "Music", "", "The Art of Fugue", "a <b>photo</b> fugue", author = "Bach"),
             SearchHit("book:gutenberg:12", "Music", "", "The Art of Fugue", "<b>photo</b> again", author = "Bach"),
         )
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange("photo")
         testScheduler.advanceUntilIdle()
         val state = vm.state.value
@@ -96,7 +96,7 @@ class SearchViewModelTest {
     }
 
     @Test fun clearingTheQueryClearsResults() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange("photo")
         testScheduler.advanceUntilIdle()
         vm.onQueryChange("   ")
@@ -107,7 +107,7 @@ class SearchViewModelTest {
     }
 
     @Test fun surroundingSpacesDoNotStartANewSearch() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange("photo")
         testScheduler.advanceUntilIdle()
         vm.onQueryChange("photo ")
@@ -119,7 +119,7 @@ class SearchViewModelTest {
     @Test fun comingBackToSearchSearchesAgainSoANewlyIndexedBookShows() = runTest(main.dispatcher) {
         // Plan GB walkthrough: searched, opened the Gutenberg book (which indexes it), came Back to the same query.
         search.bookHits = emptyList()
-        val vm = SearchViewModel(search, sessions, "beginning of French opera")
+        val vm = SearchViewModel(search, sessions, "beginning of French opera", matching = main.dispatcher)
         vm.onShown()
         testScheduler.advanceUntilIdle()
         assertThat(vm.state.value.books).isEmpty()
@@ -136,7 +136,7 @@ class SearchViewModelTest {
     }
 
     @Test fun submittingTheSameQuerySearchesAgain() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange("photo")
         testScheduler.advanceUntilIdle()
         vm.refresh()
@@ -149,7 +149,7 @@ class SearchViewModelTest {
     }
 
     @Test fun initialQueryIsSearchedImmediately() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "photo")
+        val vm = SearchViewModel(search, sessions, "photo", matching = main.dispatcher)
         testScheduler.runCurrent()
         assertThat(vm.state.value.query).isEqualTo("photo")
         assertThat(search.titleQueries).containsExactly("photo")
@@ -157,7 +157,7 @@ class SearchViewModelTest {
     }
 
     @Test fun openingAHitRecordsTheSearchAndOpensATab() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange(" photo ")
         testScheduler.advanceUntilIdle()
         val id = vm.open(vm.state.value.titles.single())
@@ -170,13 +170,13 @@ class SearchViewModelTest {
 
     @Test fun emptyFieldShowsRecentSearches() = runTest(main.dispatcher) {
         sessions.searches.value = listOf("cats", "dogs")
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         testScheduler.advanceUntilIdle()
         assertThat(vm.state.value.recent).containsExactly("cats", "dogs").inOrder()
     }
 
     @Test fun typedInputWaitsForTheDebounce() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         testScheduler.runCurrent()
         vm.onQueryChange("photo")
         testScheduler.advanceTimeBy(SearchViewModel.DEBOUNCE_MS - 1)
@@ -188,7 +188,7 @@ class SearchViewModelTest {
     }
 
     @Test fun bookHitsAppearInTheirOwnSection() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange("photo")
         testScheduler.advanceUntilIdle()
         assertThat(vm.state.value.books.map { it.bookTitle }).containsExactly("Emma")
@@ -206,7 +206,7 @@ class SearchViewModelTest {
             SearchHit("se", "Parenting", "questions/1/x", "Night feeds", "Reputation 1,204 · Badges · Member for 6 years"),
             SearchHit("p", "Pack", "Café", "Café", "A <i>PHÓTO</i> of the café"),
         )
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange("photo")
         testScheduler.advanceUntilIdle()
         assertThat(vm.state.value.fullText.map { it.title to it.snippet }).containsExactly(
@@ -222,7 +222,7 @@ class SearchViewModelTest {
         search.bookHits = listOf(
             hit("b:emma", "Emma", "ch2", 3), hit("b:emma", "Emma", "ch5", 3), hit("b:idiot", "The Idiot", "p1", 1), hit("b:emma", "Emma", "ch9", 3),
         )
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange("photo")
         testScheduler.advanceUntilIdle()
         val books = vm.state.value.books
@@ -233,7 +233,7 @@ class SearchViewModelTest {
     }
 
     @Test fun openingABookHitRecordsTheSearchAndTargetsTheHit() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange(" photo ")
         testScheduler.advanceUntilIdle()
         val hit = vm.state.value.books.single()
@@ -251,7 +251,7 @@ class SearchViewModelTest {
 
     @Test fun mediaResultsArriveBeforeArticleText() = runTest(main.dispatcher) {
         val gate = CompletableDeferred<Unit>().also { search.fullTextGate = it }
-        val vm = SearchViewModel(search, sessions, "", MediaSearch { holst })
+        val vm = SearchViewModel(search, sessions, "", MediaSearch { holst }, matching = main.dispatcher)
         vm.onQueryChange("holst")
         testScheduler.advanceUntilIdle()
         assertThat(vm.state.value.media).isEqualTo(holst)
@@ -263,6 +263,34 @@ class SearchViewModelTest {
         assertThat(vm.state.value.media).isEqualTo(holst)
     }
 
+    /** GRA-151: a media index still building (a cold start) holds back neither the books nor the articles. */
+    @Test fun booksAndArticlesDoNotWaitForTheMediaIndex() = runTest(main.dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val vm = SearchViewModel(search, sessions, "", MediaSearch { gate.await(); holst }, matching = main.dispatcher)
+        vm.onQueryChange("photo")
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.state.value.books.map { it.bookTitle }).containsExactly("Emma")
+        assertThat(vm.state.value.fullText.map { it.path }).containsExactly("Leaf")
+        assertThat(vm.state.value.searching).isTrue()
+        gate.complete(Unit)
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.state.value.media).isEqualTo(holst)
+        assertThat(vm.state.value.searching).isFalse()
+    }
+
+    /** GRA-151: with nothing else found, the empty state waits for the media index's answer. */
+    @Test fun nothingFoundWaitsForTheMediaIndex() = runTest(main.dispatcher) {
+        search.titles = emptyList(); search.fullText = emptyList(); search.bookHits = emptyList()
+        val gate = CompletableDeferred<Unit>()
+        val vm = SearchViewModel(search, sessions, "", MediaSearch { gate.await(); MediaResults() }, matching = main.dispatcher)
+        vm.onQueryChange("holst")
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.state.value.nothingFound).isFalse()
+        gate.complete(Unit)
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.state.value.nothingFound).isTrue()
+    }
+
     @Test fun peterPanPutsTheBookFirstInTitlesAndOpensIt() = runTest(main.dispatcher) {
         val library = FakeLibrary().apply {
             packList.value = listOf(pack("wiki", "Wikipedia"))
@@ -272,7 +300,7 @@ class SearchViewModelTest {
             )
         }
         val shelf = FakeBookshelf().apply { bookList.value = listOf(book("book:granger:peter_pan", "Peter Pan", "J. M. Barrie")) }
-        val vm = SearchViewModel(ZimLibrarySearch(library, io = main.dispatcher, bookshelf = shelf), sessions, "")
+        val vm = SearchViewModel(ZimLibrarySearch(library, io = main.dispatcher, bookshelf = shelf), sessions, "", matching = main.dispatcher)
         vm.onQueryChange("peter pan")
         testScheduler.advanceUntilIdle()
 
@@ -293,7 +321,7 @@ class SearchViewModelTest {
 
     @Test fun booksArriveBeforeArticleText() = runTest(main.dispatcher) {
         val gate = CompletableDeferred<Unit>().also { search.fullTextGate = it }
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         vm.onQueryChange("photo")
         testScheduler.advanceUntilIdle()
         assertThat(vm.state.value.books.map { it.bookTitle }).containsExactly("Emma")
@@ -305,7 +333,7 @@ class SearchViewModelTest {
     }
 
     @Test fun blankQueryClearsMedia() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "", MediaSearch { holst })
+        val vm = SearchViewModel(search, sessions, "", MediaSearch { holst }, matching = main.dispatcher)
         vm.onQueryChange("holst")
         testScheduler.advanceUntilIdle()
         assertThat(vm.state.value.media.isEmpty).isFalse()
@@ -315,7 +343,7 @@ class SearchViewModelTest {
     }
 
     @Test fun mediaFailureLeavesTheOtherGroups() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "", MediaSearch { error("index broke") })
+        val vm = SearchViewModel(search, sessions, "", MediaSearch { error("index broke") }, matching = main.dispatcher)
         vm.onQueryChange("photo")
         testScheduler.advanceUntilIdle()
         val state = vm.state.value
@@ -327,7 +355,7 @@ class SearchViewModelTest {
     }
 
     @Test fun openingAMediaResultRecordsTheSearch() = runTest(main.dispatcher) {
-        val vm = SearchViewModel(search, sessions, "", MediaSearch { holst })
+        val vm = SearchViewModel(search, sessions, "", MediaSearch { holst }, matching = main.dispatcher)
         vm.onQueryChange(" holst ")
         testScheduler.advanceUntilIdle()
         vm.recordSearch()
@@ -339,7 +367,7 @@ class SearchViewModelTest {
 
     @Test fun aGroupShowsItsPreviewUntilShowAll() = runTest(main.dispatcher) {
         search.titles = hits(12)
-        val vm = SearchViewModel(search, sessions, "photo")
+        val vm = SearchViewModel(search, sessions, "photo", matching = main.dispatcher)
         testScheduler.advanceUntilIdle()
         val state = vm.state.value
         assertThat(state.shown(SearchGroup.TITLES, state.titles)).hasSize(SearchGroup.TITLES.preview)
@@ -353,7 +381,7 @@ class SearchViewModelTest {
 
     @Test fun aNewQueryCollapsesExpandedGroups() = runTest(main.dispatcher) {
         search.titles = hits(12)
-        val vm = SearchViewModel(search, sessions, "photo")
+        val vm = SearchViewModel(search, sessions, "photo", matching = main.dispatcher)
         testScheduler.advanceUntilIdle()
         vm.toggle(SearchGroup.TITLES)
         vm.toggle(SearchGroup.SONGS)
@@ -370,7 +398,7 @@ class SearchViewModelTest {
         search.titles = hits(SearchGroup.TITLES.fetch)
         // Every full-text hit counts towards the cap, including those hidden as duplicates of a title.
         search.fullText = hits(SearchGroup.FULL_TEXT.fetch)
-        val vm = SearchViewModel(search, sessions, "photo")
+        val vm = SearchViewModel(search, sessions, "photo", matching = main.dispatcher)
         testScheduler.advanceUntilIdle()
         assertThat(vm.state.value.fullText).isEmpty()
         assertThat(vm.state.value.capped).containsExactly(SearchGroup.TITLES, SearchGroup.FULL_TEXT)
@@ -389,7 +417,7 @@ class SearchViewModelTest {
     @Test fun resultsArriveWithTheirCapSoTheLabelDoesNotFlicker() = runTest(main.dispatcher) {
         search.titles = hits(SearchGroup.TITLES.fetch)
         search.fullText = hits(SearchGroup.FULL_TEXT.fetch, prefix = "F")
-        val vm = SearchViewModel(search, sessions, "")
+        val vm = SearchViewModel(search, sessions, "", matching = main.dispatcher)
         val seen = mutableListOf<SearchViewModel.State>()
         // Unconfined, so the collector sees every value the state passes through.
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect { seen += it } }

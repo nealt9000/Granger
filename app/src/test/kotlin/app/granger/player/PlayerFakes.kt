@@ -89,6 +89,7 @@ class FakePlayerHub(initial: PlayerUi = PlayerUi.IDLE) : PlayerHub {
     override fun playNext(trackIds: List<String>) { calls += "playNext"; nexts += trackIds }
     override fun addToQueue(trackIds: List<String>) { calls += "addToQueue"; queued += trackIds }
     override fun setSpeed(speed: Float) { calls += "speed:$speed" }
+    override fun setBookSpeed(speed: Float) { calls += "bookSpeed:$speed" }
     override fun setSkipSilence(on: Boolean) { calls += "skipSilence:$on" }
     override fun setVolumeBoost(mb: Int) { calls += "boost:$mb" }
     override fun startSleepTimer(setting: SleepSetting) { calls += "sleep:$setting" }

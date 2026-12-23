@@ -192,17 +192,26 @@ interface PlayerHub {
     /** Music: within the track. Audiobooks: within the current chapter (as [PlayerUi.positionMs]). */
     fun seekTo(positionMs: Long); fun seekToChapter(ordinal: Int)
 
-    /** [moveInQueue] and [removeFromQueue] take positions in [queue] (play order). */
+    /**
+     * [setShuffle] and [cycleRepeat] change the saved queue's while no music is loaded, without loading or playing it.
+     * [moveInQueue] and [removeFromQueue] take positions in [queue] (play order).
+     */
     fun setShuffle(on: Boolean); fun cycleRepeat(); fun moveInQueue(from: Int, to: Int); fun removeFromQueue(i: Int)
 
     /** Plays the queue's [position] (play order, as the queue sheet lists it) from its start. Music only. */
     fun playQueueItem(position: Int)
     fun playNext(trackIds: List<String>); fun addToQueue(trackIds: List<String>)
     /** Audiobooks 0.5–3.0 through ExoPlayer; the voice 0.7–2.0 through its engine. */
-    fun setSpeed(speed: Float); fun setSkipSilence(on: Boolean); fun setVolumeBoost(mb: Int)
+    fun setSpeed(speed: Float)
+
+    /**
+     * The audiobook's own settings: the loaded one's, else the saved one's ([SavedModes.book]), changed without
+     * loading or playing it. [setBookSpeed] is [setSpeed] for the book only: it never changes the voice's.
+     */
+    fun setBookSpeed(speed: Float); fun setSkipSilence(on: Boolean); fun setVolumeBoost(mb: Int)
     fun startSleepTimer(setting: SleepSetting); fun cancelSleepTimer()
 
-    /** A bookmark at the current audiobook position; its id, or -1 when no audiobook is loaded. */
+    /** A bookmark at the audiobook's position, or the saved one's ([SavedModes.book]) with none loaded; its id, or -1 with neither. */
     suspend fun addBookmark(title: String): Long
 }
 

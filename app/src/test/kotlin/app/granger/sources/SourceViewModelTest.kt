@@ -680,6 +680,31 @@ class SourceViewModelTest {
         assertThat(downloads.calls).contains("remove:med")
     }
 
+    @Test fun aClassicPutOnTheShelfByHandIsInstalledAndCanBeRemoved() = runTest(main.dispatcher) {
+        catalog.mutable.value = CatalogState(
+            catalog = catalogOf(
+                books = listOf(bookEntry("emma"), bookEntry("hamlet")),
+                presets = listOf(Preset("granger-classics", "Granger Classics", listOf("emma", "hamlet"))),
+            ),
+        )
+        val vm = viewModel()
+        fun status(id: String) = vm.ui.value.sections.flatMap { it.rows }.first { it.id == id }.status
+        assertThat(status("emma")).isEqualTo(ItemStatus.NotInstalled)
+
+        val id = BookIds.of(BookOrigin.GRANGER, "emma")
+        bookshelf.bookList.value = listOf(app.granger.book(id).copy(sourceRef = "emma", sizeBytes = 500))
+        testScheduler.advanceUntilIdle()
+        assertThat(status("emma")).isEqualTo(ItemStatus.Installed)
+        vm.getPreset("granger-classics")
+        testScheduler.advanceUntilIdle()
+        assertThat(downloads.enqueued.map { it.first }).containsExactly("hamlet")
+
+        vm.remove("emma")
+        testScheduler.advanceUntilIdle()
+        assertThat(bookshelf.removed).containsExactly(id)
+        assertThat(status("emma")).isEqualTo(ItemStatus.NotInstalled)
+    }
+
     @Test fun removingAModelOnlyTouchesDownloads() = runTest(main.dispatcher) {
         val vm = viewModel(CatalogScope.MODELS)
         vm.remove("e2b")

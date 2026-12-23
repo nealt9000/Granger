@@ -144,6 +144,34 @@ class BookIndex(
         }
     }
 
+    /**
+     * GRA-090: whether [word] is rare in the books other than [except] (those with it in their title or author): in at
+     * most [RARE_SHARE] of all chunks. "Jekyll" or "Dickens" then points at a book, "nature" or "London" doesn't. False
+     * with fewer than [minChunks] chunks indexed, too few to tell.
+     */
+    suspend fun isRare(word: String, except: Set<String>, minChunks: Int = RARE_MIN_CHUNKS): Boolean = withContext(io) {
+        val term = Keywords.words(word).singleOrNull() ?: return@withContext false
+        val total = dao.chunkCount()
+        // A word in that many titles names none of them (and each is a bound variable).
+        if (total < minChunks || except.size > RARE_BOOKS) return@withContext false
+        val most = (total * RARE_SHARE).toInt()
+        try {
+            // Counted only as far as needed, so a common word costs no more than a rare one. CROSS JOIN as in [matchCounts].
+            db.useReaderConnection { connection ->
+                connection.usePrepared(
+                    "SELECT COUNT(*) FROM (SELECT 1 FROM book_text t CROSS JOIN book_chunks c ON c.id = t.docid " +
+                        "WHERE book_text MATCH ? AND c.bookId NOT IN (${except.joinToString(",") { "?" }}) LIMIT ${most + 1})",
+                ) { st ->
+                    st.bindText(1, "\"$term\"")
+                    except.forEachIndexed { i, id -> st.bindText(i + 2, id) }
+                    st.step() && st.getLong(0) <= most
+                }
+            }
+        } catch (_: SQLiteException) {
+            false
+        }
+    }
+
     /** The year a book's date starts with (negative for BCE dates written "-0429"); null when it has none. */
     private fun year(date: String?): Int? = date?.let { YEAR.find(it)?.value?.toIntOrNull() }
 
@@ -391,6 +419,10 @@ class BookIndex(
         const val QUOTE_WORDS = 3
         const val NEAR = 2
         const val QUOTE_CHUNKS = 20
+        /** [isRare]'s share of the chunks, the fewest chunks it judges by, and the most books a word may name. */
+        const val RARE_SHARE = 0.002
+        const val RARE_MIN_CHUNKS = 5_000
+        const val RARE_BOOKS = 100
         private val WHITESPACE = Regex("\\s+")
         private val YEAR = Regex("^-?\\d{1,4}")
 

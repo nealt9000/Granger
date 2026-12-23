@@ -528,10 +528,29 @@ def _heading_levels(body: Tag) -> tuple[int, int]:
     return act, min(act + 1, 6)
 
 
-def _heading(kind: str, text: str, levels: tuple[int, int]) -> Tag:
+_NOTE_LINK = re.compile(r"^[\[(]?(?:\d{1,4}|[a-z]|[*†‡]+)[\])]?$", re.I)
+
+
+def _heading(kind: str, nodes: list[PageElement], levels: tuple[int, int]) -> Tag:
+    """The label as a heading, with its note link raised after it ("SCENE I[1]" read "Scene I[1") and its ids."""
+    keep: list[Tag] = []
+    words = []
+    for node in nodes:
+        tags = [node, *node.find_all(True)] if isinstance(node, Tag) else []
+        notes = [t for t in tags if t.name == "a" and t.get("href") and _NOTE_LINK.match(_flat(t.get_text()))]
+        ids = [t for t in tags if t.get("id") and t not in notes]
+        keep += [_HOLDER.new_tag("span", attrs={"id": t["id"]}) for t in ids]
+        for link in notes:
+            sup = _new("sup", "gx-ref")
+            sup.append(link.extract())
+            keep.append(sup)
+        if not any(node is link for link in notes):
+            words.append(node)
+    text = _flat(_text(words))
     level = levels[0] if kind == "act" else levels[1]
     tag = _HOLDER.new_tag(f"h{level}", attrs={"class": f"gd-{kind}"})
     tag.string = quiet_label(text)
+    tag.extend(keep)
     return tag
 
 
@@ -728,7 +747,7 @@ class _PrePlay:
         prose = self.hints.prose
         for chunk in chunks:
             while chunk and (kind := act_scene(first := _flat(_text(chunk[0])))) and len(first) <= 100:
-                out.append(_heading(kind, first, self.levels))
+                out.append(_heading(kind, chunk[0], self.levels))
                 self.report.headings += 1
                 chunk = chunk[1:]
                 last = None
@@ -1060,7 +1079,7 @@ def structure(body: Tag, hints: Hints | None = None, min_speeches: int = MIN_SPE
         text = _flat(block.get_text())
         kind = act_scene(text)
         if kind and block.name not in ("h1", "h2", "h3", "h4", "h5", "h6", "td", "li"):
-            block.replace_with(_heading(kind, text, levels))
+            block.replace_with(_heading(kind, [block], levels))
             report.headings += 1
             continue
         if block.name in ("h1", "h2", "h3", "h4", "h5", "h6"):

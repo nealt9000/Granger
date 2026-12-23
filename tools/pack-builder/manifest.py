@@ -36,7 +36,8 @@ Structure repairs (formatting audit 2026-11-09): `drama` turns the play pass (dr
 outside the drama and libretti sections with `true`, or tunes it (`{"labels": "titlecase", "prose": true,
 "labelsWithoutStop": true}`); `labels: "chapter-verse"` promotes a text file's "CHAP. III." and "2." labels
 (textfix.py); `textfix: false` turns its paragraph repair off; `verseRefs: "split"` starts each "36:16"
-verse on a line of its own; `noteMarkers` ("letters" or "digits") sets apart note marks glued to words.
+verse on a line of its own; `noteMarkers` ("letters", "digits" or "angles") sets
+apart note marks: "thee,g", "orphan2", "Lancaster <10>".
 
 Volumes (classics volumes spec, 2026-11-21): a manifest may list `volumes` ([{"id", "title", "i18n"?}], screen order),
 each a part of the collection people can get on its own. A work's `volume` names one; a work without one is in the
@@ -64,7 +65,7 @@ VERSE_SECTIONS = {"poetry", "drama", "libretti", "scripture"}
 DRAMA_SECTIONS = {"drama", "libretti"}  # English only: Spanish teatro labels (JORNADA, ESCENA) are another round
 LABELS = ("chapter-verse",)
 VERSE_REFS = ("split",)
-NOTE_MARKERS = ("letters", "digits")
+NOTE_MARKERS = ("letters", "digits", "angles")
 LINE_NUMBERS = ("margin", "drop")
 PD_DEATH_LINE = 1945  # life + 80 leaves authors who died in 1945 or earlier free in 2026
 EARLY_LINE = 1800  # before this, an unknown death year passes with a note

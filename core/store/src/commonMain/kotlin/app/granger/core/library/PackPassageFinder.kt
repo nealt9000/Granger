@@ -47,6 +47,9 @@ interface BookPassageSearch {
 
     /** The chunks holding [query] as a quote; empty when it isn't one. */
     suspend fun quoted(query: String): List<BookPassage>
+
+    /** Whether [word] is rare in the books other than [except]. */
+    suspend fun isRare(word: String, except: Set<String>): Boolean = false
 }
 
 /** A word's entry in a Wiktionary pack, as one passage's text. */
@@ -329,6 +332,25 @@ open class PackPassageFinder(
             emptyList()
         }
 
+    /**
+     * GRA-090: the ids of the shelf's books, in the query's languages, that [query] names ([BookNames]), for Best matches
+     * to search on their own; empty on any failure.
+     */
+    suspend fun named(query: String): Set<String> =
+        try {
+            val search = bookSearch
+            val languages = ResearchLanguage.of(query)
+            if (search == null) emptySet() else withContext(io) {
+                val shelf = books().filter { it.status == PackStatus.OK && it.onShelf }
+                    .filter { b -> ResearchLanguage.ofCode(b.language).let { it == null || it in languages } }
+                BookNames.named(query, shelf, languages, GENERIC_TITLE_WORDS + GENERIC_TITLE_WORDS_ES, search::isRare)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptySet()
+        }
+
     private fun bookPassage(it: BookPassage, collections: Map<String, String>) = Passage(
         kind = SourceKind.BOOK,
         sourceId = it.book.id,
@@ -477,6 +499,7 @@ class BookIndexPassageSearch(private val index: BookIndex) : BookPassageSearch {
     override suspend fun passages(keywords: List<String>, limit: Int) = index.passages(keywords, limit = limit)
     override suspend fun passagesIn(bookId: String, keywords: List<String>) = index.passagesIn(bookId, keywords)
     override suspend fun quoted(query: String) = index.quoted(query)
+    override suspend fun isRare(word: String, except: Set<String>) = index.isRare(word, except)
 }
 
 /** Each pack's and book's collection name, by id; empty when the shelves can't be read. */

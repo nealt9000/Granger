@@ -64,6 +64,7 @@ class OnboardingViewModelTest {
 
     private val knowledge = kotlinx.coroutines.flow.MutableStateFlow(listOf("en"))
     private var phone = listOf(java.util.Locale.US)
+    private val shelf = app.granger.FakeBookshelf()
 
     private var privacySeen = false
 
@@ -72,7 +73,7 @@ class OnboardingViewModelTest {
             catalog, library, downloads, volumes, prefs, tier, totalRamBytes = 7_974_752_256, onboardingPrefs,
             countryCode = country, offerVoice = offerVoice, io = main.dispatcher, now = { 42 },
             enqueue = { group, items: List<CatalogItem>, _: Volume, wifi -> enqueued += Triple(group, items.map { it.id }, wifi); enqueueResult },
-            knowledge = knowledge, setKnowledge = { knowledge.value = it }, phoneLocales = { phone },
+            knowledge = knowledge, setKnowledge = { knowledge.value = it }, books = shelf.books, phoneLocales = { phone },
             chooseOnline = online, onPrivacySeen = { privacySeen = true }, startAt = startAt,
         )
         backgroundScope.launch { vm.ui.collect {} }
@@ -340,6 +341,13 @@ class OnboardingViewModelTest {
         val efficient = vm.ui.value.starts.first { it.id == "efficient" }
         assertThat(efficient.lines.single { it.id == "wikipedia_en_medicine_nopic" }.installed).isTrue()
         assertThat(efficient.bytes()).isEqualTo(10)
+    }
+
+    @Test fun aBookPutOnTheShelfByHandCountsAsHeld() = runTest(main.dispatcher) {
+        catalog.mutable.value = CatalogState(catalog = full)
+        shelf.bookList.value = listOf(app.granger.book("gc-bible").copy(sizeBytes = 10))
+        val efficient = viewModel().ui.value.starts.first { it.id == "efficient" }
+        assertThat(efficient.lines.single { it.id == "collection:granger-classics" }.installed).isTrue()
     }
 
     @Test fun aPackInsideAnInstalledOneCountsAsHeld() = runTest(main.dispatcher) {
