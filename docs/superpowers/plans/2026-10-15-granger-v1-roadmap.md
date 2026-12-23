@@ -279,7 +279,7 @@ Still open:
 - ~~OCR text is plain: page headers and hyphenation from the scan stay inline.~~ Fixed 2026-12-22, GRA-128: `ScanText` takes out page numbers and running heads and joins words broken at a line's end, for OCR text only. Books already on the phone change when they're downloaded again. PDF-only items wait for the PDF pass (done in P2: Get PDF). No thumbnails in results.
 - Archive.org items have no versions, so there is no Updates tab; a file archive.org re-derives later is not offered as an update.
 - Plan 11: the Play policy check for this source.
-- Minor polish deferred from the reviews: the filtered view's Get re-check and query both use `year`, which some items lack (they need the waiver); the archive tests wait in real time on the IO dispatcher; silent failure when no browser is installed; "PDF: coming soon" sits below the buttons rather than beside Get.
+- ~~Minor polish deferred from the reviews.~~ Closed 2026-12-22 (GRA-129): the filter keeps reading `year` (of the books dated 1930 or earlier, 322 of 9.9 million have a date and no year; undated ones can't be checked, so they need the waiver); the archive tests run on the test's own dispatcher; with no browser installed, archive.org, LibriVox and links in books all say so; the PDF line is gone, since PDFs open.
 
 ## Carried forward from Plan 8
 
