@@ -153,6 +153,21 @@ class DensePassageFinder(
         )
     }
 
+    /**
+     * GRA-090: the best row of the books' own vector files, read whole (a book is a few hundred rows, so no [probes]),
+     * whatever the rest of the library scores.
+     */
+    override suspend fun findIn(query: FloatArray, bookIds: Set<String>): Passage? = withContext(io) {
+        val books = bookshelf.books.first().filter { it.status == PackStatus.OK && it.id in bookIds }.associateBy { it.id }
+        val usable = sources.current().filter { it.kind == SourceKind.BOOK && it.target in books }
+        if (usable.isEmpty()) return@withContext null
+        val dims = usable.groupBy { it.file.header.dims }.maxBy { it.value.size }.key
+        val searched = usable.filter { it.file.header.dims == dims }
+        val hit = VectorSearch.top(query, searched.map { it.file }, 1, io).firstOrNull() ?: return@withContext null
+        val book = books.getValue(searched.first { it.file == hit.file }.target)
+        chapters(book, listOf(hit), shelves.collectionNames()).firstOrNull()?.second
+    }
+
     private fun articles(pack: Pack, archive: ZimArchive, hits: List<VectorHit>, collection: String): List<Pair<VectorHit, Passage>> {
         val out = ArrayList<Pair<VectorHit, Passage>>()
         hits.groupBy { it.file.key(it.row).key }.forEach { (path, same) ->

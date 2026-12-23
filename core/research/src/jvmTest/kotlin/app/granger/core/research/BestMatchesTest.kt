@@ -105,6 +105,51 @@ class BestMatchesTest {
         assertThat(result.matches.map { it.passage.sourceTitle }).containsExactly("Speed of light", "Light", "Opticks", "Photon").inOrder()
     }
 
+    private fun chapter(n: Int, cosine: Double?) = Passage(SourceKind.BOOK, "book:mill", "On Liberty", location = "OEBPS/c00$n.xhtml",
+        text = "Chapter $n: silencing an opinion robs the human race.", cosine = cosine, language = ResearchLanguage.EN)
+
+    private val seven = (1..7).map { passage("wp", "Article_$it", "Article $it", "An opinion on silencing, part $it.", cosine = 0.95 - it * 0.01) }
+
+    /** Best matches over [seven] articles, with Mill named and [inBook] his book's best passage. */
+    private fun naming(inBook: Passage?, dense: List<Passage> = seven, names: suspend (String) -> Set<String> = { setOf("book:mill") }): BestMatches =
+        BestMatches(PassageFinder { kotlinx.coroutines.delay(1_000); emptyList() }, dense = object : DenseFinder {
+            override suspend fun find(query: FloatArray) = dense
+            override suspend fun findIn(query: FloatArray, bookIds: Set<String>) = inBook.takeIf { bookIds == setOf("book:mill") }
+        }, embed = { FloatArray(4) }, named = names)
+
+    @Test fun aNamedBooksBestChapterIsFifthInBothSteps() = runTest {
+        val steps = naming(chapter(2, 0.8)).stream("what does mill say about silencing an opinion").toList()
+        assertThat(steps).hasSize(2)
+        for (step in steps) {
+            assertThat(step.matches.map { it.passage.location })
+                .containsExactly("Article_1", "Article_2", "Article_3", "Article_4", "OEBPS/c002.xhtml", "Article_5", "Article_6", "Article_7").inOrder()
+            assertThat(step.matches[4].sentence).isNotNull()
+        }
+    }
+
+    @Test fun aNamedBooksChapterAlreadyInTheFirstFiveStaysWhereItIs() = runTest {
+        val query = "what does mill say about silencing an opinion"
+        val dense = listOf(chapter(2, 0.97)) + seven
+        val steps = naming(chapter(2, 0.97), dense).stream(query).toList()
+        val without = naming(chapter(2, 0.97), dense, names = { emptySet() }).stream(query).toList()
+        assertThat(steps.map { it.matches }).isEqualTo(without.map { it.matches })
+        for (step in steps) assertThat(step.matches.take(4).count { it.passage.location == "OEBPS/c002.xhtml" }).isEqualTo(1)
+    }
+
+    @Test fun aNamedBooksChapterFurtherDownMovesUpOnce() = runTest {
+        val result = naming(chapter(2, 0.8), dense = seven + chapter(2, 0.8)).find("what does mill say about silencing an opinion")
+        assertThat(result.matches.map { it.passage.location }.indexOf("OEBPS/c002.xhtml")).isEqualTo(4)
+        assertThat(result.matches.count { it.passage.location == "OEBPS/c002.xhtml" }).isEqualTo(1)
+    }
+
+    @Test fun aNamedBookThatIsNoNearMatchTakesNoPlace() = runTest {
+        val query = "what does mill say about silencing an opinion"
+        assertThat(naming(chapter(2, 0.7)).find(query).matches.map { it.passage.sourceTitle }).doesNotContain("On Liberty")
+        assertThat(naming(chapter(2, 0.9), names = { emptySet() }).find(query).matches.map { it.passage.sourceTitle }).doesNotContain("On Liberty")
+        // Failing to tell which books are named leaves the search as it was.
+        assertThat(naming(chapter(2, 0.9), names = { error("no shelf") }).find(query).matches).hasSize(7)
+    }
+
     @Test fun theHighlightIsTheSentenceWithMostQueryWords() {
         val range = BestMatches.sentence(burnFirstAid, listOf("cool", "burn", "water"), Keywords.ENGLISH)!!
         assertThat(burnFirstAid.text.substring(range)).startsWith("Cool the burn with running water")

@@ -17,6 +17,9 @@ import kotlin.coroutines.cancellation.CancellationException
 /** Finds passages by meaning: the [query] vector against precomputed passage vectors, best first. */
 fun interface DenseFinder {
     suspend fun find(query: FloatArray): List<Passage>
+
+    /** The passage nearest [query] within the books [bookIds] alone; null when none of them can be searched by meaning. */
+    suspend fun findIn(query: FloatArray, bookIds: Set<String>): Passage? = null
 }
 
 /**

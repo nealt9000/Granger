@@ -478,6 +478,7 @@ class IosLibrary(
                 })
             },
             quoted = passageFinder::quoted,
+            named = passageFinder::named,
         )
     }
 

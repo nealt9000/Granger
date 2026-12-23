@@ -1,0 +1,2551 @@
+[
+ {
+  "id": "h3-bible-001",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what does the bible say about how the walls of jericho came down",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-king-james-bible",
+    "location": "c011.xhtml",
+    "quote": "the wall fell down flat, so that the people went up"
+   },
+   {
+    "source": "book:granger:gc-world-english-bible",
+    "location": "c010.xhtml",
+    "quote": "the wall fell down flat"
+   },
+   {
+    "source": "book:granger:gc-holy-scriptures-jps-1917",
+    "location": "c011.xhtml",
+    "quote": "the wall fell down flat"
+   },
+   {
+    "source": "book:granger:gc-douay-rheims-bible",
+    "location": "c011.xhtml",
+    "quote": "the walls forthwith fell down"
+   },
+   {
+    "source": "book:granger:gc-berean-standard-bible",
+    "location": "c010.xhtml",
+    "quote": "the wall collapsed"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-002",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how did samson lose his strength",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-king-james-bible",
+    "location": "c012.xhtml",
+    "quote": "she caused him to shave off the seven locks"
+   },
+   {
+    "source": "book:granger:gc-world-english-bible",
+    "location": "c011.xhtml",
+    "quote": "shaved off the seven locks"
+   },
+   {
+    "source": "book:granger:gc-holy-scriptures-jps-1917",
+    "location": "c012.xhtml",
+    "quote": "had the seven locks of his head shaven off"
+   },
+   {
+    "source": "book:granger:gc-douay-rheims-bible",
+    "location": "c012.xhtml",
+    "quote": "shaved his seven locks"
+   },
+   {
+    "source": "book:granger:gc-berean-standard-bible",
+    "location": "c011.xhtml",
+    "quote": "shave off the seven braids"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-003",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "which king asked god for wisdom instead of riches",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-king-james-bible",
+    "location": "c016.xhtml",
+    "quote": "an understanding heart to judge thy people"
+   },
+   {
+    "source": "book:granger:gc-world-english-bible",
+    "location": "c016.xhtml",
+    "quote": "an understanding heart to judge your people"
+   },
+   {
+    "source": "book:granger:gc-holy-scriptures-jps-1917",
+    "location": "c017.xhtml",
+    "quote": "an understanding heart to judge thy people"
+   },
+   {
+    "source": "book:granger:gc-douay-rheims-bible",
+    "location": "c017.xhtml",
+    "quote": "an understanding heart, to judge thy people"
+   },
+   {
+    "source": "book:granger:gc-berean-standard-bible",
+    "location": "c016.xhtml",
+    "quote": "an understanding heart to judge your people"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-004",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what does the quran say about who can skip fasting",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-koran-rodwell",
+    "location": "c090.xhtml",
+    "quote": "sick, or upon a journey, shall fast"
+   },
+   {
+    "source": "book:granger:gc-koran-sale",
+    "location": "c016.xhtml",
+    "quote": "sick, or on a journey"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-005",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what are the three gates to hell in the bhagavad gita",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-bhagavad-gita-the-song-celestial",
+    "location": "c018.xhtml",
+    "quote": "doors of hell are threefold, whereby men to ruin pass,-- the door of lust"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-006",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what does the tao te ching say about being like water",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-tao-te-ching",
+    "location": "c002.xhtml",
+    "quote": "excellence of water"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-007",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who worked out what pharaohs dream about the skinny cows meant",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-king-james-bible",
+    "location": "c003.xhtml",
+    "quote": "the seven good kine are seven years"
+   },
+   {
+    "source": "book:granger:gc-world-english-bible",
+    "location": "c002.xhtml",
+    "quote": "the seven good cattle are seven years"
+   },
+   {
+    "source": "book:granger:gc-holy-scriptures-jps-1917",
+    "location": "c002.xhtml",
+    "quote": "the seven good kine are seven years"
+   },
+   {
+    "source": "book:granger:gc-douay-rheims-bible",
+    "location": "c003.xhtml",
+    "quote": "the seven beautiful kine, and the seven full ears"
+   },
+   {
+    "source": "book:granger:gc-berean-standard-bible",
+    "location": "c002.xhtml",
+    "quote": "the seven good cows are seven years"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-008",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what did confucius say about learning without thinking",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-analects",
+    "location": "c003.xhtml",
+    "quote": "learning without thought is labour lost"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-009",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what was the last plague god sent on egypt",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-king-james-bible",
+    "location": "c004.xhtml",
+    "quote": "smote all the firstborn in the land of egypt"
+   },
+   {
+    "source": "book:granger:gc-world-english-bible",
+    "location": "c003.xhtml",
+    "quote": "struck all the firstborn in the land of egypt"
+   },
+   {
+    "source": "book:granger:gc-holy-scriptures-jps-1917",
+    "location": "c003.xhtml",
+    "quote": "smote all the firstborn in the land of egypt"
+   },
+   {
+    "source": "book:granger:gc-douay-rheims-bible",
+    "location": "c004.xhtml",
+    "quote": "slew every firstborn in the land of egypt"
+   },
+   {
+    "source": "book:granger:gc-berean-standard-bible",
+    "location": "c003.xhtml",
+    "quote": "struck down every firstborn"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-010",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how was susanna saved from the two elders who lied about her",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-apocrypha-deuterocanonical-books",
+    "location": "c013.xhtml",
+    "quote": "under a mastick tree"
+   },
+   {
+    "source": "book:granger:gc-douay-rheims-bible",
+    "location": "c046.xhtml",
+    "quote": "under a mastic tree"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-011",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what does the dhammapada say about controlling your mind",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-dhammapada",
+    "location": "c004.xhtml",
+    "quote": "tamed mind brings happiness"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-012",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what does the book of job say about where wisdom is found",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-king-james-bible",
+    "location": "c024.xhtml",
+    "quote": "but where shall wisdom be found"
+   },
+   {
+    "source": "book:granger:gc-world-english-bible",
+    "location": "c025.xhtml",
+    "quote": "but where will wisdom be found"
+   },
+   {
+    "source": "book:granger:gc-holy-scriptures-jps-1917",
+    "location": "c026.xhtml",
+    "quote": "but wisdom, where shall it be found"
+   },
+   {
+    "source": "book:granger:gc-douay-rheims-bible",
+    "location": "c028.xhtml",
+    "quote": "but where is wisdom to be found"
+   },
+   {
+    "source": "book:granger:gc-berean-standard-bible",
+    "location": "c027.xhtml",
+    "quote": "but where can wisdom be found"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-bible-013",
+  "group": "bible",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who helped the man who was robbed on the road to jericho",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-king-james-bible",
+    "location": "c052.xhtml",
+    "quote": "a certain samaritan, as he journeyed"
+   },
+   {
+    "source": "book:granger:gc-world-english-bible",
+    "location": "c076.xhtml",
+    "quote": "a certain samaritan, as he traveled"
+   },
+   {
+    "source": "book:granger:gc-douay-rheims-bible",
+    "location": "c064.xhtml",
+    "quote": "a certain samaritan, being on his journey"
+   },
+   {
+    "source": "book:granger:gc-berean-standard-bible",
+    "location": "c061.xhtml",
+    "quote": "samaritan on a journey"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-who-wrote-001",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who wrote middlemarch",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-middlemarch",
+    "location": "c001.xhtml",
+    "quote": "george eliot"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "George_Eliot",
+    "quote": "middlemarch"
+   },
+   {
+    "source": "book:granger:gc-middlemarch",
+    "location": "colophon.xhtml",
+    "quote": "granger classics middlemarch george eliot"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-who-wrote-002",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who is the author of the way of all flesh",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-way-of-all-flesh",
+    "location": "c001.xhtml",
+    "quote": "samuel butler"
+   },
+   {
+    "source": "book:granger:gc-way-of-all-flesh",
+    "location": "colophon.xhtml",
+    "quote": "granger classics the way of all flesh samuel butler"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-who-wrote-003",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who wrote barchester towers",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-barchester-towers",
+    "location": "colophon.xhtml",
+    "quote": "anthony trollope"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-who-wrote-004",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who wrote the pilgrims progress",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-pilgrim-s-progress",
+    "location": "c002.xhtml",
+    "quote": "john bunyan"
+   },
+   {
+    "source": "book:granger:gc-pilgrim-s-progress",
+    "location": "colophon.xhtml",
+    "quote": "granger classics the pilgrim's progress john bunyan"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-who-wrote-005",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who wrote the story about the pilgrims telling tales on the way to canterbury",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-canterbury-tales",
+    "location": "c001.xhtml",
+    "quote": "geoffrey chaucer"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Geoffrey_Chaucer",
+    "quote": "canterbury tales"
+   },
+   {
+    "source": "book:granger:gc-canterbury-tales",
+    "location": "colophon.xhtml",
+    "quote": "granger classics the canterbury tales geoffrey chaucer"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-who-wrote-006",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who wrote the one about a sailor locked up in the chateau dif who escapes and gets rich",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-count-of-monte-cristo",
+    "location": "c001.xhtml",
+    "quote": "alexandre dumas"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Alexandre_Dumas",
+    "quote": "the count of monte cristo"
+   },
+   {
+    "source": "book:granger:gc-count-of-monte-cristo",
+    "location": "colophon.xhtml",
+    "quote": "granger classics the count of monte cristo alexandre dumas"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-who-wrote-007",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "which russian wrote the book that starts all happy families are alike",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-anna-karenina",
+    "location": "c002.xhtml",
+    "quote": "happy families are all alike"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Leo_Tolstoy",
+    "quote": "anna karenina"
+   },
+   {
+    "source": "book:granger:gc-anna-karenina",
+    "location": "colophon.xhtml",
+    "quote": "anna karenina leo tolstoy translated by constance garnett"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-who-wrote-008",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who wrote the novel where a man travels to the year 802701",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-time-machine",
+    "location": "c001.xhtml",
+    "quote": "h. g. wells"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "H._G._Wells",
+    "quote": "the time machine"
+   },
+   {
+    "source": "book:granger:gc-time-machine",
+    "location": "colophon.xhtml",
+    "quote": "granger classics the time machine h. g. wells"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-who-wrote-009",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who wrote leaves of grass",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-leaves-of-grass",
+    "location": "c001.xhtml",
+    "quote": "walt whitman"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Walt_Whitman",
+    "quote": "leaves of grass"
+   },
+   {
+    "source": "book:granger:gc-leaves-of-grass",
+    "location": "colophon.xhtml",
+    "quote": "granger classics leaves of grass walt whitman"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-who-wrote-010",
+  "group": "who-wrote",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who wrote the play where eliza doolittle learns to talk posh",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-pygmalion",
+    "location": "c001.xhtml",
+    "quote": "bernard shaw"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "George_Bernard_Shaw",
+    "quote": "pygmalion"
+   },
+   {
+    "source": "book:granger:gc-pygmalion",
+    "location": "colophon.xhtml",
+    "quote": "granger classics pygmalion george bernard shaw"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-001",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how does madame bovary kill herself",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-madame-bovary",
+    "location": "c034.xhtml",
+    "quote": "seized the blue jar, tore out the cork"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-002",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who was paying for pip in great expectations",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-great-expectations",
+    "location": "c040.xhtml",
+    "quote": "yes, pip, dear boy, i’ve made a gentleman on you"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-003",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how does anna karenina die",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-anna-karenina",
+    "location": "c221.xhtml",
+    "quote": "fell on her hands under the carriage"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-004",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how did odysseus get away from the cyclops",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-odyssey",
+    "location": "c012.xhtml",
+    "quote": "under his belly"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-005",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what does marcus aurelius tell himself when he doesnt want to get out of bed",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-meditations",
+    "location": "c009.xhtml",
+    "quote": "in the morning when thou risest unwillingly, let this thought be present,—i am"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-006",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "did machiavelli think its better to be loved or feared",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-prince",
+    "location": "c024.xhtml",
+    "quote": "whether it be better to be loved than feared"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-007",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what was platos story about the prisoners in the cave",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-republic",
+    "location": "c007.xhtml",
+    "quote": "human beings living in a underground den"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-008",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what does sun tzu say about knowing your enemy",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-art-of-war",
+    "location": "c013.xhtml",
+    "quote": "if you know the enemy and know yourself"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-009",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who says better to reign in hell in paradise lost",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-paradise-lost",
+    "location": "c002.xhtml",
+    "quote": "better to reign in hell"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-010",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what are the two countries fighting about eggs over in gullivers travels",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-gulliver-s-travels",
+    "location": "c002.xhtml",
+    "quote": "break their eggs at the smaller end"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-011",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what did aristotle mean by virtue being in the middle",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-nicomachean-ethics",
+    "location": "c004.xhtml",
+    "quote": "is a mean between excess and defect"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-012",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what did emerson say about being consistent",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-essays-first-series",
+    "location": "c005.xhtml",
+    "quote": "a foolish consistency is the hobgoblin of little minds"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-013",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "why did descartes say i think therefore i am",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-discourse-on-the-method",
+    "location": "c006.xhtml",
+    "quote": "i think, therefore i am"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-014",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what does thomas paine say about kings in common sense",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-common-sense",
+    "location": "c004.xhtml",
+    "quote": "the distinction of men into kings and subjects"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-015",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what did boethius say about luck changing",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-consolation-of-philosophy",
+    "location": "c009.xhtml",
+    "quote": "turn the wheel that spins"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-016",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how does the speckled band kill people",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-adventures-of-sherlock-holmes",
+    "location": "c009.xhtml",
+    "quote": "swamp adder"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-017",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how do the martians die in war of the worlds",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-war-of-the-worlds",
+    "location": "c027.xhtml",
+    "quote": "slain by the putrefactive and disease bacteria"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-018",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how does phileas fogg win the bet in around the world in 80 days",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-around-the-world-in-eighty-days",
+    "location": "c038.xhtml",
+    "quote": "gained one day on his journey"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-019",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "where do tom sawyer and becky get lost",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-adventures-of-tom-sawyer",
+    "location": "c034.xhtml",
+    "quote": "we’re lost! we’re lost! we never can get out"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-020",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what made the hound of the baskervilles glow",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-hound-of-the-baskervilles",
+    "location": "c016.xhtml",
+    "quote": "phosphorus"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-021",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what did william james say makes an experience mystical",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-varieties-of-religious-experience",
+    "location": "c014.xhtml",
+    "quote": "ineffability"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-022",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what does bertrand russell say about envy",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-conquest-of-happiness",
+    "location": "c009.xhtml",
+    "quote": "envy is, i should say, one of the most universal"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-023",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what did montaigne think of cannibals",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-essays-cotton",
+    "location": "c048.xhtml",
+    "quote": "nothing barbarous and savage in this nation"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-024",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how did locke think something becomes your property",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-second-treatise-of-government",
+    "location": "c009.xhtml",
+    "quote": "mixed his labour with"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-025",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "why did lucretius say we shouldnt fear death",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-on-the-nature-of-things",
+    "location": "c016.xhtml",
+    "quote": "therefore death to us is nothing, nor concerns us in the least"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-literature-026",
+  "group": "literature",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how does the guy whose portrait gets old instead of him die",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-picture-of-dorian-gray",
+    "location": "c022.xhtml",
+    "quote": "dead man, in evening dress, with a knife"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-vocab-gap-001",
+  "group": "vocab-gap",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what did mary wollstonecraft think about schools for girls and boys together",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-vindication-of-the-rights-of-woman",
+    "location": "c016.xhtml",
+    "quote": "educated together"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-vocab-gap-002",
+  "group": "vocab-gap",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "who told oedipus he had killed his own dad",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-oedipus-the-king-oedipus-at-colonus-antigone",
+    "location": "c003.xhtml",
+    "quote": "thou art the murderer"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-vocab-gap-003",
+  "group": "vocab-gap",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "does aristotle think slavery is ok",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-politics",
+    "location": "c008.xhtml",
+    "quote": "he then is by nature formed a slave"
+   },
+   {
+    "source": "book:granger:gc-politics",
+    "location": "c007.xhtml",
+    "quote": "is a man, is a slave by nature"
+   },
+   {
+    "source": "book:granger:gc-politics",
+    "location": "c006.xhtml",
+    "quote": "it is the law which makes one man a slave and another free"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "author",
+  "notes": ""
+ },
+ {
+  "id": "h3-vocab-gap-004",
+  "group": "vocab-gap",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "why do my fingers go white and numb in the cold",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Raynaud_syndrome",
+    "quote": "hours per episode [ 2 ] risk factors cold, emotional stress, sympathomimetic"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-vocab-gap-005",
+  "group": "vocab-gap",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "why do leaves look green",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Chlorophyll",
+    "quote": "chlorophyll chlorophyll \"leaf green\" redirects here. for the ral color, see ral 6002"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-vocab-gap-006",
+  "group": "vocab-gap",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what is the bouncing sound off a cliff when you shout",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_physics",
+    "location": "Echo",
+    "quote": "reflection of sound that arrives at the listener with a delay after"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-vocab-gap-007",
+  "group": "vocab-gap",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "whats the thing where your brain sees faces in clouds and sockets",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Pareidolia",
+    "quote": "include perceived images of animals, faces, or objects in cloud formations; seeing"
+   },
+   {
+    "source": "wiktionary_en_all",
+    "location": "pareidolia",
+    "quote": "tendency to interpret a vague stimulus as something known to the"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-vocab-gap-008",
+  "group": "vocab-gap",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what is brain freeze from ice cream actually called",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Cold-stimulus_headache",
+    "quote": "cold-stimulus headache other names ice-cream headache, brain freeze [ 1 ] [ 2 ] a"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-001",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "why do people faint when they stand up",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Syncope_(medicine)",
+    "quote": "excessive drop in blood pressure when standing up from a previous position of lying or sitting down. [ 10 ] [ 1 ]"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-002",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "what can happen if you take too much paracetamol",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Paracetamol_poisoning",
+    "quote": "liver failure , kidney failure , pancreatitis , low"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-003",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "how long is mono contagious",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Infectious_mononucleosis",
+    "quote": "those who are infected can spread the disease weeks before"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-004",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "what does ibuprofen do to your stomach",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Ibuprofen",
+    "quote": ". [ 8 ] potential side effects include gastrointestinal bleeding . [ 9 ] long-term use has been"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-005",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "is ringworm a worm",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Dermatophytosis",
+    "quote": "fungal infection of the skin"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-006",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "what causes gallstones",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Gallstone",
+    "quote": "] usual onset after 40 years old [ 2 ] risk factors birth control pills , pregnancy ,"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-007",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "how do you get rid of head lice",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Head_lice_infestation",
+    "quote": "finding live lice [ 5 ] treatment combing the hair with a fine-tooth comb,"
+   },
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Treatment_of_human_lice",
+    "quote": "chemical treatments, natural products, combs, shaving, hot air, and silicone-based"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-008",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "what happens to your body when you have an overactive thyroid",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Hyperthyroidism",
+    "quote": ". specialty endocrinology symptoms irritability , muscle weakness , sleeping problems , fast"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-009",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "how long does whooping cough last",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Whooping_cough",
+    "quote": "the violent coughing usually lasts 1–6 weeks but can last 10 or more, hence the"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-010",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "can you get rabies from a bat",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Rabies",
+    "quote": "of dog bites . [ 13 ] in the americas, bat bites are the most common source in humans, and less"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-011",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "why do people with asthma wheeze",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Asthma",
+    "quote": "asthma asthma asthma during an asthma attack, the airways become swollen and full of mucus."
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-012",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "how do you treat a snake bite",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Snakebite",
+    "quote": "washing the wound with soap and water, antivenom [ 1 ] [ 7 ] prognosis depends on type"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-013",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "why do my ears keep ringing",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Tinnitus",
+    "quote": "onset gradual [ 2 ] causes noise-induced hearing loss, ear infections , disease of"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-014",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "how does chemo make your hair fall out",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Chemotherapy",
+    "quote": "hair loss). because of the effect on immune cells (especially"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-medical-015",
+  "group": "medical",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": true,
+  "multiStep": false,
+  "question": "what do you do if someone is having a seizure",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Seizure",
+    "quote": "than 5 min : place person on their side, remove nearby dangerous objects more"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-multi-step-001",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "where was the man who wrote war and peace born",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "book:granger:gc-war-and-peace",
+    "location": "c001.xhtml",
+    "quote": "leo tolstoy"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Leo_Tolstoy",
+    "quote": "yasnaya polyana, russia died 20 november [ o.s. 7"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": "book",
+  "notes": ""
+ },
+ {
+  "id": "h3-multi-step-002",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "how old was mozart when beethoven was born",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Wolfgang_Amadeus_Mozart",
+    "quote": "27 january 1756"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Ludwig_van_Beethoven",
+    "quote": "december 1770"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-multi-step-003",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "what did the inventor of dynamite leave his money for",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Alfred_Nobel",
+    "quote": "bulk of his estate to establish the nobel prizes"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-multi-step-004",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "which is longer the nile or the mississippi and by how much",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Nile",
+    "quote": "length 7,088 km"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Mississippi_River",
+    "quote": "2,340 miles"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-multi-step-005",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "what year did the country that invented sushi host its first summer olympics",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Sushi",
+    "quote": "japan region or state east asia main"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Tokyo",
+    "quote": "1964, and also hosted in 2021. it hosted"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Olympic_Games",
+    "quote": "tokyo in 1948, sir ludwig guttmann,"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-multi-step-006",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "how many years after the wright brothers flew did gagarin go to space",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Wright_brothers",
+    "quote": "december 17, 1903"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Yuri_Gagarin",
+    "quote": "12 april 1961"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-multi-step-007",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "what sea does the river that goes through vienna flow into",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Danube",
+    "quote": "black sea river system danube danube summary"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Vienna",
+    "quote": "danube. the city lies on the eastern edge of"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-multi-step-008",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "who was president when alaska became a state",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Alaska",
+    "quote": "january 3, 1959"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Dwight_D._Eisenhower",
+    "quote": "alaska hawaii u-2 incident farewell address"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-multi-step-009",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "what element is named after the woman who discovered radium",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_chemistry",
+    "location": "Curium",
+    "quote": "naming named after marie skłodowska-curie and pierre curie discovery"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Marie_Curie",
+    "quote": "curium is named in her honour. life and career"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-multi-step-010",
+  "group": "multi-step",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": true,
+  "question": "who lived longer newton or galileo",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Isaac_Newton",
+    "quote": "(aged 84)"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Galileo_Galilei",
+    "quote": "(aged 77)"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-follow-up-001",
+  "group": "follow-up",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how did she die?",
+  "priorQuestion": "who was the last queen of ancient egypt",
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Cleopatra",
+    "quote": "bc and defeated antony, who committed suicide. after his death, cleopatra reportedly"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-follow-up-002",
+  "group": "follow-up",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what is it made of?",
+  "priorQuestion": "what is the tallest building in the world",
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Burj_Khalifa",
+    "quote": "reinforced concrete, steel, and aluminium floor count 154 +"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-follow-up-003",
+  "group": "follow-up",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "and when did he write it?",
+  "priorQuestion": "who wrote war and peace",
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Leo_Tolstoy",
+    "quote": "war and peace (1869), anna karenina (1878), and resurrection"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "War_and_Peace",
+    "quote": "and peace sixth volume, first edition, 1869 (russian) author leo tolstoy original"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-follow-up-004",
+  "group": "follow-up",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "is it dangerous?",
+  "priorQuestion": "what is carpal tunnel syndrome",
+  "answers": [
+   {
+    "source": "wikipedia_en_medicine",
+    "location": "Carpal_tunnel_syndrome",
+    "quote": "advanced neuropathy is often permanent. the nerve will try to recover after"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-words-001",
+  "group": "words",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "whats the word for being homesick for the past",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wiktionary_en_all",
+    "location": "nostalgia",
+    "quote": ") ( now uncommon ) a longing for home or familiar surroundings ;"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-words-002",
+  "group": "words",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what do you call a word that reads the same backwards",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wiktionary_en_all",
+    "location": "palindrome",
+    "quote": "which has the property of reading the same forwards as it does backwards , character for"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-geography-001",
+  "group": "geography",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what are the horse latitudes",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_geography",
+    "location": "Horse_latitudes",
+    "quote": "30 degrees north and south of the equator . [ 1 ] they are"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-geography-002",
+  "group": "geography",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "why do rivers bend and snake around",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_geography",
+    "location": "Meander",
+    "quote": "stream. it is produced as a watercourse erodes the sediments of an outer, concave bank ( cut"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-physics-001",
+  "group": "physics",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "why do things float around in the space station",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_physics",
+    "location": "Weightlessness",
+    "quote": "microg. astronauts on the international space station experience only microgravity and thus display an example of"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-physics-002",
+  "group": "physics",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "why cant you see round corners but you can hear round them",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_physics",
+    "location": "Diffraction",
+    "quote": "straight-line propagation due to an obstacle or through an aperture , without any"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-chemistry-001",
+  "group": "chemistry",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what gas makes fizzy drinks fizzy",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Carbon_dioxide",
+    "quote": "117 ] foods carbon dioxide bubbles in a soft drink carbon dioxide is a food additive used"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-chemistry-002",
+  "group": "chemistry",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "why does milk go off sour",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Milk",
+    "quote": "where lactic acid bacteria ferment the lactose in the milk"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-mathematics-001",
+  "group": "mathematics",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what is the pattern where each number is the sum of the last two",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_mathematics",
+    "location": "Fibonacci_sequence",
+    "quote": "sum of the two elements that precede it. numbers that"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-mathematics-002",
+  "group": "mathematics",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "why cant you square the circle",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_mathematics",
+    "location": "Squaring_the_circle",
+    "quote": "transcendental number . that is, π {\\displaystyle \\pi"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-knots-001",
+  "group": "knots",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "is there a knot to shorten a rope without cutting it",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_knots",
+    "location": "Sheepshank",
+    "quote": "tied in nylon rope category shortening origin 1627 [ 1 ] related catshank , dogshank"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-knots-002",
+  "group": "knots",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what knot do climbers use to climb up a rope",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_knots",
+    "location": "Prusik",
+    "quote": "used to attach a loop of cord around a rope, applied in climbing, canyoneering,"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-history-001",
+  "group": "history",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what did people use the colosseum for",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Colosseum",
+    "quote": "gladiatorial contests and public spectacles including"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-history-002",
+  "group": "history",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "why did the titanic not have enough lifeboats",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Titanic",
+    "quote": "as \"unsinkable\". titanic was equipped with sixteen lifeboat davits, each capable of lowering three lifeboats, for a total"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-science-001",
+  "group": "science",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "how do bees make honey",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Honey",
+    "quote": "individual bees, through regurgitation and enzymatic activity, and during storage in"
+   },
+   {
+    "source": "wikipedia_en_top",
+    "location": "Honey_bee",
+    "quote": "targets known to collect and store nectar as honey pollen wasp –"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ },
+ {
+  "id": "h3-geography-general-001",
+  "group": "geography-general",
+  "domain": null,
+  "split": "heldout2",
+  "answerable": true,
+  "medical": false,
+  "multiStep": false,
+  "question": "what is the smallest country in the world",
+  "priorQuestion": null,
+  "answers": [
+   {
+    "source": "wikipedia_en_top",
+    "location": "Vatican_City",
+    "quote": "smallest sovereign state in the world both by area and by"
+   }
+  ],
+  "reference": "",
+  "goodGuess": null,
+  "names": null,
+  "notes": ""
+ }
+]
