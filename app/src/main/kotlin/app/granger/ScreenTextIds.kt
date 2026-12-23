@@ -453,6 +453,7 @@ object ScreenTextIds {
         "sources_queued_before" -> R.plurals.sources_queued_before
         "sources_regions" -> R.plurals.sources_regions
         "sources_subjects" -> R.plurals.sources_subjects
+        "sources_volumes" -> R.plurals.sources_volumes
         else -> error("no Android plural for the shared key '$key' (run tools/ios/make_text_ids.py)")
     }
 }
