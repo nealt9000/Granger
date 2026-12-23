@@ -15,6 +15,7 @@ import app.granger.core.archive.LibriVoxShelf
 import app.granger.core.downloads.DownloadRecord
 import app.granger.core.downloads.DownloadState
 import app.granger.core.downloads.Downloads
+import app.granger.core.downloads.working
 import app.granger.core.media.MediaManifest
 import app.granger.core.media.MediaManifests
 import app.granger.core.library.ConcurrentCache
@@ -135,7 +136,7 @@ open class LibriVoxModel(
     /** Books' chapter counts, from the offer or read once from their manifests: a cancel drops unfinished records. */
     private val fileCounts = ConcurrentCache<String, Int>()
 
-    val ui: StateFlow<LibriVoxUi> = combine(state, downloads.records, ::buildUi)
+    val ui: StateFlow<LibriVoxUi> = combine(state, downloads.records, downloads.working, ::buildUi)
         .flowOn(io)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibriVoxUi())
 
@@ -294,7 +295,7 @@ open class LibriVoxModel(
 
     private fun groupOf(id: String) = MediaDownloads.groupId(MediaManifest.LIBRIVOX, id)
 
-    private fun buildUi(s: State, records: List<DownloadRecord>): LibriVoxUi {
+    private fun buildUi(s: State, records: List<DownloadRecord>, working: Boolean): LibriVoxUi {
         val ours = records.filter { it.groupId?.startsWith(MediaDownloads.groupId(MediaManifest.LIBRIVOX, "")) == true }
         val rows = when (s.tab) {
             LibriVoxTab.BROWSE -> s.books.map { book ->
@@ -302,7 +303,7 @@ open class LibriVoxModel(
                     id = book.id,
                     title = decodeEntities(book.title).ifBlank { book.id },
                     details = rowDetails(decodeEntities(book.authors.joinToString(", ")), durationLabel(book.totalTimeMs)),
-                    status = statusOf(book.id, ours, offerFiles = null),
+                    status = statusOf(book.id, ours, working, offerFiles = null),
                 )
             }
             // Built from the ledger alone, so it works offline.
@@ -312,7 +313,7 @@ open class LibriVoxModel(
                     id = id,
                     title = files.first().title.ifBlank { id },
                     details = UiText.Raw(bytesText(files.sumOf { it.sizeBytes })),
-                    status = statusOf(id, ours, offerFiles = null),
+                    status = statusOf(id, ours, working, offerFiles = null),
                 )
             }
         }
@@ -336,7 +337,7 @@ open class LibriVoxModel(
                     offer = sheet.offer,
                     sizeBytes = files?.totalBytes,
                     error = sheet.error,
-                    status = statusOf(sheet.id, ours, offerFiles = files?.files?.size),
+                    status = statusOf(sheet.id, ours, working, offerFiles = files?.files?.size),
                     filesDone = mine.filter { it.state == DownloadState.INSTALLED && !MediaDownloads.isCover(it) }
                         .map { it.itemId }.distinct().size,
                     filesTotal = files?.files?.size ?: fileCounts[group] ?: 0,
@@ -348,7 +349,7 @@ open class LibriVoxModel(
     }
 
     /** By [MediaDownloads.statusOf], counting the chapters from the offer, else the book's manifest, else its records. */
-    private fun statusOf(id: String, records: List<DownloadRecord>, offerFiles: Int?): ItemStatus {
+    private fun statusOf(id: String, records: List<DownloadRecord>, working: Boolean, offerFiles: Int?): ItemStatus {
         val group = groupOf(id)
         val mine = records.filter { it.groupId == group }
         if (mine.isEmpty()) return ItemStatus.NotInstalled
@@ -356,7 +357,7 @@ open class LibriVoxModel(
             ?: mine.firstNotNullOfOrNull { r -> MediaDisk.parent(r.filePath)?.let(MediaManifests::read)?.files?.size }
                 ?.also { fileCounts[group] = it }
             ?: mine.filterNot(MediaDownloads::isCover).map { it.itemId }.distinct().size
-        return MediaDownloads.statusOf(group, count, records)
+        return MediaDownloads.statusOf(group, count, records, working)
     }
 
     private fun messageOf(e: Exception): UiText = when (e) {

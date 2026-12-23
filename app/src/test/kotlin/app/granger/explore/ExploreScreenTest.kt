@@ -87,6 +87,17 @@ class ExploreScreenTest {
         assertThat(seen).containsExactly("c:gp")
     }
 
+    /** A cold start showed a blank page until the first build was done (GRA-066). */
+    @Test fun theLandingShowsItIsLoadingUntilTheFirstBuildIsDone() {
+        var ui by androidx.compose.runtime.mutableStateOf<ExploreUi?>(null)
+        compose.setContent { ExploreContent(ui, actions, day = 0) }
+        compose.onNodeWithTag(ExploreTags.LOADING).assertIsDisplayed()
+        ui = ExploreUi(articles = 10, doors = listOf(SubjectDoor(Subject.SCIENCE, 10, emptyList(), emptyList())), eras = emptyList(), sources = emptyList())
+        compose.waitForIdle()
+        compose.onNodeWithTag(ExploreTags.LOADING).assertDoesNotExist()
+        compose.onNodeWithTag(ExploreTags.door(Subject.SCIENCE)).assertExists()
+    }
+
     @Test fun theLandingIsTheSubjectsAsAMosaicThroughTimeAsBarsAndThreeWaysOn() {
         val doors = listOf(
             SubjectDoor(Subject.SOCIETY, 6_300, emptyList(), emptyList()), SubjectDoor(Subject.PLACES, 5_900, emptyList(), emptyList()),

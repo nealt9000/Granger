@@ -2,6 +2,7 @@
 
 package app.granger.shared
 
+import app.granger.core.downloads.working
 import app.granger.core.library.PackStatus
 import app.granger.core.media.AudioSource
 import app.granger.core.media.ChapterBytes
@@ -189,6 +190,7 @@ class IosMusic(
         AudiobooksViewModel(
             collectionId, library.media, library.shelves, DaoListening(library.database.playbackDao()), voice.hub,
             downloads = library.downloads.records,
+            working = library.downloads.working,
             remover = { group -> scope.launch { runCatching { downloader.remove(group) }.onFailure { library.logLine("Couldn't remove $group: ${it.message}") } } },
             viewPrefs = library.shelfChoices,
         )

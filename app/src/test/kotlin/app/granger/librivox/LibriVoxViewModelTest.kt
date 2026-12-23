@@ -10,8 +10,10 @@ import app.granger.core.archive.ArchiveOrgClient
 import app.granger.core.archive.LibriVoxClient
 import app.granger.core.archive.LibriVoxOffer
 import app.granger.core.archive.LibriVoxShelf
+import app.granger.core.downloads.DownloadLive
 import app.granger.core.downloads.DownloadState
 import app.granger.core.downloads.ItemKind
+import app.granger.core.downloads.QueueProgress
 import app.granger.core.library.MediaLibrary
 import app.granger.core.media.DownloadedMediaScanner
 import app.granger.core.media.FileTags
@@ -321,6 +323,21 @@ class LibriVoxViewModelTest {
         assertThat(row.status).isEqualTo(ItemStatus.Installed)
         assertThat(vm.ui.value.error).isNull()
         assertThat(vm.ui.value.loading).isFalse()
+    }
+
+    @Test fun aGroupBetweenFilesIsWaitingOnlyOnceTheQueueRests() = runTest(main.dispatcher) {
+        val next = installed(6).last().copy(state = DownloadState.QUEUED, bytesDone = 0, wifiOnly = true)
+        downloads.list.value = installed(5) + next
+        // Between two files the queue is still at work: no "Waiting" flash.
+        downloads.liveFlow.value = DownloadLive(QueueProgress(itemId = "media:librivox:817/005"))
+        val vm = viewModel()
+        vm.setTab(LibriVoxTab.INSTALLED)
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.ui.value.rows.single().status).isInstanceOf(ItemStatus.Downloading::class.java)
+        // The network went before the next file's first byte: nothing downloads, and the row says so.
+        downloads.liveFlow.value = DownloadLive()
+        testScheduler.advanceUntilIdle()
+        assertThat(vm.ui.value.rows.single().status).isEqualTo(ItemStatus.Queued(wifiOnly = true))
     }
 
     @Test fun partlyDownloadedOffersGetTheRest() = runTest(main.dispatcher) {

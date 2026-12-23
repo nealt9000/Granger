@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -83,7 +85,14 @@ fun ExploreContent(
             }
         },
     ) { padding ->
-        val loaded = ui ?: return@Scaffold
+        val loaded = ui
+        if (loaded == null) {
+            // The first build after a cold start takes a moment: say it's coming, as the subject pages do (GRA-066).
+            Box(Modifier.padding(padding).fillMaxWidth().height(300.dp).testTag(ExploreTags.LOADING), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(Modifier.size(28.dp))
+            }
+            return@Scaffold
+        }
         val doors = loaded.doors
         val rows = remember(doors.size) { doorRows(doors.size) }
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {

@@ -144,10 +144,11 @@ object MediaDownloads {
     /**
      * Active → Queued/Downloading(bytes done / total)/Failed; all files installed → Installed; some installed, none
      * active → Partial; none → NotInstalled. A queued file is Queued (waiting: for Wi-Fi, a connection, or a retry)
-     * once it has bytes or an error, or before anything has come in; a fresh file queued between two others is the
-     * group still Downloading, so the page doesn't flash "Waiting" between files.
+     * once it has bytes or an error, before anything has come in, or when the queue isn't [working] (the network went
+     * before its first byte, or downloads are paused); a fresh file queued between two others is the group still
+     * Downloading, so the page doesn't flash "Waiting" between files.
      */
-    fun statusOf(groupId: String, fileCount: Int, records: List<DownloadRecord>): ItemStatus {
+    fun statusOf(groupId: String, fileCount: Int, records: List<DownloadRecord>, working: Boolean = true): ItemStatus {
         val group = records.filter { it.groupId == groupId }
         if (group.isEmpty()) return ItemStatus.NotInstalled
         val running = group.any { it.state == DownloadState.RUNNING }
@@ -158,7 +159,7 @@ object MediaDownloads {
             if (running) return ItemStatus.Downloading(fractionOf(group))
             val stalled = queued!!.bytesDone > 0 || queued.error != null
             val started = group.any { it.state == DownloadState.INSTALLED && !isCover(it) }
-            if (!stalled && started) return ItemStatus.Downloading(fractionOf(group))
+            if (working && !stalled && started) return ItemStatus.Downloading(fractionOf(group))
             return ItemStatus.Queued(queued.wifiOnly, queued.error)
         }
         group.firstOrNull { it.state == DownloadState.FAILED }?.let { return ItemStatus.Failed(it.error) }
@@ -201,12 +202,12 @@ object MediaDownloads {
      * How far [groupId] is, out of [fileCount] audio files (from [manifestFileCount]: the ledger drops a cancelled
      * file's record), else as many as it has records. An item filed from disk with no records at all is in.
      */
-    fun progress(groupId: String, records: List<DownloadRecord>, fileCount: Int?): Progress {
+    fun progress(groupId: String, records: List<DownloadRecord>, fileCount: Int?, working: Boolean = true): Progress {
         val mine = records.filter { it.groupId == groupId }
         if (mine.isEmpty()) return Progress(ItemStatus.Installed, 0, 0)
         val audio = mine.filterNot(::isCover)
         val done = audio.filter { it.state == DownloadState.INSTALLED }.map { it.itemId }.distinct().size
         val total = fileCount ?: audio.map { it.itemId }.distinct().size
-        return Progress(statusOf(groupId, total, records), done, total)
+        return Progress(statusOf(groupId, total, records, working), done, total)
     }
 }
