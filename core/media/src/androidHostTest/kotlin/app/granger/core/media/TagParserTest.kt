@@ -90,6 +90,14 @@ class TagParserTest {
         assertThat(parse("ARTIST" to listOf("A"), "ALBUMARTIST" to listOf("C")).albumArtists).containsExactly("C")
     }
 
+    @Test fun artistSortTagsKeepEveryValue() {
+        val repeated = parse("ARTISTSORT" to listOf("Davis, Miles", "Coltrane, John"), "ALBUMARTISTSORT" to listOf("Davis, Miles; Coltrane, John"))
+        assertThat(repeated.sort).isEqualTo(SortTags("", "", "Davis, Miles; Coltrane, John", "Davis, Miles; Coltrane, John"))
+        // Split as the artist names are, so the two line up.
+        assertThat(parse("ARTISTSORT" to listOf("Davis, Miles / Coltrane, John")).sort.artist).isEqualTo("Davis, Miles; Coltrane, John")
+        assertThat(parse("ARTISTSORT" to listOf("Davis, Miles & Coltrane, John")).sort.artist).isEqualTo("Davis, Miles & Coltrane, John")
+    }
+
     @Test fun readsTheOtherFields() {
         val t = parse(
             "TITLE" to listOf("Mars, the Bringer of War"), "ALBUM" to listOf("The Planets"),
