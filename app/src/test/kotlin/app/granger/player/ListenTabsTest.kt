@@ -18,6 +18,8 @@ import app.granger.AudiobookShelfRoute
 import app.granger.LibraryRoute
 import app.granger.ListenPlayerRoute
 import app.granger.MusicRoute
+import app.granger.music.FakeMediaLibrary
+import app.granger.music.FakePlaylists
 import app.granger.openShelfFromPlayer
 import app.granger.togglePlayer
 import app.granger.core.player.NowPlaying
@@ -31,6 +33,7 @@ import app.granger.core.speech.ReadAddress
 import app.granger.theme.GrangerTheme
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -186,6 +189,20 @@ class ListenTabsTest {
         hub.calls.clear()
         compose.onNodeWithContentDescription("Next track").performClick()
         assertThat(hub.calls).containsExactly("activate:MUSIC", "next").inOrder()
+    }
+
+    /** GRA-200: the saved song goes on a playlist from the tab's own button, without playing. */
+    @Test fun inactiveMusicAddsItsSongToAPlaylistWithoutPlayingIt() {
+        val lists = FakePlaylists(FakeMediaLibrary())
+        val road = runBlocking { lists.create("Road trip") }
+        val hub = FakePlayerHub(bookUi(book, chapters[0], 2)).apply { saved.value = SavedModes(savedMusic, savedBook, PlayerMode.MUSIC) }
+        val vm = PlayerViewModel(hub, playlists = lists)
+        compose.setContent { GrangerTheme { MusicPlayer(savedMusic.toUi(), savedMusic.queue, live = false, vm, onShelf = {}) } }
+        compose.onNodeWithText("Add to playlist").performScrollTo().performClick()
+        compose.onNodeWithText("Road trip").performClick()
+        compose.waitForIdle()
+        assertThat(lists.entries.value[road]).containsExactly(songs[1].id)
+        assertThat(hub.calls).isEmpty()
     }
 
     /** GRA-140: the saved book's own settings change without playing it; a chapter or a sleep timer plays it. */

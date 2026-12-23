@@ -150,26 +150,14 @@ class PlayerViewModel(
     val allPlaylists: StateFlow<List<Playlist>> = (playlists?.all ?: flowOf(emptyList()))
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Adds the song that's on to [playlistId] (clean-up list: the full player had no Add to playlist). */
+    /** Adds the song the Music tab shows ([shownTrack]) to [playlistId]. */
     fun addNowPlayingToPlaylist(playlistId: Long) {
-        val track = musicNow()?.track ?: return
-        val lists = playlists ?: return
-        viewModelScope.launch {
-            lists.add(playlistId, listOf(track.id))
-            val name = allPlaylists.value.firstOrNull { it.id == playlistId }?.name
-            ownNotices.tryEmit(if (name != null) UiText.Res("player_added_to", name) else UiText.Res("player_added_to_playlist"))
-        }
+        addQueuedToPlaylist(playlistId, shownTrack() ?: return)
     }
 
-    /** Makes a playlist named [name] holding the song that's on. */
+    /** Makes a playlist named [name] holding the song the Music tab shows. */
     fun newPlaylistWithNowPlaying(name: String) {
-        val track = musicNow()?.track ?: return
-        val lists = playlists ?: return
-        if (name.isBlank()) return
-        viewModelScope.launch {
-            lists.create(name.trim(), listOf(track.id))
-            ownNotices.tryEmit(UiText.Res("player_added_to", name.trim()))
-        }
+        createPlaylistWithQueued(name, shownTrack() ?: return)
     }
 
     /** Adds [track], a song in the queue, to [playlistId]. */
@@ -306,6 +294,9 @@ class PlayerViewModel(
 
     /** The music the Music tab shows live: the mode's, or the one under the voice. */
     private fun musicNow(): NowPlaying.Music? = hub.ui.value.now as? NowPlaying.Music ?: musicUnderVoice()?.music
+
+    /** The song the Music tab shows: the live one, else the saved queue's while no music is loaded. */
+    private fun shownTrack(): Track? = musicNow()?.track ?: hub.saved.value.music?.track
 
     /** The Music tab's transport: the music under the voice when there is some (the mini-player's transport stays the voice's), else the player's. */
     fun musicPlayPause() = if (musicUnderVoice() != null) hub.playPauseMusic() else hub.playPause()

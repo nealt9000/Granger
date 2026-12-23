@@ -5,6 +5,9 @@ import app.granger.MainDispatcherRule
 import app.granger.R
 import app.granger.UiText
 import app.granger.core.player.NowPlaying
+import app.granger.core.player.PlayerUi
+import app.granger.core.player.SavedModes
+import app.granger.core.player.SavedMusic
 import app.granger.core.speech.VoiceId
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -210,6 +213,25 @@ class PlayerViewModelTest {
         assertThat(lists.entries.value.values.last()).containsExactly(track("a").id)
         assertThat(PlayerViewModel(hub).canAddToPlaylist).isFalse()
         collecting.cancel()
+    }
+
+    /** GRA-200: on the inactive Music tab the song shown is the saved queue's; Add to playlist did nothing there. */
+    @Test fun theSavedSongOnTheInactiveMusicTabGoesToAPlaylist() = runTest(main.dispatcher) {
+        val book = audiobook("b")
+        val savedMusic = SavedMusic(listOf(track("a"), track("b")), index = 1, positionMs = 42_000L, shuffle = false, repeat = 0)
+        for (ui in listOf(bookUi(book, chapter(book, 0, 60_000L), chapterCount = 1), voiceUi(), PlayerUi.IDLE)) {
+            val lists = app.granger.music.FakePlaylists(app.granger.music.FakeMediaLibrary())
+            val road = lists.create("Road trip")
+            val hub = FakePlayerHub(ui).apply { saved.value = SavedModes(savedMusic, null, null) }
+            val vm = PlayerViewModel(hub, playlists = lists)
+            vm.addNowPlayingToPlaylist(road)
+            vm.newPlaylistWithNowPlaying("Mornings")
+            testScheduler.advanceUntilIdle()
+            assertThat(lists.entries.value[road]).containsExactly(track("b").id)
+            assertThat(lists.lists.value.map { it.name }).containsExactly("Road trip", "Mornings")
+            assertThat(lists.entries.value.values.last()).containsExactly(track("b").id)
+            assertThat(hub.calls).isEmpty()                           // nothing starts playing
+        }
     }
 
     @Test fun aSongInTheQueueGoesOnAPlaylistWhateverIsOn() = runTest(main.dispatcher) {
