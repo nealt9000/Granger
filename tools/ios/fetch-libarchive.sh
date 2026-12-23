@@ -4,15 +4,16 @@
 # libarchive.xcframework (iPhone and Simulator, arm64) into ios/Vendor (not in git). Nothing but libarchive itself:
 # no OpenSSL, no lzma, zstd, lz4, bzip2 or zlib (RAR needs none), no tools or tests. The app calls only the RAR reader,
 # so the linker keeps little else. 3.8.1 carries the 2025 RAR reader fixes. BSD-2 licence. Needs cmake. Run once after
-# cloning, and again when VERSION changes.
+# cloning, and again when its pin changes.
 #
 #     sh tools/ios/fetch-libarchive.sh
 set -eu
-VERSION="3.8.1"
 # Bumped when what this script leaves in ios/Vendor changes, so an older build is redone.
 LAYOUT="1"
-SHA256="19f917d42d530f98815ac824d90c7eaf648e9d9a50e4f309c812457ffa5496b5"
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+# The pin: tools/vendor.json.
+VERSION=$(plutil -extract libarchive.version raw -o - "$ROOT/tools/vendor.json")
+SHA256=$(plutil -extract libarchive.sha256 raw -o - "$ROOT/tools/vendor.json")
 OUT="$ROOT/ios/Vendor"
 STAMP="$OUT/libarchive.version"
 if [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$VERSION/$LAYOUT" ] && [ -d "$OUT/libarchive.xcframework" ]; then

@@ -1,0 +1,62 @@
+# Dependabot: monthly, grouped, few open pull requests. Nothing merges by itself.
+# The libraries it can't see are pinned in tools/vendor.json and compared weekly by tools/upkeep.
+# Security alerts are a repository setting (Settings > Code security), not part of this file.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    # A dependency joins the first group it matches.
+    groups:
+      kotlin:
+        # Not "org.jetbrains.kotlin*", which would take kotlinx too.
+        patterns:
+          - "org.jetbrains.kotlin.*"
+          - "org.jetbrains.kotlin:*"
+          - "com.google.devtools.ksp*"
+          - "co.touchlab.skie*"
+      agp-gradle:
+        patterns:
+          - "com.android.application*"
+          - "com.android.library*"
+          - "com.android.test*"
+          - "com.android.kotlin.multiplatform.library*"
+          - "com.android.tools.build:*"
+          - "gradle-wrapper"
+      androidx:
+        patterns:
+          - "androidx.*"
+      # Has to move with "litert-lm-ios" in tools/vendor.json, so it gets a pull request of its own.
+      litertlm:
+        patterns:
+          - "com.google.ai.edge.litertlm*"
+      # Major versions of everything else come one at a time.
+      rest:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns:
+          - "*"
+  # core/taglib/src/main/cpp/taglib
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1

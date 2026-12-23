@@ -54,9 +54,12 @@ plan_fast() {
   [[ -z $files ]] && return
   while IFS= read -r f; do
     case $f in
+      gradle/libs.versions.toml) all_gradle=1; tools+=("tools/upkeep") ;; # its test_vendor.py compares the pins
       build.gradle.kts | settings.gradle.kts | gradle.properties | gradle/*) all_gradle=1 ;;
       catalog/*) gradle+=(":core:catalog:verifyTests" ":core:catalog-api:verifyTests"); tools+=("tools/catalog-gen") ;;
       tools/dev/requirements-verify.txt | tools/dev/verify.sh) tools+=($(python_tools)) ;;
+      # tools/upkeep/test_vendor.py compares these.
+      tools/vendor.json | core/speech/NOTICE.md | tools/ios/licences/licences.json) tools+=("tools/upkeep") ;;
     esac
     best=""
     for m in $(modules); do

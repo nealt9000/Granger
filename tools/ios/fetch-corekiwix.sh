@@ -1,15 +1,16 @@
 #!/bin/sh
 # Plan I4 Task 5: Kiwix's prebuilt CoreKiwix.xcframework (libkiwix 14.2.1, the line Android's java-libkiwix 2.6.0 uses),
 # fetched from download.kiwix.org, checked against the sha256 below, unpacked to ios/Vendor/CoreKiwix.xcframework (not in
-# git: 130 MB of static libraries). The app target links it; run this once after cloning, and again when VERSION changes.
+# git: 130 MB of static libraries). The app target links it; run this once after cloning, and again when its pin changes.
 #
 #     sh tools/ios/fetch-corekiwix.sh
 set -eu
-VERSION="14.2.1-2"
 # Bumped when what this script leaves in ios/Vendor changes, so an older unpack is redone.
 LAYOUT="2"
-SHA256="14820648788dddc3df8a89ff0820af60d7efc1cfda6c83602989455263ee1561"
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+# The pin: tools/vendor.json.
+VERSION=$(plutil -extract corekiwix.version raw -o - "$ROOT/tools/vendor.json")
+SHA256=$(plutil -extract corekiwix.sha256 raw -o - "$ROOT/tools/vendor.json")
 OUT="$ROOT/ios/Vendor"
 STAMP="$OUT/CoreKiwix.version"
 if [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$VERSION/$LAYOUT" ] && [ -d "$OUT/CoreKiwix.xcframework" ]; then

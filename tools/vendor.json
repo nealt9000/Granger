@@ -1,0 +1,27 @@
+{
+  "corekiwix": {
+    "version": "14.2.1-2",
+    "sha256": "14820648788dddc3df8a89ff0820af60d7efc1cfda6c83602989455263ee1561",
+    "upstream": {"index": "https://download.kiwix.org/release/libkiwix/", "pattern": "libkiwix_xcframework-([0-9][0-9.-]*)\\.tar\\.gz"}
+  },
+  "sherpa-onnx-ios": {
+    "version": "1.13.8",
+    "sha256": "e259a7d3b38ad7dec49bb078252a30bb42ede8355e2bb130cf8c1c78ed131f75",
+    "upstream": {"tags": "k2-fsa/sherpa-onnx"}
+  },
+  "sherpa-onnx-android": {
+    "version": "1.13.8",
+    "sha256": "b22c3fc1b6a45666d28892bb2f7694beeb77a8362d7ebd77c1a5431ec9435471",
+    "upstream": {"tags": "k2-fsa/sherpa-onnx"}
+  },
+  "litert-lm-ios": {
+    "version": "0.18.0",
+    "sha256": "d765b99592d4ec3d0c9e2bd69469454af06c834861340672da1891c0c121c347",
+    "upstream": {"tags": "google-ai-edge/LiteRT-LM"}
+  },
+  "libarchive": {
+    "version": "3.8.1",
+    "sha256": "19f917d42d530f98815ac824d90c7eaf648e9d9a50e4f309c812457ffa5496b5",
+    "upstream": {"tags": "libarchive/libarchive"}
+  }
+}
