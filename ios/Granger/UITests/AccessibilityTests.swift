@@ -49,6 +49,10 @@ final class AccessibilityTests: XCTestCase {
         if ProcessInfo.processInfo.environment["GRANGER_LANDSCAPE"] == "1" { XCUIDevice.shared.orientation = .landscapeLeft }
         defer { XCUIDevice.shared.orientation = .portrait }
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 15))
+        // Audited once Home has stopped changing: a fresh install fetches the online index, and the index card giving
+        // way to the timeline's spinner and then the timeline mid-audit leaves an element the audit can't describe.
+        _ = app.buttons["full-timeline"].waitForExistence(timeout: 60)
+        for _ in 0..<30 where app.activityIndicators.count > 0 { sleep(1) }
         sleep(4)
         audit(app, "home")
 
