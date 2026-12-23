@@ -6,6 +6,9 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import app.granger.R
 import app.granger.UiText
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -169,6 +172,22 @@ class HomeScreenTest {
         assertThat(stripStatus(held)?.resolve(ApplicationProvider.getApplicationContext<Context>())).isEqualTo("> ${formatBytes(11_500_000_000)} here, ready offline.")
         show(HomeUi(strip = held))
         compose.onNodeWithText("> ${formatBytes(11_500_000_000)} here, ready offline.").assertIsDisplayed()
+    }
+
+    /** GRA-204: with online on and nothing read lately, a phone full of packs was told "nothing kept yet". */
+    @Test fun nothingKeptYetIsOnlyForAnEmptyPhone() {
+        var strip by mutableStateOf(report)
+        compose.setContent {
+            HomeContent(
+                HomeUi(strip = strip), onReadiness = { calls += "readiness" }, onOpenTab = {}, onPlay = {}, onOpenCard = {}, actions = actions,
+                onlineOn = true,
+            )
+        }
+        compose.onNodeWithText("Everything online, nothing kept yet").assertIsDisplayed()
+        strip = report.copy(storage = listOf(StorageRow(Source.KIWIX, 15_000_000_000, 9)))
+        compose.onNodeWithText("Everything online, nothing kept yet").assertDoesNotExist()
+        compose.onNodeWithText("> ${formatBytes(15_000_000_000)} here, ready offline.").performClick()
+        assertThat(calls).containsExactly("readiness")
     }
 
     @Test fun anEmptyRailShowsNoContinue() {

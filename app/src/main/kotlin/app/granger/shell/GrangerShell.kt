@@ -71,6 +71,14 @@ val SafeDrawingIgnoringBars: WindowInsets
 private val TopInsets @Composable get() = SafeDrawingIgnoringBars.only(WindowInsetsSides.Top)
 
 /**
+ * What sits above the screens (the mini-player, the offline line): its own colour under the status bar's strip, which
+ * keeps the rail's, so no edge of colour runs up behind the clock beside the rail (GRA-204).
+ */
+@Composable
+private fun Modifier.belowStatusBar(): Modifier =
+    background(MaterialTheme.colorScheme.surface).windowInsetsPadding(TopInsets).background(MaterialTheme.colorScheme.surfaceContainer)
+
+/**
  * What the shell draws over a reader's page (Plan U3c Decision 5): the narrow rail on its side and the mini-player
  * along the top, with their insets. A reader's bars and panels keep clear of it; it is the same whether the chrome
  * shows or not, so they don't move when it slides. Empty outside the readers, where the shell lays both out.
@@ -186,7 +194,7 @@ fun GrangerShell(
                     .then(if (inLayout) Modifier.consumeWindowInsets(SafeDrawingIgnoringBars.only(side.insetSide)) else Modifier),
             ) {
                 if (miniPlayer != null && !reading) {
-                    Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).windowInsetsPadding(TopInsets)) { miniPlayer() }
+                    Box(Modifier.fillMaxWidth().belowStatusBar()) { miniPlayer() }
                 }
                 Box(
                     Modifier
@@ -215,8 +223,7 @@ fun GrangerShell(
                         Modifier
                             .fillMaxWidth()
                             .onSizeChanged { miniHeight = it.height }
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
-                            .windowInsetsPadding(TopInsets),
+                            .belowStatusBar(),
                     ) { miniPlayer() }
                 }
             }

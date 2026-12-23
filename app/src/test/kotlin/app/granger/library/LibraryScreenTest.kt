@@ -1,5 +1,10 @@
 package app.granger.library
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -70,6 +75,18 @@ class LibraryScreenTest {
     @Test fun theDownloadsBadgeCountsWhatsComing() {
         show(LibraryUi(emptyList(), emptyLibrary = false), badge = 3)
         compose.onNodeWithText("3").assertIsDisplayed()
+    }
+
+    /** GRA-204: a three-digit count was cut by the button's circle; it reads "99+" whole, and TalkBack hears the count. */
+    @Test fun aLongDownloadsCountIsShortenedNotCut() {
+        show(LibraryUi(emptyList(), emptyLibrary = false), badge = 437)
+        compose.onNodeWithText("99+").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Downloads")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "437"))
+            .performClick()
+        // Drawn over the button, so its circle doesn't clip it: not one of its children.
+        compose.onNode(hasText("99+") and hasAnyAncestor(hasContentDescription("Downloads")), useUnmergedTree = true).assertDoesNotExist()
+        assertThat(calls).containsExactly("downloads")
     }
 
     /** Collections that aren't books (Video, a kind the user made) stay as rows on On this phone. */

@@ -37,6 +37,20 @@ class ReaderPageScriptTest {
         assertThat(script).contains("el.style.setProperty('box-sizing', 'border-box', 'important')")
     }
 
+    /** GRA-204: a map as high as the screen, pushed down by the top padding, had its scale and credit under the edge. */
+    @Test fun aScreenHighBoxThatDoesntScrollIsFittedBetweenTheBars() {
+        assertThat(script).contains("cs.overflowY === 'hidden'")
+        assertThat(script).contains("Math.abs(parseFloat(cs.height) - window.innerHeight) <= 2")
+        assertThat(script).contains("style.setProperty('height', 'calc(100vh - 120px)', 'important')")
+        assertThat(script).contains("document.documentElement.style.setProperty('box-sizing', 'border-box', 'important')")
+        // Marked, so it is fitted again when the bars change.
+        assertThat(script).contains("hasAttribute('data-granger-fit')")
+        // The map's own script makes it such a box after the page has loaded: watched for, once per page.
+        assertThat(script).contains("window.__grangerFit = new MutationObserver(fit)")
+        assertThat(script).contains("attributeFilter: ['class', 'style']")
+        assertThat(script).contains("if (window.__grangerFit) window.__grangerFit.disconnect();")
+    }
+
     /** At document start there's no body yet: the script runs again once the DOM is loaded. */
     @Test fun atDocumentStartItRunsAgainWhenTheDomIsLoaded() {
         assertThat(script).contains("if (!document.body) return;")

@@ -66,7 +66,7 @@ struct LibraryScreen: View {
             NavigationLink(value: Route.downloads) {
                 Image(systemName: "arrow.down.circle").overlay(alignment: .topTrailing) {
                     if downloads.count > 0 {
-                        Text("\(downloads.count)").font(.caption2.bold()).foregroundStyle(palette.onError).padding(.horizontal, 4)
+                        Text(downloads.count > 99 ? "99+" : "\(downloads.count)").font(.caption2.bold()).fixedSize().foregroundStyle(palette.onError).padding(.horizontal, 4)
                             .background(palette.error, in: Capsule()).offset(x: 8, y: -6)
                     }
                 }

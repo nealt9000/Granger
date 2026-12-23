@@ -2,6 +2,7 @@ package app.granger.library
 
 import app.granger.invoke
 import app.granger.resolve
+import app.granger.theme.CountedIconButton
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -22,8 +23,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -177,10 +176,8 @@ fun LibraryContent(
                 title = { app.granger.theme.FitText(stringResource(R.string.library_title), minSize = 16.sp) },
                 actions = {
                     IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.common_search)) }
-                    IconButton(onClick = onDownloads) {
-                        BadgedBox(badge = { if (downloadsBadge > 0) Badge { Text("$downloadsBadge") } }) {
-                            Icon(painterResource(R.drawable.ic_download), contentDescription = stringResource(R.string.library_downloads))
-                        }
+                    CountedIconButton(downloadsBadge, onClick = onDownloads) {
+                        Icon(painterResource(R.drawable.ic_download), contentDescription = stringResource(R.string.library_downloads))
                     }
                     // Readiness is in the overflow so the title fits at 360 dp (Plan U3b Decision 4).
                     Box {

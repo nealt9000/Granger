@@ -74,7 +74,9 @@ import app.granger.core.library.FeedKind
 import app.granger.shell.RailEntry
 import app.granger.shell.mediaKind
 import app.granger.shell.rememberRailCover
+import app.granger.theme.GrangerTheme
 import app.granger.theme.MediaTile
+import app.granger.theme.status
 
 /** What Home's downloads card can do (Plan DL Decision 7); a tap on it opens Downloads. */
 class DownloadsCardActions(
@@ -300,10 +302,15 @@ fun HomeContent(
                         // What works offline, and what would fill the gaps (Plan O3: direction B's Ready offline).
                         HomeSection("ready-section") { ReadyOfflineSection(readyOffline, readyActions) }
                     } else if (onlineOn) item(key = "ready-empty") {
-                        // Nothing read lately: the spec's one line to Outfitting (§8 Home strip).
+                        // Nothing read lately: the spec's one line to Outfitting (§8 Home strip). "Nothing kept yet" is for a
+                        // phone with nothing on it; else the line says what is here, as the strip does (GRA-204).
                         HomeSection("ready-section") {
                             androidx.compose.material3.ListItem(
-                                headlineContent = { Text(stringResource(R.string.home_ready_nothing_yet)) },
+                                headlineContent = {
+                                    val held = stripStatus(ui.strip)
+                                    if (held != null) Text(held.resolve(), style = MaterialTheme.typography.labelMedium.status, color = GrangerTheme.extras.status)
+                                    else Text(stringResource(R.string.home_ready_nothing_yet))
+                                },
                                 trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                                 modifier = Modifier.clickable(onClick = onReadiness).testTag("ready-empty"),
                                 // The section's card is the background (a ListItem's own left a strip below it, O5).
