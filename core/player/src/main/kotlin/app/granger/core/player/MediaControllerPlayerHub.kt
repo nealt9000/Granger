@@ -170,6 +170,7 @@ class MediaControllerPlayerHub(
     override fun playNext(trackIds: List<String>) = send { it.playNext(trackIds) }
     override fun addToQueue(trackIds: List<String>) = send { it.addToQueue(trackIds) }
     override fun setSpeed(speed: Float) = send { it.setSpeed(speed) }
+    override fun setBookSpeed(speed: Float) = send { it.setBookSpeed(speed) }
     override fun setSkipSilence(on: Boolean) = send { it.setSkipSilence(on) }
     override fun setVolumeBoost(mb: Int) = send { it.setVolumeBoost(mb) }
     override fun startSleepTimer(setting: SleepSetting) = send { it.startSleepTimer(setting) }

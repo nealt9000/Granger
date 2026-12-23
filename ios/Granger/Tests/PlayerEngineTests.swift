@@ -151,4 +151,61 @@ final class PlayerEngineTests: XCTestCase {
         XCTAssertEqual(Double(again.ui.value.positionMs), Double(place.positionMs - 1500), accuracy: 300)
         again.stop()
     }
+
+    /// GRA-140: with a book saved and music loaded (then the other way round), the inactive mode's settings and bookmark
+    /// change its saved state and nothing else; starting the saved music moves its Recent row up.
+    func testTheInactiveModesSettingsAndRecentRow() async throws {
+        let song = try AudioEngineSpikeTests.tone("inactive-song", seconds: 20, freq: 440, ext: "caf", amp: 0.1)
+        let file = try AudioEngineSpikeTests.tone("inactive-book", seconds: 20, freq: 300, ext: "caf", amp: 0.1)
+        let db = try database()
+        let t = IosPlayerHub.companion.fileTrack(path: file.path, title: "One", durationMs: 20000, audiobookId: "book")
+        let m = IosPlayerHub.companion.fileTrack(path: song.path, title: "Song", durationMs: 20000)
+        try await db.mediaDao().upsertTracks(tracks: [t, m])
+        try await db.mediaDao().upsertAudiobooks(books: [IosPlayerHub.companion.fileAudiobook(id: "book", title: "Tones", author: "Granger")])
+        try await db.mediaDao().insertChapters(chapters: [
+            AudiobookChapter(audiobookId: "book", ordinal: 0, title: "First", trackId: t.id, startMs: 0, durationMs: 20000),
+        ])
+        let idle = IosPlayerHub.companion.voiceState(ui: VoiceUi.companion.IDLE)
+        let hub = IosPlayerHub.companion.standalone(graph: AudioGraph(), database: db, prefs: prefs(), voiceUi: idle)
+        hub.playAudiobook(id: "book", at: nil)
+        try await waitUntil(5, "the book plays") { hub.ui.value.playing }
+        hub.playTrackRows(rows: [m], startIndex: 0, source: PlaySource(key: "songs", title: "Songs"))
+        func musicLoaded() -> Bool { if case .music = onEnum(of: hub.ui.value.now) { return true }; return false }
+        try await waitUntil(5, "the music plays") { musicLoaded() && hub.ui.value.playing }
+
+        hub.setBookSpeed(speed: 1.5)
+        hub.setSkipSilence(on: true)
+        hub.setVolumeBoost(mb: 600)
+        let mark = try await hub.addBookmark(title: "Here")
+        XCTAssertGreaterThan(mark.int64Value, 0)
+        try await waitUntil(5, "the saved book has the settings") {
+            let s = try await db.playbackDao().audiobookState(audiobookId: "book")
+            return s?.speed == 1.5 && s?.skipSilence == true && s?.volumeBoostMb == 600
+        }
+        XCTAssertTrue(musicLoaded() && hub.ui.value.playing, "the music plays on")
+
+        hub.activate(mode: .audiobook)
+        try await waitUntil(5, "the book plays at its new speed") {
+            if case .book(let b) = onEnum(of: hub.ui.value.now) { return b.speed == 1.5 && b.volumeBoostMb == 600 }
+            return false
+        }
+        hub.setShuffle(on: true)
+        hub.cycleRepeat()
+        try await waitUntil(5, "the saved queue has the modes") {
+            let s = try await db.playbackDao().musicState()
+            return s?.shuffle == true && s?.repeatMode == 1
+        }
+        XCTAssertFalse(musicLoaded(), "the book stays loaded")
+
+        try await db.playbackDao().upsertRecentPlay(play: RecentPlay(key: "songs", title: "Songs", playedAt: 1))
+        hub.activate(mode: .music)
+        try await waitUntil(5, "the Recent row moves up") {
+            let row = try await db.playbackDao().recentPlay(key: "songs")
+            return row?.title == "Songs" && (row?.playedAt ?? 0) > 1
+        }
+        guard case .music(let now) = onEnum(of: hub.ui.value.now) else { return XCTFail("the music") }
+        XCTAssertTrue(now.shuffle)
+        XCTAssertEqual(now.repeat, 1)
+        hub.stop()
+    }
 }

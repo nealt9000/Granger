@@ -10,7 +10,7 @@ final class PlayerHolder {
     private(set) var queue: [Track] = []
     private(set) var saved: SavedModes = SavedModes.companion.UNKNOWN
     private(set) var playlists: [Playlist] = []
-    /// The loaded book's chapters and bookmarks, and how far through it is (Plan I6 Task 7).
+    /// The loaded book's chapters and how far through it is (Plan I6 Task 7), and the bookmarks of the book shown (loaded, else saved).
     private(set) var chapters: [AudiobookChapter] = []
     private(set) var bookmarks: [AudioBookmark] = []
     private(set) var progress: BookProgress?
@@ -71,7 +71,7 @@ final class PlayerHolder {
 /// The music player (Android's MusicPlayer, Auxio-style): the cover, title, artist and album, the seek bar, shuffle,
 /// previous, play/pause, next and repeat, the queue and Add to playlist, and the way to the Music shelf. On the saved
 /// queue (music isn't the player's mode) it shows paused; a transport control makes music the mode and plays from there,
-/// shuffle and repeat only show, and the queue is read-only.
+/// shuffle and repeat change the saved queue without playing it, and the queue is read-only.
 struct MusicPlayerScreen: View {
     @Environment(\.voice) private var voice
     @Environment(\.palette) private var palette
@@ -121,10 +121,9 @@ struct MusicPlayerScreen: View {
                     }
                     seekBar(shown.ui, live: live)
                     HStack {
-                        Button { if live { holder.model?.toggleShuffle() } } label: {
+                        Button { holder.model?.toggleShuffle() } label: {
                             Image(systemName: "shuffle").foregroundStyle(shown.music.shuffle ? palette.primary : palette.onSurface)
                         }
-                        .disabled(!live)
                         .accessibilityLabel(shown.music.shuffle ? "Shuffle on" : "Shuffle off")
                         Spacer()
                         Button { control(live) { $0.musicPrevious() } } label: { Image(systemName: "backward.end.fill").font(.title) }
@@ -143,11 +142,10 @@ struct MusicPlayerScreen: View {
                             .accessibilityLabel("Next track")
                             .accessibilityIdentifier("player-next")
                         Spacer()
-                        Button { if live { holder.model?.cycleRepeat() } } label: {
+                        Button { holder.model?.cycleRepeat() } label: {
                             Image(systemName: shown.music.repeat == 2 ? "repeat.1" : "repeat")
                                 .foregroundStyle(shown.music.repeat != 0 ? palette.primary : palette.onSurface)
                         }
-                        .disabled(!live)
                         .accessibilityLabel([L("Repeat off"), L("Repeat all"), L("Repeat one")][Int(shown.music.repeat) % 3])
                     }
                     .font(.title3)

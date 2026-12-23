@@ -5,7 +5,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.Icons
 import app.granger.music.AddToPlaylistSheet
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,7 +84,7 @@ internal fun MusicPlayer(ui: PlayerUi, queue: List<Track>, live: Boolean, viewMo
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ModeToggle(live, onClick = viewModel::toggleShuffle) {
+                IconButton(onClick = viewModel::toggleShuffle) {
                     Icon(
                         painterResource(R.drawable.ic_shuffle),
                         contentDescription = stringResource(if (music.shuffle) R.string.player_shuffle_on else R.string.player_shuffle_off),
@@ -100,7 +99,7 @@ internal fun MusicPlayer(ui: PlayerUi, queue: List<Track>, live: Boolean, viewMo
                 IconButton(onClick = { control { musicNext() } }, modifier = Modifier.size(56.dp)) {
                     Icon(painterResource(R.drawable.ic_skip_next), contentDescription = stringResource(R.string.player_next_track), modifier = Modifier.size(36.dp))
                 }
-                ModeToggle(live, onClick = viewModel::cycleRepeat) {
+                IconButton(onClick = viewModel::cycleRepeat) {
                     Icon(
                         painterResource(if (music.repeat == 2) R.drawable.ic_repeat_one else R.drawable.ic_repeat),
                         contentDescription = stringResource(when (music.repeat) { 1 -> R.string.player_repeat_all; 2 -> R.string.player_repeat_one; else -> R.string.player_repeat_off }),
@@ -157,15 +156,5 @@ internal fun MusicPlayer(ui: PlayerUi, queue: List<Track>, live: Boolean, viewMo
             onNew = { viewModel.createPlaylistWithQueued(it, track); addingFromQueue = null },
             onDismiss = { addingFromQueue = null },
         )
-    }
-}
-
-/** Shuffle or repeat: a button while music is live, just its state on the saved queue. */
-@Composable
-private fun ModeToggle(live: Boolean, onClick: () -> Unit, icon: @Composable () -> Unit) {
-    if (live) {
-        IconButton(onClick = onClick, content = icon)
-    } else {
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { icon() }
     }
 }

@@ -430,7 +430,7 @@ Player and engine:
 UI:
 - ~~No signal when a book's saved place can't be found, or when a queue stops because every item failed.~~ Fixed 2026-11-02: `PlayerHub.notices` toasts, `cl-cleanup`.
 - ~~Adding a bookmark gives no feedback beyond the list.~~ Fixed 2026-11-02: it toasts "Bookmarked: …", `cl-cleanup`.
-- On the Player's inactive tab, starting music writes no Recent row; shuffle, repeat, speed, sleep timer and bookmarks can't be changed there; and a saved book's chapters are read again on each state change rather than live.
+- ~~On the Player's inactive tab, starting music writes no Recent row; shuffle, repeat, speed, sleep timer and bookmarks can't be changed there; and a saved book's chapters are read again on each state change rather than live.~~ Fixed 2026-12-22 (GRA-140): settings change the saved state without playing it; a chapter or the sleep timer plays the book. An all-songs queue still gets no Recent row once history was cleared (its title is only kept there).
 - ~~Album, artist, genre, playlist and folder pages aren't scoped to a collection (their routes carry no `collectionId`).~~ Fixed 2026-12-22 (GRA-134): pages opened from a collection stay in it. Playlists still span collections.
 - ~~Playlists reorder through Move up / Move down only, no drag.~~ Fixed 2026-12-22: songs have a drag handle, GRA-133.
 - ~~No "move audiobook to collection" from the shelf.~~ (fixed 2026-12-22, GRA-135)
