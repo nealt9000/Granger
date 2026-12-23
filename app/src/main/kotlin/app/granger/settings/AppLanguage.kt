@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.StateFlow
 import java.util.Locale
 
 /** The app's own language (Plan L2 Task 3): the phone's, or English or Spanish whatever the phone is set to. */
-enum class AppLanguage(val language: String?) {
-    SYSTEM(null), ENGLISH("en"), SPANISH("es");
+enum class AppLanguage(val language: String?, private val plain: String? = language) {
+    // The app's Spanish is neutral Latin American: plain `es` would write numbers as Spain does ("1,0 GB").
+    SYSTEM(null), ENGLISH("en"), SPANISH("es", "es-419");
 
     companion object {
         /** The choice a stored or platform tag stands for ("es-MX" is Spanish); anything else follows the phone. */
@@ -27,11 +28,11 @@ enum class AppLanguage(val language: String?) {
 
         /**
          * The locale a choice runs in, or null to follow the phone. The phone's own locale of that language when it has
-         * one, so a phone in es-MX or en-GB keeps its region's dates and numbers; else the plain language.
+         * one, so a phone in es-MX or en-GB keeps its region's dates and numbers; else English, or Latin American Spanish.
          */
         fun localeFor(choice: AppLanguage, phone: LocaleList): Locale? {
             val language = choice.language ?: return null
-            return (0 until phone.size()).map(phone::get).firstOrNull { it.language == language } ?: Locale.forLanguageTag(language)
+            return (0 until phone.size()).map(phone::get).firstOrNull { it.language == language } ?: Locale.forLanguageTag(choice.plain!!)
         }
     }
 }
@@ -91,8 +92,14 @@ class AppLanguages(
         state.value = choice
     }
 
-    /** Reads the choice again: on 33+ the phone's own Language screen may have changed it. */
+    /**
+     * Reads the choice again: on 33+ the phone's own Language screen may have changed it. A plain `es` there (from that
+     * screen, or an earlier version of the app) takes the region [AppLanguage.localeFor] gives.
+     */
     fun refresh() {
+        if (platform != null && platform.appLocales.toLanguageTags() == AppLanguage.SPANISH.language) {
+            platform.appLocales = LocaleList(AppLanguage.localeFor(AppLanguage.SPANISH, platform.phoneLocales))
+        }
         state.value = read()
     }
 
