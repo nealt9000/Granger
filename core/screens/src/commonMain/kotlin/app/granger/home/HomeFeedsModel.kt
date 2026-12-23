@@ -1,12 +1,15 @@
 package app.granger.home
 
 import app.granger.UiText
+import app.granger.core.library.CollectionRow
 import app.granger.core.library.FeedKind
 import app.granger.core.library.FilingKeys
 import app.granger.core.library.HomeDraw
 import app.granger.core.library.HomeFeed
 import app.granger.core.library.HomeFeeds
+import app.granger.core.library.Pack
 import app.granger.core.library.PackStatus
+import app.granger.library.shownName
 import app.granger.screens.CivilDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -145,17 +148,33 @@ class HomeFeedsModel(
         /** The rows Home shows: drawing, or drawn with cards; a draw that found nothing hides its row. */
         fun shown(rows: List<FeedUi>): List<FeedUi> = rows.filter { it.drawn?.cards?.isEmpty() != true }
 
-        /** What the Add feed dialog offers: the library, each whole pack, each collection, music and audiobooks when there are any. */
+        /**
+         * What the Add feed dialog offers: the library, each whole pack, each collection, music and audiobooks when there
+         * are any. No name twice for one thing, nor for two that differ (GRA-037): a pack filed by itself makes a
+         * collection of its name that draws the same cards, so only the pack is offered; a collection whose name something
+         * else has too ("On this phone" under Music and under Audiobooks) says its shelf.
+         */
         fun scopeChoices(snap: LibrarySnapshot): List<ScopeChoice> {
+            val packs = snap.packs.filter { it.status == PackStatus.OK && it.name.isNotBlank() }.sortedBy { it.title.lowercase() }
+            val collections = snap.shelves.flatMap { shelf -> shelf.allCollections.map { shelf to it } }
+                .filterNot { (_, row) -> row.isFolder || row.isEmpty || packs.any { row.isJust(it) && UiText.Raw(it.title) == snap.collectionName(row.collection) } }
+            val names = (packs.map { UiText.Raw(it.title) } + collections.map { (_, row) -> snap.collectionName(row.collection) })
+                .groupingBy { it }.eachCount()
             val choices = mutableListOf(ScopeChoice(FeedScope.Library, UiText.Res("home_scope_whole_library")))
-            snap.packs.filter { it.status == PackStatus.OK && it.name.isNotBlank() }.sortedBy { it.title.lowercase() }
-                .mapTo(choices) { ScopeChoice(FeedScope.Pack(it.name), UiText.Raw(it.title)) }
-            snap.shelves.flatMap { it.allCollections }.filterNot { it.isFolder || it.isEmpty }
-                .mapTo(choices) { ScopeChoice(FeedScope.Collection(it.collection.id), snap.collectionName(it.collection)) }
+            packs.mapTo(choices) { ScopeChoice(FeedScope.Pack(it.name), UiText.Raw(it.title)) }
+            collections.mapTo(choices) { (shelf, row) ->
+                val name = snap.collectionName(row.collection)
+                val label = if (names.getValue(name) > 1) UiText.Res("library_dotted", name, shelf.mediaType.shownName()) else name
+                ScopeChoice(FeedScope.Collection(row.collection.id), label)
+            }
             if (snap.albums.any { it.status == PackStatus.OK }) choices += ScopeChoice(FeedScope.Music, UiText.Res("home_scope_music"))
             if (snap.audiobooks.any { it.status == PackStatus.OK }) choices += ScopeChoice(FeedScope.Audiobooks, UiText.Res("home_scope_audiobooks"))
             return choices
         }
+
+        /** Whether the collection holds [pack] and nothing else. */
+        private fun CollectionRow.isJust(pack: Pack): Boolean =
+            packs.singleOrNull()?.id == pack.id && books.isEmpty() && albums.isEmpty() && audiobooks.isEmpty()
 
         /**
          * [layout] with feed [id] one place up or down among everything Home shows (Plan HY: feeds and sections share one
