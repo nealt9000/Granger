@@ -1,0 +1,41 @@
+{
+  "about": "Dates Granger must not miss. The weekly upkeep run (tools/upkeep/upkeep.py) raises each one from 90 days before its date until the entry is changed. This repository is public: dates and descriptions only. \"estimated\": true means the date is not announced yet.",
+  "deadlines": [
+    {
+      "id": "play-memory",
+      "title": "Google Play's memory and DEX rules start",
+      "date": "2027-02-15",
+      "action": "Measure 90th-percentile memory (anonymous RSS + swap, and bitmaps) on a Pixel against Android vitals' thresholds. The DEX rule (25% optimized above 10 MB) already passed on build 1879; check it again if the keep rules grew.",
+      "source": "https://support.google.com/googleplay/android-developer/table/12921780"
+    },
+    {
+      "id": "play-target-api",
+      "title": "Google Play's yearly target API level",
+      "date": "2027-08-31",
+      "estimated": true,
+      "action": "Look up the announced date and level and correct this entry. Then raise targetSdk (36 now, which meets the 2026-08-31 rule), test, and move this entry on a year.",
+      "source": "https://support.google.com/googleplay/android-developer/answer/11926878 lists 2025-08-31 and 2026-08-31; the 2027 date is that pattern carried on, not Google's word"
+    },
+    {
+      "id": "domain-renewal",
+      "title": "opengranger.org expires",
+      "date": "2027-11-04",
+      "action": "Renew it at the registrar, or confirm that it renewed itself. The site and the F-Droid repository are both served from it.",
+      "source": "The purchase on 2026-11-04"
+    },
+    {
+      "id": "fdroid-repo-key",
+      "title": "The F-Droid repository's signing certificate expires",
+      "date": "2054-04-11",
+      "action": "Plan the move to a new key: everyone has to add the repository again.",
+      "source": "The public certificate in the published index (entry.jar)"
+    },
+    {
+      "id": "upload-key",
+      "title": "The Play upload certificate expires (it also signs the F-Droid APKs)",
+      "date": "2056-10-22",
+      "action": "Ask for an upload key reset in Play Console, and plan the F-Droid APKs' move to a new key.",
+      "source": "The public certificate in the published F-Droid APK 1914"
+    }
+  ]
+}
