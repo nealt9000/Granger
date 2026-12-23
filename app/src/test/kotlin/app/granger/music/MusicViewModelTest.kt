@@ -82,6 +82,32 @@ class MusicViewModelTest {
         assertThat(scoped.playlists.map { it.id }).containsExactly(mix)
     }
 
+    /** GRA-132: every tab's sort is applied and remembered on its own. */
+    @Test fun theOtherTabsSortsAreAppliedAndRemembered() = runTest(main.dispatcher) {
+        media.trackList.value = listOf(
+            song("1", album = "One", albumArtists = "Ann", genres = "Ambient", folder = "A/"),
+            song("2", album = "Two", albumArtists = "Bob", genres = "Rock", folder = "B/"),
+            song("3", album = "Two", albumArtists = "Bob", genres = "Rock", folder = "B/"),
+        )
+        val vm = vm()
+        assertThat(vm.ui.filterNotNull().first().artists.map { it.name }).containsExactly("Ann", "Bob").inOrder()
+        vm.setArtistSort(ArtistSort.SONGS)
+        vm.setGenreSort(GroupSort.SONGS)
+        vm.setPlaylistSort(PlaylistSort.UPDATED)
+        advanceUntilIdle()
+        val again = vm()
+        val ui = again.ui.filterNotNull().first { it.artistSort == ArtistSort.SONGS }
+        assertThat(ui.artists.map { it.name }).containsExactly("Bob", "Ann").inOrder()
+        assertThat(ui.genres.map { it.name }).containsExactly("Rock", "Ambient").inOrder()
+        assertThat(ui.playlistSort).isEqualTo(PlaylistSort.UPDATED)
+        assertThat(ui.folderSort).isEqualTo(GroupSort.TITLE)
+        assertThat(ui.folders.map { it.path }).containsExactly("A/", "B/").inOrder()
+        assertThat(ui.sort).isEqualTo(SongSort.TITLE)
+        again.setFolderSort(GroupSort.SONGS)
+        advanceUntilIdle()
+        assertThat(again.ui.filterNotNull().first { it.folderSort == GroupSort.SONGS }.folders.map { it.path }).containsExactly("B/", "A/").inOrder()
+    }
+
     @Test fun aCollectionsPagesShowAndPlayOnlyItsSongs() = runTest(main.dispatcher) {
         // One artist, genre and folder across two collections.
         val studio = song("s", title = "So What", album = "Kind of Blue", albumArtists = "Miles", genres = "Jazz", folder = "Miles/")

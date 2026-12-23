@@ -1,5 +1,6 @@
 package app.granger.music
 
+import app.granger.resolve
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,7 +86,7 @@ fun AlbumScreen(vm: MusicViewModel, albumKey: String, nav: MusicNav, marked: Str
                                 modifier = Modifier.clickable { nav.onArtist(artist) }.padding(vertical = 2.dp),
                             )
                         }
-                        val details = listOfNotNull(album.year.ifBlank { null }, songCount(album.trackCount), formatTime(album.durationMs))
+                        val details = listOfNotNull(MusicCatalog.shownYear(album)?.resolve(), songCount(album.trackCount), formatTime(album.durationMs))
                         Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

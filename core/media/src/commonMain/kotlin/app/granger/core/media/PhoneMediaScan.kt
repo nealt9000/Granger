@@ -68,6 +68,8 @@ interface OpenedFile {
  *   [TagReadGuard]: it becomes a track named from its file.
  * - After a scan in which every source listed, covers in [coversDir] that no row names are deleted ([sweepCovers]).
  *   A cache hit whose cover file is gone is read again, so its art comes back.
+ * - Files in a folder the user left out ([excluded], as [StoragePlace]s) count as not there, whichever source lists them:
+ *   their items go MISSING (kept, with their state) and come back when the folder does.
  * - Only PHONE rows are synced: downloaded media (LIBRIVOX, ARCHIVE_ORG) belong to [DownloadedMediaScan].
  */
 open class PhoneMediaScan(
@@ -78,6 +80,7 @@ open class PhoneMediaScan(
     private val coversDir: String,
     private val hasPermission: () -> Boolean,
     private val tagGuard: TagReadGuard = TagReadGuard.NONE,
+    private val excluded: () -> Set<String> = { emptySet() },
 ) {
     private val lock = Mutex()
     private var running: CompletableDeferred<Int>? = null
@@ -95,7 +98,15 @@ open class PhoneMediaScan(
             }
         }
         if (!owner) return job.await()
-        val result = runCatching { runScan() }
+        val result = runCatching {
+            // A folder left out or put back while this ran joined this scan, so it is owed another pass.
+            var read = 0
+            do {
+                val out = excluded()
+                read += runScan(out)
+            } while (excluded() != out)
+            read
+        }
         // Cleared before completing, so a call arriving after this point starts a fresh scan.
         withContext(NonCancellable) { lock.withLock { running = null } }
         job.completeWith(result)
@@ -113,7 +124,7 @@ open class PhoneMediaScan(
         val wasRead: Boolean,
     )
 
-    private suspend fun runScan(): Int {
+    private suspend fun runScan(excluded: Set<String>): Int {
         val allowed = hasPermission()
         val (scanned, refused) = sources.partition { allowed || !it.needsAudioPermission }
         // Each piece is listed on its own; a failed one (null) is unknown, and the rows it owns are left as they are.
@@ -123,7 +134,7 @@ open class PhoneMediaScan(
         }
         if (listings.none { it.second != null }) return 0
         val failed = listings.filter { it.second == null }.map { it.first }
-        val found = listings.flatMap { it.second.orEmpty() }
+        val found = listings.flatMap { it.second.orEmpty() }.filterNot { f -> f.place?.let { StoragePlace.isIn(it, excluded) } == true }
         return withContext(Dispatchers.IO) {
             val read = readAndSync(found, refused, unknown = { uri -> failed.any { it.owns(uri) } })
             // Only after a complete listing: a source that failed or wasn't asked may own rows whose covers would look unreferenced.

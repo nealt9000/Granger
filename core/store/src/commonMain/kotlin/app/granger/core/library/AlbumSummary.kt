@@ -14,4 +14,6 @@ data class AlbumSummary(
     val durationMs: Long,
     val coverPath: String?,
     val status: PackStatus,
+    /** The earliest year its songs' original-date tags give (a reissue's first release); empty when none is tagged. */
+    val originalYear: String = "",
 )

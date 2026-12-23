@@ -1,5 +1,7 @@
 package app.granger.settings
 
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -242,6 +244,8 @@ fun MediaSettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onPerm
                     onSkipBack = media::setSkipBack,
                     onSkipForward = media::setSkipForward,
                     onHeadsetAutoplay = media::setHeadsetAutoplay,
+                    onExcludeFolder = controls.excludeFolder,
+                    onIncludeFolder = media::includeFolder,
                 )
             }
         }
@@ -275,9 +279,14 @@ private fun LinkRow(title: String, summary: String, onClick: () -> Unit) {
     )
 }
 
-private class MediaControls(val ui: MediaSettingsUi, val permission: MediaPermissionState, val addFolder: (Boolean) -> Unit)
+private class MediaControls(
+    val ui: MediaSettingsUi,
+    val permission: MediaPermissionState,
+    val addFolder: (Boolean) -> Unit,
+    val excludeFolder: () -> Unit,
+)
 
-/** The permission prompt and the folder picker (read-only grants), wired to [media]. */
+/** The permission prompt and the folder pickers (read-only grants; none kept for a folder left out), wired to [media]. */
 @Composable
 private fun rememberMediaControls(media: MediaSettings, onPermissionChecked: () -> Unit): MediaControls {
     val mediaUi by media.ui.collectAsStateWithLifecycle()
@@ -290,10 +299,20 @@ private fun rememberMediaControls(media: MediaSettings, onPermissionChecked: () 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) media.addFolder(uri.toString(), pickingAudiobooks)
     }
-    return MediaControls(mediaUi, permission) { audiobooks ->
-        pickingAudiobooks = audiobooks
-        picker.launch(null)
+    val context = LocalContext.current
+    val excluder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null && !media.excludeFolder(uri.toString())) {
+            Toast.makeText(context, R.string.settings_media_exclude_refused, Toast.LENGTH_LONG).show()
+        }
     }
+    return MediaControls(
+        mediaUi, permission,
+        addFolder = { audiobooks ->
+            pickingAudiobooks = audiobooks
+            picker.launch(null)
+        },
+        excludeFolder = { excluder.launch(null) },
+    )
 }
 
 /** "Theme", "Toolbar side" and "Open to", each applied at once (the activity and the shell read the same preferences). */

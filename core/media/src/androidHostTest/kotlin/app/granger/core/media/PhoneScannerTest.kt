@@ -84,7 +84,9 @@ class PhoneScannerTest {
     }
 
     private fun scanner(vararg sources: AudioSource) =
-        PhoneScanner(sources.toList(), opener, media, playback, coversDir, { permission }, tagReader)
+        PhoneScanner(sources.toList(), opener, media, playback, coversDir, { permission }, tagReader, excluded = { excluded })
+
+    private var excluded = emptySet<String>()
 
     private var nextSeed = 1
 
@@ -119,6 +121,67 @@ class PhoneScannerTest {
 
     private fun state(audiobookId: String, trackId: String) =
         AudiobookState(audiobookId, trackId, positionMs = 123_456L, speed = 1.5f, skipSilence = true, volumeBoostMb = 0, finished = false, updatedAt = 9L)
+
+    // GRA-132: folders left out.
+
+    @Test fun aLeftOutFoldersSongsGoMissingAndComeBackWithTheirIds() = runTest {
+        val source = FakeSource(listOf(
+            found("content://media/1", "Keep.mp3").copy(place = "primary:Music/"),
+            found("content://media/2", "Out.mp3").copy(place = "primary:Music/Rock/"),
+            found("content://media/3", "Deep.mp3").copy(place = "primary:music/rock/Live/"),
+            found("content://media/4", "Rockabilly.mp3").copy(place = "primary:Music/Rockabilly/"),
+            found("content://media/5", "Card.mp3").copy(place = "1a2b-3c4d:Music/Rock/"),
+            found("content://media/6", "Unplaced.mp3"),
+        ))
+        val scanner = scanner(source)
+        suspend fun ok() = phoneTracks().filter { it.status == PackStatus.OK }.map { it.title }
+        scanner.scan()
+        val before = phoneTracks().associate { it.title to it.id }
+        assertThat(ok()).hasSize(6)
+
+        excluded = setOf("primary:Music/Rock/")
+        assertThat(scanner.scan()).isEqualTo(0)
+        assertThat(ok()).containsExactly("Keep", "Rockabilly", "Card", "Unplaced")
+        assertThat(phoneTracks().filter { it.status == PackStatus.MISSING }.map { it.title }).containsExactly("Out", "Deep")
+
+        excluded = setOf("1A2B-3C4D:Music/")
+        scanner.scan()
+        assertThat(ok()).containsExactly("Keep", "Out", "Deep", "Rockabilly", "Unplaced")
+        excluded = emptySet()
+        scanner.scan()
+        assertThat(ok()).hasSize(6)
+        assertThat(phoneTracks().associate { it.title to it.id }).isEqualTo(before)
+    }
+
+    /** The change joins the running scan, which then goes round again. */
+    @Test fun aFolderLeftOutDuringAScanIsLeftOutByIt() = runTest {
+        val source = FakeSource(listOf(found("content://media/1", "Out.mp3").copy(place = "primary:Music/Rock/")))
+        source.gate = CompletableDeferred()
+        val scanner = scanner(source)
+        val first = async { scanner.scan() }
+        runCurrent()
+        excluded = setOf("primary:Music/Rock/")
+        val joined = async { scanner.scan() }
+        runCurrent()
+        source.gate!!.complete(Unit)
+        first.await()
+        joined.await()
+        assertThat(source.calls).isEqualTo(2)
+        assertThat(phoneTracks().filter { it.status == PackStatus.OK }).isEmpty()
+    }
+
+    @Test fun aPickedFoldersPlaceIsItsPathOnTheStorage() {
+        val root = "content://com.android.externalstorage.documents/tree/"
+        assertThat(pickedPlace(root + "primary%3AMusic%2FRock")).isEqualTo("primary:Music/Rock/")
+        assertThat(pickedPlace(root + "1A2B-3C4D%3AMusic")).isEqualTo("1A2B-3C4D:Music/")
+        assertThat(pickedPlace(root + "home%3ATapes")).isEqualTo("primary:Documents/Tapes/")
+        assertThat(pickedPlace(root + "home%3A")).isEqualTo("primary:Documents/")
+        assertThat(pickedPlace(root + "primary%3A")).isNull()
+        assertThat(pickedPlace("content://com.example.cloud/tree/a%3Ab")).isNull()
+        assertThat(pickedPlace("content://x/y")).isNull()
+        val rock = Uri.parse(root + "primary%3AMusic%2FRock")
+        assertThat(documentPlace(rock, "primary:Music/Rock/Live")).isEqualTo("primary:Music/Rock/Live/")
+    }
 
     @Test fun movedFileKeepsIdAndPosition() = runTest {
         val bytes = Random(42).nextBytes(200_000)

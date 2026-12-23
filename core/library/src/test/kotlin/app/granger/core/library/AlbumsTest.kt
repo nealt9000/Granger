@@ -73,7 +73,7 @@ class AlbumsTest {
 
     @Test fun summaryTakesYearAndCoverFromItsTracks() {
         val planets = listOf(
-            musicTrack("p2", album = "The Planets", albumArtist = "Holst", trackNo = 2, date = "1961-05-01", coverPath = "/c/2.jpg"),
+            musicTrack("p2", album = "The Planets", albumArtist = "Holst", trackNo = 2, date = "1961-05-01", coverPath = "/c/2.jpg").copy(originalDate = "1926-10-01"),
             musicTrack("p1", album = "The Planets", albumArtist = "Holst", trackNo = 1, date = "1999"),
             musicTrack("p3", album = "The Planets", albumArtist = "Holst", trackNo = 3, date = "", durationMs = 1_000L),
         )
@@ -85,6 +85,8 @@ class AlbumsTest {
         assertThat(p.key).isEqualTo("holst|the planets")
         assertThat(p.albumArtist).isEqualTo("Holst")
         assertThat(p.year).isEqualTo("1961")
+        assertThat(p.originalYear).isEqualTo("1926")
+        assertThat(summaries[0].originalYear).isEmpty()
         assertThat(p.coverPath).isEqualTo("/c/2.jpg")
         assertThat(p.trackCount).isEqualTo(3)
         assertThat(p.durationMs).isEqualTo(121_000L)

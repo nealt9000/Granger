@@ -65,6 +65,12 @@
     <string name="settings_media_music_folder">Carpeta de música</string>
     <string name="settings_media_audiobooks_folder">Carpeta de audiolibros</string>
     <string name="settings_media_remove_folder">Quitar %1$s</string>
+    <string name="settings_media_exclude">Omitir una carpeta</string>
+    <string name="settings_media_exclude_summary">La música y los audiolibros que hay en ella, y en las carpetas que contiene, no aparecen en Granger. Los archivos no se tocan.</string>
+    <string name="settings_media_exclude_choose">Elegir carpeta</string>
+    <string name="settings_media_excluded">Omitida</string>
+    <string name="settings_media_include">Dejar de omitir %1$s</string>
+    <string name="settings_media_exclude_refused">Elige una carpeta dentro del almacenamiento de este teléfono o de su tarjeta SD.</string>
     <string name="settings_media_rescan">Volver a buscar ahora</string>
     <string name="settings_media_rescan_idle">Granger vuelve a buscar al iniciarse y cuando cambian los medios del teléfono.</string>
     <string name="settings_media_scanning">Buscando…</string>

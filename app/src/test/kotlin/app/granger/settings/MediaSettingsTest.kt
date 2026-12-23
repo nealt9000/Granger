@@ -115,6 +115,56 @@ class MediaSettingsTest {
         assertThat(s.ui.value.scan).isEqualTo(RescanState.Done(ScanSummary(12, 2)))
     }
 
+    /** GRA-132: only the path is kept (no grant), each change rescans, and a new screen reads it back. */
+    @Test fun aFolderIsLeftOutAndPutBack() = runTest {
+        val s = settings()
+        assertThat(s.excludeFolder(musicTree)).isTrue()
+        settle()
+        assertThat(prefs.getStringSet(PlayerSettingsKeys.EXCLUDED_FOLDERS, null)).containsExactly("primary:Music/Rock/")
+        assertThat(s.ui.value.excluded).containsExactly(ExcludedRow("primary:Music/Rock/", "Music/Rock"))
+        assertThat(grants.taken).isEmpty()
+        assertThat(folders.list.value).isEmpty()
+        assertThat(scans).isEqualTo(1)
+        assertThat(settings().ui.value.excluded.map { it.name }).containsExactly("Music/Rock")
+
+        s.includeFolder("primary:Music/Rock/")
+        settle()
+        assertThat(s.ui.value.excluded).isEmpty()
+        assertThat(prefs.getStringSet(PlayerSettingsKeys.EXCLUDED_FOLDERS, null)).isEmpty()
+        assertThat(scans).isEqualTo(2)
+    }
+
+    @Test fun aWholeVolumeOrAnotherAppsFolderCannotBeLeftOut() = runTest {
+        val s = settings()
+        assertThat(s.excludeFolder("content://com.android.externalstorage.documents/tree/primary%3A")).isFalse()
+        assertThat(s.excludeFolder("content://com.example.cloud/tree/a%3Ab")).isFalse()
+        settle()
+        assertThat(s.ui.value.excluded).isEmpty()
+        assertThat(scans).isEqualTo(0)
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun leftOutFoldersAreListedWithAWayBack() = runComposeUiTest {
+        val back = mutableListOf<String>()
+        var choosing = 0
+        setContent {
+            LazyColumn {
+                mediaSettingsSection(
+                    MediaSettingsUi(excluded = listOf(ExcludedRow("primary:Music/Rock/", "Music/Rock"))),
+                    onRequestPermission = {}, onOpenAppSettings = {}, onAddFolder = {}, onRemoveFolder = {}, onRescan = {},
+                    onShowInOtherApps = {}, onReplayGain = {}, onSkipBack = {}, onSkipForward = {}, onHeadsetAutoplay = {},
+                    onExcludeFolder = { choosing++ }, onIncludeFolder = { back += it },
+                )
+            }
+        }
+        onNode(hasScrollAction()).performScrollToKey("media-exclude-folder")
+        onNodeWithText("Choose folder").performClick()
+        assertThat(choosing).isEqualTo(1)
+        onNode(hasScrollAction()).performScrollToKey("media-excluded:primary:Music/Rock/")
+        onNodeWithContentDescription("Stop leaving out Music/Rock").performClick()
+        assertThat(back).containsExactly("primary:Music/Rock/")
+    }
+
     /** A scan that dies with an Error (out of memory, a native-library link error) still ends as Failed, not Running. */
     @Test fun rescanEndingInAnErrorShowsFailedNotRunning() = runTest {
         scanError = StackOverflowError("deep")
@@ -289,6 +339,7 @@ class MediaSettingsTest {
                 )
             }
         }
+        onNode(hasScrollAction()).performScrollToKey("media-other-apps")
         onNodeWithText("Show in other apps").assertIsDisplayed()
         onNodeWithText(
             "Granger's downloaded music and audiobooks appear in the Files app and in other apps' file pickers, read-only. " +

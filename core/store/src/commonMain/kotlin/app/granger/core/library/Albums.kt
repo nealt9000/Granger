@@ -87,13 +87,17 @@ object Albums {
             key = key,
             title = title(ordered.firstOrNull { it.album.isNotBlank() } ?: first),
             albumArtist = ordered.firstOrNull { it.albumArtists.isNotBlank() }?.albumArtists?.trim() ?: UNKNOWN_ARTIST,
-            year = ordered.map { it.date.trim() }.filter { it.isNotEmpty() }.minOrNull()?.take(4).orEmpty(),
+            year = earliestYear(ordered) { it.date },
             releaseType = ordered.firstOrNull { it.releaseType.isNotBlank() }?.releaseType.orEmpty(),
             trackCount = ordered.size,
             durationMs = ordered.sumOf { it.durationMs },
             coverPath = ordered.firstNotNullOfOrNull { it.coverPath },
             status = if (ordered.any { it.status == PackStatus.OK }) PackStatus.OK else PackStatus.MISSING,
+            originalYear = earliestYear(ordered) { it.originalDate },
         )
         return summary to first
     }
+
+    private fun earliestYear(tracks: List<Track>, date: (Track) -> String): String =
+        tracks.map { date(it).trim() }.filter { it.isNotEmpty() }.minOrNull()?.take(4).orEmpty()
 }

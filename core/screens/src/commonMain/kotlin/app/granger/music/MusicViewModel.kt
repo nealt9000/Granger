@@ -53,12 +53,27 @@ const val UNKNOWN_GENRE = MediaNames.UNKNOWN_GENRE
 /** How the Songs tab is ordered; [byName] sorts file under letters (Plan LV Decision 4). */
 enum class SongSort(val label: UiText.Res, val byName: Boolean) {
     TITLE(UiText.Res("music_sort_title"), true), ARTIST(UiText.Res("music_sort_artist"), true), ALBUM(UiText.Res("music_sort_album"), true),
-    YEAR(UiText.Res("music_sort_year"), false), DATE_ADDED(UiText.Res("music_sort_date_added"), false),
+    YEAR(UiText.Res("music_sort_year"), false), ORIGINAL_YEAR(UiText.Res("music_sort_original_year"), false),
+    DATE_ADDED(UiText.Res("music_sort_date_added"), false),
 }
 
-/** How the Albums tab is ordered (Plan LV Decision 5): by title, by artist then year then title, or by year. */
+/** How the Albums tab is ordered (Plan LV Decision 5): by title, by artist then year then title, by year, or by original year. */
 enum class AlbumSort(val label: UiText.Res, val byName: Boolean) {
     TITLE(UiText.Res("music_sort_title"), true), ARTIST(UiText.Res("music_sort_artist"), true), YEAR(UiText.Res("music_sort_year"), false),
+    ORIGINAL_YEAR(UiText.Res("music_sort_original_year"), false),
+}
+
+/** How the Artists tab is ordered (GRA-132): by name, or those with the most albums or songs first. */
+enum class ArtistSort(val label: UiText.Res, val byName: Boolean) {
+    TITLE(UiText.Res("music_sort_name"), true), ALBUMS(UiText.Res("music_sort_most_albums"), false), SONGS(UiText.Res("music_sort_most_songs"), false),
+}
+
+/** How the Genres and Folders tabs are ordered (GRA-132): by name, or those with the most songs first. */
+enum class GroupSort(val label: UiText.Res) { TITLE(UiText.Res("music_sort_name")), SONGS(UiText.Res("music_sort_most_songs")) }
+
+/** How the Playlists tab is ordered (GRA-132): by name, or newest or last changed first. */
+enum class PlaylistSort(val label: UiText.Res) {
+    TITLE(UiText.Res("music_sort_name")), CREATED(UiText.Res("music_sort_newest")), UPDATED(UiText.Res("music_sort_last_changed")),
 }
 
 /** How an artist page groups albums, in display order (Auxio). Untyped albums are [ALBUMS]. */
@@ -116,6 +131,10 @@ data class MusicUi(
     val folders: List<FolderSummary>,
     /** Always every playlist: playlists aren't scoped to a collection. */
     val playlists: List<Playlist>,
+    val artistSort: ArtistSort = ArtistSort.TITLE,
+    val genreSort: GroupSort = GroupSort.TITLE,
+    val folderSort: GroupSort = GroupSort.TITLE,
+    val playlistSort: PlaylistSort = PlaylistSort.TITLE,
 ) {
     val songs: List<Track> get() = songSections.items.map { it.value }
     val albums: List<AlbumSummary> get() = albumSections.items.map { it.value }
@@ -214,7 +233,8 @@ object MusicCatalog {
 
     /**
      * [tracks] in [sort]'s order. Title, Artist and Album go A–Z by [ShelfKey] (articles skipped, "#" last), an
-     * artist's or an album's songs in album order; Year oldest first, Date added newest first.
+     * artist's or an album's songs in album order; Year and Original year oldest first (a song with no original
+     * date goes by its date), Date added newest first.
      */
     fun sortSongs(tracks: List<Track>, sort: SongSort): List<Track> {
         val byTitle = compareBy<Track>({ sortName(it.sortTitle, it.title) }, { it.id })
@@ -226,9 +246,10 @@ object MusicCatalog {
                 tracks.sortedByShelfKey(::artistKey, compareBy<Track>({ album[it.id] }, { it.albumKey }).then(inAlbum))
             }
             SongSort.ALBUM -> tracks.sortedByShelfKey(::albumTitleKey, compareBy<Track> { it.albumKey }.then(inAlbum))
-            SongSort.YEAR -> {
+            SongSort.YEAR, SongSort.ORIGINAL_YEAR -> {
                 val album = tracks.associate { it.id to albumTitleKey(it) }
-                tracks.sortedWith(compareBy<Track>({ it.date.trim().ifEmpty { "\uFFFF" } }, { album[it.id] }, { it.albumKey }).then(inAlbum))
+                val date: (Track) -> String = if (sort == SongSort.YEAR) { t -> t.date.trim() } else { t -> t.originalDate.trim().ifEmpty { t.date.trim() } }
+                tracks.sortedWith(compareBy<Track>({ date(it).ifEmpty { "\uFFFF" } }, { album[it.id] }, { it.albumKey }).then(inAlbum))
             }
             SongSort.DATE_ADDED -> tracks.sortedWith(compareByDescending<Track> { it.addedAt }.then(byTitle))
         }
@@ -258,7 +279,8 @@ object MusicCatalog {
 
     /**
      * The Albums tab: [tracks]' albums by [sort]. Title A–Z; Artist A–Z by album artist (its sort tag where tagged),
-     * then year, then title; Year oldest first (undated last), then title. Title and Artist file under letters.
+     * then year, then title; Year and Original year (the album's year where no original is tagged) oldest first (undated
+     * last), then title. Title and Artist file under letters.
      */
     fun albumSections(tracks: List<Track>, sort: AlbumSort): ShelfSections<AlbumSummary> {
         val albums = albums(tracks)
@@ -276,7 +298,17 @@ object MusicCatalog {
                 ShelfSections.of(sorted, true, key = { it.key }) { ShelfKey.letter(artistKeys.getValue(it.key)) }
             }
             AlbumSort.YEAR -> ShelfSections.of(albums.sortedWith(compareBy<AlbumSummary> { it.year.ifEmpty { "\uFFFF" } }.then(title)), false, key = { it.key }) { "" }
+            AlbumSort.ORIGINAL_YEAR -> ShelfSections.of(
+                albums.sortedWith(compareBy<AlbumSummary> { it.originalYear.ifEmpty { it.year }.ifEmpty { "\uFFFF" } }.then(title)), false, key = { it.key },
+            ) { "" }
         }
+    }
+
+    /** [album]'s year as shown: "1973", or "2011 (originally 1973)" for a reissue tagged with both; null when undated. */
+    fun shownYear(album: AlbumSummary): UiText? = when {
+        album.year.isEmpty() -> album.originalYear.ifEmpty { null }?.let { UiText.Raw(it) }
+        album.originalYear.isEmpty() || album.originalYear == album.year -> UiText.Raw(album.year)
+        else -> UiText.Res("music_year_originally", album.year, album.originalYear)
     }
 
     /**
@@ -303,9 +335,18 @@ object MusicCatalog {
             .sortedByShelfKey({ it.shelfKey }, compareBy { it.name })
     }
 
-    /** The Artists tab: A–Z by name (its sort tag where tagged). */
-    fun artistSections(tracks: List<Track>): ShelfSections<ArtistSummary> =
-        ShelfSections.of(artists(tracks), byName = true, key = { it.name }) { ShelfKey.letter(it.shelfKey) }
+    /** The Artists tab: A–Z by name (its sort tag where tagged), or by a count, most first, then by name. */
+    fun artistSections(tracks: List<Track>, sort: ArtistSort = ArtistSort.TITLE): ShelfSections<ArtistSummary> {
+        // Stable sorts: equal counts stay A–Z.
+        val sorted = artists(tracks).let { byName ->
+            when (sort) {
+                ArtistSort.TITLE -> byName
+                ArtistSort.ALBUMS -> byName.sortedByDescending { it.albumCount }
+                ArtistSort.SONGS -> byName.sortedByDescending { it.songCount }
+            }
+        }
+        return ShelfSections.of(sorted, sort.byName, key = { it.name }) { ShelfKey.letter(it.shelfKey) }
+    }
 
     fun releaseGroup(releaseType: String): ReleaseGroup {
         val tokens = releaseType.lowercase().split(';', '/', ',', '+').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
@@ -347,13 +388,15 @@ object MusicCatalog {
         return ArtistPage(shown, sections, appears, songs)
     }
 
-    fun genres(tracks: List<Track>): List<GenreSummary> {
+    /** A–Z, or most songs first, then A–Z. */
+    fun genres(tracks: List<Track>, sort: GroupSort = GroupSort.TITLE): List<GenreSummary> {
         val counts = LinkedHashMap<String, Pair<String, Int>>()
         for (t in tracks) for (g in genresOf(t)) {
             val k = nameKey(g)
             counts[k] = (counts[k]?.first ?: g) to ((counts[k]?.second ?: 0) + 1)
         }
         return counts.values.map { GenreSummary(it.first, it.second) }.sortedByShelfKey({ ShelfKey.of(it.name) }, compareBy { it.name })
+            .let { byName -> if (sort == GroupSort.SONGS) byName.sortedByDescending { it.songCount } else byName }
     }
 
     fun genrePage(name: String, tracks: List<Track>): GenrePage {
@@ -364,9 +407,18 @@ object MusicCatalog {
 
     fun folderName(path: String) = path.trimEnd('/').ifEmpty { path }
 
-    fun folders(tracks: List<Track>): List<FolderSummary> =
+    /** A–Z, or most songs first, then A–Z. */
+    fun folders(tracks: List<Track>, sort: GroupSort = GroupSort.TITLE): List<FolderSummary> =
         tracks.groupBy { it.folder }.map { (path, group) -> FolderSummary(path, folderName(path), group.size) }
             .sortedByShelfKey({ ShelfKey.of(it.name) }, compareBy { it.path })
+            .let { byName -> if (sort == GroupSort.SONGS) byName.sortedByDescending { it.songCount } else byName }
+
+    /** [playlists], which come A–Z ([Playlists.all]), in [sort]'s order. */
+    fun playlists(playlists: List<Playlist>, sort: PlaylistSort): List<Playlist> = when (sort) {
+        PlaylistSort.TITLE -> playlists
+        PlaylistSort.CREATED -> playlists.sortedByDescending { it.createdAt }
+        PlaylistSort.UPDATED -> playlists.sortedByDescending { it.updatedAt }
+    }
 
     fun folderPage(path: String, tracks: List<Track>): FolderPage {
         val inFolder = tracks.filter { it.folder == path }
@@ -435,7 +487,7 @@ class MusicViewModel(
     downloads: Flow<List<DownloadRecord>> = flowOf(emptyList()),
     /** Removes a downloaded album's files by its group (`MediaDownloader.remove`, run in the app scope). */
     private val remover: (groupId: String) -> Unit = {},
-    /** The Songs, Albums and Artists shelves' remembered sorts and the Albums view (Plan LV). */
+    /** Every tab's remembered sort and the Albums view (Plan LV). */
     private val viewPrefs: ShelfChoices = ShelfChoices(),
     /** Whether the download queue is at work (`Downloads.working`): a group between two files is still downloading. */
     working: Flow<Boolean> = flowOf(true),
@@ -448,8 +500,20 @@ class MusicViewModel(
         downloads.map { all -> all.filter { it.groupId?.startsWith(MediaDownloads.PREFIX) == true } }.distinctUntilChanged(), working, ::Pair,
     )
 
-    private val sort = viewPrefs.sort(ShelfKind.SONGS).map { sortNamed(it, SongSort.TITLE) }
-    private val albumSort = viewPrefs.sort(ShelfKind.ALBUMS).map { sortNamed(it, AlbumSort.TITLE) }
+    private data class Sorts(
+        val songs: SongSort, val albums: AlbumSort, val artists: ArtistSort, val genres: GroupSort, val folders: GroupSort,
+        val playlists: PlaylistSort = PlaylistSort.TITLE,
+    )
+
+    private val sorts: Flow<Sorts> = combine(
+        viewPrefs.sort(ShelfKind.SONGS), viewPrefs.sort(ShelfKind.ALBUMS), viewPrefs.sort(ShelfKind.ARTISTS),
+        viewPrefs.sort(ShelfKind.GENRES), viewPrefs.sort(ShelfKind.FOLDERS),
+    ) { songs, albums, artists, genres, folders ->
+        Sorts(
+            sortNamed(songs, SongSort.TITLE), sortNamed(albums, AlbumSort.TITLE), sortNamed(artists, ArtistSort.TITLE),
+            sortNamed(genres, GroupSort.TITLE), sortNamed(folders, GroupSort.TITLE),
+        )
+    }.combine(viewPrefs.sort(ShelfKind.PLAYLISTS)) { s, lists -> s.copy(playlists = sortNamed(lists, PlaylistSort.TITLE)) }
 
     /** The Albums tab's view: List (the default) or the cover grid. */
     val albumView: StateFlow<ShelfView> = viewPrefs.view(ShelfKind.ALBUMS)
@@ -470,17 +534,21 @@ class MusicViewModel(
     private val tracks: Flow<List<Track>> = scope.map { it.tracks }.distinctUntilChanged()
 
     /** Null until loaded. */
-    val ui: StateFlow<MusicUi?> = combine(scope, playlists.all, sort, albumSort) { s, lists, order, albumOrder ->
+    val ui: StateFlow<MusicUi?> = combine(scope, playlists.all, sorts) { s, lists, order ->
         MusicUi(
             title = s.title,
-            sort = order,
-            songSections = MusicCatalog.songSections(s.tracks, order),
-            albumSort = albumOrder,
-            albumSections = MusicCatalog.albumSections(s.tracks, albumOrder),
-            artistSections = MusicCatalog.artistSections(s.tracks),
-            genres = MusicCatalog.genres(s.tracks),
-            folders = MusicCatalog.folders(s.tracks),
-            playlists = lists,
+            sort = order.songs,
+            songSections = MusicCatalog.songSections(s.tracks, order.songs),
+            albumSort = order.albums,
+            albumSections = MusicCatalog.albumSections(s.tracks, order.albums),
+            artistSections = MusicCatalog.artistSections(s.tracks, order.artists),
+            genres = MusicCatalog.genres(s.tracks, order.genres),
+            folders = MusicCatalog.folders(s.tracks, order.folders),
+            playlists = MusicCatalog.playlists(lists, order.playlists),
+            artistSort = order.artists,
+            genreSort = order.genres,
+            folderSort = order.folders,
+            playlistSort = order.playlists,
         )
     }.flowOn(compute).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -500,6 +568,14 @@ class MusicViewModel(
     fun setSort(order: SongSort) = viewPrefs.setSort(ShelfKind.SONGS, order.name)
 
     fun setAlbumSort(order: AlbumSort) = viewPrefs.setSort(ShelfKind.ALBUMS, order.name)
+
+    fun setArtistSort(order: ArtistSort) = viewPrefs.setSort(ShelfKind.ARTISTS, order.name)
+
+    fun setGenreSort(order: GroupSort) = viewPrefs.setSort(ShelfKind.GENRES, order.name)
+
+    fun setFolderSort(order: GroupSort) = viewPrefs.setSort(ShelfKind.FOLDERS, order.name)
+
+    fun setPlaylistSort(order: PlaylistSort) = viewPrefs.setSort(ShelfKind.PLAYLISTS, order.name)
 
     fun toggleAlbumView() = viewPrefs.setView(ShelfKind.ALBUMS, albumView.value.toggled())
 

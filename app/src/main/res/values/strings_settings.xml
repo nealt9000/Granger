@@ -89,6 +89,14 @@
     <string name="settings_media_audiobooks_folder">Audiobooks folder</string>
     <!-- %1$s is the folder's name. -->
     <string name="settings_media_remove_folder">Remove %1$s</string>
+    <string name="settings_media_exclude">Leave out a folder</string>
+    <string name="settings_media_exclude_summary">Music and audiobooks in it, and in the folders inside it, stay out of Granger. The files aren\'t touched.</string>
+    <string name="settings_media_exclude_choose">Choose folder</string>
+    <!-- Under the path of a folder that was left out. -->
+    <string name="settings_media_excluded">Left out</string>
+    <!-- Accessibility: the X beside a left-out folder. %1$s: its path. -->
+    <string name="settings_media_include">Stop leaving out %1$s</string>
+    <string name="settings_media_exclude_refused">Choose a folder inside this phone\'s storage or its SD card.</string>
     <!-- Look through the phone for music and audiobooks again. -->
     <string name="settings_media_rescan">Rescan now</string>
     <string name="settings_media_rescan_idle">Granger rescans on start and when the phone\'s media changes.</string>

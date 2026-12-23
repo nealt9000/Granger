@@ -229,6 +229,9 @@ object PlayerSettingsKeys {
     /** Resume when a headset connects; default false (as in Auxio). */
     const val HEADSET_AUTOPLAY = "headset_autoplay"
 
+    /** Folders left out of the phone's music scan (GRA-132): a string set of `StoragePlace`s ("primary:Music/Rock/"). */
+    const val EXCLUDED_FOLDERS = "excluded_folders"
+
     /** Music under the voice, 0–1 (Plan V2); default [DEFAULT_MIX]. */
     const val MIX_LEVEL = "mix_level"
     const val DEFAULT_MIX = 0.3f

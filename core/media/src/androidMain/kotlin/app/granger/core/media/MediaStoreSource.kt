@@ -26,6 +26,7 @@ class MediaStoreSource(private val context: Context) : AudioSource {
             MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DISPLAY_NAME, MediaStore.Audio.Media.RELATIVE_PATH,
             MediaStore.Audio.Media.SIZE, MediaStore.Audio.Media.DATE_MODIFIED, MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.IS_AUDIOBOOK, MediaStore.Audio.Media.IS_MUSIC, MediaStore.Audio.Media.IS_PODCAST,
+            MediaStore.Audio.Media.VOLUME_NAME,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaStore.Audio.Media.IS_RECORDING else null,
         ).toTypedArray()
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 OR ${MediaStore.Audio.Media.IS_AUDIOBOOK} != 0 OR " +
@@ -36,6 +37,7 @@ class MediaStoreSource(private val context: Context) : AudioSource {
             val id = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val name = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
             val path = c.getColumnIndexOrThrow(MediaStore.Audio.Media.RELATIVE_PATH)
+            val volume = c.getColumnIndexOrThrow(MediaStore.Audio.Media.VOLUME_NAME)
             val size = c.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
             val modified = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
             val duration = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
@@ -57,6 +59,9 @@ class MediaStoreSource(private val context: Context) : AudioSource {
                         inAudiobookFolder = false,
                         // folder.jpg / cover.jpg are images, outside what the audio permission can see.
                         folderCoverUri = null,
+                        place = c.getString(volume)?.let {
+                            StoragePlace.of(if (it == MediaStore.VOLUME_EXTERNAL_PRIMARY) "primary" else it, c.getString(path).orEmpty())
+                        },
                     ))
                 }
             }

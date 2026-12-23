@@ -7,7 +7,10 @@ import kotlinx.coroutines.flow.StateFlow
  * The kinds of shelf whose view and sort are remembered (Plan LV Decision 5). Every book collection shares [BOOKS], so
  * Classics and My books look alike.
  */
-enum class ShelfKind(val id: String) { BOOKS("books"), SONGS("songs"), ALBUMS("albums"), ARTISTS("artists"), AUDIOBOOKS("audiobooks") }
+enum class ShelfKind(val id: String) {
+    BOOKS("books"), SONGS("songs"), ALBUMS("albums"), ARTISTS("artists"), AUDIOBOOKS("audiobooks"),
+    GENRES("genres"), FOLDERS("folders"), PLAYLISTS("playlists"),
+}
 
 /** How a shelf shows its items: an A–Z list (the default everywhere) or a cover grid. */
 enum class ShelfView { LIST, GRID }

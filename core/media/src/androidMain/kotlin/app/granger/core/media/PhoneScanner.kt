@@ -21,7 +21,8 @@ class PhoneScanner(
     hasPermission: () -> Boolean,
     tagReader: TagReader = NativeTagReader,
     tagGuard: TagReadGuard = TagReadGuard.NONE,
-) : PhoneMediaScan(sources, DescriptorFiles(open, tagReader), media, playback, coversDir.path, hasPermission, tagGuard) {
+    excluded: () -> Set<String> = { emptySet() },
+) : PhoneMediaScan(sources, DescriptorFiles(open, tagReader), media, playback, coversDir.path, hasPermission, tagGuard, excluded) {
     override fun sweep(dir: String, referenced: Set<String>) {
         CoverSweep.sweep(File(dir), referenced)
         CoverSweep.sweepChosen(File(dir), referenced, System.currentTimeMillis())

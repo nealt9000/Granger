@@ -1,6 +1,7 @@
 package app.granger.music
 
 import app.granger.library.title
+import app.granger.UiText
 import app.granger.resolve
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -96,7 +97,10 @@ fun MusicScreen(vm: MusicViewModel, nav: MusicNav) {
             when (tab) {
                 MusicTab.SONGS -> SongsTab(ui, vm, dialogs, nav)
                 MusicTab.ALBUMS -> AlbumsTab(ui, vm, dialogs, nav)
-                MusicTab.ARTISTS -> if (ui.artistSections.isEmpty) Empty(stringResource(R.string.music_no_artists)) else ShelfList(ui.artistSections, Modifier.fillMaxSize(), contentType = "artist") { artist ->
+                MusicTab.ARTISTS -> if (ui.artistSections.isEmpty) Empty(stringResource(R.string.music_no_artists)) else ShelfList(
+                    ui.artistSections, Modifier.fillMaxSize(), contentType = "artist",
+                    header = { item(key = "header", contentType = "header") { SortHeader(ui.artistSort, ArtistSort.entries, { it.label }, vm::setArtistSort) } },
+                ) { artist ->
                     ListItem(
                         modifier = Modifier.clickable { nav.onArtist(artist.name) },
                         headlineContent = { Text(shownName(artist.name)) },
@@ -105,6 +109,7 @@ fun MusicScreen(vm: MusicViewModel, nav: MusicNav) {
                 }
                 MusicTab.GENRES -> LazyColumn(Modifier.fillMaxSize()) {
                     if (ui.genres.isEmpty()) item { Empty(stringResource(R.string.music_no_genres)) }
+                    else item(contentType = "header") { SortHeader(ui.genreSort, GroupSort.entries, { it.label }, vm::setGenreSort) }
                     items(ui.genres, key = { it.name }) { genre ->
                         ListItem(
                             modifier = Modifier.clickable { nav.onGenre(genre.name) },
@@ -113,9 +118,10 @@ fun MusicScreen(vm: MusicViewModel, nav: MusicNav) {
                         )
                     }
                 }
-                MusicTab.PLAYLISTS -> PlaylistsTab(ui.playlists, noMusic = ui.songs.isEmpty(), vm, nav)
+                MusicTab.PLAYLISTS -> PlaylistsTab(ui.playlists, ui.playlistSort, noMusic = ui.songs.isEmpty(), vm, nav)
                 MusicTab.FOLDERS -> LazyColumn(Modifier.fillMaxSize()) {
                     if (ui.folders.isEmpty()) item { Empty(stringResource(R.string.music_no_folders)) }
+                    else item(contentType = "header") { SortHeader(ui.folderSort, GroupSort.entries, { it.label }, vm::setFolderSort) }
                     items(ui.folders, key = { it.path }) { folder ->
                         ListItem(
                             modifier = Modifier.clickable { nav.onFolder(folder.path) },
@@ -159,6 +165,13 @@ internal fun Empty(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
 }
 
+/** A tab's sort menu alone, for the tabs with no view toggle or button of their own (GRA-132). */
+@Composable
+private fun <S> SortHeader(sort: S, sorts: List<S>, label: (S) -> UiText, onSort: (S) -> Unit) {
+    val labels = sorts.associateWith { label(it).resolve() }
+    ShelfHeader(sort, sorts, { labels.getValue(it) }, onSort)
+}
+
 /** Songs (Plan LV): the shared list, under letters for Title, Artist and Album. No grid: a song has no cover of its own. */
 @Composable
 private fun SongsTab(ui: MusicUi, vm: MusicViewModel, dialogs: MusicDialogs, nav: MusicNav) {
@@ -184,7 +197,7 @@ private fun SongsTab(ui: MusicUi, vm: MusicViewModel, dialogs: MusicDialogs, nav
     }
 }
 
-/** Albums (Plan LV): List (the default) or Grid, by Title, Artist or Year. */
+/** Albums (Plan LV): List (the default) or Grid, by Title, Artist, Year or Original year. */
 @Composable
 private fun AlbumsTab(ui: MusicUi, vm: MusicViewModel, dialogs: MusicDialogs, nav: MusicNav) {
     if (ui.albumSections.isEmpty) {
@@ -222,7 +235,7 @@ private sealed interface PlaylistDialog {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PlaylistsTab(playlists: List<Playlist>, noMusic: Boolean, vm: MusicViewModel, nav: MusicNav) {
+private fun PlaylistsTab(playlists: List<Playlist>, sort: PlaylistSort, noMusic: Boolean, vm: MusicViewModel, nav: MusicNav) {
     var dialog by remember { mutableStateOf<PlaylistDialog?>(null) }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
@@ -233,6 +246,8 @@ private fun PlaylistsTab(playlists: List<Playlist>, noMusic: Boolean, vm: MusicV
             )
         }
         if (noMusic && playlists.isEmpty()) item { NoMusicYet(nav) }
+        // One playlist has no order to choose.
+        if (playlists.size > 1) item(contentType = "header") { SortHeader(sort, PlaylistSort.entries, { it.label }, vm::setPlaylistSort) }
         items(playlists, key = { it.id }) { playlist ->
             Box {
                 var menu by remember { mutableStateOf(false) }
