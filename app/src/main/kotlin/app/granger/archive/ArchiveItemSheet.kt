@@ -173,7 +173,7 @@ private fun SheetButtons(
     onOpenText: (() -> Unit)?,
 ) {
     // The ledger decides first: something installed or in flight is managed whatever the metadata offers now.
-    when (sheet.status) {
+    when (val status = sheet.status) {
         is ItemStatus.Queued, is ItemStatus.Downloading -> TextButton(onClick = onCancel) { Text(stringResource(R.string.common_cancel)) }
         is ItemStatus.Failed -> {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.common_cancel)) }
@@ -187,7 +187,7 @@ private fun SheetButtons(
             TextButton(onClick = onRemove) { Text(stringResource(R.string.common_remove)) }
             Button(onClick = onGet) { Text(stringResource(R.string.archive_get_the_rest)) }
         }
-        is ItemStatus.InLibrary -> Button(onClick = onOpenInLibrary) { Text(stringResource(R.string.common_open)) }
+        is ItemStatus.InLibrary -> if (status.ready) Button(onClick = onOpenInLibrary) { Text(stringResource(R.string.common_open)) }
         else -> when {
             audio is AudioOffer.Tracks -> Button(onClick = onGet) { Text(stringResource(R.string.common_get)) }
             audio == AudioOffer.LendOnly -> Button(onClick = onOpenInBrowser) { Text(stringResource(R.string.archive_borrow)) }

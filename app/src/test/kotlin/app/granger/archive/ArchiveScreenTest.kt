@@ -96,4 +96,23 @@ class ArchiveScreenTest {
         compose.onNodeWithText("Open").performClick()
         assertThat(opened).containsExactly("holst")
     }
+
+    @Test fun anItemInTheOtherShelfWithNothingInYetOffersNoOpen() {
+        val status = ItemStatus.InLibrary(app.granger.sources.LibraryShelf.MUSIC, ready = false)
+        val ui = ArchiveUi(
+            kind = ArchiveKind.SPOKEN_WORD, shelf = ArchiveShelf.SPOKEN_MOST_DOWNLOADED, filtered = false, loading = false,
+            rows = listOf(ArchiveRow("holst", "The Planets", "", null, status, AudioOffer.Tracks(emptyList(), "VBR MP3", null, 0))),
+        )
+        compose.setContent {
+            ArchiveContent(
+                ui = ui, searchText = "", snackbar = SnackbarHostState(),
+                onQuery = {}, onTab = {}, onShelf = {}, onRetry = {}, onLoadMore = {},
+                onOpenRow = {}, onGetRow = {}, onCancelRow = {}, onRetryRow = {}, onRemoveRow = {},
+                onAcceptWaiver = {}, onOpenLibriVox = {}, onBack = {},
+            )
+        }
+        compose.onNodeWithText("In your Music").assertExists()
+        compose.onNodeWithText("Open").assertDoesNotExist()
+        compose.onNodeWithText("Get").assertDoesNotExist()
+    }
 }
