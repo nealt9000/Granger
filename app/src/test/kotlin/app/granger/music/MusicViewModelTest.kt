@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import app.granger.core.library.PackStatus
 import app.granger.core.library.Shelf
 import app.granger.core.library.ShelfCollection
+import app.granger.core.library.ShelfKey
 import app.granger.core.library.Track
 import app.granger.core.player.PlaySource
 import app.granger.player.FakePlayerHub
@@ -138,6 +139,35 @@ class MusicViewModelTest {
         // Their last album there moved out while the page was open: an empty page, not an endless wait.
         shelves.shelfList.value = listOf(Shelf(music, listOf(row("c-studio", "Studio", listOf(studio, live)), row("c-live", "Live", emptyList()))))
         assertThat(vm.artist("Miles").first()!!.songs).isEmpty()
+    }
+
+    private fun artistKeys(vararg tracks: Track) = MusicCatalog.artists(tracks.toList()).associate { it.name to it.shelfKey }
+
+    @Test fun eachArtistOfAMultiArtistTrackTakesItsOwnSortTag() {
+        val keys = artistKeys(
+            song("a", albumArtists = "Miles Davis; John Coltrane", artists = "Bill Evans; Paul Chambers")
+                .copy(sortAlbumArtist = "Davis, Miles; Coltrane, John", sortArtist = "Evans, Bill; Chambers, Paul"),
+        )
+        assertThat(keys).containsExactly(
+            "Miles Davis", ShelfKey.of("Davis, Miles"), "John Coltrane", ShelfKey.of("Coltrane, John"),
+            "Bill Evans", ShelfKey.of("Evans, Bill"), "Paul Chambers", ShelfKey.of("Chambers, Paul"),
+        )
+    }
+
+    @Test fun aSortTagThatDoesNotMatchTheArtistsOneForOneIsLeftOut() {
+        val names = mapOf("Miles Davis" to ShelfKey.of("Miles Davis"), "John Coltrane" to ShelfKey.of("John Coltrane"))
+        for (tag in listOf("Davis, Miles & Coltrane, John", "Davis, Miles; Coltrane, John; Evans, Bill", "")) {
+            assertThat(artistKeys(song("a", albumArtists = "Miles Davis; John Coltrane").copy(sortAlbumArtist = tag, sortArtist = tag)))
+                .isEqualTo(names)
+        }
+    }
+
+    @Test fun aSortTagFromATrackOfTheArtistAloneWins() {
+        val shared = song("a", albumArtists = "Miles Davis; John Coltrane").copy(sortArtist = "Coltrane, John; Davis, Miles")
+        val alone = song("b", albumArtists = "Miles Davis").copy(sortArtist = "Davis, Miles")
+        for (tracks in listOf(arrayOf(shared, alone), arrayOf(alone, shared))) {
+            assertThat(artistKeys(*tracks)["Miles Davis"]).isEqualTo(ShelfKey.of("Davis, Miles"))
+        }
     }
 
     @Test fun artistsMergeAlbumArtistsAndTrackArtists() = runTest(main.dispatcher) {

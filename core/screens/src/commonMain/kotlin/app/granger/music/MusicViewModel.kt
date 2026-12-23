@@ -311,20 +311,27 @@ object MusicCatalog {
         else -> UiText.Res("music_year_originally", album.year, album.originalYear)
     }
 
-    /** Every album artist and track artist, merged by name. */
+    /**
+     * Every album artist and track artist, merged by name. An artist's sort tag is the first from a track naming them
+     * alone, else the first of their own parts of a multi-artist track's tag ([MediaNames.sortTagsOf]).
+     */
     fun artists(tracks: List<Track>): List<ArtistSummary> {
-        class Acc(val name: String) { val albums = HashSet<String>(); var songs = 0; var sort: String? = null }
+        class Acc(val name: String) { val albums = HashSet<String>(); var songs = 0; var sort: String? = null; var sharedSort: String? = null }
         val all = LinkedHashMap<String, Acc>()
         fun acc(name: String) = all.getOrPut(nameKey(name)) { Acc(name) }
+        fun takeSort(names: List<String>, sortTag: String) = names.zip(MediaNames.sortTagsOf(names, sortTag)).forEach { (name, tag) ->
+            val a = acc(name)
+            if (names.size == 1) a.sort = a.sort ?: tag else a.sharedSort = a.sharedSort ?: tag
+        }
         for (t in tracks) {
             val albumArtists = albumArtistsOf(t)
             albumArtists.forEach { acc(it).albums += t.albumKey }
-            if (albumArtists.size == 1 && t.sortAlbumArtist.isNotBlank()) acc(albumArtists[0]).apply { sort = sort ?: t.sortAlbumArtist }
+            takeSort(albumArtists, t.sortAlbumArtist)
             val trackArtists = trackArtistsOf(t)
             trackArtists.forEach { acc(it).songs++ }
-            if (trackArtists.size == 1 && t.sortArtist.isNotBlank()) acc(trackArtists[0]).apply { sort = sort ?: t.sortArtist }
+            takeSort(trackArtists, t.sortArtist)
         }
-        return all.values.map { ArtistSummary(it.name, it.albums.size, it.songs, ShelfKey.of(it.name, it.sort)) }
+        return all.values.map { ArtistSummary(it.name, it.albums.size, it.songs, ShelfKey.of(it.name, it.sort ?: it.sharedSort)) }
             .sortedByShelfKey({ it.shelfKey }, compareBy { it.name })
     }
 
