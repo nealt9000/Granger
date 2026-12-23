@@ -62,3 +62,39 @@ def test_glued_note_marks():
     assert [s.get_text() for s in body.select("sup.gx-ref")] == ["g", "h"]
     body = body_of("<p>Did he not find thee an orphan2 and gave thee a home? In 1910 the</p>")
     assert textfix.note_markers(body, "digits") == 1 and body.sup.get_text() == "2"
+
+
+def test_angle_bracket_note_marks():
+    body = body_of("<h3>THE TALE.&lt;l&gt;</h3><h3>THE PROLOGUE &lt;1&gt;</h3><p>I halse* thee,      *implore &lt;12&gt;<br>\n"
+                   "&lt;2&gt; reasons are &lt;See note 21&gt;</p><p>numbers in angle brackets thus: &lt;1&gt;.</p>"
+                   '<p><a href="#c">COURT OF LOVE &lt;1&gt;</a></p>')
+    assert textfix.note_markers(body, "angles") == 5
+    assert [s.get_text() for s in body.select("sup.gx-ref")] == ["1", "1", "12", "2", "1"]
+    assert flat(body.find_all("h3")[1]) == "THE PROLOGUE1"
+    assert "*implore<sup" in str(body) and "&lt;See note 21&gt;" in str(body)
+    assert flat(body.find_all("p")[1]).endswith("thus: <1>.")
+
+
+def test_a_paragraph_without_a_hidden_start_keeps_its_inline_tags():
+    html = '<p><a id="n1"></a><a href="#r1">[D]</a> Life of <i>Goethe</i>.</p>'
+    body = body_of(html)
+    assert textfix._split(body.p) == 0 and str(body.p) == html
+    body = body_of("<p>One <i>two</i>\n    Three <b>four</b></p>")
+    assert textfix._split(body.p) == 1
+    assert [str(p) for p in body.find_all("p")] == ["<p>One <i>two</i></p>", "<p>    Three <b>four</b></p>"]
+
+
+def test_an_anchor_before_a_hidden_start_stays_with_its_paragraph():
+    lines = "".join(f"line {i}\n    Hidden start {i}\n" for i in range(3))
+    body = body_of(f'<p><a id="n1"></a>\n    {lines}</p>')
+    textfix._split(body.p)
+    assert body.find(id="n1").find_parent("p").get_text().strip()
+
+
+def test_ids_of_joined_and_relabelled_paragraphs_stay():
+    body = body_of('<p>36:14 One. <a id="x"></a></p><p><a id="y"></a> 36:15 These were dukes. 36:16 Duke Korah.</p>')
+    textfix.verse_refs(body)
+    assert body.find(id="y").find_parent("p").select_one(".gx-n").get_text() == "36:15"
+    body = body_of('<p>CHAP. I. Words.</p><p id="c2"><a id="c2a"></a>CHAP. II.</p><p>More.</p>')
+    textfix.promote(body)
+    assert body.find(id="c2").parent.get_text() == body.find(id="c2a").parent.get_text() == "Chapter 2"

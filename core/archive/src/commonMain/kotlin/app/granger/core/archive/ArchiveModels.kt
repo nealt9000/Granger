@@ -55,7 +55,7 @@ data class ArchiveItem(
  */
 enum class ArchiveProblem(val key: String) {
     NOT_FOUND("archive_error_not_found"),
-    UNREACHABLE("archive_error_unreachable"),
+    UNREACHABLE("archive_offline"),
     ANSWERED("archive_error_answered"),
     UNREADABLE("archive_error_unreadable"),
 }

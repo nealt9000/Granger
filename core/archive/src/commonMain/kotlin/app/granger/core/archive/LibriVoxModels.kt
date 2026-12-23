@@ -59,7 +59,7 @@ enum class LibriVoxShelf(val titleKey: String, val query: LibriVoxQuery) {
 /** Why a LibriVox call failed, for the screen to word: [key] names its words (Android: `text`, its string resource), formatted with [LibriVoxError.code] for [ANSWERED]. */
 enum class LibriVoxProblem(val key: String) {
     NOT_FOUND("archive_librivox_error_not_found"),
-    UNREACHABLE("archive_librivox_error_unreachable"),
+    UNREACHABLE("librivox_offline"),
     BUSY("archive_librivox_error_busy"),
     ANSWERED("archive_librivox_error_answered"),
     UNREADABLE("archive_librivox_error_unreadable"),

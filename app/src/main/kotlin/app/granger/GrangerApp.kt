@@ -1844,6 +1844,7 @@ class AppContainer(context: Context) {
                 })
             },
             quoted = passageFinder::quoted,
+            named = passageFinder::named,
         )
     }
 

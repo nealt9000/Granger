@@ -10,9 +10,16 @@ import app.granger.core.library.Shelf
 import app.granger.core.library.ShelfCollection
 import app.granger.pack
 import app.granger.packEntry
+import app.granger.resolve
+import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class FeedScopeTest {
     private val wikipedia = pack("u1", "Wikipedia").copy(name = "wikipedia_en_all")
     private val wikiquote = pack("u2", "Wikiquote").copy(name = "wikiquote_en_all")
@@ -60,5 +67,42 @@ class FeedScopeTest {
         val library = FeedScope.Library.resolve(snapshot())!!
         assertThat(library.packs).containsExactly(wikipedia, wikiquote, ifixit)
         assertThat(library.books).hasSize(1)
+    }
+
+    /** GRA-037: Public Domain Recipes was listed twice, as the pack and as the collection made for it alone. */
+    @Test fun aPacksOwnCollectionIsNotOfferedBesideThePack() {
+        val recipes = pack("u5", "Public Domain Recipes").copy(name = "publicdomainrecipes.com_en_all")
+        fun filed(vararg packs: app.granger.core.library.Pack) = LibrarySnapshot(
+            listOf(recipes, ifixit), emptyList(),
+            listOf(shelf.copy(collections = listOf(CollectionRow(classics.copy(id = "c:r", name = recipes.title, defaultKey = "pack:${recipes.name}"), packs.toList())))),
+            emptyList(), emptyList(), null,
+        )
+        fun offered(snap: LibrarySnapshot) = HomeFeedsModel.scopeChoices(snap).drop(1).map { it.scope to it.label }
+        val alone = listOf(FeedScope.Pack("ifixit_en_all") to UiText.Raw("iFixit"), FeedScope.Pack(recipes.name) to UiText.Raw("Public Domain Recipes"))
+        assertThat(offered(filed(recipes))).containsExactlyElementsIn(alone).inOrder()
+        // With another pack put in, it draws from both: offered, and told apart by its shelf.
+        assertThat(offered(filed(recipes, ifixit))).containsExactlyElementsIn(
+            alone + (FeedScope.Collection("c:r") to UiText.Res("library_dotted", UiText.Raw("Public Domain Recipes"), UiText.Res("library_media_type_literature"))),
+        ).inOrder()
+    }
+
+    /** GRA-037: Music and Audiobooks each have an "On this phone". */
+    @Test fun collectionsOfOneNameSayTheirShelf() {
+        fun onThisPhone(type: String, name: String) = ShelfCollection("c:$type", "On this phone", type, userCreated = false, defaultKey = "$type:on-this-phone") to
+            MediaType(type, name, builtIn = true, sortOrder = 0)
+        val (songs, music) = onThisPhone("music", "Music")
+        val (listened, audiobooks) = onThisPhone("audiobooks", "Audiobooks")
+        val book = app.granger.player.audiobook("a1")
+        val snap = LibrarySnapshot(
+            emptyList(), emptyList(),
+            listOf(
+                shelf,
+                Shelf(music, listOf(CollectionRow(songs, emptyList(), albums = listOf(album)))),
+                Shelf(audiobooks, listOf(CollectionRow(listened, emptyList(), audiobooks = listOf(book)))),
+            ),
+            listOf(album), listOf(book), null,
+        )
+        val labels = HomeFeedsModel.scopeChoices(snap).map { it.label.resolve(ApplicationProvider.getApplicationContext()) }
+        assertThat(labels).containsExactly("Whole library", "Granger Classics", "On this phone · Music", "On this phone · Audiobooks", "Music", "Audiobooks").inOrder()
     }
 }

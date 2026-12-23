@@ -45,7 +45,7 @@ class LibraryViewModelTest {
     }
 
     private fun TestScope.vm() =
-        LibraryViewModel(shelves, library, ImportRunner(ImportingShelf(), { java.io.ByteArrayInputStream(ByteArray(1)) }, nameOf = { it.lastPathSegment.orEmpty() }), appScope = this)
+        LibraryViewModel(shelves, library, ImportRunner(ImportingShelf(), { java.io.ByteArrayInputStream(ByteArray(1)) }, nameOf = { it.lastPathSegment.orEmpty() }), appScope = this, io = main.dispatcher)
 
     private fun shelf(type: String, vararg collections: Pair<String, Int>) = Shelf(
         MediaType(type.lowercase(), type, builtIn = true, sortOrder = 0),
@@ -238,7 +238,7 @@ class LibraryViewModelTest {
     /** Plan LB2 call 1: the side last chosen, else On this phone when anything is here, else Get more. */
     @Test fun theSideIsTheLastChosenElseOnThisPhoneWhenAnythingIsHere() = runTest(main.dispatcher) {
         val prefs = MemoryLibrarySidePrefs()
-        fun vmWith() = LibraryViewModel(shelves, library, ImportRunner(ImportingShelf(), { java.io.ByteArrayInputStream(ByteArray(1)) }, nameOf = { it.lastPathSegment.orEmpty() }), appScope = this, sidePrefs = prefs)
+        fun vmWith() = LibraryViewModel(shelves, library, ImportRunner(ImportingShelf(), { java.io.ByteArrayInputStream(ByteArray(1)) }, nameOf = { it.lastPathSegment.orEmpty() }), appScope = this, sidePrefs = prefs, io = main.dispatcher)
         assertThat(vmWith().ui.filterNotNull().first().side).isEqualTo(LibrarySide.GET_MORE)
         library.packList.value = listOf(pack("u-wikimed", "WikiMed"))
         val vm = vmWith()
@@ -255,7 +255,7 @@ class LibraryViewModelTest {
         val history = kotlinx.coroutines.flow.MutableStateFlow(
             listOf(app.granger.core.library.HistoryEntry("lt", "index", "LibreTexts", 20), app.granger.core.library.HistoryEntry("lt", "Chapter_3", "Chapter 3", 10)),
         )
-        val vm = LibraryViewModel(shelves, library, ImportRunner(ImportingShelf(), { java.io.ByteArrayInputStream(ByteArray(1)) }, nameOf = { it.lastPathSegment.orEmpty() }), appScope = this, history = history)
+        val vm = LibraryViewModel(shelves, library, ImportRunner(ImportingShelf(), { java.io.ByteArrayInputStream(ByteArray(1)) }, nameOf = { it.lastPathSegment.orEmpty() }), appScope = this, history = history, io = main.dispatcher)
         val ui = vm.ui.filterNotNull().first { it.continuing.isNotEmpty() && it.onPhone.yourFiles.packs.firstOrNull()?.reading != null }
         assertThat(ui.continuing.map { it.key }).containsExactly("page:lt")
         assertThat((ui.continuing.single() as ContinueItem.Page).title).isEqualTo("Chapter 3")

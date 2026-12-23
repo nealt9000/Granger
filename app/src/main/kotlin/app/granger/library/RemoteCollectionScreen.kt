@@ -234,7 +234,7 @@ fun RemoteCollectionScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (o.total > 0 && o.done > 0) LinearProgressIndicator(progress = { (o.done.toFloat() / o.total).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
                     else LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text(stringResource(R.string.bk_opening_progress, formatBytes(o.done), formatBytes(o.total)), style = MaterialTheme.typography.bodySmall)
+                    openingText(o)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
             },
             confirmButton = {},
@@ -287,6 +287,15 @@ fun RemoteCollectionScreen(
             dismissButton = { TextButton(onClick = { confirmPack = false }) { Text(stringResource(R.string.bk_cancel)) } },
         )
     }
+}
+
+/** How far the book being opened has got; until its first bytes come (finding a mirror, checking the file) its size alone, not "0 B of". */
+@Composable
+internal fun openingText(o: Opening): String? = when {
+    o.done > 0 && o.total > 0 -> stringResource(R.string.bk_opening_progress, formatBytes(o.done), formatBytes(o.total))
+    o.done > 0 -> formatBytes(o.done)
+    o.total > 0 -> formatBytes(o.total)
+    else -> null
 }
 
 @Composable

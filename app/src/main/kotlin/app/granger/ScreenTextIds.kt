@@ -11,12 +11,10 @@ object ScreenTextIds {
         "archive_already_in_music" -> R.string.archive_already_in_music
         "archive_error_answered" -> R.string.archive_error_answered
         "archive_error_not_found" -> R.string.archive_error_not_found
-        "archive_error_unreachable" -> R.string.archive_error_unreachable
         "archive_error_unreadable" -> R.string.archive_error_unreadable
         "archive_librivox_error_answered" -> R.string.archive_librivox_error_answered
         "archive_librivox_error_busy" -> R.string.archive_librivox_error_busy
         "archive_librivox_error_not_found" -> R.string.archive_librivox_error_not_found
-        "archive_librivox_error_unreachable" -> R.string.archive_librivox_error_unreachable
         "archive_librivox_error_unreadable" -> R.string.archive_librivox_error_unreadable
         "archive_librivox_shelf_children" -> R.string.archive_librivox_shelf_children
         "archive_librivox_shelf_detective" -> R.string.archive_librivox_shelf_detective

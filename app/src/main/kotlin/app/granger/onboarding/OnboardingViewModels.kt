@@ -11,6 +11,7 @@ import app.granger.core.downloads.Volume
 import app.granger.core.downloads.VolumeSource
 import app.granger.core.downloads.downloadSpecOf
 import app.granger.core.downloads.enqueueGroup
+import app.granger.core.library.Book
 import app.granger.core.library.Library
 import app.granger.sources.DownloadPrefs
 import app.granger.sources.asDownloadVolumes
@@ -45,6 +46,8 @@ fun OnboardingViewModel(
     /** The library's languages (Plan L3), main first, and how Welcome's offer changes them. */
     knowledge: Flow<List<String>> = flowOf(listOf(ENGLISH)),
     setKnowledge: (List<String>) -> Unit = {},
+    /** The shelf's books: a Granger book put there by hand counts as held. */
+    books: Flow<List<Book>> = flowOf(emptyList()),
     /** The phone's languages in order, whatever the app is set to. */
     phoneLocales: () -> List<java.util.Locale> = { emptyList() },
     /** The app's language, for the catalog's copy (Plan L3). */
@@ -76,6 +79,7 @@ fun OnboardingViewModel(
     now = now,
     knowledge = knowledge,
     setKnowledge = setKnowledge,
+    books = books,
     phoneLanguages = { phoneLocales().map { it.language } },
     appLanguage = appLanguage,
     enqueue = { group, items, volume, wifi ->

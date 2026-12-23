@@ -140,7 +140,7 @@ class LibriVoxScreenTest {
     @Test fun offlineSaysSoAndRetryLoadsTheList() {
         offline = true
         show()
-        awaitShown("Couldn't reach LibriVox")
+        awaitShown("Couldn't reach LibriVox. Check your connection and try again.")
         compose.onNodeWithText("Nothing matches that search.").assertDoesNotExist()
         offline = false
         compose.onNodeWithText("Retry").performClick()

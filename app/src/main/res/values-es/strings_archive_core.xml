@@ -19,12 +19,10 @@
     <string name="archive_librivox_shelf_philosophy">Filosofía</string>
 
     <string name="archive_error_not_found">No se encontró en archive.org</string>
-    <string name="archive_error_unreachable">No se pudo conectar con archive.org</string>
     <string name="archive_error_answered">archive.org respondió %1$d</string>
     <string name="archive_error_unreadable">archive.org envió algo que Granger no pudo leer</string>
 
     <string name="archive_librivox_error_not_found">No se encontró en LibriVox</string>
-    <string name="archive_librivox_error_unreachable">No se pudo conectar con LibriVox</string>
     <string name="archive_librivox_error_busy">LibriVox está ocupado en este momento. Inténtalo de nuevo en un minuto.</string>
     <string name="archive_librivox_error_answered">LibriVox respondió %1$d</string>
     <string name="archive_librivox_error_unreadable">LibriVox envió algo que Granger no pudo leer</string>

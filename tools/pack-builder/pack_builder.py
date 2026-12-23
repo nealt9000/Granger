@@ -81,10 +81,7 @@ def _cleaned(spec: WorkSpec, source: GutenbergSource, se: StandardEbooksSource |
         return wikisource.read(ws or WikisourceSource(), spec.wikisource, spec.ws_skip).cleaned
     if spec.source == "compiled":
         return _compiled(spec, source, ws)
-    try:
-        return gutenberg.clean(source.html(spec.gutenberg), spec.cut_after)
-    except gutenberg.CleaningError as error:
-        raise type(error)(f"{spec.slug} (#{spec.gutenberg}): {error}") from error
+    return gutenberg.clean(source.html(spec.gutenberg), spec.cut_after)
 
 
 def _compiled(spec: WorkSpec, source: GutenbergSource, ws: WikisourceSource | None) -> gutenberg.Cleaned:
@@ -109,35 +106,42 @@ def _compiled(spec: WorkSpec, source: GutenbergSource, ws: WikisourceSource | No
                              branding_removed=0)
 
 
+class BuildError(Exception):
+    """A work failed to build; the message starts with its slug and source id."""
+
+
+def _zim_work(spec: WorkSpec, m: Manifest, source: GutenbergSource, ebible: EBibleSource | None) -> zimpack.Work:
+    if spec.source == "ebible":
+        work = _ebible_work(spec, ebible, m.code)
+        return dataclasses.replace(work, styles=work.styles + "\n" + verse.CSS)
+    cleaned = _cleaned(spec, source)
+    _edit(spec, cleaned.body)
+    for notice in gutenberg.later_edition_notices(cleaned.body):
+        print(f"WARNING {spec.where}: later edition? {notice[:160]}")
+    restructure(spec, cleaned.body, m.code)
+    pages = chapters.split(cleaned.body, spec.split_at, zimpack.chapter_budget(spec.title, cleaned.styles, m.code),
+                           pack=spec.pack_sections)
+    print(f"{_label(spec):>6} {spec.slug:<40} {len(pages):>4} chapters  {cleaned.branding_removed} branding blocks")
+    return zimpack.Work(slug=spec.slug, title=spec.title, author=spec.author, translator=spec.translator,
+                        published=spec.published, section=spec.section, chapters=pages, styles=cleaned.styles,
+                        language=m.code)
+
+
 def build(m: Manifest, source: GutenbergSource, out: Path, date: str, ebible: EBibleSource | None = None) -> Path:
     works = []
     for spec in m.works:
         if spec.source == "ebible":
             ebible = ebible or EBibleSource()
-            work = _ebible_work(spec, ebible, m.code)
-            works.append(dataclasses.replace(work, styles=work.styles + "\n" + verse.CSS))
-            continue
-        cleaned = _cleaned(spec, source)
-        _edit(spec, cleaned.body)
-        for notice in gutenberg.later_edition_notices(cleaned.body):
-            print(f"WARNING {spec.slug} (#{spec.gutenberg}): later edition? {notice[:160]}")
-        restructure(spec, cleaned.body, m.code)
-        pages = chapters.split(cleaned.body, spec.split_at,
-                               zimpack.chapter_budget(spec.title, cleaned.styles, m.code), pack=spec.pack_sections)
-        print(f"{_label(spec):>6} {spec.slug:<40} {len(pages):>4} chapters  {cleaned.branding_removed} branding blocks")
-        works.append(zimpack.Work(slug=spec.slug, title=spec.title, author=spec.author, translator=spec.translator,
-                                  published=spec.published, section=spec.section, chapters=pages,
-                                  styles=cleaned.styles, language=m.code))
+        try:
+            works.append(_zim_work(spec, m, source, ebible))
+        except Exception as error:
+            raise BuildError(f"{spec.where}: {error}") from error
     zim = Path(out) / f"{m.name}_{date}.zim"
     info = zimpack.PackInfo(name=m.name, title=m.title, description=m.description, language=m.language,
                             date=date, sections=m.sections)
     zimpack.write_zim(zim, info, works)
     print(f"{zim}: {zim.stat().st_size / 1e6:.1f} MB, {len(works)} works")
     return zim
-
-
-class BuildError(Exception):
-    """A work failed to build; the message starts with its slug and source id."""
 
 
 def restructure(spec: WorkSpec, body, language: str = "en") -> None:
@@ -157,7 +161,7 @@ def restructure(spec: WorkSpec, body, language: str = "en") -> None:
     marks = textfix.section_marks(body), textfix.note_brackets(body)
     if any(marks):
         print(f"{'':>6} {spec.slug:<40} {marks[0]} section numbers dropped, {marks[1]} note marks raised")
-    if spec.note_markers:
+    if spec.note_markers and spec.note_markers != "angles":  # those wait for the verse layout (epubpack._prepare)
         print(f"{'':>6} {spec.slug:<40} {textfix.note_markers(body, spec.note_markers)} note marks set apart")
     if spec.is_drama and language == "en":
         report = drama.structure(body, drama.Hints.parse(spec.drama))
@@ -187,7 +191,7 @@ def _work(spec, source, ebible, language: str = "en", se=None, ws=None) -> zimpa
                         published=spec.published, section=spec.section, chapters=pages, styles=cleaned.styles,
                         line_numbers=spec.line_numbers, verse=spec.reads_as_verse,
                         title_overrides=spec.title_overrides, language=language,
-                        drama=spec.is_drama and language == "en")
+                        drama=spec.is_drama and language == "en", angle_marks=spec.note_markers == "angles")
 
 
 def _source_url(spec: WorkSpec) -> str:

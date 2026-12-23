@@ -233,12 +233,12 @@ Fixed after the walkthrough (merged `f8082c9`): a crash on the first launch afte
 
 Still open:
 - Define with no Wiktionary pack hands the word to another app (`PROCESS_TEXT`); not exercised on the device. Define through a Wiktionary pack is untested on a device too.
-- Classics pushed by hand into `books/granger/` show "Get", not installed: installed status comes from download records only.
+- ~~Classics pushed by hand into `books/granger/` show "Get", not installed: installed status comes from download records only.~~ Fixed 2026-12-22, GRA-127: with no download record the shelf answers; a file of the catalog's size reads Installed, another size Update.
 - ~~A page turn within ~0.3 s before Back is lost (the outgoing reader's reports are ignored once it leaves the screen).~~ Accepted 2026-11-05: a leaving navigator re-lays out and reports a place up to a page back, so its reports must be ignored; the cost is one page in a rare case.
 - ~~System Back from a book opened through the rail goes to the Library, not the previous book (rail destinations replace each other).~~ Fixed in U3c Decision 7: `openTab` stacks an item opened from the rail on the reader, so Back returns to the page.
 - ~~Contents panel tab labels are cut off in landscape.~~ Fixed 2026-11-02: side panels grow by the end inset, `cl-cleanup`.
 - ~~Imported text books are titled by file name, not by their first heading.~~ Fixed 2026-11-02: the title the text names (Markdown heading, Gutenberg Title:, a standalone first line), `cl-cleanup`.
-- Book search results are unranked (`LIMIT 400`); ~~TXT files with single-newline paragraphs become one paragraph per chapter~~ (fixed 2026-11-02, `cl-cleanup`); the shared cover cache (4 MB) re-decodes while scrolling a long grid.
+- ~~Book search results are unranked (`LIMIT 400`)~~ (ranked by BM25 since plan U2; a word in more than 3,000 chunks still scores only its first 3,000); ~~TXT files with single-newline paragraphs become one paragraph per chapter~~ (fixed 2026-11-02, `cl-cleanup`); ~~the shared cover cache (4 MB) re-decodes while scrolling a long grid~~ (fixed 2026-12-22, GRA-127: an eighth of the heap, 4 to 48 MB).
 - Plan 10: import is Pro-only; queueing the whole Classics preset must be checked against the cap as one group (spec §13); `Features.IMPORT` becomes the entitlement check.
 - ~~Plan 7: archive.org books go to `books/archive-org/` with origin `ARCHIVE_ORG`; `Bookshelf.addDownloaded` needs an origin parameter then.~~ Done in Plan 7.
 - ~~Plan 8: `BookIndex` and `BookHit` are the e-book retrieval path for Inquire & Abstract; the `INQUIRE` selection action is already wired.~~ Done in Plan 8 (`BookIndex.passages`; the action is now `RESEARCH`).
@@ -279,7 +279,7 @@ Still open:
 - ~~OCR text is plain: page headers and hyphenation from the scan stay inline.~~ Fixed 2026-12-22, GRA-128: `ScanText` takes out page numbers and running heads and joins words broken at a line's end, for OCR text only. Books already on the phone change when they're downloaded again. PDF-only items wait for the PDF pass (done in P2: Get PDF). No thumbnails in results.
 - Archive.org items have no versions, so there is no Updates tab; a file archive.org re-derives later is not offered as an update.
 - Plan 11: the Play policy check for this source.
-- Minor polish deferred from the reviews: the filtered view's Get re-check and query both use `year`, which some items lack (they need the waiver); the archive tests wait in real time on the IO dispatcher; silent failure when no browser is installed; "PDF: coming soon" sits below the buttons rather than beside Get.
+- ~~Minor polish deferred from the reviews.~~ Closed 2026-12-22 (GRA-129): the filter keeps reading `year` (of the books dated 1930 or earlier, 322 of 9.9 million have a date and no year; undated ones can't be checked, so they need the waiver); the archive tests run on the test's own dispatcher; with no browser installed, archive.org, LibriVox and links in books all say so; the PDF line is gone, since PDFs open.
 
 ## Carried forward from Plan 8
 
@@ -548,11 +548,11 @@ Research and the eval:
 - ~~The Mac's system Python has no pytest. `tools/dev` should say how to make the eval venv.~~ Fixed 2026-11-02: `tools/dev/MAC-SETUP.md` lists the venvs and how to make them, `cl-cleanup`.
 
 Search and the media index:
-- After a library change, a search can briefly use the previous snapshot. If the library flow itself fails, the index keeps its last snapshot until restart.
-- Artist hits come only from album artists. `MediaWork.creator` is raw "; "-joined text.
+- ~~After a library change, a search can briefly use the previous snapshot.~~ Fixed 2026-12-22 (GRA-151): a search waits for a rebuild already due. If the library flow itself fails, the index keeps its last snapshot until restart.
+- ~~Artist hits come only from album artists.~~ Fixed 2026-12-22 (GRA-151): artists credited only on songs are found too, as the Music tab lists them. `MediaWork.creator` is raw "; "-joined text.
 - There's no Compose UI test for Search's media groups.
 - A song tap gives no feedback beyond the mini-player.
-- On a cold start, a Search with a query waits for the index's first build.
+- ~~On a cold start, a Search with a query waits for the index's first build.~~ Fixed 2026-12-22 (GRA-151): only the Music and Audiobooks groups wait; books and articles land beside them.
 
 Player, session and Auto:
 - ~~In book mode, a controller's `seekTo(index, ms)` goes straight to ExoPlayer.~~ Fixed 2026-12-22 (GRA-154): it goes through the engine, so the place is saved and the end-of-chapter timer moves with it.
@@ -568,8 +568,9 @@ Player, session and Auto:
 - Only an album, an audiobook and search were played on the head unit. A playlist, next and previous, the queue, and switching players were checked on the phone but not on the head unit.
 
 Widget:
-- No `previewLayout`; the picker uses the generic preview, which Neal found usable.
-- The cover is decoded on the drawing path (cached, ≤ 300 px). Every change also calls `updateAll` (not profiled).
+- ~~No `previewLayout`; the picker uses the generic preview, which Neal found usable.~~ Fixed 2026-12-22, `gra-155-widget-preview`: the medium layout with a sample chapter (API 31+).
+- ~~The cover is decoded on the drawing path (cached, ≤ 300 px).~~ Fixed 2026-12-22, `gra-155-widget-preview`: decoded on the IO dispatcher before the frame is drawn.
+- Every change also calls `updateAll` (not profiled). It is what starts a render when Glance's session has ended, so it stays.
 - ~~The second button's label is "Back" and doesn't follow the skip setting.~~ Fixed 2026-11-02: "Back 30 seconds" from the setting, `cl-cleanup`.
 - A boot or resize update starts the process, which binds the service and restores the player paused.
 
@@ -1060,7 +1061,7 @@ The L4 baseline ran on the Pixel 6 (build 1083; grades in `tools/eval/grades/gra
   **O4 done and merged (2026-11-19):** Outfitting replaces Readiness (Try Local only, your use with ranked suggestions, ready for anything, on this phone, files); the reading shelf (S1). Kept-article updates moved to O5. Next: O5 (first run, Settings → Online, online on in release).
 
 - **The tester build turns Linked Library on in release (Neal, 2026-11-18):** `Features.LINKED_CLASSICS` is `true` in every build, with the topic page and Explore riding on it. Release phones now download each installed pack's `.gqid` (most are 2–17 MB; Spanish all mini's is 287 MB, Top 1M's 142 MB) and the Classics' `.glink` files, on Wi-Fi by default.
-- **Topic page timings (Pixel 6, debug 1489, 2026-11-18, fresh from search):** the page fills in parts, header first. Header 67–96 ms (bar 300 ms); time section 0.28–0.45 s; a broad topic's parts 1.2 s, then where it hangs 0.5 s (Jazz); Related 1.9–2.9 s (London 2.9, Napoleon 2.2, Jazz 2.1, Jane Austen 1.9), so the whole page misses LL2's 1.5 s bar by Related alone. Not a blocker for the tester build (nothing waits on it); a speed pass on RelatedFinder stays open.
+- **Topic page timings (Pixel 6, debug 1489, 2026-11-18, fresh from search):** the page fills in parts, header first. Header 67–96 ms (bar 300 ms); time section 0.28–0.45 s; a broad topic's parts 1.2 s, then where it hangs 0.5 s (Jazz); Related 1.9–2.9 s (London 2.9, Napoleon 2.2, Jazz 2.1, Jane Austen 1.9), so the whole page misses LL2's 1.5 s bar by Related alone. Not a blocker for the tester build (nothing waits on it); a speed pass on RelatedFinder stays open (GRA-061, 2026-12-22: the vector search behind it takes about a quarter of the time it did, same hits, on this phone's vector files under ART in an emulator on the Mac, 86 → 20 ms; the 1.5 s bar is still to be measured on the Pixel 6).
 - **Fixed in the walkthrough (2026-11-18):** Zaragoza and Photosynthesis, opened from search, went straight to the article: a Best match with no sentence picked carried its section but no quote, which the reader takes as a jump into the article. `BestMatches.Match.quote()` falls back to the passage's first sentence (main `00876d76`); both now open at their topic pages with it under From your search. Read in Spanish (Zaragoza) passed. KB2 Task 5.2 passed (see its plan).
 - **Fixed from the walkthrough:** Kiwix's search now finds book packs (main `511dc010`; browsing unchanged).
 

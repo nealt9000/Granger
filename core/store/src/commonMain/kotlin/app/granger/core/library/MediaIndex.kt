@@ -6,19 +6,19 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** An album artist found by [MediaIndex.search]: [albumCount] of their present albums, and one of their covers. */
+/**
+ * An artist found by [MediaIndex.search], an album artist or a track artist (as the Music tab's Artists lists them):
+ * [albumCount] of the present albums their page lists, their own and those they appear on, and one of the covers.
+ */
 data class ArtistHit(val name: String, val albumCount: Int, val coverPath: String?)
 
 /** [MediaIndex.search]'s groups, each best first. */
@@ -48,7 +48,8 @@ data class MediaWork(
 
 /**
  * An in-memory index over the present media rows (MISSING ones are left out), rebuilt on [compute] whenever the rows
- * change. Shared by Search, Research and Android Auto's search.
+ * change. Shared by Search, Research and Android Auto's search. A call made after a change has reached the index waits
+ * for its rebuild, so it never answers from the rows before it.
  *
  * Matching: text is folded and split into words ([MediaText]). Every query word must equal a word of the item, except
  * the last, which may be a prefix of one ("the plan" finds *The Planets*). Score: per query word, the best-weighted
@@ -57,33 +58,44 @@ data class MediaWork(
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MediaIndex(media: MediaLibrary, scope: CoroutineScope, private val compute: CoroutineDispatcher = Dispatchers.Default) {
-    /** The last snapshot built; a failed build or a failed library flow falls back to it (or to an empty one). */
-    @Volatile private var last: Snapshot? = null
+    /** The library changes seen so far; set as each arrives, before its build. */
+    @Volatile private var arrived = 0L
 
-    /** Never left null by a failure: callers of [current] never hang. */
-    private val snapshot: StateFlow<Snapshot?> =
-        combine(media.tracks, media.audiobooks, media.allChapters, media.albumNotes) { tracks, books, chapters, notes ->
-            Inputs(tracks, books, chapters, notes)
-        }
-            .mapLatest { inputs ->
-                try {
-                    build(inputs)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    warn(e)
-                    last ?: EMPTY
+    /** The last snapshot built, and the change ([arrived]) it holds; null until the first. */
+    private val built = MutableStateFlow<Built?>(null)
+
+    init {
+        scope.launch(compute) {
+            combine(media.tracks, media.audiobooks, media.allChapters, media.albumNotes) { tracks, books, chapters, notes ->
+                Inputs(tracks, books, chapters, notes, change = ++arrived)
+            }
+                .mapLatest { inputs ->
+                    // A build that fails keeps the last snapshot (or an empty one). Each build is published, even one
+                    // overtaken by the next change, so steady changes never hold a waiting caller for long.
+                    val snapshot = try {
+                        build(inputs)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        warn(e)
+                        built.value?.snapshot ?: EMPTY
+                    }
+                    built.value = Built(snapshot, inputs.change)
                 }
-            }
-            .onEach { last = it }
-            .catch { e ->
-                warn(e)
-                emit(last ?: EMPTY)
-            }
-            .flowOn(compute)
-            .stateIn(scope, SharingStarted.Eagerly, null)
+                .catch { e ->
+                    // The library flow failed: no more builds, so callers get the last snapshot and never hang.
+                    warn(e)
+                    built.value = Built(built.value?.snapshot ?: EMPTY, Long.MAX_VALUE)
+                }
+                .collect()
+        }
+    }
 
-    private suspend fun current(): Snapshot = snapshot.filterNotNull().first()
+    /** A snapshot holding every change that had arrived when this was called. */
+    private suspend fun current(): Snapshot {
+        val wanted = arrived
+        return built.first { it != null && it.change >= wanted }!!.snapshot
+    }
 
     suspend fun search(query: String, artists: Int = 3, albums: Int = 5, songs: Int = 8, audiobooks: Int = 5): MediaResults {
         val words = MediaText.words(query)
@@ -118,7 +130,9 @@ class MediaIndex(media: MediaLibrary, scope: CoroutineScope, private val compute
     /** The album holding track [trackId], for a song's address that doesn't name its album. */
     suspend fun workWithPart(trackId: String): MediaWork? = current().works.firstOrNull { trackId in it.value.partIds }?.value
 
-    private class Inputs(val tracks: List<Track>, val books: List<Audiobook>, val chapters: List<AudiobookChapter>, val notes: List<AlbumNote>)
+    private class Inputs(val tracks: List<Track>, val books: List<Audiobook>, val chapters: List<AudiobookChapter>, val notes: List<AlbumNote>, val change: Long)
+
+    private class Built(val snapshot: Snapshot, val change: Long)
 
     /** A field's words, stored once, folded. */
     private class Field(val words: Set<String>, val weight: Double) {
@@ -198,16 +212,20 @@ class MediaIndex(media: MediaLibrary, scope: CoroutineScope, private val compute
             ))
         }
 
-        class Artist(val name: String) { val albums = HashSet<String>(); var cover: String? = null }
+        class Artist(val name: String, val weight: Double) { val albums = HashSet<String>(); var cover: String? = null }
         val artists = LinkedHashMap<String, Artist>()
-        for (tracks in byAlbum.values) for (t in tracks) for (name in MediaNames.albumArtistsOf(t)) {
-            if (name == Albums.UNKNOWN_ARTIST) continue
-            val artist = artists.getOrPut(MediaNames.nameKey(name)) { Artist(name) }
+        fun credit(name: String, t: Track, weight: Double) {
+            if (name == Albums.UNKNOWN_ARTIST) return
+            val artist = artists.getOrPut(MediaNames.nameKey(name)) { Artist(name, weight) }
             artist.albums += t.albumKey
             if (artist.cover == null) artist.cover = t.coverPath
         }
+        // Album artists first: their name's spelling and own cover win, and on an equal match they rank above artists
+        // who only appear on others' albums.
+        for (tracks in byAlbum.values) for (t in tracks) for (name in MediaNames.albumArtistsOf(t)) credit(name, t, TITLE)
+        for (tracks in byAlbum.values) for (t in tracks) for (name in MediaNames.trackArtistsOf(t)) credit(name, t, NAME)
         val artistDocs = artists.map { (key, a) ->
-            Doc("$ARTIST$key", a.name, listOf(field(TITLE, a.name)), ArtistHit(a.name, a.albums.size, a.cover))
+            Doc("$ARTIST$key", a.name, listOf(field(a.weight, a.name)), ArtistHit(a.name, a.albums.size, a.cover))
         }
 
         val chapters = inputs.chapters.groupBy { it.audiobookId }

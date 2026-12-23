@@ -33,6 +33,15 @@ class NautilusDatabaseTest {
         assertThat(NautilusDatabase.parse(js)).containsExactly("d.pdf", "D")
     }
 
+    @Test fun aTitlesTrailingDashIsDropped() {
+        // As zimgit-knots_en_2024-08 and zimgit-post-disaster_en_2024-05 list them.
+        val js = """var DATABASE = [{'ti': 'Knots, Splices, and Rope Work-', 'fp': ['a.pdf']}, {'ti': 'Knots-Splices-and-Rope-Work- ', 'fp': ['b.pdf']},
+            {'ti': 'First Aid \u2014', 'fp': ['c.pdf']}, {'ti': 'X-Ray', 'fp': ['d.pdf']}, {'ti': '--', 'fp': ['e.pdf']}]"""
+        assertThat(NautilusDatabase.parse(js)).containsExactly(
+            "a.pdf", "Knots, Splices, and Rope Work", "b.pdf", "Knots-Splices-and-Rope-Work", "c.pdf", "First Aid", "d.pdf", "X-Ray", "e.pdf", "--",
+        )
+    }
+
     @Test fun textThatIsNoListGivesNothing() {
         assertThat(NautilusDatabase.parse("")).isEmpty()
         assertThat(NautilusDatabase.parse("function x() { return 'unclosed")).isEmpty()

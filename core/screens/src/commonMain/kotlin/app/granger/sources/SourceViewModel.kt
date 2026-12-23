@@ -22,6 +22,7 @@ import app.granger.core.downloads.EnqueueResult
 import app.granger.core.downloads.ItemKind
 import app.granger.core.downloads.SidecarKind
 import app.granger.core.downloads.isActive
+import app.granger.core.library.Book
 import app.granger.core.library.BookIds
 import app.granger.core.library.BookOrigin
 import app.granger.core.library.GutenbergNames
@@ -301,6 +302,8 @@ class SourceViewModel(
     private val volumes: DownloadVolumes,
     private val prefs: DownloadPrefs,
     private val appScope: CoroutineScope,
+    /** The shelf's books (`Bookshelf.books`): a Granger book put there by hand reads Installed without a download. */
+    private val books: Flow<List<Book>>,
     /** Takes a removed Granger book's entry off the shelf, by book id (Android: `Bookshelf.remove`). */
     private val removeBook: suspend (bookId: String) -> Unit,
     /** Whether this phone can run a model of a role (Android: `DeviceTier.canRun`); one it can't reads Needs more memory. */
@@ -397,7 +400,9 @@ class SourceViewModel(
     ) { settings, flavours, check, sets -> settings.copy(flavours = flavours, sizeCheck = check, sets = sets) }
 
     val ui: StateFlow<SourceUi> =
-        combine(catalog.state, downloads.records, library.packs, settings, languageChoice, ::buildUi)
+        combine(catalog.state, downloads.records, combine(library.packs, books, ::Pair), settings, languageChoice) { state, records, (packs, onShelf), s, lang ->
+            buildUi(state, records, packs, onShelf, s, lang)
+        }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SourceUi())
 
     init {
@@ -483,11 +488,12 @@ class SourceViewModel(
         appScope.launch {
             val records = downloads.records.first()
             val packs = library.packs.first()
+            val onShelf = books.first()
             // A pack a bigger one on the phone, or in the preset, holds isn't queued (Plan WF Decision 5).
             val containment = app.granger.core.catalog.Containment(current)
             val names = packs.filter { it.status == app.granger.core.library.PackStatus.OK }.mapTo(HashSet()) { it.name }
             val presetZims = preset.items.mapNotNullTo(HashSet()) { (current.item(it) as? PackEntry)?.zimName?.ifBlank { null } }
-            val todo = preset.items.mapNotNull { current.item(it) }.filter { wanted(statusOf(it, records, packs, canRun)) }
+            val todo = preset.items.mapNotNull { current.item(it) }.filter { wanted(statusOf(it, records, packs, canRun, onShelf)) }
                 .filter { item -> item !is PackEntry || containment.containers(item.zimName).none { it in names || it in presetZims } }
             notice.value = if (todo.isEmpty()) {
                 UiText.Res("sources_preset_already", preset.title)
@@ -601,7 +607,7 @@ class SourceViewModel(
         return if (items.size > 1 && queued > 0) UiText.Plural("sources_queued", queued, queued) else null
     }
 
-    private fun buildUi(state: CatalogState, records: List<DownloadRecord>, packs: List<Pack>, s: Settings, lang: LanguageChoice): SourceUi {
+    private fun buildUi(state: CatalogState, records: List<DownloadRecord>, packs: List<Pack>, books: List<Book>, s: Settings, lang: LanguageChoice): SourceUi {
         val current = state.catalog
         val gutenberg = scope == CatalogScope.GUTENBERG
         val booksScope = scope == CatalogScope.BOOKS
@@ -611,12 +617,13 @@ class SourceViewModel(
         val volumeRows = volumeRows(s.volumes, records)
         // With the whole Kiwix catalog listed, each item's status is worked out once, from its own records only.
         val recordsById = records.groupBy { it.itemId }
+        val booksByRef = books.groupBy { it.sourceRef }
         val statuses = HashMap<String, ItemStatus>()
         val installedVectorParents = records
             .filter { it.kind == ItemKind.VECTORS && it.state == DownloadState.INSTALLED }
             .mapNotNullTo(HashSet()) { SidecarKind.VECTORS.parentOf(it.itemId) }
         fun status(item: CatalogItem): ItemStatus =
-            statuses.getOrPut(item.id) { statusOf(item, recordsById[item.id].orEmpty(), packs, canRun) }
+            statuses.getOrPut(item.id) { statusOf(item, recordsById[item.id].orEmpty(), packs, canRun, booksByRef[item.id].orEmpty()) }
         val installedStates = setOf(ItemStatus.Installed, ItemStatus.UpdateAvailable)
         val notHeld = setOf(ItemStatus.NotInstalled, ItemStatus.NeedsMoreMemory)
         /**

@@ -318,3 +318,15 @@ def test_spanish_clean_title_keeps_its_capitals():
     from chapters import clean_title
     assert clean_title("CAPÍTULO PRIMERO. DE LA CONDICIÓN", "X", "", 0, "es") == "CAPÍTULO PRIMERO. DE LA CONDICIÓN"
     assert clean_title("BOOK I.", "X", "", 0) == "Book I"
+
+
+def test_a_pre_or_table_too_big_for_a_page_keeps_its_wrapper_on_every_page():
+    rows = "".join(f"<tr><td>row {i} {'x' * 40}</td></tr>" for i in range(100))
+    lines = "\n".join(f"line {i} {'x' * 40}" for i in range(100))
+    for html, wrapper in ((f'<table class="t"><tbody>{rows}</tbody></table>', "table.t > tbody"),
+                          (f'<pre class="v">{lines}</pre>', "pre.v")):
+        pages = [body(c.html) for c in split(body(html), max_bytes=1500)]
+        assert len(pages) > 2
+        for page in pages:
+            inside = "".join(w.get_text() for w in page.select(wrapper))
+            assert inside.strip() and inside.strip() == page.get_text().strip()

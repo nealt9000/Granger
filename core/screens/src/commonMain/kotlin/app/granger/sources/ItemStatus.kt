@@ -10,6 +10,8 @@ import app.granger.core.catalog.VoiceEntry
 import app.granger.core.downloads.DownloadRecord
 import app.granger.core.downloads.DownloadState
 import app.granger.core.downloads.isActive
+import app.granger.core.library.Book
+import app.granger.core.library.BookOrigin
 import app.granger.core.library.Pack
 import app.granger.core.library.PackStatus
 
@@ -31,9 +33,10 @@ sealed interface ItemStatus {
 
     /**
      * An archive.org audio item got from the other audio view: one item is one download, so it's on the [shelf]
-     * (Music or Audiobooks) it was got for. It offers Open (there), never Get or Remove here.
+     * (Music or Audiobooks) it was got for. It offers Open (there), never Get or Remove here. [ready] is false until its
+     * first audio file is in: there is no album or book to open before that.
      */
-    data class InLibrary(val shelf: LibraryShelf) : ItemStatus
+    data class InLibrary(val shelf: LibraryShelf, val ready: Boolean = true) : ItemStatus
 
     /** A model this phone doesn't have the memory to run (spec "Device tiers"). */
     data object NeedsMoreMemory : ItemStatus
@@ -44,9 +47,16 @@ enum class LibraryShelf { MUSIC, AUDIOBOOKS }
 
 /**
  * [item]'s status from its download [records] and the library's [packs]; [canRun] says whether this phone can run a
- * model of a role (Android: `DeviceTier.canRun`), else the model is [ItemStatus.NeedsMoreMemory].
+ * model of a role (Android: `DeviceTier.canRun`), else the model is [ItemStatus.NeedsMoreMemory]. [books] is the shelf:
+ * a Granger book copied into `books/granger/` by hand has no download record, so its shelf entry answers (GRA-127).
  */
-fun statusOf(item: CatalogItem, records: List<DownloadRecord>, packs: List<Pack>, canRun: (ModelRole) -> Boolean): ItemStatus {
+fun statusOf(
+    item: CatalogItem,
+    records: List<DownloadRecord>,
+    packs: List<Pack>,
+    canRun: (ModelRole) -> Boolean,
+    books: List<Book> = emptyList(),
+): ItemStatus {
     val versions = records.filter { it.itemId == item.id }
     versions.firstOrNull { it.isActive }?.let { active ->
         return when (active.state) {
@@ -54,6 +64,12 @@ fun statusOf(item: CatalogItem, records: List<DownloadRecord>, packs: List<Pack>
             DownloadState.RUNNING ->
                 ItemStatus.Downloading(if (active.sizeBytes > 0) active.bytesDone.toFloat() / active.sizeBytes else 0f)
             else -> ItemStatus.Failed(active.error)
+        }
+    }
+    if (versions.isEmpty() && item is BookEntry) {
+        books.firstOrNull { it.isKept && it.sourceRef == item.id }?.let { book ->
+            // The shelf keeps no checksum; a file of another size is another version.
+            return if (book.sizeBytes == item.sizeBytes) ItemStatus.Installed else ItemStatus.UpdateAvailable
         }
     }
     val currentInstalled = when (item) {
@@ -68,6 +84,9 @@ fun statusOf(item: CatalogItem, records: List<DownloadRecord>, packs: List<Pack>
         else -> ItemStatus.NotInstalled
     }
 }
+
+/** A readable Granger book on the shelf. One opened with Read now but not kept is there too, hidden, and doesn't count. */
+private val Book.isKept: Boolean get() = origin == BookOrigin.GRANGER && status == PackStatus.OK && !hidden
 
 /** The library pack an entry is installed as: its exact ZIM, or the file an older version was saved to. */
 fun installedPackId(entry: PackEntry, records: List<DownloadRecord>, packs: List<Pack>): String? =

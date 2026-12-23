@@ -11,10 +11,13 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import app.granger.core.library.FeedKind
 import app.granger.core.library.HomeFeed
@@ -193,6 +196,22 @@ class HomeScreenTest {
         compose.onNodeWithText("Search for").performTextInput("owls")
         compose.onNodeWithText("Add").assertIsEnabled().performClick()
         assertThat(calls).containsExactly("add:pack:wikipedia_en_all:SEARCH:owls")
+    }
+
+    /** GRA-037: the panel opened above the list's place, so with Home scrolled down the button seemed to do nothing. */
+    @Config(qualifiers = "w400dp-h320dp")
+    @Test fun addFeedComesIntoViewWhenHomeIsScrolledDown() {
+        val feeds = (1L..2L).map { id -> dayFeed.copy(feed = dayFeed.feed.copy(id = id), title = UiText.Raw("Feed $id")) }
+        show(HomeUi(strip = report, feeds = feeds, scopeChoices = listOf(ScopeChoice(FeedScope.Library, UiText.Raw("Everything")))))
+        val list = compose.onNodeWithTag("home-list")
+        list.performScrollToNode(hasText("Feed 2"))
+        compose.onNodeWithContentDescription("Add feed").performClick()
+        compose.onNodeWithText("Everything").assertIsDisplayed()
+        // Scrolled away with the panel still open, the button brings it back.
+        list.performScrollToNode(hasText("Feed 2"))
+        compose.onNodeWithText("Everything").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Add feed").performClick()
+        compose.onNodeWithText("Everything").assertIsDisplayed()
     }
 
     private fun showPrivacy(updated: Boolean) = compose.setContent {

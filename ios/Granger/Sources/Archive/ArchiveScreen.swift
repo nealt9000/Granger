@@ -257,8 +257,9 @@ struct ArchiveItemSheet: View {
         case .partial:
             Button("Remove", action: onRemove)
             Button("Keep the rest") { model.get(identifier: sheet.identifier, pdf: false) }.buttonStyle(.borderedProminent)
-        case .inLibrary:
-            Button("Open", action: onOpen).buttonStyle(.borderedProminent).accessibilityIdentifier("archive-open")
+        case let .inLibrary(there):
+            // Nothing to open there until its first audio file is in.
+            if there.ready { Button("Open", action: onOpen).buttonStyle(.borderedProminent).accessibilityIdentifier("archive-open") }
         default:
             if let audio {
                 switch onEnum(of: audio) {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The widget preview's copy of GrangerTheme's Field colours (Night in values-night): the launcher draws the
+         preview, so it can't read the Compose theme. WidgetPreviewTest keeps the two the same. -->
+    <color name="widget_background">#E8E1D3</color>
+    <color name="widget_on_surface">#1F1813</color>
+    <color name="widget_on_surface_variant">#4A453F</color>
+    <!-- The missing-cover tile, the same day and night. -->
+    <color name="widget_cover_ground">#24292A</color>
+    <color name="widget_cover_glyph">#F0A35E</color>
+</resources>

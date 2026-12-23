@@ -24,14 +24,12 @@
 
     <!-- Errors shown in place of an archive.org list or item. -->
     <string name="archive_error_not_found">Not found on archive.org</string>
-    <string name="archive_error_unreachable">Couldn\'t reach archive.org</string>
     <!-- %1$d is an HTTP status code, such as 503. -->
     <string name="archive_error_answered">archive.org answered %1$d</string>
     <string name="archive_error_unreadable">archive.org sent something Granger couldn\'t read</string>
 
     <!-- Errors shown in place of a LibriVox list or book. -->
     <string name="archive_librivox_error_not_found">Not found on LibriVox</string>
-    <string name="archive_librivox_error_unreachable">Couldn\'t reach LibriVox</string>
     <!-- HTTP 429: LibriVox asked Granger to slow down. -->
     <string name="archive_librivox_error_busy">LibriVox is busy right now. Try again in a minute.</string>
     <!-- %1$d is an HTTP status code, such as 500. -->

@@ -3,8 +3,7 @@ package app.granger.librivox
 import app.granger.archive.title
 import app.granger.resolve
 import android.Manifest
-import android.content.ActivityNotFoundException
-import android.content.Intent
+import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -58,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.granger.R
 import app.granger.core.archive.LibriVoxShelf
+import app.granger.library.openInBrowser
 import app.granger.sources.ItemStatus
 import app.granger.sources.ItemStatusText
 
@@ -83,16 +83,6 @@ fun LibriVoxScreen(viewModel: LibriVoxViewModel, onBack: () -> Unit) {
         askedForNotifications = true
         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
-    fun openPage(url: String) {
-        val uri = Uri.parse(url)
-        if (uri.scheme != "https" && uri.scheme != "http") return
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-        } catch (e: ActivityNotFoundException) {
-            // No browser installed; nothing more to do.
-        }
-    }
-
     // The book to remove and its title (null when it has none to show).
     var confirmRemove by remember { mutableStateOf<Pair<String, String?>?>(null) }
 
@@ -207,7 +197,7 @@ fun LibriVoxScreen(viewModel: LibriVoxViewModel, onBack: () -> Unit) {
             onRemove = {
                 confirmRemove = sheet.id to (sheet.book?.title?.let(::decodeEntities)?.ifBlank { null } ?: rowTitle)
             },
-            onOpenPage = ::openPage,
+            onOpenPage = { openPage(context, it) },
             onDismiss = viewModel::closeBook,
         )
     }
@@ -226,6 +216,12 @@ fun LibriVoxScreen(viewModel: LibriVoxViewModel, onBack: () -> Unit) {
             dismissButton = { TextButton(onClick = { confirmRemove = null }) { Text(stringResource(R.string.common_keep)) } },
         )
     }
+}
+
+/** Opens a book's web [url] in the phone's browser; with none, says so. LibriVox's data names the page, so only web links open. */
+internal fun openPage(context: Context, url: String) {
+    val scheme = Uri.parse(url).scheme
+    if (scheme == "https" || scheme == "http") openInBrowser(context, url)
 }
 
 @Composable

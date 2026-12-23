@@ -341,6 +341,16 @@ def test_line_numbers_stay_in_the_margin_or_are_dropped(tmp_path):
     assert "fifth line" in dropped
 
 
+def test_angle_bracket_note_marks_stay_in_their_margin_gloss(tmp_path):
+    w = work(html="<h2>The Tale &lt;1&gt;</h2><p>This ilke* knight had been also          *same &lt;9&gt;<br/>"
+                  "In felaweshipe &lt;5&gt;          *company<br/>And pilgrims were they all<br/>That wolden ride</p>")
+    w.verse, w.angle_marks = True, True
+    page = build(tmp_path, w).read("OEBPS/c001.xhtml").decode()
+    assert '<span class="gv-n">*same<sup class="gx-ref">9</sup></span>' in page
+    assert '<span class="gv-n">*company</span>' in page and 'felaweshipe<sup class="gx-ref">5</sup>' in page
+    assert "&lt;" not in page
+
+
 def test_colophon_is_last_in_the_spine_a_backmatter_landmark_and_not_in_the_contents(tmp_path):
     w = work(translator="T. Ranslator")
     z = build(tmp_path, w, source_line="From Project Gutenberg ebook #1342")
@@ -480,3 +490,10 @@ def test_spanish_colophon_speaks_spanish_and_keeps_its_capitals(tmp_path):
     assert "Granger Classics" not in text and "Translated" not in text
     assert "Colofón" in z.read("OEBPS/nav.xhtml").decode()
     assert "<h2>CAPÍTULO I</h2>" in z.read("OEBPS/c001.xhtml").decode()
+
+
+def test_a_dangling_link_that_is_itself_a_target_keeps_its_id():
+    from bs4 import BeautifulSoup
+    page = BeautifulSoup('<body><p><a id="ref1" href="#gone">[1]</a> <a href="#ref1">back</a></p></body>', "lxml")
+    epubpack._unwrap_dangling_links([page])
+    assert page.find(id="ref1").name == "span" and page.find("a")["href"] == "#ref1"

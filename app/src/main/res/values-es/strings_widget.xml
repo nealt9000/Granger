@@ -10,4 +10,6 @@
     <string name="widget_next_track">Pista siguiente</string>
     <string name="widget_open_player">Abrir el reproductor</string>
     <string name="widget_back_seconds">Retroceder %1$d segundos</string>
+    <string name="widget_preview_title">La caza de Kaa</string>
+    <string name="widget_preview_subtitle">El libro de la selva</string>
 </resources>

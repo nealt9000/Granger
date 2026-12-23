@@ -71,6 +71,7 @@ class Work:
     chapters: list[Chapter]
     styles: str = ""
     line_numbers: str = "margin"  # "margin" or "drop", for EPUBs
+    angle_marks: bool = False  # note marks set as "<12>", raised in EPUBs
     verse: bool = False  # lines of verse become hanging blocks, for EPUBs
     drama: bool = False  # a play: no verse gloss rule, and the play rules (drama.CSS), for EPUBs
     title_overrides: dict[str, str] = field(default_factory=dict)  # contents titles by page number, for EPUBs
