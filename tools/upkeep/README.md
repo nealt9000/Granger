@@ -66,6 +66,7 @@ This replaces the Mac's launchd agent, dead since 2026-11-20. To remove it from 
 | `build-failed` | needs Neal | fix-build |
 | `bookpack-drift` | needs Neal | bookpack-drift |
 | `bookpack-candidate` | needs Neal | bookpack-candidate |
+| `deadline` | needs Neal | deadline |
 
 ## Playbooks
 
@@ -183,3 +184,11 @@ It is usually intended. Say so in the summary rather than undoing anything.
 
 The candidate build stopped with a message (an unknown preset item, an unsafe id, a family missing a license). Quote
 the message and the curated row it names. Don't edit anything until Neal agrees on the fix.
+
+### deadline
+
+A date in `docs/deadlines.json` is 90 days away or less, or has passed. It is raised every week until its entry changes.
+1. Copy the finding into the summary with the entry's `source`. If it is `estimated`, look up the real date there first.
+2. Stop. Neal does what the entry says, or asks for it.
+3. When it's done, change the entry in a pull request: the next date if it comes back (a renewal, the yearly target
+   API), or take the entry out. The file is public: dates and descriptions only, nothing about keys or accounts.
