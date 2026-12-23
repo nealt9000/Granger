@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-20T01:57:12Z",
+  "generatedAt": "2026-12-23T21:09:43Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -238,18 +238,18 @@
       "description": "Top one hundred Wikipedia articles",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 333429922,
-      "sha256": "2eb7fd115bfb8644a08a9482f01f52b507428b1b8a30129fead92f7b6715440b",
+      "sizeBytes": 364603062,
+      "sha256": "33b2b1da5a5d6c1b082a2ef91d303361f9951c3b31183f99a4d55afe33edee07",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_100_2026-08.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_100_2026-08.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_100_2026-08.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_100_full_2026-11.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_100_full_2026-11.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_100_full_2026-11.zim"
       ],
-      "snapshotDate": "2026-08-20",
+      "snapshotDate": "2026-11-18",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "dd8a2bd2-c05b-ac6c-8074-6c30e14803fb",
+      "zimUuid": "8d05c199-62fc-9f34-7ee2-ec17c33dd5b0",
       "zimName": "wikipedia_en_100",
       "featured": true,
       "family": "wikipedia",
@@ -259,8 +259,8 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_100_2026-08.gqid",
-          "sha256": "6e1f872c709aab731d84c688e0a3f92bc29dac63618ec5d75db26ff0cc97adfc",
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_100_full_2026-11.gqid",
+          "sha256": "390086fdb734abd17f6208448d203857971c3964eb2ec1496103e099f9bf60d3",
           "sizeBytes": 307200,
           "schemaVersion": 1
         }
@@ -1058,14 +1058,6 @@
           "schemaVersion": 1
         }
       ],
-      "records": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
-        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
-        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
-        "dirSizeBytes": 333088,
-        "sizeBytes": 200831886,
-        "version": 2
-      },
       "set": "wikipedia_es",
       "setRank": 2,
       "setLabel": "Todo",
@@ -1079,6 +1071,14 @@
           "setTitle": "Wikipedia in Spanish",
           "setDescription": "The free encyclopedia in Spanish, from the best 50,000 articles to all of it."
         }
+      },
+      "records": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
+        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
+        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
+        "dirSizeBytes": 333088,
+        "sizeBytes": 200831886,
+        "version": 2
       }
     },
     {
@@ -1114,14 +1114,6 @@
           "schemaVersion": 1
         }
       ],
-      "records": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
-        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
-        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
-        "dirSizeBytes": 333088,
-        "sizeBytes": 200831886,
-        "version": 2
-      },
       "set": "wikipedia_es",
       "setRank": 2,
       "setLabel": "Todo",
@@ -1135,6 +1127,14 @@
           "setTitle": "Wikipedia in Spanish",
           "setDescription": "The free encyclopedia in Spanish, from the best 50,000 articles to all of it."
         }
+      },
+      "records": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
+        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
+        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
+        "dirSizeBytes": 333088,
+        "sizeBytes": 200831886,
+        "version": 2
       }
     },
     {
@@ -20545,18 +20545,18 @@
       "description": "A selection of Wikipedia articles on astronomy",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 1765567587,
-      "sha256": "eec526edd146cbfa661f6573e7deeaff85518bd42e8dac969303db75b520f0a0",
+      "sizeBytes": 1295887319,
+      "sha256": "546e2429749f91c98cf6d1662b24531122ef0e64eccfc73f88d261692d5b7b13",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_astronomy_maxi_2026-08.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_astronomy_maxi_2026-08.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_astronomy_maxi_2026-08.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_astronomy_maxi_2026-11.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_astronomy_maxi_2026-11.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_astronomy_maxi_2026-11.zim"
       ],
-      "snapshotDate": "2026-08-24",
+      "snapshotDate": "2026-11-22",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "95c1ab83-9d30-c652-d587-b1adea0e4b1b",
+      "zimUuid": "c257ef3f-a2a8-752d-ccce-745fd2bad7b7",
       "zimName": "wikipedia_en_astronomy",
       "featured": false,
       "family": "wikipedia",
@@ -20566,8 +20566,8 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_astronomy_nopic_2026-08.gqid",
-          "sha256": "e752a1ab9d52dd1b60f1a4de454b453cfab689d539da84ddfb1d817ef1c33c20",
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_astronomy_nopic_2026-11.gqid",
+          "sha256": "09ea52ee27b5fbb47f71e40d2b24acdf5ff66e8457478844285703059b62dce0",
           "sizeBytes": 3346432,
           "schemaVersion": 1
         }
@@ -20586,18 +20586,18 @@
       "description": "A selection of Wikipedia articles on astronomy",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 403673058,
-      "sha256": "05eeb2dacfa1e79d66f43b01fb9531eaf22cf2d5b829ff856e75504863e6526c",
+      "sizeBytes": 584374674,
+      "sha256": "d04fefb018c5a1ae94340f396923a20c01610d4a86c6f6695986de8ccd272e64",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_astronomy_nopic_2026-08.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_astronomy_nopic_2026-08.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_astronomy_nopic_2026-08.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_astronomy_nopic_2026-11.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_astronomy_nopic_2026-11.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_astronomy_nopic_2026-11.zim"
       ],
-      "snapshotDate": "2026-08-24",
+      "snapshotDate": "2026-11-22",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "21544955-8c94-9dc7-8758-b542e82e431f",
+      "zimUuid": "2c86a1e4-6bc8-8052-58af-d930fcd37e73",
       "zimName": "wikipedia_en_astronomy",
       "featured": false,
       "family": "wikipedia",
@@ -20607,8 +20607,8 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_astronomy_nopic_2026-08.gqid",
-          "sha256": "e752a1ab9d52dd1b60f1a4de454b453cfab689d539da84ddfb1d817ef1c33c20",
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_astronomy_nopic_2026-11.gqid",
+          "sha256": "09ea52ee27b5fbb47f71e40d2b24acdf5ff66e8457478844285703059b62dce0",
           "sizeBytes": 3346432,
           "schemaVersion": 1
         }
@@ -24602,14 +24602,6 @@
           "schemaVersion": 1
         }
       ],
-      "records": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
-        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
-        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
-        "dirSizeBytes": 333088,
-        "sizeBytes": 200831886,
-        "version": 2
-      },
       "set": "wikipedia_es",
       "setRank": 2,
       "setLabel": "Todo",
@@ -24623,6 +24615,14 @@
           "setTitle": "Wikipedia in Spanish",
           "setDescription": "The free encyclopedia in Spanish, from the best 50,000 articles to all of it."
         }
+      },
+      "records": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
+        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
+        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
+        "dirSizeBytes": 333088,
+        "sizeBytes": 200831886,
+        "version": 2
       }
     },
     {
@@ -24733,6 +24733,12 @@
           "schemaVersion": 1
         }
       ],
+      "set": "wikipedia_en",
+      "setRank": 3,
+      "setLabel": "Top 1 million articles",
+      "articles": 999593,
+      "setTitle": "Wikipedia",
+      "setDescription": "The free encyclopedia, from 100 essential articles to all of it.",
       "records": {
         "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-04.grec",
         "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-04.grdir",
@@ -24740,13 +24746,7 @@
         "dirSizeBytes": 155428,
         "sizeBytes": 100035981,
         "version": 2
-      },
-      "set": "wikipedia_en",
-      "setRank": 3,
-      "setLabel": "Top 1 million articles",
-      "articles": 999593,
-      "setTitle": "Wikipedia",
-      "setDescription": "The free encyclopedia, from 100 essential articles to all of it."
+      }
     },
     {
       "id": "wikipedia_en_top1m_mini",
@@ -24754,18 +24754,18 @@
       "description": "A selection of the best 1 Million Wikipedia articles",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 3022411034,
-      "sha256": "56b963ffb5f5246da10cf87d1bdbaaad457b39e3b766d52844ccd1aab3a49a34",
+      "sizeBytes": 5217311577,
+      "sha256": "5b1e992139023362715de9eedbb366a23d95849c513c53e955a943b7f5efc517",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_top1m_mini_2026-04.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_top1m_mini_2026-04.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_top1m_mini_2026-04.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_top1m_mini_2026-11.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_top1m_mini_2026-11.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_top1m_mini_2026-11.zim"
       ],
-      "snapshotDate": "2026-04-28",
+      "snapshotDate": "2026-11-17",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "7eb8e8da-8368-28fa-566f-cb4530fe1578",
+      "zimUuid": "a3485c6b-59a9-7d24-8e70-64a3b363dd8d",
       "zimName": "wikipedia_en_top1m",
       "featured": false,
       "family": "wikipedia",
@@ -24775,26 +24775,26 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_top1m_mini_2026-04.gqid",
-          "sha256": "b7847803e4b0b3bd944747aa338e8393b4be8f51d377f757e56a65153bc8e266",
-          "sizeBytes": 142491648,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_top1m_mini_2026-11.gqid",
+          "sha256": "63ebbb4261ecabbc0e01b3107e30d1de8776cfc47d57d52cd5cd1c515b1c1514",
+          "sizeBytes": 142848000,
           "schemaVersion": 1
         }
       ],
-      "records": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-04.grec",
-        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-04.grdir",
-        "dirSha256": "944bbc121ae0f494a9ba24378c073d7fc311254d4ecd371a9ab2d27a0f80462c",
-        "dirSizeBytes": 155428,
-        "sizeBytes": 100035981,
-        "version": 2
-      },
       "set": "wikipedia_en",
       "setRank": 3,
       "setLabel": "Top 1 million articles",
       "articles": 999593,
       "setTitle": "Wikipedia",
-      "setDescription": "The free encyclopedia, from 100 essential articles to all of it."
+      "setDescription": "The free encyclopedia, from 100 essential articles to all of it.",
+      "records": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-11.grec",
+        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-11.grdir",
+        "dirSha256": "8223c617d85e2d72e049ccd5eef97eff7a974ab79886161f31b4ffc4a6347e04",
+        "dirSizeBytes": 156228,
+        "sizeBytes": 100303352,
+        "version": 2
+      }
     },
     {
       "id": "wikipedia_en_top1m_nopic",
@@ -24802,18 +24802,18 @@
       "description": "A selection of the best 1 Million Wikipedia articles",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 17134155148,
-      "sha256": "f0ad000be866fa576448a861e42cbaecd87df0d376c1f97f36e12aef58082662",
+      "sizeBytes": 23279094948,
+      "sha256": "fdc653d3e5bb33d37b8396976f49e6b86b77f9d86390b6ab0e0923de4872a22a",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_top1m_nopic_2026-04.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_top1m_nopic_2026-04.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_top1m_nopic_2026-04.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_top1m_nopic_2026-11.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_top1m_nopic_2026-11.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_top1m_nopic_2026-11.zim"
       ],
-      "snapshotDate": "2026-04-28",
+      "snapshotDate": "2026-11-17",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "9ec4bcfb-2478-4877-7704-3e770f438261",
+      "zimUuid": "4bed833e-1f05-3098-369c-9d7bb8b4af95",
       "zimName": "wikipedia_en_top1m",
       "featured": false,
       "family": "wikipedia",
@@ -24823,26 +24823,26 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_top1m_mini_2026-04.gqid",
-          "sha256": "b7847803e4b0b3bd944747aa338e8393b4be8f51d377f757e56a65153bc8e266",
-          "sizeBytes": 142491648,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_top1m_mini_2026-11.gqid",
+          "sha256": "63ebbb4261ecabbc0e01b3107e30d1de8776cfc47d57d52cd5cd1c515b1c1514",
+          "sizeBytes": 142848000,
           "schemaVersion": 1
         }
       ],
-      "records": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-04.grec",
-        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-04.grdir",
-        "dirSha256": "944bbc121ae0f494a9ba24378c073d7fc311254d4ecd371a9ab2d27a0f80462c",
-        "dirSizeBytes": 155428,
-        "sizeBytes": 100035981,
-        "version": 2
-      },
       "set": "wikipedia_en",
       "setRank": 3,
       "setLabel": "Top 1 million articles",
       "articles": 999593,
       "setTitle": "Wikipedia",
-      "setDescription": "The free encyclopedia, from 100 essential articles to all of it."
+      "setDescription": "The free encyclopedia, from 100 essential articles to all of it.",
+      "records": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-11.grec",
+        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-11.grdir",
+        "dirSha256": "8223c617d85e2d72e049ccd5eef97eff7a974ab79886161f31b4ffc4a6347e04",
+        "dirSizeBytes": 156228,
+        "sizeBytes": 100303352,
+        "version": 2
+      }
     },
     {
       "id": "wikiversity_es_all_maxi",
