@@ -127,6 +127,63 @@ class BookReadSourceTest {
         assertThat(s.compare(all[8].address, all[7].address)!!).isGreaterThan(0)
     }
 
+    /** GRA-173: a Gutenberg book is often one big file, and its file was read again for every chapter before Listen spoke. */
+    @Test fun listenInAOneFileBookReadsTheFileAFixedNumberOfTimes() = runTest {
+        suspend fun reads(chapters: Int): Int {
+            var reads = 0
+            val body = (1..chapters).joinToString("") { "<h2 id=\"ch$it\">Chapter $it</h2><p>Words of chapter $it are here.</p>" }
+            val book = testPublicationWithContent(
+                chapters = linkedMapOf("b.xhtml" to body), toc = (1..chapters).map { "b.xhtml#ch$it" to emptyList() }, onRead = { reads++ },
+            )
+            val s = BookReadSource(book, "book:gutenberg:1", "Big", Dispatchers.Unconfined)
+            val page = Locator(href = Url("b.xhtml")!!, mediaType = MediaType.XHTML)
+            val at = s.pastFrontMatter(s.addressAtText(page, "Words of chapter 3 are here.")!!)
+            assertThat(s.utterances(at, 1).single().text).isEqualTo("Words of chapter 3 are here.")
+            assertThat(s.chapterAt(at)).isEqualTo(2)
+            return reads
+        }
+        assertThat(reads(40)).isEqualTo(reads(4))
+    }
+
+    /** Every shape of anchor starts where Readium's own iterator would, had it been opened there. */
+    @Test fun anchorsOfEveryShapeStartAtTheirOwnElement() = runTest {
+        val book = testPublicationWithContent(
+            chapters = linkedMapOf(
+                "b.xhtml" to "<p id=\"top\">Opening words.</p>" +
+                    "<div id=\"div\"><hr/><div><h2>One</h2></div><p>First.</p></div>" +
+                    "<div id=\"tail\"><p>Inner before tail.</p>Tail words.</div>" +
+                    "<p id=\"empty\"></p><p>After the empty one.</p>" +
+                    "<p id=\"note\"></p><aside><p>A note.</p></aside><p>After the note.</p>" +
+                    "<p id=\"br\">Line one.<br/>Line two.</p>" +
+                    "<p id=\"end\"></p>",
+                "c.xhtml" to "<p>Next file.</p>",
+            ),
+            toc = listOf("top", "div", "tail", "empty", "note", "br", "missing", "end").map { "b.xhtml#$it" to emptyList() },
+        )
+        val s = BookReadSource(book, "book:gutenberg:2", "Shapes", Dispatchers.Unconfined)
+        val starts = s.chapters().indices.map { s.utterances(s.chapterStart(it), 1).single().text }
+        assertThat(starts).containsExactly(
+            "Opening words.", "One", "Inner before tail.", "After the empty one.", "After the note.", "Line one.",
+            "Opening words.",   // no such anchor: the file's top
+            "Next file.",       // nothing left in its file
+        ).inOrder()
+    }
+
+    /** Project Gutenberg's usual anchors: a chapter starts at its heading, not at the top of the file. */
+    @Test fun anInlineAnchorStartsAtTheHeadingItIsIn() = runTest {
+        val book = testPublicationWithContent(
+            chapters = linkedMapOf(
+                "b.xhtml" to "<p>The title page.</p><h2><a id=\"in\"></a>Chapter one</h2><p>First.</p>" +
+                    "<div><p>Before.</p><a id=\"between\"></a><h2>Chapter two</h2><p>Second.</p></div>",
+            ),
+            toc = listOf("b.xhtml#in" to emptyList(), "b.xhtml#between" to emptyList()),
+        )
+        val s = BookReadSource(book, "book:gutenberg:3", "Inline", Dispatchers.Unconfined)
+        assertThat(s.utterances(s.chapterStart(0), 1).single().text).isEqualTo("Chapter one")
+        assertThat(s.utterances(s.chapterStart(1), 1).single().text).isEqualTo("Chapter two")
+        assertThat(s.utterances(null, 10).map { s.chapterAt(it.address) }).containsExactly(null, 0, 0, 0, 1, 1).inOrder()
+    }
+
     @Test fun aBookWithoutContentsHasNoChapters() = runTest {
         assertThat(source.chapters()).isEmpty()
         assertThat(source.chapterAt(source.utterances(null, 1).single().address)).isNull()

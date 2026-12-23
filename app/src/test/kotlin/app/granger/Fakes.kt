@@ -459,13 +459,15 @@ fun testPublicationWithContent(
     toc: List<Pair<String, List<String>>> = emptyList(),
     /** Contents titles by href; an entry without one is titled with its href. */
     tocTitles: Map<String, String> = emptyMap(),
+    /** Told each file as it's opened to be read. */
+    onRead: (String) -> Unit = {},
 ): Publication {
     val resources = chapters.mapKeys { Url.fromDecodedPath(it.key)!! }.mapValues { (_, body) ->
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>c</title></head><body>$body</body></html>".toByteArray()
     }
     val container = object : Container<Resource> {
         override val entries: Set<Url> = resources.keys
-        override fun get(url: Url): Resource? = resources[url]?.let { InMemoryResource(it) }
+        override fun get(url: Url): Resource? = resources[url]?.let { onRead(url.toString()); InMemoryResource(it) }
         override fun close() {}
     }
     return Publication(
