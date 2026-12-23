@@ -16,6 +16,7 @@ on:
     paths:
       - .github/workflows/upkeep.yml
       - tools/upkeep/**
+      - docs/deadlines.json
 
 concurrency:
   group: upkeep-${{ github.ref }}

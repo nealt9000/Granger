@@ -1,6 +1,9 @@
+import datetime
 import json
 
 import upkeep
+
+LONG_AGO = datetime.date(2026, 1, 1)  # no deadline in the repo is near
 
 
 def pack(pid, sha, snap="2026-08", zim=None, size=1e9, **extra):
@@ -96,7 +99,7 @@ def test_check_writes_findings_report_and_candidate(tmp_path, monkeypatch):
         report.append("built")
         return cat(pack("cook", "c2", "2026-11"))
 
-    found = upkeep.check(tmp_path / "out", tmp_path / "pub.json", tmp_path / "cur.json", build=build,
+    found = upkeep.check(tmp_path / "out", tmp_path / "pub.json", tmp_path / "cur.json", build=build, today=LONG_AGO,
                          status=lambda u: 200, sleep=lambda s: None, bookpacks=lambda *a: [])
     assert kinds(found) == [("snapshot-ready", ("cook",))]
     data = json.loads((tmp_path / "out/findings.json").read_text())
@@ -114,11 +117,51 @@ def test_check_reports_a_failed_build_and_still_checks_links(tmp_path):
     def build(*a, **k):
         raise SystemExit("preset starter lists unknown items ['gone']")
 
-    found = upkeep.check(tmp_path / "out", tmp_path / "pub.json", tmp_path / "cur.json", build=build,
+    found = upkeep.check(tmp_path / "out", tmp_path / "pub.json", tmp_path / "cur.json", build=build, today=LONG_AGO,
                          status=lambda u: 404, sleep=lambda s: None, bookpacks=lambda *a: [])
     assert kinds(found) == [("build-failed", ()), ("dead-link", ("cook",))]
     assert not (tmp_path / "out/candidate.json").exists()
     assert "unknown items" in (tmp_path / "out/report.md").read_text()
+
+
+DUE = datetime.date(2027, 2, 15)
+
+
+def due_in(days, **extra):
+    entry = {"id": "rule", "title": "A rule starts", "date": DUE.isoformat(), "action": "Measure.", **extra}
+    return upkeep.deadline_findings([entry], DUE - datetime.timedelta(days=days))
+
+
+def test_a_deadline_is_raised_from_90_days_ahead_until_its_entry_changes():
+    assert due_in(91) == []
+    assert due_in(90)[0]["summary"] == "A rule starts: 2027-02-15 (in 90 days). Measure."
+    assert due_in(90)[0]["group"] == "needs-neal"
+    assert "(today)" in due_in(0)[0]["summary"]
+    assert "PASSED 400 days ago" in due_in(-400)[0]["summary"]
+    assert "estimated" in due_in(30, estimated=True)[0]["summary"]
+
+
+def test_the_weekly_check_raises_the_repos_own_deadlines(tmp_path):
+    (tmp_path / "pub.json").write_text(json.dumps(cat(pack("cook", "c1"))))
+    (tmp_path / "cur.json").write_text("{}")
+
+    def build(*a, **k):
+        raise SystemExit("stopped")
+
+    def raised(day):
+        found = upkeep.check(tmp_path / "out", tmp_path / "pub.json", tmp_path / "cur.json", build=build, today=day,
+                             status=lambda u: 200, sleep=lambda s: None, bookpacks=lambda *a: [])
+        return [f["ids"] for f in found if f["kind"] == "deadline"]
+
+    entries = json.loads((upkeep.REPO_ROOT / "docs/deadlines.json").read_text())["deadlines"]
+    assert len({e["id"] for e in entries}) == len(entries)
+    assert all(e["title"] and e["action"] and e["source"] for e in entries)
+    dates = sorted((datetime.date.fromisoformat(e["date"]), e["id"]) for e in entries)
+    first, last = dates[0], dates[-1]
+    assert raised(first[0] - datetime.timedelta(days=91)) == []
+    assert raised(first[0] - datetime.timedelta(days=90))[0] == [first[1]]
+    assert first[0].isoformat() in (tmp_path / "out/report.md").read_text()
+    assert raised(last[0]) == [[i] for _, i in dates]
 
 
 def test_every_kind_has_a_playbook_in_the_readme():

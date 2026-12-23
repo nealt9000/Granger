@@ -2,10 +2,11 @@
 """The upkeep loop, step 1 (docs/superpowers/specs/2026-11-09-upkeep-loop.md): find what needs doing, change nothing.
 
   upkeep.py check [--out DIR] [--published catalog/catalog.json] [--curated tools/catalog-gen/curated.json]
+                  [--deadlines docs/deadlines.json]
 
 `check` builds a candidate catalog against the published one (`catalog_gen.py build --previous`, so packs whose newer
-snapshot isn't safe yet keep their pins), compares the two, checks every published link and the tier budgets, and
-writes to DIR (default ~/granger-upkeep/<date>):
+snapshot isn't safe yet keep their pins), compares the two, checks every published link and the tier budgets,
+raises the dates in docs/deadlines.json that are 90 days away or less, and writes to DIR (default ~/granger-upkeep/<date>):
 
   findings.json   one finding per thing to know or do: {kind, group, ids, summary, action}
   report.md       the same, short enough to read on a phone, grouped: needs Neal, ready, review, waiting
@@ -26,6 +27,8 @@ REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "tools/catalog-gen"))
 sys.path.insert(0, str(REPO_ROOT / "tools/bookpacks"))
 import catalog_gen as cg  # noqa: E402
+
+DEADLINE_DAYS = 90
 
 GROUPS = ("needs-neal", "ready", "review", "waiting")
 GROUP_TITLES = {"needs-neal": "Needs Neal", "ready": "Ready to apply", "review": "Review", "waiting": "Waiting"}
@@ -51,6 +54,7 @@ KINDS = {
     "build-failed": ("needs-neal", "fix-build"),
     "bookpack-drift": ("needs-neal", "bookpack-drift"),
     "bookpack-candidate": ("needs-neal", "bookpack-candidate"),
+    "deadline": ("needs-neal", "deadline"),
 }
 
 
@@ -231,6 +235,20 @@ def link_findings(published, candidate, status=None, sleep=None):
     return out
 
 
+def deadline_findings(deadlines, today):
+    """The dates in docs/deadlines.json at most DEADLINE_DAYS away, soonest first. A passed one stays until it's changed."""
+    out = []
+    for d in sorted(deadlines, key=lambda d: d["date"]):
+        days = (datetime.date.fromisoformat(d["date"]) - today).days
+        if days > DEADLINE_DAYS:
+            continue
+        when = f"in {days} days" if days > 1 else "tomorrow" if days == 1 else "today" if days == 0 else \
+            f"PASSED {-days} day{'s' if days < -1 else ''} ago"
+        guess = ", estimated: not announced when this was written" if d.get("estimated") else ""
+        out.append(finding("deadline", [d["id"]], f"{d['title']}: {d['date']} ({when}{guess}). {d['action']}"))
+    return out
+
+
 def report(findings, meta):
     lines = [f"# Upkeep check {meta['date']}", ""]
     counts = {g: sum(1 for f in findings if f["group"] == g) for g in GROUPS}
@@ -251,7 +269,10 @@ def report(findings, meta):
 
 
 def check(out_dir, published_path, curated_path, build=cg.build, status=None, sleep=None, today=None,
-          bookpacks=bookpack_findings):
+          bookpacks=bookpack_findings, deadlines_path=REPO_ROOT / "docs/deadlines.json"):
+    today = today or datetime.date.today()
+    # First, so a mistake in the file stops the run at once and not after the build.
+    deadlines = deadline_findings(json.loads(pathlib.Path(deadlines_path).read_text(encoding="utf-8"))["deadlines"], today)
     out_dir = pathlib.Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     published = json.loads(pathlib.Path(published_path).read_text(encoding="utf-8"))
@@ -270,9 +291,10 @@ def check(out_dir, published_path, curated_path, build=cg.build, status=None, sl
         findings += budget_findings(candidate)
         findings += bookpacks(published, candidate, holds)
     findings += link_findings(published, candidate or published, status, sleep)
+    findings += deadlines
     order = {g: i for i, g in enumerate(GROUPS)}
-    findings.sort(key=lambda f: (order[f["group"]], f["kind"], f["ids"]))
-    meta = {"date": (today or datetime.date.today()).isoformat(), "published": published.get("generatedAt"),
+    findings.sort(key=lambda f: (order[f["group"]], f["kind"], [] if f["kind"] == "deadline" else f["ids"]))
+    meta = {"date": today.isoformat(), "published": published.get("generatedAt"),
             "links": len(cg.catalog_urls(published))}
     (out_dir / "findings.json").write_text(json.dumps({**meta, "findings": findings}, indent=1, ensure_ascii=False) + "\n",
                                            encoding="utf-8")
@@ -287,8 +309,9 @@ def main(argv=None):
     c.add_argument("--out", default=str(pathlib.Path.home() / "granger-upkeep" / datetime.date.today().isoformat()))
     c.add_argument("--published", default=str(REPO_ROOT / "catalog/catalog.json"))
     c.add_argument("--curated", default=str(REPO_ROOT / "tools/catalog-gen/curated.json"))
+    c.add_argument("--deadlines", default=str(REPO_ROOT / "docs/deadlines.json"))
     a = ap.parse_args(argv)
-    findings = check(a.out, a.published, a.curated)
+    findings = check(a.out, a.published, a.curated, deadlines_path=a.deadlines)
     counts = {g: sum(1 for f in findings if f["group"] == g) for g in GROUPS}
     print(f"{a.out}/report.md: " + ", ".join(f"{GROUP_TITLES[g].lower()} {counts[g]}" for g in GROUPS))
     return 0
