@@ -2020,6 +2020,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                             container.deviceTier, container.totalRamBytes, container.onboardingPrefs, askOn = container.askOn,
                             knowledge = container.knowledgeLanguages.languages,
                             setKnowledge = container.knowledgeLanguages::set,
+                            books = container.bookshelf.books,
                             phoneLocales = container.appLanguages::phoneLocales,
                             appLanguage = container.appLanguages::currentCode,
                             countryCode = container.phoneCountry,

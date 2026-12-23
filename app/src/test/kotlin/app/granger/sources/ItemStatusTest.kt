@@ -7,6 +7,9 @@ import app.granger.core.catalog.ModelRole
 import app.granger.core.downloads.DownloadState
 import app.granger.core.downloads.ItemKind
 import app.granger.core.library.PackStatus
+import app.granger.book
+import app.granger.bookEntry
+import app.granger.core.library.BookOrigin
 import app.granger.modelEntry
 import app.granger.pack
 import app.granger.packEntry
@@ -76,6 +79,35 @@ class ItemStatusTest {
         val askModel = if (app.granger.Features.RESEARCH) ItemStatus.NotInstalled else ItemStatus.NeedsMoreMemory
         assertThat(statusOf(e2b, emptyList(), emptyList(), DeviceTier.ASK)).isEqualTo(askModel)
         assertThat(statusOf(modelEntry("embed", role = ModelRole.EMBEDDER), emptyList(), emptyList(), DeviceTier.ASK)).isEqualTo(ItemStatus.NotInstalled)
+    }
+
+    private val emma = bookEntry("emma") // 500 bytes
+    private fun onShelf(size: Long = 500) = book("emma").copy(sizeBytes = size)
+
+    @Test fun aBookPutOnTheShelfByHandIsInstalled() {
+        assertThat(statusOf(emma, emptyList(), emptyList(), tier, listOf(book("other"), onShelf()))).isEqualTo(ItemStatus.Installed)
+        assertThat(statusOf(emma, emptyList(), emptyList(), tier, listOf(book("other")))).isEqualTo(ItemStatus.NotInstalled)
+    }
+
+    @Test fun aHandPutBookOfAnotherSizeIsAnotherVersion() {
+        assertThat(statusOf(emma, emptyList(), emptyList(), tier, listOf(onShelf(size = 499)))).isEqualTo(ItemStatus.UpdateAvailable)
+    }
+
+    @Test fun aBookOnlyReadOnlineOrUnreadableOrFromElsewhereIsNotInstalled() {
+        val not = listOf(
+            onShelf().copy(hidden = true), // Read now, not kept
+            onShelf().copy(status = PackStatus.MISSING),
+            onShelf().copy(status = PackStatus.CORRUPT),
+            onShelf().copy(origin = BookOrigin.IMPORT),
+        )
+        for (b in not) assertThat(statusOf(emma, emptyList(), emptyList(), tier, listOf(b))).isEqualTo(ItemStatus.NotInstalled)
+    }
+
+    @Test fun aBooksDownloadRecordDecidesBeforeTheShelf() {
+        assertThat(statusOf(emma, listOf(record("emma", DownloadState.RUNNING, bytesDone = 500)), emptyList(), tier, listOf(onShelf())))
+            .isEqualTo(ItemStatus.Downloading(0.5f))
+        assertThat(statusOf(emma, listOf(record("emma", DownloadState.INSTALLED, sha256 = SHA_B)), emptyList(), tier, listOf(onShelf())))
+            .isEqualTo(ItemStatus.UpdateAvailable)
     }
 
     @Test fun installedPackIdFollowsTheZimOrTheFile() {

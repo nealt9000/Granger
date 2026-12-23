@@ -58,6 +58,7 @@ fun SourceViewModel(
     volumes = volumes.asDownloadVolumes(),
     prefs = prefs,
     appScope = appScope,
+    books = bookshelf.books,
     removeBook = { id -> bookshelf.remove(id) },
     canRun = tier::canRun,
     askOn = askOn,
