@@ -94,5 +94,26 @@ final class ClassicsUITests: XCTestCase {
         XCTAssertTrue(drama.staticTexts["Drama"].exists, "the volume named without its collection's name")
         shot(app, "classics-volumes")
         XCTAssertGreaterThan(drama.frame.minX, wholeX + 10, "indented under its collection")
+
+        // Volumes spec 5.3: a tap on the volume goes to its books, whose heading is its own name.
+        app.buttons["volume-granger-classics-drama"].tap()
+        let heading = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Drama'")).element(boundBy: 0)
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !(drama.exists && drama.isHittable) }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed, "the list left the volume rows")
+        XCTAssertTrue(heading.waitForExistence(timeout: 5) && heading.isHittable, "at the volume's heading")
+        XCTAssertLessThan(heading.frame.minY, app.windows.firstMatch.frame.midY, "at the top of the screen")
+        shot(app, "classics-volume-books")
+    }
+
+    /// Books by kind lists only the collection, and says how many volumes it has.
+    func testBooksRowSaysHowManyVolumes() {
+        let app = XCUIApplication()
+        app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "NO", "-wikiLanguage", "en",
+                                                "-debugSource", "BOOKS"]
+        app.launch()
+        let whole = app.descendants(matching: .any)["preset-granger-classics"]
+        XCTAssertTrue(app.reveal(whole, timeout: 60), "the collection's row")
+        XCTAssertTrue(whole.staticTexts.matching(NSPredicate(format: "label CONTAINS '10 volumes'")).firstMatch.exists, "its volumes counted")
+        shot(app, "classics-books-row")
     }
 }

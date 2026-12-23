@@ -51,6 +51,11 @@
         <item quantity="one">%1$d subject</item>
         <item quantity="other">%1$d subjects</item>
     </plurals>
+    <!-- A collection's row under Books: "437 books · 10 volumes · 1.2 GB". -->
+    <plurals name="sources_volumes">
+        <item quantity="one">%1$d volume</item>
+        <item quantity="other">%1$d volumes</item>
+    </plurals>
     <plurals name="sources_on_this_phone">
         <item quantity="one">%1$d on this phone</item>
         <item quantity="other">%1$d on this phone</item>

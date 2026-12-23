@@ -895,6 +895,7 @@ enum ScreenText {
         "sources_queued_before": ["one": "%1$s Queued %2$d before that.", "other": "%1$s Queued %2$d before that."],
         "sources_regions": ["one": "%d region", "other": "%d regions"],
         "sources_subjects": ["one": "%1$d subject", "other": "%1$d subjects"],
+        "sources_volumes": ["one": "%1$d volume", "other": "%1$d volumes"],
     ]
 
     static let esPlurals: [String: [String: String]] = [
@@ -938,5 +939,6 @@ enum ScreenText {
         "sources_queued_before": ["many": "%1$s Se pusieron en cola %2$d antes de eso.", "one": "%1$s Se puso en cola %2$d antes de eso.", "other": "%1$s Se pusieron en cola %2$d antes de eso."],
         "sources_regions": ["many": "%d regiones", "one": "%d región", "other": "%d regiones"],
         "sources_subjects": ["many": "%1$d temas", "one": "%1$d tema", "other": "%1$d temas"],
+        "sources_volumes": ["many": "%1$d volúmenes", "one": "%1$d volumen", "other": "%1$d volúmenes"],
     ]
 }

@@ -582,6 +582,51 @@ class SourceViewModelTest {
         assertThat(viewModel(CatalogScope.BOOKS).ui.value.presets.map { it.id }).containsExactly("granger-classics")
     }
 
+    /** Spec 5.3's follow-ons: a volume's row knows which section holds its books, and doesn't point at one that isn't listed. */
+    @Test fun aVolumeKnowsWhereItsBooksAre() = runTest(main.dispatcher) {
+        catalog.mutable.value = CatalogState(
+            catalog = catalogOf(
+                // A pack category can share a volume's name; the volume's books are the second "Drama".
+                packs = listOf(packEntry("plays", category = "Drama")),
+                books = listOf(bookEntry("hamlet", category = "Drama"), bookEntry("alice", category = "Children's classics")),
+                presets = listOf(
+                    Preset("granger-classics", "Granger Classics: all books", listOf("hamlet", "alice")),
+                    Preset("granger-classics-children", "Granger Classics: Children's classics", listOf("alice"), setOf = "granger-classics"),
+                    Preset("granger-classics-drama", "Granger Classics: Drama", listOf("hamlet"), setOf = "granger-classics",
+                        i18n = mapOf("es" to Copy(title = "Granger Classics: Teatro"))),
+                ),
+            ),
+        )
+        val vm = viewModel(CatalogScope.GRANGER)
+        fun booksOf(id: String) = vm.ui.value.let { ui -> ui.sections.getOrNull(ui.presets.single { it.id == id }.booksAt)?.rows?.map { it.id } }
+        assertThat(vm.ui.value.sections.map { it.title }).containsExactly("Drama", "Drama", "Children's classics").inOrder()
+        assertThat(booksOf("granger-classics-drama")).containsExactly("hamlet")
+        assertThat(booksOf("granger-classics-children")).containsExactly("alice")
+        assertThat(booksOf("granger-classics")).isNull()
+        // A search leaves only the matching sections: the other volume has nowhere to go.
+        vm.setQuery("hamlet")
+        testScheduler.advanceUntilIdle()
+        assertThat(booksOf("granger-classics-drama")).containsExactly("hamlet")
+        assertThat(booksOf("granger-classics-children")).isNull()
+    }
+
+    /** Every volume of the published catalog, in both languages, leads to its own books. */
+    @Test fun everyPublishedVolumeLeadsToItsBooks() = runTest(main.dispatcher) {
+        val published = publishedCatalog()
+        catalog.mutable.value = CatalogState(catalog = published)
+        val vm = viewModel(CatalogScope.GRANGER)
+        vm.setAllLanguages(true)
+        testScheduler.advanceUntilIdle()
+        val ui = vm.ui.value
+        val volumes = ui.presets.filter { it.setOf.isNotEmpty() }
+        assertThat(volumes).hasSize(18)
+        for (volume in volumes) {
+            val section = ui.sections.getOrNull(volume.booksAt)
+            assertWithMessage(volume.id).that(section?.total).isEqualTo(volume.books)
+            assertWithMessage(volume.id).that(published.presets.single { it.id == volume.id }.items).containsAtLeastElementsIn(section!!.rows.map { it.id })
+        }
+    }
+
     @Test fun nestVolumesKeepsAVolumeWhoseCollectionIsMissing() {
         val all = Preset("granger-classics", "All", listOf("a", "b"))
         val drama = Preset("granger-classics-drama", "Drama", listOf("a"), setOf = "granger-classics")
@@ -1271,7 +1316,9 @@ class SourceViewModelTest {
             .containsExactly("Literature", "Children's books", "Manuals & references", "Learning").inOrder()
         // Granger Classics' set leads Literature (the screen puts the presets there); Clásicos waits for All languages.
         assertThat(ui.presets.map { BookShelves.presetName(it) }).containsExactly("Granger Classics")
-        assertThat(BookShelves.presetMeta(ui.presets.single()).en()).startsWith("437 books · ")
+        // Its volumes are on Granger's screen, so the row says how many there are (volumes spec 5.3).
+        assertThat(BookShelves.presetMeta(ui.presets.single()).en()).startsWith("437 books · 10 volumes · ")
+        assertThat(PresetText.summary(viewModel(CatalogScope.GRANGER).ui.value.presets.first()).en()).doesNotContain("volume")
         val literature = ui.sections.first().rows
         val gutenberg = literature.first()
         assertThat(gutenberg.title).isEqualTo("Project Gutenberg")
@@ -1399,6 +1446,7 @@ class SourceViewModelTest {
         val fresh = PresetRow("granger-classics", "Granger Classics: all books", 437, 437, 1_000_000, books = 437, totalBytes = 1_000_000)
         assertThat(BookShelves.presetName(fresh)).isEqualTo("Granger Classics")
         assertThat(BookShelves.presetMeta(fresh).en()).isEqualTo("437 books · 1.0 MB")
+        assertThat(BookShelves.presetMeta(fresh.copy(volumes = 1)).en()).isEqualTo("437 books · 1 volume · 1.0 MB")
         assertThat(BookShelves.presetMeta(fresh.copy(onPhone = 430, updates = 3, remainingCount = 7)).en())
             .isEqualTo("437 books · 1.0 MB · 4 of 437 to get · 3 to update")
     }

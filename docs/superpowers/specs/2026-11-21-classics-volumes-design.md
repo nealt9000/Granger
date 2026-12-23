@@ -126,12 +126,11 @@ Calls behind it:
   Literature shows only the collection rows. `PresetRow.setOf` marks a volume, and Android indents it.
 - The five new volume titles are added to `KiwixList`'s category→resource map and to the en/es strings, and
   `make_text_ids.py` regenerates `ScreenTextIds.kt` and `ScreenText.swift`.
-- **Deferred:**
-  - Tapping a volume row to jump to its books. The rows sit directly above sections with the same names in the same
-    order.
-  - The iPhone indent. The iPhone already gets the nesting and short titles from the shared view model, but reading
-    `setOf` in Swift needs a new GrangerCore release.
-  - A "10 volumes" note on the Books row.
+- **Deferred then, done since (GRA-077):**
+  - Tapping a volume row goes to its books' section further down the screen (`PresetRow.booksAt`). A volume whose
+    section isn't listed (a search or a tab hides it) isn't a tap.
+  - The iPhone indent (I7 Task 6).
+  - "437 books · 10 volumes · 1.2 GB" on the Books row (`PresetRow.volumes`).
 
 ### 5.4 Presenting the downloaded set (Neal: "if the whole is downloaded, they are categorized like this")
 The Library's collection screen takes each Granger book's category from the catalog, in catalog order
