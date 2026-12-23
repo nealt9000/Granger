@@ -330,3 +330,13 @@ def test_a_pre_or_table_too_big_for_a_page_keeps_its_wrapper_on_every_page():
         for page in pages:
             inside = "".join(w.get_text() for w in page.select(wrapper))
             assert inside.strip() and inside.strip() == page.get_text().strip()
+
+
+def test_a_link_target_after_a_chapters_last_words_opens_the_next_page():
+    anchor = '<a id="t{}">\n</a>'
+    html = ("<h2>One</h2><p>SCENE.—LONDON. " + anchor.format(2) + "</p>"
+            "<h2>Two</h2><div><p>Curtain.</p>" + anchor.format(3) + "</div>"
+            "<h2>Three</h2><p>t <a href=\"#t2\">two</a> <a href=\"#t3\">three</a></p>")
+    pages = [BeautifulSoup(c.html, "lxml") for c in split(body(html))]
+    assert [[a["id"] for a in p.find_all("a", id=True)] for p in pages] == [[], ["t2"], ["t3"]]
+    assert "SCENE.—LONDON." in pages[0].get_text() and "Curtain." in pages[1].get_text()
