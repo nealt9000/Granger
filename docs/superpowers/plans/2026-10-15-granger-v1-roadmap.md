@@ -548,11 +548,11 @@ Research and the eval:
 - ~~The Mac's system Python has no pytest. `tools/dev` should say how to make the eval venv.~~ Fixed 2026-11-02: `tools/dev/MAC-SETUP.md` lists the venvs and how to make them, `cl-cleanup`.
 
 Search and the media index:
-- After a library change, a search can briefly use the previous snapshot. If the library flow itself fails, the index keeps its last snapshot until restart.
-- Artist hits come only from album artists. `MediaWork.creator` is raw "; "-joined text.
+- ~~After a library change, a search can briefly use the previous snapshot.~~ Fixed 2026-12-22 (GRA-151): a search waits for a rebuild already due. If the library flow itself fails, the index keeps its last snapshot until restart.
+- ~~Artist hits come only from album artists.~~ Fixed 2026-12-22 (GRA-151): artists credited only on songs are found too, as the Music tab lists them. `MediaWork.creator` is raw "; "-joined text.
 - There's no Compose UI test for Search's media groups.
 - A song tap gives no feedback beyond the mini-player.
-- On a cold start, a Search with a query waits for the index's first build.
+- ~~On a cold start, a Search with a query waits for the index's first build.~~ Fixed 2026-12-22 (GRA-151): only the Music and Audiobooks groups wait; books and articles land beside them.
 
 Player, session and Auto:
 - ~~In book mode, a controller's `seekTo(index, ms)` goes straight to ExoPlayer.~~ Fixed 2026-12-22 (GRA-154): it goes through the engine, so the place is saved and the end-of-chapter timer moves with it.
