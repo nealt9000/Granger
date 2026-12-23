@@ -104,7 +104,7 @@ struct RemoteCollectionScreen: View {
         .alert(openingTitle, isPresented: Binding(get: { holder.ui?.opening != nil }, set: { _ in })) {
             Button(BkWords.cancel, role: .cancel) { holder.model?.cancel() }
         } message: {
-            if let o = holder.ui?.opening, o.total > 0 { Text(BkWords.progress(o.done, o.total)) }
+            if let o = holder.ui?.opening, o.total > 0 { Text(o.done > 0 ? BkWords.progress(o.done, o.total) : QueueWords.bytes(o.total)) }
         }
         .alert(bigTitle, isPresented: Binding(get: { holder.ui?.bigAsk != nil }, set: { if !$0 { holder.model?.answerBig(read: false, keep: false) } })) {
             Button(BkWords.keep) { holder.model?.answerBig(read: false, keep: true) }
