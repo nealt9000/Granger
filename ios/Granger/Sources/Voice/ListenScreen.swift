@@ -11,6 +11,7 @@ struct ListenScreen: View {
     @Environment(\.voice) private var voice
     @Environment(\.palette) private var palette
     @Environment(\.openRoute) private var openRoute
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private func speedPresets(_ shown: Double, _ player: VoicePlayer) -> some View {
         HStack {
@@ -69,11 +70,7 @@ struct ListenScreen: View {
         }
     }
 
-    @ViewBuilder private func reader(_ voice: VoiceCenter, _ now: VoiceNow) -> some View {
-        let player = voice.voice.player
-        Text([now.title, now.section].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-            .font(.subheadline).foregroundStyle(palette.onSurfaceVariant).lineLimit(2)
-            .accessibilityIdentifier("listen-title")
+    private func sentences(_ voice: VoiceCenter, _ now: VoiceNow) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if let before = voice.progress?.previous { Text(before).font(Spectral.regular(17)).foregroundStyle(palette.onSurfaceVariant.opacity(0.6)).lineLimit(3) }
             Text(voice.progress?.utterance.text ?? now.sentence)
@@ -82,6 +79,10 @@ struct ListenScreen: View {
             if let after = voice.progress?.next { Text(after).font(Spectral.regular(17)).foregroundStyle(palette.onSurfaceVariant.opacity(0.6)).lineLimit(3) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private func transport(_ voice: VoiceCenter, _ now: VoiceNow) -> some View {
+        let player = voice.voice.player
         HStack {
             Button { player.previousParagraph() } label: { Image(systemName: "backward.end.fill") }.accessibilityLabel("Previous paragraph")
             Spacer()
@@ -102,6 +103,22 @@ struct ListenScreen: View {
         HStack(spacing: 12) {
             Button("Stop") { player.stop() }.buttonStyle(.bordered).frame(maxWidth: .infinity).accessibilityIdentifier("listen-stop")
             Button("Open") { open(now) }.buttonStyle(.borderedProminent).frame(maxWidth: .infinity).accessibilityIdentifier("listen-open")
+        }
+    }
+
+    @ViewBuilder private func reader(_ voice: VoiceCenter, _ now: VoiceNow) -> some View {
+        let player = voice.voice.player
+        Text([now.title, now.section].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+            .font(.subheadline).foregroundStyle(palette.onSurfaceVariant).lineLimit(2, reservesSpace: typeSize.isAccessibilitySize)
+            .accessibilityIdentifier("listen-title")
+        // At the accessibility sizes the sentences run to different heights, tall ones: the controls go above them, where
+        // they stay put and on screen.
+        if typeSize.isAccessibilitySize {
+            transport(voice, now)
+            sentences(voice, now)
+        } else {
+            sentences(voice, now)
+            transport(voice, now)
         }
         if let chapters {
             Divider()
