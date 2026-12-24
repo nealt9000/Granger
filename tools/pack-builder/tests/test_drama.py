@@ -1,7 +1,7 @@
 """The play pass on cuts from the real sources, one per speaker pattern (formatting audit 2026-11-09, §2)."""
 import re
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString
 
 import drama
 import epubpack
@@ -149,3 +149,36 @@ def test_a_label_that_is_a_link_is_not_doubled():
     block = BeautifulSoup('<p><a href="#top" id="act1">ACT I</a></p>', "lxml").p
     heading = drama._heading("act", [block], (2, 3))
     assert heading.get_text() == "Act I" and heading.find(id="act1") is not None
+
+
+def test_directions_the_verse_layout_made_are_marked_but_song_lines_are_not():
+    soup = BeautifulSoup('<p>(<i>All dance off</i> as the curtain falls.)</p><p>Enter Usher</p>'
+                         '<p>(While good Sir Peter boozes with the squire,)</p><p>Enter, my lord, and rest.</p>'
+                         '<table><tr><td>[<span>all together</span>]</td></tr></table>', "lxml")
+    words = soup.get_text()
+    assert drama.mark_directions(soup) == 3 and soup.get_text() == words
+    assert [s.get_text() for s in soup.select(".gd-sdi")] == ["(All dance off as the curtain falls.)", "Enter Usher",
+                                                               "[all together]"]
+
+
+def test_a_long_line_cut_with_no_punctuation_joins_although_one_line_is_longer():
+    def joined(*lines):
+        body = [[NavigableString(line)] for line in lines]
+        return len(drama._join_wrapped(body, 100))
+
+    assert joined("For the chains of my prison are broken, and the dread where I cowered of", "yore!") == 1
+    assert joined("IOL., QUEEN,  Though as a general rule we know", "and PHYL.     Two strings go to every bow,") == 2
+    assert joined("A line of verse that is long enough to matter here,", "and goes on in lower case") == 2
+
+
+def test_joining_a_line_with_markup_in_it_keeps_each_word_once():
+    soup = BeautifulSoup("<p>  a cullis, <sup>1</sup> and flay him</p>", "lxml")
+    body = [[NavigableString("Can you fetch your frisks, sir! I will stamp him into")], list(soup.p.contents)]
+    (joined,) = drama._join_wrapped(body, 60)
+    assert drama._text(joined).count("a cullis") == 1 and drama._text(joined).count("flay him") == 1
+
+
+def test_a_bracketed_verse_line_in_the_middle_of_a_sentence_is_not_a_direction():
+    soup = BeautifulSoup('<div><span class="gv-l">We weep,</span><span class="gv-l">(Faces are blocks in scenes)</span>'
+                         '<span class="gv-l">and go.</span><span class="gv-l">(All kneel.)</span></div>', "lxml")
+    assert drama.mark_directions(soup) == 1 and soup.select_one(".gd-sdi").get_text() == "(All kneel.)"
