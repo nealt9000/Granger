@@ -4894,6 +4894,16 @@
         }
       }
     },
+    "From %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %@"
+          }
+        }
+      }
+    },
     "From %@ to %@" : {
       "localizations" : {
         "es" : {
@@ -6115,6 +6125,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las grabaciones de LibriVox son de dominio público. Los archivos los sirve Internet Archive."
+          }
+        }
+      }
+    },
+    "Licence not stated" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licencia no indicada"
+          }
+        }
+      }
+    },
+    "Licence: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licencia: %@"
           }
         }
       }
@@ -7397,6 +7427,16 @@
         }
       }
     },
+    "Nothing downloaded yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no has descargado nada."
+          }
+        }
+      }
+    },
     "Nothing downloading. Get more adds packs, and they download here one at a time." : {
       "localizations" : {
         "es" : {
@@ -7883,16 +7923,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir la lámina"
-          }
-        }
-      }
-    },
-    "Open-source licences" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Licencias de código abierto"
           }
         }
       }
@@ -8622,6 +8652,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leer el artículo completo"
+          }
+        }
+      }
+    },
+    "Read the licence" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer la licencia"
           }
         }
       }
@@ -9928,6 +9968,26 @@
         }
       }
     },
+    "Source not in Granger's catalog" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El origen no figura en el catálogo de Granger"
+          }
+        }
+      }
+    },
+    "Sources and licences" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuentes y licencias"
+          }
+        }
+      }
+    },
     "Spanish text" : {
       "localizations" : {
         "es" : {
@@ -10288,16 +10348,6 @@
         }
       }
     },
-    "The libraries, fonts and voices Granger is built with" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las bibliotecas, fuentes y voces con las que está hecho Granger"
-          }
-        }
-      }
-    },
     "The library · %@" : {
       "localizations" : {
         "es" : {
@@ -10334,6 +10384,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo más antiguo con fecha aquí es %1$@ (%2$@)."
+          }
+        }
+      }
+    },
+    "The open-source libraries and fonts in Granger" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las bibliotecas libres y tipografías que incluye Granger"
           }
         }
       }
@@ -10636,6 +10696,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ocupan %@. Cada uno se guarda por separado, así que puedes quitar cualquiera más tarde."
+          }
+        }
+      }
+    },
+    "Third-party software" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Software de terceros"
           }
         }
       }
@@ -11176,6 +11246,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voz para texto en español"
+          }
+        }
+      }
+    },
+    "Voices" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voces"
           }
         }
       }

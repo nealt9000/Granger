@@ -158,16 +158,9 @@ struct SettingsScreen: View {
                     .accessibilityIdentifier("settings-friends-build")
                 #endif
                 Link("GPLv3 · source on GitHub", destination: URL(string: "https://github.com/nealt9000/Granger")!)
-                // The libraries and assets the app bundles, with their licences (Plan I7 call 8).
-                NavigationLink {
-                    LicencesScreen()
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Open-source licences")
-                        Text("The libraries, fonts and voices Granger is built with").font(.footnote).foregroundStyle(palette.onSurfaceVariant)
-                    }
-                }
-                .accessibilityIdentifier("settings-licences")
+                // What's installed with its source and licence, then the bundled libraries (GRA-206).
+                NavigationLink("Sources and licences") { CreditsScreen() }
+                    .accessibilityIdentifier("settings-credits")
                 #if FRIENDS
                 // The Device check (Plan I8 call 5): what a tester's iPhone can measure by itself, for Send feedback.
                 NavigationLink {

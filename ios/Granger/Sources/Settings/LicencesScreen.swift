@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings › About › Open-source licences (Plan I7 call 8): every library and asset the app bundles, each with its
+/// Settings › About › Sources and licences › Third-party software (Plan I7 call 8, GRA-206): every library and asset the app bundles, each with its
 /// licence text. The list is `Licences.json`, written by `tools/ios/make_licences.py` from `tools/ios/licences/`; the
 /// names, licences and texts are data, in English as their authors wrote them.
 struct LicencesScreen: View {
@@ -22,7 +22,7 @@ struct LicencesScreen: View {
         }
         .scrollContentBackground(.hidden)
         .background(palette.background)
-        .navigationTitle("Open-source licences")
+        .navigationTitle("Third-party software")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
