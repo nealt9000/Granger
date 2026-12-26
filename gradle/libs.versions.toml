@@ -27,7 +27,7 @@ benchmarkMacro = "1.5.0"
 uiautomator = "2.4.0"
 commonmark = "0.30.0"
 # CBR comics (RAR 4); pure Java.
-junrar = "7.5.5"
+junrar = "8.1.2"
 readium = "3.4.0"
 pdfboxAndroid = "2.0.27.0"
 # The one readium-adapter-pdfium 3.4.0 depends on; named only to compile against PDFView.Configurator.
