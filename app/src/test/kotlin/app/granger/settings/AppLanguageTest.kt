@@ -6,6 +6,7 @@ import android.os.LocaleList
 import androidx.test.core.app.ApplicationProvider
 import app.granger.GrangerApp
 import app.granger.R
+import app.granger.formatBytes
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
 import org.junit.Before
@@ -42,11 +43,38 @@ class AppLanguageTest {
         assertThat(AppLanguage.of(null)).isEqualTo(AppLanguage.SYSTEM)
     }
 
+    @Test fun spanishWithoutAPhoneRegionWritesLatinAmericanNumbers() {
+        // GRA-079: plain `es` is Spain's "1,0 GB"; the app's Spanish is neutral Latin American.
+        val locale = AppLanguage.localeFor(AppLanguage.SPANISH, LocaleList.forLanguageTags("en-US"))!!
+        assertThat(formatBytes(1_000_000_000, locale)).isEqualTo("1.0 GB")
+        // A phone that names a Spanish region keeps its own.
+        val spain = AppLanguage.localeFor(AppLanguage.SPANISH, LocaleList.forLanguageTags("en-US,es-ES"))!!
+        assertThat(formatBytes(1_000_000_000, spain)).isEqualTo("1,0 GB")
+    }
+
+    @Config(sdk = [35])
+    @Test fun onApi33APlainSpanishChoiceTakesTheRegion() {
+        // Stored by an earlier version, or set from the phone's own Language screen.
+        val platform = FakePlatform(phone = LocaleList.forLanguageTags("en-US"))
+        platform.appLocales = LocaleList.forLanguageTags("es")
+        val languages = AppLanguages(prefs, platform)
+        languages.refresh()
+        assertThat(platform.appLocales.toLanguageTags()).isEqualTo("es-419")
+        assertThat(languages.language.value).isEqualTo(AppLanguage.SPANISH)
+        // A region somebody picked stands, and so does following the phone.
+        platform.appLocales = LocaleList.forLanguageTags("es-ES")
+        languages.refresh()
+        assertThat(platform.appLocales.toLanguageTags()).isEqualTo("es-ES")
+        platform.appLocales = LocaleList.getEmptyLocaleList()
+        languages.refresh()
+        assertThat(platform.appLocales.isEmpty).isTrue()
+    }
+
     @Test fun aChoiceKeepsThePhonesRegion() {
         val phone = LocaleList.forLanguageTags("en-GB,es-MX")
         assertThat(AppLanguage.localeFor(AppLanguage.SPANISH, phone)).isEqualTo(Locale.forLanguageTag("es-MX"))
         assertThat(AppLanguage.localeFor(AppLanguage.ENGLISH, phone)).isEqualTo(Locale.forLanguageTag("en-GB"))
-        assertThat(AppLanguage.localeFor(AppLanguage.SPANISH, LocaleList.forLanguageTags("en-US"))).isEqualTo(Locale.forLanguageTag("es"))
+        assertThat(AppLanguage.localeFor(AppLanguage.SPANISH, LocaleList.forLanguageTags("en-US"))).isEqualTo(Locale.forLanguageTag("es-419"))
         assertThat(AppLanguage.localeFor(AppLanguage.SYSTEM, phone)).isNull()
     }
 
@@ -62,7 +90,7 @@ class AppLanguageTest {
         val platform = FakePlatform(phone = LocaleList.forLanguageTags("en-US"))
         val languages = AppLanguages(prefs, platform)
         languages.set(AppLanguage.SPANISH)
-        assertThat(platform.appLocales.toLanguageTags()).isEqualTo("es")
+        assertThat(platform.appLocales.toLanguageTags()).isEqualTo("es-419")
         assertThat(languages.language.value).isEqualTo(AppLanguage.SPANISH)
         // Read back from the platform, as after a restart.
         assertThat(AppLanguages(prefs, platform).language.value).isEqualTo(AppLanguage.SPANISH)

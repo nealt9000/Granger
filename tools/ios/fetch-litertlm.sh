@@ -5,15 +5,16 @@
 # with each release (one dynamic framework, device arm64 and Simulator arm64, its C API as a Clang module); this fetches
 # it, checks its sha256 and unpacks it to ios/Vendor/CLiteRTLM.xcframework (not in git: about 55 MB a slice). The app
 # embeds it. Apache-2.0, with its third-party notices inside the framework. Run once after cloning, and again when
-# VERSION changes.
+# its pin changes.
 #
 #     sh tools/ios/fetch-litertlm.sh
 set -eu
-VERSION="0.18.0"
 # Bumped when what this script leaves in ios/Vendor changes, so an older unpack is redone.
 LAYOUT="1"
-SHA256="d765b99592d4ec3d0c9e2bd69469454af06c834861340672da1891c0c121c347"
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+# The pin: tools/vendor.json.
+VERSION=$(plutil -extract litert-lm-ios.version raw -o - "$ROOT/tools/vendor.json")
+SHA256=$(plutil -extract litert-lm-ios.sha256 raw -o - "$ROOT/tools/vendor.json")
 OUT="$ROOT/ios/Vendor"
 STAMP="$OUT/CLiteRTLM.version"
 if [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$VERSION/$LAYOUT" ] && [ -d "$OUT/CLiteRTLM.xcframework" ]; then

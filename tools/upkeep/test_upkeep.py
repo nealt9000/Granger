@@ -100,7 +100,7 @@ def test_check_writes_findings_report_and_candidate(tmp_path, monkeypatch):
         return cat(pack("cook", "c2", "2026-11"))
 
     found = upkeep.check(tmp_path / "out", tmp_path / "pub.json", tmp_path / "cur.json", build=build, today=LONG_AGO,
-                         status=lambda u: 200, sleep=lambda s: None, bookpacks=lambda *a: [])
+                         status=lambda u: 200, sleep=lambda s: None, bookpacks=lambda *a: [], vendor=lambda pins: [])
     assert kinds(found) == [("snapshot-ready", ("cook",))]
     data = json.loads((tmp_path / "out/findings.json").read_text())
     assert data["findings"][0]["action"] == "apply-candidate" and data["links"] == 1
@@ -118,7 +118,7 @@ def test_check_reports_a_failed_build_and_still_checks_links(tmp_path):
         raise SystemExit("preset starter lists unknown items ['gone']")
 
     found = upkeep.check(tmp_path / "out", tmp_path / "pub.json", tmp_path / "cur.json", build=build, today=LONG_AGO,
-                         status=lambda u: 404, sleep=lambda s: None, bookpacks=lambda *a: [])
+                         status=lambda u: 404, sleep=lambda s: None, bookpacks=lambda *a: [], vendor=lambda pins: [])
     assert kinds(found) == [("build-failed", ()), ("dead-link", ("cook",))]
     assert not (tmp_path / "out/candidate.json").exists()
     assert "unknown items" in (tmp_path / "out/report.md").read_text()
@@ -150,7 +150,7 @@ def test_the_weekly_check_raises_the_repos_own_deadlines(tmp_path):
 
     def raised(day):
         found = upkeep.check(tmp_path / "out", tmp_path / "pub.json", tmp_path / "cur.json", build=build, today=day,
-                             status=lambda u: 200, sleep=lambda s: None, bookpacks=lambda *a: [])
+                             status=lambda u: 200, sleep=lambda s: None, bookpacks=lambda *a: [], vendor=lambda pins: [])
         return [f["ids"] for f in found if f["kind"] == "deadline"]
 
     entries = json.loads((upkeep.REPO_ROOT / "docs/deadlines.json").read_text())["deadlines"]

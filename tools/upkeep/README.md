@@ -67,6 +67,8 @@ This replaces the Mac's launchd agent, dead since 2026-11-20. To remove it from 
 | `bookpack-drift` | needs Neal | bookpack-drift |
 | `bookpack-candidate` | needs Neal | bookpack-candidate |
 | `deadline` | needs Neal | deadline |
+| `vendor-behind` | review | bump-vendor |
+| `vendor-unchecked` | review | bump-vendor |
 
 ## Playbooks
 
@@ -192,3 +194,18 @@ A date in `docs/deadlines.json` is 90 days away or less, or has passed. It is ra
 2. Stop. Neal does what the entry says, or asks for it.
 3. When it's done, change the entry in a pull request: the next date if it comes back (a renewal, the yearly target
    API), or take the entry out. The file is public: dates and descriptions only, nothing about keys or accounts.
+
+### bump-vendor
+
+`tools/vendor.json` pins the libraries Dependabot can't see; the `tools/ios/fetch-*.sh` scripts read it. Upstream has a
+newer release than a pin (`vendor-behind`), or could not be asked (`vendor-unchecked`: check the entry's `upstream`
+address). Being behind is not an instruction to update.
+1. Put the pin, the new version and the release notes' address in the summary.
+2. Stop. Neal says whether to take it. A major version is a piece of work of its own.
+3. To take it: change `version` and `sha256` in `tools/vendor.json` (`shasum -a 256` of the file the script downloads),
+   and the version in `tools/ios/licences/licences.json`, then run `python3 tools/ios/make_licences.py`.
+   - **sherpa-onnx**: both entries together, with `sherpaOnnx` in `gradle/libs.versions.toml` and the vendored AAR
+     (`core/speech/NOTICE.md`).
+   - **LiteRT-LM**: with `litertlm` in `gradle/libs.versions.toml`, or the two phones make different query vectors.
+   - **CoreKiwix**: keep it on the libkiwix line Android's `java-libkiwix` uses.
+4. Check: `cd tools/upkeep && ~/.venvs/granger-verify/bin/python -m pytest -q`, then run the changed fetch script.

@@ -153,7 +153,37 @@ def split(body: Tag, split_at: str | None = None, max_bytes: int = 150_000,
     parts = _split_level(nodes, level, None, max_bytes, pack) if level else None
     if not parts:
         parts = _fit(_Part("", nodes), max_bytes, 1)
+    for before, after in zip(parts, parts[1:]):
+        after.nodes[:0] = _take_closing_anchors(before.nodes)
     return _finish(parts, page_href)
+
+
+def _closing_anchors(nodes: list[PageElement]) -> list[Tag]:
+    """The link targets that follow a part's last words, however deep they sit (inside its last paragraph or the
+    wrapper that closes it)."""
+    found: list[Tag] = []
+    for node in reversed(nodes):
+        if isinstance(node, NavigableString):
+            if node.strip():
+                break
+        elif not _textless(node):
+            return _closing_anchors(list(node.contents)) + found
+        elif node.name in ("img", "br", "hr"):
+            break  # a picture or a rule closes the part it ends
+        elif node.get("id") or node.find(id=True) is not None:
+            found.insert(0, node)
+    return found
+
+
+def _take_closing_anchors(nodes: list[PageElement]) -> list[PageElement]:
+    """Removes and returns a part's closing link targets, which open the next part: Gutenberg sets a chapter's
+    target just before its heading, often inside the last paragraph or a wrapper (`SCENE,—LONDON. <a id=…/></p>`),
+    so a Contents tap would land at the foot of the previous page."""
+    moved = _closing_anchors(nodes)
+    for node in moved:
+        nodes[:] = [n for n in nodes if n is not node]
+        node.extract()
+    return moved
 
 
 def _pick_level(body: Tag) -> int | None:

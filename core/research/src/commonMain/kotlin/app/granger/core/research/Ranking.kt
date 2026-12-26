@@ -30,20 +30,24 @@ data class RankingConfig(
 /** Picks which passages go into the prompt: a cheap lexical preselect, then a threshold on embeddings or keywords. */
 object Ranking {
     val NO_WEIGHT: (Passage) -> Double = { 1.0 }
+    val NO_BONUS: (Passage) -> Double = { 0.0 }
 
     /** Best-first by lexical score then search score, at most [RankingConfig.perDocument] per article or book chapter
      * (a source and location), not per pack. Media passages never take one of the [RankingConfig.preselect] slots:
      * the other passages are preselected exactly as if there were none, and the media ones (the finder sends at most
      * two) are carried alongside, in their best-first place, for ranking and the media cap to judge.
-     * [weight] multiplies each passage's lexical score (Plan R0's debug source weighting; none in the app). */
+     * [weight] multiplies each passage's lexical score (Plan R0's debug source weighting; none in the app), and [bonus] is
+     * added to that score first (Best matches' [PhraseBonus]; none for Ask), here and in [hybrid] and [byLexical]. */
     fun preselect(
         passages: List<Passage>,
         keywords: List<String>,
         config: RankingConfig,
         weight: (Passage) -> Double = NO_WEIGHT,
         languages: List<ResearchLanguage> = Keywords.ENGLISH,
+        bonus: (Passage) -> Double = NO_BONUS,
     ): List<Passage> {
-        val lexical = LexicalScore.scorer(keywords, languages)
+        val words = LexicalScore.scorer(keywords, languages)
+        val lexical = { p: Passage -> words(p) + bonus(p) }
         val score = { p: Passage -> lexical(p) * weight(p) }
         // Scored once each: a sort comparator would score every passage many times over.
         val sorted = passages
@@ -149,8 +153,10 @@ object Ranking {
         config: RankingConfig,
         weight: (Passage) -> Double = NO_WEIGHT,
         languages: List<ResearchLanguage> = Keywords.ENGLISH,
+        bonus: (Passage) -> Double = NO_BONUS,
     ): List<Passage> {
-        val lexical = LexicalScore.scorer(keywords, languages)
+        val words = LexicalScore.scorer(keywords, languages)
+        val lexical = { p: Passage -> words(p) + bonus(p) }
         val kept = found.map { it to lexical(it) * weight(it) }
             .sortedByDescending { it.second }
             .filter { it.second >= config.lexicalThreshold }
@@ -189,8 +195,10 @@ object Ranking {
         limit: Int = config.large,
         weight: (Passage) -> Double = NO_WEIGHT,
         languages: List<ResearchLanguage> = Keywords.ENGLISH,
+        bonus: (Passage) -> Double = NO_BONUS,
     ): List<Passage> {
-        val lexical = LexicalScore.scorer(keywords, languages)
+        val words = LexicalScore.scorer(keywords, languages)
+        val lexical = { p: Passage -> words(p) + bonus(p) }
         val score = { p: Passage -> lexical(p) * weight(p) }
         return candidates
             .map { it to score(it) }

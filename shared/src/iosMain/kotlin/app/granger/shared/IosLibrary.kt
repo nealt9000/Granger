@@ -340,6 +340,11 @@ class IosLibrary(
             ).filter { it.rows.isNotEmpty() }
     }
 
+    /** What's installed with its source and licence (Settings → About → Sources and licences, GRA-206). Blocking. */
+    fun credits(): List<app.granger.credits.CreditGroup> = kotlinx.coroutines.runBlocking {
+        app.granger.credits.installedCredits(catalog, downloads.records.first(), packLibrary.packs.first(), bookshelf.books.first())
+    }
+
     /** A pack's PDFs and EPUBs, A–Z (Files in this pack); null when it can't be listed. Blocking: walks the whole ZIM. */
     fun packFiles(packId: String): List<app.granger.core.library.PackFile>? = packLibrary.archive(packId)?.let(app.granger.core.library.PackFiles::list)
 
@@ -645,15 +650,11 @@ class IosLibrary(
     }
 
     /**
-     * A search hit's mark, as Android's `AvailabilityMark`: a Wikipedia online hit's own (on this phone, saved for now,
-     * none), a pack's article a dot (a ring-less dot, shorter for a Wikipedia pack without pictures), a book none.
+     * A search hit's mark, as Android's `AvailabilityMark`: where the article can be read from, whichever pack the hit
+     * is in (this phone, saved for now, or none); a book none.
      */
-    suspend fun hitMark(packId: String, path: String): Mark {
-        OnlineWikipediaArchive.languageOf(packId)?.let { return mark(it, path) }
-        if (app.granger.core.library.BookIds.isBook(packId)) return Mark.NONE
-        val pack = packLibrary.packs.first().firstOrNull { it.id == packId } ?: return Mark.NONE
-        return if (ArticleCopies.kindOf(pack) == app.granger.online.ArticleCopy.Kind.FULL) Mark.ON_PHONE else Mark.ON_PHONE_SHORTER
-    }
+    suspend fun hitMark(packId: String, path: String): Mark =
+        if (app.granger.core.library.BookIds.isBook(packId)) Mark.NONE else markOf(availability.of(packId, path))
 
     /** Settings › Clear what you've read: the pack pages in History go too (Plan LB2), the recent searches stay. */
     suspend fun clearRead() {
@@ -1474,17 +1475,23 @@ class IosLibrary(
 
     private val copies = ArticleCopies(
         qids = { indexes ?: QidIndexes(emptyList()) },
-        packs = { languages().map(OnlineSources::row) },
+        packs = ::knownPacks,
         online = gateOpen,
         onlineLanguages = { languages().toSet() },
         kept = { lang, title -> kept.get(lang, title)?.withPictures },
+        io = Dispatchers.Default,
     )
-    private val availability = ArticleAvailability(copies, { languages().map(OnlineSources::row) }) { lang, title ->
+    private val availability = ArticleAvailability(copies, ::knownPacks) { lang, title ->
         saved.has(OnlineStores.pageKey(lang, title))
     }
 
+    /** The packs on the phone and the online sources, as Android's `knownPacks`. */
+    private suspend fun knownPacks() = packLibrary.packs.first() + languages().map(OnlineSources::row)
+
     /** An article's mark (spec §3): a dot for on this phone, a ring for saved for now, none for online only. */
-    suspend fun mark(lang: String, title: String): Mark = when (val a = availability.of(OnlineWikipediaArchive.packName(lang), title)) {
+    suspend fun mark(lang: String, title: String): Mark = markOf(availability.of(OnlineWikipediaArchive.packName(lang), title))
+
+    private fun markOf(a: Availability): Mark = when (a) {
         is Availability.OnPhone -> if (a.full) Mark.ON_PHONE else Mark.ON_PHONE_SHORTER
         Availability.Saved -> Mark.SAVED
         else -> Mark.NONE

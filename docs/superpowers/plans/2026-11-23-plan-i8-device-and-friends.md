@@ -402,8 +402,14 @@ Neal's changes on 2026-11-23:
     - **Not verifiable here:** everything on a real phone (the recognizer, the live phrase and the mic prompt, Music URLs, MetricKit deliveries, the group container on a signed build, meaning-search speed); that's round 1. Whether SpeechAnalyzer also wants the speech-recognition permission isn't known; the check asks for it only after a recognizer prepares, so the first round answers it.
 
 ### Task 5: I8a check and merge
-- [ ] The Simulator suite from an uninstalled app, and the JVM suite.
+- [x] The Simulator suite from an uninstalled app, and the JVM suite.
 - [ ] Merge, push, and a GrangerCore release if the core changed.
+
+    **Suites (2026-12-23, main cfeacff1, core-local, every fixture):** JVM 4414 tests, 0 failures, 145 skipped.
+    Simulator 168 tests, 3 skipped (long M4B, the two speech spikes), 1 failed:
+    `AccessibilityTests.testEveryMainScreenIsDescribed`, where Home went from the index card to the timeline during
+    the audit. It passed alone, and the test now waits for the timeline. I8a's code is on main. The core has moved
+    since `ios-core-2026-12-15`, so a release is still needed before an archive.
 
 ## I8b: TestFlight and the remote friend
 

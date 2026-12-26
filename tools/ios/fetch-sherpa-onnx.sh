@@ -4,15 +4,16 @@
 # with onnxruntime linked in statically (one dynamic SherpaOnnxC.framework, device arm64 and Simulator arm64/x86_64, its
 # C API as a Clang module), checks its sha256 and unpacks it to ios/Vendor/SherpaOnnxC.xcframework (not in git: 60 MB a
 # slice). The app embeds it. Apache-2.0 (sherpa-onnx) and MIT (onnxruntime). Run once after cloning, and again when
-# VERSION changes.
+# its pin changes.
 #
 #     sh tools/ios/fetch-sherpa-onnx.sh
 set -eu
-VERSION="1.13.8"
 # Bumped when what this script leaves in ios/Vendor changes, so an older unpack is redone.
 LAYOUT="1"
-SHA256="e259a7d3b38ad7dec49bb078252a30bb42ede8355e2bb130cf8c1c78ed131f75"
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+# The pin: tools/vendor.json.
+VERSION=$(plutil -extract sherpa-onnx-ios.version raw -o - "$ROOT/tools/vendor.json")
+SHA256=$(plutil -extract sherpa-onnx-ios.sha256 raw -o - "$ROOT/tools/vendor.json")
 OUT="$ROOT/ios/Vendor"
 STAMP="$OUT/SherpaOnnxC.version"
 if [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$VERSION/$LAYOUT" ] && [ -d "$OUT/SherpaOnnxC.xcframework" ]; then

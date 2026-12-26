@@ -2,11 +2,12 @@
 """The upkeep loop, step 1 (docs/superpowers/specs/2026-11-09-upkeep-loop.md): find what needs doing, change nothing.
 
   upkeep.py check [--out DIR] [--published catalog/catalog.json] [--curated tools/catalog-gen/curated.json]
-                  [--deadlines docs/deadlines.json]
+                  [--deadlines docs/deadlines.json] [--vendor tools/vendor.json]
 
 `check` builds a candidate catalog against the published one (`catalog_gen.py build --previous`, so packs whose newer
 snapshot isn't safe yet keep their pins), compares the two, checks every published link and the tier budgets,
-raises the dates in docs/deadlines.json that are 90 days away or less, and writes to DIR (default ~/granger-upkeep/<date>):
+raises the dates in docs/deadlines.json that are 90 days away or less, names the pins in tools/vendor.json that have a
+newer upstream release, and writes to DIR (default ~/granger-upkeep/<date>):
 
   findings.json   one finding per thing to know or do: {kind, group, ids, summary, action}
   report.md       the same, short enough to read on a phone, grouped: needs Neal, ready, review, waiting
@@ -20,7 +21,10 @@ import argparse
 import datetime
 import json
 import pathlib
+import re
+import subprocess
 import sys
+import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
@@ -55,6 +59,8 @@ KINDS = {
     "bookpack-drift": ("needs-neal", "bookpack-drift"),
     "bookpack-candidate": ("needs-neal", "bookpack-candidate"),
     "deadline": ("needs-neal", "deadline"),
+    "vendor-behind": ("review", "bump-vendor"),
+    "vendor-unchecked": ("review", "bump-vendor"),
 }
 
 
@@ -249,6 +255,45 @@ def deadline_findings(deadlines, today):
     return out
 
 
+def version_key(version):
+    """14.2.1-2 → (14, 2, 1, 2), so versions compare as numbers."""
+    return tuple(int(n) for n in re.findall(r"\d+", version))
+
+
+def latest_version(upstream):
+    """
+    The newest version upstream offers: the highest vX.Y.Z tag of a GitHub repository, or the highest match in a
+    download folder's listing. Tags, not GitHub's "latest release", which for sherpa-onnx is its `nightly`.
+    """
+    if "tags" in upstream:
+        out = subprocess.run(["git", "ls-remote", "--tags", "--refs", f"https://github.com/{upstream['tags']}"],
+                             capture_output=True, text=True, check=True, timeout=60).stdout
+        found = re.findall(r"refs/tags/v(\d+\.\d+\.\d+)$", out, re.M)
+    else:
+        with urllib.request.urlopen(upstream["index"], timeout=60) as response:
+            found = re.findall(upstream["pattern"], response.read().decode("utf-8", "replace"))
+    if not found:
+        raise ValueError("no versions found")
+    return max(found, key=version_key)
+
+
+def vendor_findings(pins, latest=latest_version):
+    """The pins Dependabot can't see that upstream has moved past. One that can't be looked up is said, not skipped."""
+    out, seen = [], {}
+    for name, pin in pins.items():
+        source = json.dumps(pin["upstream"], sort_keys=True)
+        try:
+            if source not in seen:
+                seen[source] = latest(pin["upstream"])
+            newest = seen[source]
+        except Exception as e:  # noqa: BLE001 - an upstream that moved or is down must not stop the catalog check
+            out.append(finding("vendor-unchecked", [name], f"{name}: could not ask upstream for its newest version: {e}"))
+            continue
+        if version_key(newest) > version_key(pin["version"]):
+            out.append(finding("vendor-behind", [name], f"{name}: {newest} is out, {pin['version']} pinned"))
+    return out
+
+
 def report(findings, meta):
     lines = [f"# Upkeep check {meta['date']}", ""]
     counts = {g: sum(1 for f in findings if f["group"] == g) for g in GROUPS}
@@ -269,10 +314,12 @@ def report(findings, meta):
 
 
 def check(out_dir, published_path, curated_path, build=cg.build, status=None, sleep=None, today=None,
-          bookpacks=bookpack_findings, deadlines_path=REPO_ROOT / "docs/deadlines.json"):
+          bookpacks=bookpack_findings, deadlines_path=REPO_ROOT / "docs/deadlines.json",
+          vendor=vendor_findings, vendor_path=REPO_ROOT / "tools/vendor.json"):
     today = today or datetime.date.today()
     # First, so a mistake in the file stops the run at once and not after the build.
     deadlines = deadline_findings(json.loads(pathlib.Path(deadlines_path).read_text(encoding="utf-8"))["deadlines"], today)
+    pins = json.loads(pathlib.Path(vendor_path).read_text(encoding="utf-8"))
     out_dir = pathlib.Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     published = json.loads(pathlib.Path(published_path).read_text(encoding="utf-8"))
@@ -291,6 +338,7 @@ def check(out_dir, published_path, curated_path, build=cg.build, status=None, sl
         findings += budget_findings(candidate)
         findings += bookpacks(published, candidate, holds)
     findings += link_findings(published, candidate or published, status, sleep)
+    findings += vendor(pins)
     findings += deadlines
     order = {g: i for i, g in enumerate(GROUPS)}
     findings.sort(key=lambda f: (order[f["group"]], f["kind"], [] if f["kind"] == "deadline" else f["ids"]))
@@ -310,8 +358,9 @@ def main(argv=None):
     c.add_argument("--published", default=str(REPO_ROOT / "catalog/catalog.json"))
     c.add_argument("--curated", default=str(REPO_ROOT / "tools/catalog-gen/curated.json"))
     c.add_argument("--deadlines", default=str(REPO_ROOT / "docs/deadlines.json"))
+    c.add_argument("--vendor", default=str(REPO_ROOT / "tools/vendor.json"))
     a = ap.parse_args(argv)
-    findings = check(a.out, a.published, a.curated, deadlines_path=a.deadlines)
+    findings = check(a.out, a.published, a.curated, deadlines_path=a.deadlines, vendor_path=a.vendor)
     counts = {g: sum(1 for f in findings if f["group"] == g) for g in GROUPS}
     print(f"{a.out}/report.md: " + ", ".join(f"{GROUP_TITLES[g].lower()} {counts[g]}" for g in GROUPS))
     return 0

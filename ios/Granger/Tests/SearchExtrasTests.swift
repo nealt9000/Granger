@@ -1,4 +1,5 @@
 import GrangerCoreKit
+import SQLite3
 import XCTest
 @testable import Granger
 
@@ -30,6 +31,45 @@ final class SearchExtrasTests: XCTestCase {
     private func uninstall(_ core: Core, _ names: [String]) async {
         for name in names { try? FileManager.default.removeItem(at: core.packsFolder.appendingPathComponent("t7b-\(name)")) }
         try? await core.library.refreshPacks()
+    }
+
+    /// GRA-033: an article a Wikipedia pack holds is marked as on this phone when it turns up online (Wikipedia
+    /// online's hit, an Explore plate), as on Android: the marks read the installed packs, joined by the QID index.
+    func testAnInstalledPacksArticleIsMarkedOnThisPhone() async throws {
+        let core = try XCTUnwrap(Core.shared, "the host app's core")
+        guard let zim = ProcessInfo.processInfo.environment["GRANGER_TEST_WIKIPEDIA"], !zim.isEmpty else { throw XCTSkip("no GRANGER_TEST_WIKIPEDIA") }
+        let to = core.packsFolder.appendingPathComponent("t33-wikipedia.zim")
+        let index = FileManager.default.temporaryDirectory.appendingPathComponent("t33.gqid")
+        addTeardownBlock {
+            _ = core.library.openIndexes(files: [])
+            try? FileManager.default.removeItem(at: index)
+            try? FileManager.default.removeItem(at: to)
+            try? await core.library.refreshPacks()
+        }
+        if !FileManager.default.fileExists(atPath: to.path) { try FileManager.default.copyItem(atPath: zim, toPath: to.path) }
+        try await core.library.refreshPacks()
+        let packs = try await core.library.packs.first(where: { list in list.contains { $0.filePath == to.path } }) ?? []
+        let pack = try XCTUnwrap(packs.first { $0.filePath == to.path && $0.status == .ok }, "the pack listed")
+        XCTAssertTrue(pack.name.hasPrefix("wikipedia_en_"), pack.name)
+
+        try? FileManager.default.removeItem(at: index)
+        var db: OpaquePointer?
+        XCTAssertEqual(sqlite3_open(index.path, &db), SQLITE_OK)
+        let sql = """
+        CREATE TABLE meta (key TEXT, value TEXT);
+        INSERT INTO meta VALUES ('kind', 'gqid'), ('schemaVersion', '1'), ('sourceSha256', ''), ('sourceZim', 'wikipedia_en_test_2026-01.zim');
+        CREATE TABLE articles (qid INTEGER, path TEXT, rank INTEGER, other TEXT);
+        INSERT INTO articles VALUES (1, 'Ray_Charles', 1, NULL);
+        CREATE TABLE links (qid INTEGER, prop TEXT, value TEXT);
+        """
+        XCTAssertEqual(sqlite3_exec(db, sql, nil, nil, nil), SQLITE_OK)
+        sqlite3_close(db)
+        XCTAssertTrue(core.library.openIndexes(files: [OpenIndex(kind: .qid, source: pack.id, path: index.path)]))
+
+        let byTitle = try await core.library.mark(lang: "en", title: "Ray_Charles")
+        XCTAssertTrue(byTitle == .onPhone || byTitle == .onPhoneShorter, "\(byTitle)")
+        let hit = try await core.library.hitMark(packId: pack.id, path: "Ray_Charles")
+        XCTAssertEqual(hit, byTitle)
     }
 
     /// A one-word query reads its entry from the Wiktionary pack as Android's Define card: the first language's senses

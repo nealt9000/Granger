@@ -34,6 +34,13 @@ object ReaderPageScript {
  * so the root's bottom padding sits after the first screen and the article's end gets none (Plan LL1 Task 10: the
  * footer's band never opened). On a page that scrolls the root, a root or body its content overflows is let grow.
  *
+ * A page that fills the screen and doesn't scroll (the offline maps: `#map` is `height:100vh; overflow:hidden`, in the
+ * flow of the page) starts below the top padding, so its last lines (a map's scale and its OpenStreetMap credit) ended
+ * up under the screen's edge, out of reach (GRA-204). Such a body child is made as high as what the bars leave, and
+ * the root border-box so the page doesn't scroll by the padding. The child is marked, to be fitted again when the bars
+ * change. The map only gets its `overflow:hidden` from a class its own script adds after the page has loaded, so while
+ * there is no such child, the body's children are watched for a new class or style.
+ *
  * The top follows the bars (Plan I8 G12): the reader pads for them while they show and only for the camera's cutout
  * while they're away, so full-screen reading has the space. When the top changes on a page scrolled down, the page
  * scrolls by the same amount, so the words in view don't jump.
@@ -54,6 +61,28 @@ fun chromePaddingScript(topDp: Int, bottomDp: Int, leftDp: Int = 0, rightDp: Int
         var r = el.getBoundingClientRect();
         return r.top <= 2 && r.left <= 2 && r.height >= window.innerHeight * 0.9;
       }
+      // Fits a screen-high box that doesn't scroll between the bars; watches for one until there is one.
+      function fit() {
+        var kids = document.body.children, found = false;
+        for (var j = 0; j < kids.length; j++) {
+          var cs = getComputedStyle(kids[j]);
+          var fills = kids[j].hasAttribute('data-granger-fit') ||
+            (cs.position !== 'absolute' && cs.position !== 'fixed' && cs.overflowY === 'hidden' &&
+              Math.abs(parseFloat(cs.height) - window.innerHeight) <= 2);
+          if (!fills) continue;
+          found = true;
+          kids[j].setAttribute('data-granger-fit', '');
+          kids[j].style.setProperty('height', 'calc(100vh - ${topDp + bottomDp}px)', 'important');
+          document.documentElement.style.setProperty('box-sizing', 'border-box', 'important');
+        }
+        if (window.__grangerFit) window.__grangerFit.disconnect();
+        window.__grangerFit = null;
+        if (found) return;
+        window.__grangerFit = new MutationObserver(fit);
+        for (var k = 0; k < kids.length; k++) {
+          window.__grangerFit.observe(kids[k], { attributes: true, attributeFilter: ['class', 'style'] });
+        }
+      }
       function apply() {
         var was = window.__grangerTop;
         var s = document.documentElement.style;
@@ -73,6 +102,7 @@ fun chromePaddingScript(topDp: Int, bottomDp: Int, leftDp: Int = 0, rightDp: Int
           el.style.setProperty('scroll-padding-bottom', '${bottomDp}px');
         }
         if (boxed) return;
+        fit();
         [document.documentElement, document.body].forEach(function (e) {
           var cs = getComputedStyle(e);
           var box = parseFloat(cs.height) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);

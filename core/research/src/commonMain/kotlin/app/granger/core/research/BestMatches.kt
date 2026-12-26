@@ -151,10 +151,14 @@ class BestMatches(
         val pinned = quote.await()
         val rows = withContext(cpu) {
             val weight = sourceWeight?.of(query, keywords, words + hits.orEmpty()) ?: Ranking.NO_WEIGHT
-            val chosen = Ranking.preselect(words, topical, wide, weight, languages)
-            val merged = hits?.let { Ranking.hybrid(chosen, it, topical, wide, weight, languages) }.orEmpty()
+            val phrase = PhraseBonus.scorer(query, languages)
+            // A passage the dense search found too has its cosine, which reads phrases already.
+            val twins = hits.orEmpty().mapTo(HashSet()) { Ranking.textKey(it) }
+            val bonus = { p: Passage -> phrase(p).let { if (it > 0 && Ranking.textKey(p) in twins) 0.0 else it } }
+            val chosen = Ranking.preselect(words, topical, wide, weight, languages, bonus)
+            val merged = hits?.let { Ranking.hybrid(chosen, it, topical, wide, weight, languages, bonus) }.orEmpty()
             // With dense hits all below the floor and no keyword passage, the first step's ranking stands.
-            val ranked = merged.ifEmpty { Ranking.byLexical(chosen, topical, wide, limit = POOL, weight = weight, languages = languages) }
+            val ranked = merged.ifEmpty { Ranking.byLexical(chosen, topical, wide, limit = POOL, weight = weight, languages = languages, bonus = bonus) }
                 .ifEmpty { hits?.let { byCosine(it, weight, POOL, article) }.orEmpty() }
             val all = withQuotes(query, pinned.map(quoteMatch), ranked.map { Match(it, sentence(it, topical, languages)) })
             withNamed(all.distinctBy { article(it.passage) }, found?.inBook?.let { Match(it, sentence(it, topical, languages)) }, article)
