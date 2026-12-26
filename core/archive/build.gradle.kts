@@ -11,7 +11,7 @@ plugins {
 kotlin {
     android {
         namespace = "app.granger.core.archive"
-        compileSdk = 37
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 29
         // android.util.Log (the HTTP retry's line) is a no-op in the plain JVM tests.
         withHostTestBuilder {}.configure { isReturnDefaultValues = true }

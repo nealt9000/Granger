@@ -13,7 +13,7 @@ plugins {
 kotlin {
     android {
         namespace = "app.granger.core.playback"
-        compileSdk = 37
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 29
         // The common tests run on the JVM host too (no Robolectric: their paragraphs break the same without ICU).
         withHostTestBuilder {}

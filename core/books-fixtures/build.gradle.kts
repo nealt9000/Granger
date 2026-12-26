@@ -6,7 +6,7 @@ plugins {
 // Was :core:books' testFixtures until Plan I5 made that module multiplatform (the KMP Android target has none).
 android {
     namespace = "app.granger.core.books.fixtures"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig { minSdk = 29 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

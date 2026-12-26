@@ -9,7 +9,7 @@ plugins {
 kotlin {
     android {
         namespace = "app.granger.core.screens"
-        compileSdk = 37
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 29
         // Plan I6 Task 3: the common tests run on the JVM host too (Robolectric for Android's file uris).
         withHostTestBuilder {}.configure {
