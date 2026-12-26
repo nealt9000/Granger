@@ -66,6 +66,7 @@ th,td{border:1px solid currentColor;padding:.2em .3em;vertical-align:top;text-al
 .byline{font-style:italic;margin-top:-.4em}
 .about{font-size:1.05em}
 .start li{margin:.35em 0}
+li.printed{list-style:none}
 .tiles{text-align:center}
 .tile{display:inline-block;width:46%;margin:.6em 1%;vertical-align:top;text-decoration:none;color:inherit}
 .tile img{width:100%;height:auto}
@@ -163,28 +164,38 @@ class TextLayer:
     def __init__(self, pdf: Path, doc) -> None:
         self.pdf = pymupdf.open(pdf)
         self.heights = {no: p.size.height for no, p in doc.pages.items()}
+        self.boxes: dict[str, list[tuple[int, pymupdf.Rect]]] = {}  # an item's boxes, where repaired
+        self.split: set[str] = set()  # items whose box was narrowed: fewer words than OCR read, which is right
+        self.lost: dict[str, tuple[list[str], list[str]]] = {}  # lines taken in above and below an item's own box
+
+    def rect(self, prov) -> "pymupdf.Rect":
+        b = prov.bbox
+        h = self.heights[prov.page_no]
+        top, bottom = (h - b.t, h - b.b) if b.coord_origin.name == "BOTTOMLEFT" else (b.t, b.b)
+        return pymupdf.Rect(b.l, top, b.r, bottom)
+
+    def words(self, page_no: int, rect: "pymupdf.Rect") -> list:
+        """The words whose middle is inside the box: neighbours that graze the edge stay out."""
+        clip = rect + (-1, -1, 1, 1)
+        return [w for w in self.pdf[page_no - 1].get_text("words", clip=clip, sort=True) if clip.contains(middle(w))]
 
     def text(self, item) -> str:
         ocr = getattr(item, "text", "") or ""
         if not getattr(item, "prov", None):
             return ocr
-        words = []
-        for prov in item.prov:  # a paragraph that runs on into the next column has a box in each
-            page = self.pdf[prov.page_no - 1]
-            b = prov.bbox
-            h = self.heights[prov.page_no]
-            top, bottom = (h - b.t, h - b.b) if b.coord_origin.name == "BOTTOMLEFT" else (b.t, b.b)
-            clip = pymupdf.Rect(b.l - 1, top - 1, b.r + 1, bottom + 1)
-            # A word belongs to the box only when its middle is inside: neighbours that graze the edge stay out.
-            words += [w for w in page.get_text("words", clip=clip, sort=True)
-                      if clip.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2))]
-        layer = " ".join(w[4] for w in words)
-        if len(layer.split()) < 0.7 * len(ocr.split()):
-            return ocr
-        tokens = layer.split()
-        if len(tokens) >= 4 and sum(len(t) == 1 for t in tokens) > len(tokens) / 2:
-            return ocr  # letter-spaced display type: OCR sees the words, the text layer only letters
-        return layer
+        ref = getattr(item, "self_ref", "")
+        own = [(p.page_no, self.rect(p)) for p in item.prov]
+        boxes = self.boxes.get(ref) or own
+        # a paragraph that runs on into the next column has a box in each
+        read = lambda bs: [w[4] for page_no, rect in bs for w in self.words(page_no, rect)]  # noqa: E731
+        # whether the text layer can be trusted is judged on Docling's own boxes, not ones grown to take in lost lines
+        tokens = read(boxes if ref in self.split else own)
+        short = len(" ".join(tokens).split()) < 0.7 * len(ocr.split()) and ref not in self.split
+        spaced = len(tokens) >= 4 and sum(len(t) == 1 for t in tokens) > len(tokens) / 2
+        if short or spaced:  # spaced: letter-spaced display type, OCR sees the words, the text layer only letters
+            above, below = self.lost.get(ref, ([], []))
+            return " ".join([*above, ocr, *below])
+        return " ".join(read(boxes))
 
 
 @dataclass
@@ -202,6 +213,207 @@ class Outline:
 
 
 NUMBER = re.compile(r"\d+(?:[.,/]\d+)*")
+GLOSSARY = re.compile(r"\b(glossary|definitions|acronyms|abbreviations)\b", re.I)
+# A list marker the reader must see as printed: "a.", "(1)", "3)".
+MARKER = re.compile(r"^\(?([a-z]|\d{1,3})[.)](?=\s|$)", re.I)
+BODY = ("text", "paragraph", "list_item")
+
+
+def middle(w) -> "pymupdf.Point":
+    return pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)
+
+
+def rows_of(words: list, gap: float | None = None) -> list[list]:
+    """Words into printed lines, left to right; with `gap`, a line also breaks where the space is that wide."""
+    lines: list[list] = []
+    for w in sorted(words, key=lambda w: (middle(w).y, w[0])):
+        if lines and abs(middle(w).y - middle(lines[-1][0]).y) <= 4:
+            lines[-1].append(w)
+        else:
+            lines.append([w])
+    out = []
+    for line in lines:
+        line.sort(key=lambda w: w[0])
+        run = [line[0]]
+        for w in line[1:]:
+            if gap is not None and w[0] - run[-1][2] > gap:
+                out.append(run)
+                run = []
+            run.append(w)
+        out.append(run)
+    return out
+
+
+def bounds(words: list) -> "pymupdf.Rect":
+    return pymupdf.Rect(min(w[0] for w in words), min(w[1] for w in words),
+                        max(w[2] for w in words), max(w[3] for w in words))
+
+
+def split_columns(layer: "TextLayer", items: list) -> dict[str, str]:
+    """A box drawn across both columns reads them line by line into each other. Where a box as wide as the page has
+    a clear gutter down its middle, it keeps its left column; the right column's words are returned to be read in
+    their turn. Lines another box holds are left to that box."""
+    right: dict[str, str] = {}
+    for it in items:
+        if it.label.value not in BODY or len(it.prov) != 1:
+            continue
+        page_no, rect = it.prov[0].page_no, layer.rect(it.prov[0])
+        width = layer.pdf[page_no - 1].rect.width
+        if rect.width < 0.65 * width:
+            continue
+        words = layer.words(page_no, rect)
+        for dx in (0, -5, 5, -10, 10, -15, 15, -20, 20):
+            x = width / 2 + dx
+            if any(w[0] < x < w[2] for w in words):
+                continue
+            a = [w for w in words if w[2] <= x]
+            b = [w for w in words if w[0] >= x]
+            if not (a and b and len(rows_of(a)) >= 2 and len(rows_of(b)) >= 2 and bounds(b).x0 - bounds(a).x1 >= 10):
+                continue
+            if any(sum(len(w[4]) + 1 for w in side) < 30 * len(rows_of(side)) for side in (a, b)):
+                continue  # short lines are a list in two columns, which reads well enough across
+            left, column = pymupdf.Rect(rect.x0, rect.y0, bounds(a).x1, rect.y1), bounds(b)
+            others = [(o, i, layer.rect(p)) for o in items if o is not it
+                      for i, p in enumerate(o.prov) if p.page_no == page_no]
+            # The right column can run on below this box, filed by Docling as the tail of a left-column paragraph.
+            for o, i, r in sorted(others, key=lambda t: t[2].y0):
+                if i and o.label.value in BODY and abs(r.x0 - column.x0) <= 15 and column.y0 < r.y0 <= column.y1 + 12:
+                    column |= r
+                    layer.boxes[o.self_ref] = [(p.page_no, layer.rect(p)) for j, p in enumerate(o.prov) if j != i]
+                    layer.split.add(o.self_ref)
+            held = [r for o, i, r in others if not i]
+            for r in held:
+                if r.x0 < x and r.y0 > left.y0 + 4:
+                    left.y1 = min(left.y1, r.y0)
+            layer.boxes[it.self_ref] = [(page_no, left)]
+            layer.split.add(it.self_ref)
+            mine = [w for w in layer.words(page_no, column) if w[0] >= x
+                    and not any(r.contains(middle(w)) for r in held)]
+            right[it.self_ref] = " ".join(w[4] for w in mine)
+            break
+    return right
+
+
+def recover_lines(layer: "TextLayer", doc) -> None:
+    """Docling sometimes draws a paragraph's box short, and the lines outside it were lost: the first lines of a
+    chapter, the last lines of a recipe step. A line no box holds joins the paragraph it sits right against."""
+    items = [it for it, _ in doc.iterate_items(traverse_pictures=True) if getattr(it, "prov", None)]
+    covered: dict[int, list[pymupdf.Rect]] = {}
+    for it in items:
+        for prov in it.prov:
+            covered.setdefault(prov.page_no, []).append(layer.rect(prov) + (-3, -3, 3, 3))
+    lines: dict[int, list[list]] = {}
+    seen: dict[str, set[int]] = {}
+    for page_no in layer.heights:
+        page = layer.pdf[page_no - 1]
+        height = page.rect.height
+        loose = [w for w in page.get_text("words")
+                 if 0.06 * height < middle(w).y < 0.93 * height
+                 and not any(r.contains(middle(w)) for r in covered.get(page_no, []))]
+        lines[page_no] = rows_of(loose, gap=20) if loose else []
+        for line in lines[page_no]:
+            seen.setdefault(re.sub(r"[\d\W]+", "", " ".join(w[4] for w in line).lower()), set()).add(page_no)
+    running = {k for k, pages in seen.items() if len(pages) >= 3}  # a running head repeats: it stays out
+    for page_no, loose in lines.items():
+        loose[:] = [line for line in loose
+                    if re.sub(r"[\d\W]+", "", " ".join(w[4] for w in line).lower()) not in running]
+    for it in items:
+        if it.label.value not in BODY:
+            continue
+        provs = it.prov
+        boxes = list(layer.boxes.get(it.self_ref) or [(p.page_no, layer.rect(p)) for p in provs])
+        changed = False
+        for i, (page_no, rect) in enumerate(boxes):
+            loose = lines.get(page_no, [])
+            grown = True
+            while grown:
+                grown = False
+                for line in loose:
+                    r = bounds(line)
+                    gap = max(rect.y0 - r.y1, r.y0 - rect.y1)
+                    if r.x0 >= rect.x0 - 6 and r.x1 <= rect.x1 + 6 and gap <= 0.6 * r.height:
+                        above, below = layer.lost.setdefault(it.self_ref, ([], []))
+                        text = " ".join(w[4] for w in line)
+                        if r.y0 < rect.y0:
+                            above.insert(0, text)
+                        else:
+                            below.append(text)
+                        rect = rect | r
+                        loose.remove(line)
+                        grown = changed = True
+                        break
+            boxes[i] = (page_no, rect)
+        if changed:
+            layer.boxes[it.self_ref] = boxes
+
+
+def definition_pages(layer: "TextLayer", doc) -> tuple[dict[str, list[str]], set[str]]:
+    """A glossary set as a column of terms beside a column of meanings comes out of Docling as two lists, every term
+    and then every meaning. Such a page is read again line by line. Returns the paragraphs to put where the page's
+    first such item stood, and the items they replace."""
+    pages: dict[int, list] = {}
+    inside = False
+    for it, _ in doc.iterate_items():
+        if not getattr(it, "prov", None):
+            continue
+        if it.label.value in ("section_header", "title"):
+            inside = bool(GLOSSARY.search(re.sub(r"(?<=\b\w) (?=\w\b)", "", getattr(it, "text", "") or "")))
+        elif inside and it.label.value in BODY:
+            pages.setdefault(it.prov[0].page_no, []).append(it)
+    insert: dict[str, list[str]] = {}
+    used: set[str] = set()
+    for page_no, items in pages.items():
+        # every box: Docling often files the meaning at the top of a page as the tail of a lower item
+        boxes = [(it, layer.rect(p)) for it in items for p in it.prov if p.page_no == page_no]
+        pairs = []
+        for _, a in boxes:
+            for _, b in boxes:
+                if abs(a.y0 - b.y0) < 6 and b.x0 > a.x1:  # a long term all but touches its meaning
+                    pairs.append((a, b))
+                    break
+        if len(pairs) < 3:
+            continue
+        left = sorted(a.x0 for a, _ in pairs)[len(pairs) // 2]
+        top = min(a.y0 for a, _ in pairs)
+        inside_area = [(it, r) for it, r in boxes if r.y0 >= top - 3 and r.x0 >= left - 8]
+        own = list({it.self_ref: it for it, _ in inside_area}.values())
+        area = pymupdf.Rect(inside_area[0][1])
+        for _, r in inside_area:
+            area |= r
+        others = [layer.rect(p) for it, _ in doc.iterate_items(traverse_pictures=True)
+                  for p in getattr(it, "prov", [])
+                  if p.page_no == page_no and it.self_ref not in {o.self_ref for o in own}]
+        words = [w for w in layer.words(page_no, area) if not any(r.contains(middle(w)) for r in others)]
+        if not words:
+            continue
+        # where the meanings start: the left edge most of the right-hand boxes' first words share
+        starts = [round(min(w[0] for w in inner)) for _, b in pairs if (inner := layer.words(page_no, b))]
+        if not starts:
+            continue
+        column = sorted(starts)[len(starts) // 2]
+        entries: list[list[str]] = []  # [term, meaning]
+        for line in rows_of(words):
+            cut = next((i for i, w in enumerate(line)
+                        if abs(w[0] - column) <= 4 and (i == 0 or w[0] - line[i - 1][2] > 4)), None)
+            text = lambda ws: " ".join(w[4] for w in ws)  # noqa: E731
+            if cut == 0 or (cut is None and line[0][0] >= column - 4):
+                if entries:
+                    entries[-1][1] += " " + text(line)
+                else:
+                    entries.append(["", text(line)])
+            elif cut is not None:
+                entries.append([text(line[:cut]), text(line[cut:])])
+            elif line[-1][2] < column:
+                entries.append([text(line), ""])
+            else:
+                entries.append(["", text(line)])
+        out = []
+        for term, meaning in entries:
+            head = f"<strong>{html.escape(clean(term))}</strong> " if term else ""
+            out.append(f"<p>{head}{html.escape(clean(meaning))}</p>")
+        insert[own[0].self_ref] = out
+        used.update(it.self_ref for it in own)
+    return insert, used
 
 
 def table_html(item, doc, layer: "TextLayer", problems: list[str], images: dict[str, tuple[bytes, str]]) -> str:
@@ -284,10 +496,67 @@ def table_html(item, doc, layer: "TextLayer", problems: list[str], images: dict[
                 if dist is None or d < dist:
                     best, dist = i, d
             return best
+        # A header is placed by the phrase, not the word, so one that runs over several columns stays together. It
+        # goes to the header-row cell whose own box holds it: a tall heading beside two short rows would otherwise
+        # stretch its row over them and take the second row's words. Body cells are placed word by word.
+        head_rows = {c.start_row_offset_idx for c in cells if c.column_header}
+        heading = [c for c in cells if c.start_row_offset_idx in head_rows]
+
+        def holder(c):
+            """The cell a header cell's words go to: itself, or the cell of an earlier row in its column that is
+            printed below it (Docling files "Style / of Pack" with the two lines' rows swapped)."""
+            # A lower-case start ("of Pack") likewise carries on the heading above it.
+            above = [o for o in heading if o.start_col_offset_idx == c.start_col_offset_idx
+                     and o.start_row_offset_idx < c.start_row_offset_idx
+                     and (tl(o)[1] >= tl(c)[3] - 2 or c.text[:1].islower() and o.text.strip())]
+            o = min(above, key=lambda o: o.start_row_offset_idx) if above else c
+            return o.start_row_offset_idx, o.start_col_offset_idx
+
+        mids = [(band[0] + band[1]) / 2 if band else None for band in cband]
+
+        def covered(x0, x1):
+            return [i for i, x in enumerate(mids) if x is not None and x0 <= x <= x1]
+
+        def own_width(c):  # Docling sometimes draws one cell's box over its neighbours: such a box says nothing
+            x0, _, x1, _ = tl(c)
+            span = range(c.start_col_offset_idx, c.start_col_offset_idx + c.col_span)
+            return all(i in span for i in covered(x0, x1))
+
+        head_boxes = sorted(((pymupdf.Rect(tl(c)), holder(c)) for c in heading if own_width(c)),
+                            key=lambda b: b[0].get_area())
+        phrases: list[list] = []
         for w in words:
-            r = nearest(rband, (w[1] + w[3]) / 2)
-            k = nearest(cband, (w[0] + w[2]) / 2)
-            texts.setdefault(owner[(r, k)], []).append(w[4])
+            last = phrases[-1][-1] if phrases else None
+            if last and w[5:7] == last[5:7] and w[0] - last[2] < 0.6 * (w[3] - w[1]):
+                phrases[-1].append(w)
+            else:
+                phrases.append([w])
+        for phrase in phrases:
+            whole = pymupdf.Rect(phrase[0][:4])
+            for w in phrase[1:]:
+                whole |= pymupdf.Rect(w[:4])
+            centre = (whole.tl + whole.br) / 2
+            mine = next((at for box, at in head_boxes if box.contains(centre)), None)
+            for w in phrase:
+                if mine:
+                    texts.setdefault(mine, []).append(w[4])
+                    continue
+                r = nearest(rband, (w[1] + w[3]) / 2)
+                if r in head_rows:  # a heading over several columns starts in the first of them
+                    over = covered(whole.x0, whole.x1)
+                    k = over[0] if len(over) > 1 else nearest(cband, centre.x)
+                else:
+                    k = nearest(cband, (w[0] + w[2]) / 2)
+                texts.setdefault(owner[(r, k)], []).append(w[4])
+        # A heading whose letters the text layer spaces oddly ("Qua rts") reads as Docling saw it, when the two
+        # agree on every letter and number.
+        for c in cells:
+            at = (c.start_row_offset_idx, c.start_col_offset_idx)
+            mine = " ".join(texts.get(at, []))
+            letters = lambda t: sorted(re.sub(r"\s", "", t))  # noqa: E731
+            if (c.column_header and len(c.text.split()) < len(mine.split()) and letters(mine) == letters(c.text)
+                    and NUMBER.findall(mine) == NUMBER.findall(c.text)):
+                texts[at] = [c.text]
     header_rows = {c.start_row_offset_idx for c in cells if c.column_header}
     caption = ""
     first = owner.get((0, 0))
@@ -461,15 +730,40 @@ def blocks_of(doc, source: Source, pdf: Path, book: Book, images: dict[str, tupl
 
     outline = outline_of(pdf, as_chapter=bool(source.title), contents=source.contents)
     layer = TextLayer(pdf, doc)
+    body = [it for it, _ in doc.iterate_items() if getattr(it, "prov", None)]
+    right = split_columns(layer, body)
+    recover_lines(layer, doc)
+    definitions, defined = definition_pages(layer, doc)
+    late: list[tuple[int, str]] = []  # right-hand columns waiting for their page's left column to end
     words_of = lambda it: clean(layer.text(it))  # noqa: E731
     caption_refs = {ref.cref for item, _ in doc.iterate_items() for ref in (getattr(item, "captions", []) or [])}
     blocks: list[tuple] = [("h", 1, source.title)] if source.title else []
     known = 1  # the level of the last heading the outline knows
     started: set[int] = set()  # pages whose outline chapter has been opened
     used_figures: set[str] = set()
+    def read_late(page_no: int | None, x0: float, x1: float) -> None:
+        for held in list(late):
+            at, words = held
+            middle_of_page = layer.pdf[at - 1].rect.width / 2
+            if page_no == at and x0 < middle_of_page and x1 < middle_of_page + 20:
+                continue  # still in the left column
+            late.remove(held)
+            if not words:
+                continue
+            i = len(blocks) - 1
+            while i > 0 and blocks[i][0] == "fig" and words[0].islower():
+                i -= 1  # a sentence runs on past a figure that stands between the columns
+            last = blocks[i] if blocks else None
+            if last and last[0] == "b" and last[1].startswith("<p>") and not re.search(r"[.!?:\u201d\"]</p>$", last[1]):
+                blocks[i] = ("b", f"{last[1][:-4]} {html.escape(words)}</p>", last[2] + len(words.split()))
+            else:
+                blocks.append(("b", f"<p>{html.escape(words)}</p>", len(words.split())))
+
     for item, _ in doc.iterate_items():
         label = item.label
         page = item.prov[0].page_no if getattr(item, "prov", None) else 0
+        if late and page:
+            read_late(page, layer.rect(item.prov[0]).x0, layer.rect(item.prov[0]).x1)
         if page in outline.chapter_pages and page not in started:
             # The outline says a chapter starts on this page: open it here, whatever the page's heading reads.
             started.add(page)
@@ -477,6 +771,11 @@ def blocks_of(doc, source: Source, pdf: Path, book: Book, images: dict[str, tupl
             known = 1
         chapter_title = outline.chapter_pages.get(page)
         if page in source.skip_pages or item.self_ref in caption_refs or label == L.DOCUMENT_INDEX:
+            continue
+        if item.self_ref in right:
+            late.append((page, clean(right[item.self_ref])))
+        if item.self_ref in defined:
+            blocks.extend(("b", p, len(p.split())) for p in definitions.get(item.self_ref, []))
             continue
         if label in (L.TITLE, L.SECTION_HEADER):
             text = words_of(item)
@@ -532,7 +831,17 @@ def blocks_of(doc, source: Source, pdf: Path, book: Book, images: dict[str, tupl
         elif label == L.LIST_ITEM:
             text = words_of(item)
             kind = "ol" if getattr(item, "enumerated", False) else "ul"
-            blocks.append(("li", kind, f"<li>{html.escape(text)}</li>", len(text.split())))
+            marker = (getattr(item, "marker", "") or "").strip()
+            attrs = ""
+            if MARKER.match(text) or (marker and text.startswith(marker) and any(c.isalnum() for c in marker)):
+                kind, attrs = "ul", ' class="printed"'
+            elif kind == "ol" and MARKER.fullmatch(marker):
+                # "a." or "(1)" would become the reader's own 1, 2: print the marker the page prints.
+                if len(marker) == 2 and marker[0] in "CKOPSUVWXZ":
+                    marker = marker.lower()  # OCR takes a small c for a capital
+                text = f"{marker} {text}"
+                kind, attrs = "ul", ' class="printed"'
+            blocks.append(("li", kind, f"<li{attrs}>{html.escape(text)}</li>", len(text.split())))
         elif label == L.TABLE:
             table = table_html(item, doc, layer, problems, images)
             if table:
@@ -564,6 +873,7 @@ def blocks_of(doc, source: Source, pdf: Path, book: Book, images: dict[str, tupl
             text = words_of(item)
             if text and not re.fullmatch(r"[\d\W]{1,6}", text):
                 blocks.append(("b", f"<p>{html.escape(text)}</p>", len(text.split())))
+    read_late(None, 0, 0)
     return tidy_blocks(blocks, outline, as_chapter=bool(source.title))
 
 
