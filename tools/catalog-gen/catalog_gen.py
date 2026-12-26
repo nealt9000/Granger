@@ -798,8 +798,9 @@ def apply_book_sets(catalog, curated, head=http_head, root=None):
 
 # Readiness tier budgets for English, (Efficient, Comprehensive) bytes as tier_sizes counts them ("All"). With pictures by
 # default (Neal, 2026-10-28), the 14.8 GB English Wiktionary accepted (Neal, 2026-11-09), and Efficient raised to 19 GB
-# when iFixit's 2026-12 file took it to 18.6 GB (Neal, 2026-12-19: "raise Efficient to 19 GB").
-TIER_BUDGETS = {"en": (19e9, 107e9)}
+# when iFixit's 2026-12 file took it to 18.6 GB (Neal, 2026-12-19: "raise Efficient to 19 GB"). Comprehensive raised from
+# 107 to 115 GB when the Top 1M snapshot's new sidecars took it to 111.8 GB (Neal, 2026-12-26).
+TIER_BUDGETS = {"en": (19e9, 115e9)}
 
 PIN_KEYS = ("sha256", "sizeBytes", "urls", "snapshotDate", "zimUuid", "hasFulltextIndex")
 
