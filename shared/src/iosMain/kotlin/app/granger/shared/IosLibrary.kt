@@ -340,6 +340,11 @@ class IosLibrary(
             ).filter { it.rows.isNotEmpty() }
     }
 
+    /** What's installed with its source and licence (Settings → About → Sources and licences, GRA-206). Blocking. */
+    fun credits(): List<app.granger.credits.CreditGroup> = kotlinx.coroutines.runBlocking {
+        app.granger.credits.installedCredits(catalog, downloads.records.first(), packLibrary.packs.first(), bookshelf.books.first())
+    }
+
     /** A pack's PDFs and EPUBs, A–Z (Files in this pack); null when it can't be listed. Blocking: walks the whole ZIM. */
     fun packFiles(packId: String): List<app.granger.core.library.PackFile>? = packLibrary.archive(packId)?.let(app.granger.core.library.PackFiles::list)
 
