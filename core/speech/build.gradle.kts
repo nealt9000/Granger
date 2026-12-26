@@ -10,7 +10,7 @@ plugins {
 kotlin {
     android {
         namespace = "app.granger.core.speech"
-        compileSdk = 37
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 29
         // The voice titles' words (speech_granger_voice, …) are this module's own resources.
         androidResources { enable = true }
