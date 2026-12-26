@@ -1,10 +1,10 @@
 {
  "id": "wikipedia_en_top1m_mini",
- "fileName": "wikipedia_en_top1m_mini_2026-04.grec",
- "dirFileName": "wikipedia_en_top1m_mini_2026-04.grdir",
- "sizeBytes": 100035981,
- "dirSizeBytes": 155428,
- "dirSha256": "944bbc121ae0f494a9ba24378c073d7fc311254d4ecd371a9ab2d27a0f80462c",
- "gqidSha256": "b7847803e4b0b3bd944747aa338e8393b4be8f51d377f757e56a65153bc8e266",
+ "fileName": "wikipedia_en_top1m_mini_2026-11.grec",
+ "dirFileName": "wikipedia_en_top1m_mini_2026-11.grdir",
+ "sizeBytes": 100303352,
+ "dirSizeBytes": 156228,
+ "dirSha256": "8223c617d85e2d72e049ccd5eef97eff7a974ab79886161f31b4ffc4a6347e04",
+ "gqidSha256": "63ebbb4261ecabbc0e01b3107e30d1de8776cfc47d57d52cd5cd1c515b1c1514",
  "version": 2
 }

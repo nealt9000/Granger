@@ -50,7 +50,7 @@ ready, and everything else waits for a later run or for a rebuild.
 | Time indexes after a Wikipedia move | when held | `tools/timeindex/build.py` | upload (Neal) |
 | Pack contents / Wikipedia sets (`zim_probe.py probe`, `titles`) | with refreshes | yes | review diff |
 | HTML shape of parsed packs (Wiktionary, devdocs) | with refreshes | `zim_probe.py entry` + parser fixture | fix code if changed |
-| Tier budgets (Efficient < 18 GB, Comprehensive < 107 GB) | with refreshes | the test exists | budget call (Neal) |
+| Tier budgets (Efficient < 19 GB, Comprehensive < 115 GB) | with refreshes | the test exists | budget call (Neal) |
 | Classics (Gutenberg/SE/Wikisource corrections) | quarterly at most | pack-builder rebuild | release upload (Neal) |
 | Models, voices | rare, by decision | no | Neal |
 | App dependencies, Android SDK / Play target-API deadlines | monthly check | report only | Neal |
