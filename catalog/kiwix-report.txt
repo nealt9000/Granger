@@ -306,7 +306,7 @@ Newer snapshots held back:
   gutenberg_en_lcc-pb: held at 2026-03-05, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
   gutenberg_en_lcc-pc: held at 2026-03-05, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
   gutenberg_en_lcc-pd: held at 2026-03-05, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
-  gutenberg_en_lcc-pe: held at 2026-03-05, not 2026-11-13: its new file couldn't be read (OSError)
+  gutenberg_en_lcc-pe: held at 2026-03-05, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
   gutenberg_en_lcc-pf: held at 2026-03-05, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
   gutenberg_en_lcc-pg: held at 2026-03-05, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
   gutenberg_en_lcc-ph: held at 2026-03-05, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
@@ -330,14 +330,11 @@ Newer snapshots held back:
   gutenberg_es_all: held at 2026-01-05, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
   gutenberg_mul_all: held at 2025-11-27, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
   milneopentextbooks.org_en_all: held at 2026-08-15, not 2026-11-13: would drop its gbooks sidecar (rebuild for the new file)
-  wikipedia_en_100: held at 2026-08-20, not 2026-11-18: would drop its gqid sidecar (rebuild for the new file)
-  wikipedia_en_astronomy: held at 2026-08-24, not 2026-11-22: would drop its gqid sidecar (rebuild for the new file)
   wikipedia_en_baseball: held at 2026-09-12, not 2026-12-11: would drop its gqid sidecar (rebuild for the new file)
-  wikipedia_en_basketball: held at 2026-09-17, not 2026-12-16: would drop its gqid sidecar (rebuild for the new file); its new file couldn't be read (OSError)
+  wikipedia_en_basketball: held at 2026-09-17, not 2026-12-16: would drop its gqid sidecar (rebuild for the new file)
   wikipedia_en_computer: held at 2026-09-15, not 2026-12-14: would drop its gqid sidecar (rebuild for the new file)
   wikipedia_en_mathematics: held at 2026-09-15, not 2026-12-14: would drop its search vectors (rebuild for the new file); would drop its time index (rebuild for the new file); would drop its gqid sidecar (rebuild for the new file)
   wikipedia_en_top: held at 2026-09-14, not 2026-12-13: would drop its search vectors (rebuild for the new file); would drop its time index (rebuild for the new file); would drop its gqid sidecar (rebuild for the new file)
-  wikipedia_en_top1m: held at 2026-04-28, not 2026-11-17: would drop its gqid sidecar (rebuild for the new file)
   wikipedia_es_basketball: held at 2026-09-17, not 2026-12-16: would drop its gqid sidecar (rebuild for the new file)
   wikipedia_es_venezuela: held at 2026-09-16, not 2026-12-15: would drop its gqid sidecar (rebuild for the new file)
 
@@ -351,7 +348,7 @@ Sidecars left out:
   none
 
 Sidecars kept from the previous catalog (no descriptor; add one):
-  none
+  wikipedia_en_top1m_maxi: gqid
 
 Topic records left out:
   none
@@ -360,13 +357,13 @@ Readiness tiers in en, essential / comprehensive (one pack per ZIM, held ZIMs an
   medicine: 2.0 GB / 4.2 GB
   food: 0.1 GB / 5.0 GB
   making: 4.5 GB / 13.3 GB
-  science: 2.4 GB / 13.8 GB
+  science: 2.4 GB / 13.3 GB
   technology: 0.9 GB / 11.3 GB
   maps: 1.2 GB / 4.2 GB
-  reference: 7.2 GB / 40.5 GB
+  reference: 7.2 GB / 46.6 GB
   literature: 0.2 GB / 10.0 GB
   thought: 0.1 GB / 3.9 GB
-  All: 18.6 GB / 106.1 GB
+  All: 18.6 GB / 111.8 GB
 
 Readiness tiers in es, essential / comprehensive (one pack per ZIM, held ZIMs and the region's map left out):
   medicine: 0.5 GB / 2.3 GB
