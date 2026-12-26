@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-20T01:57:12Z",
+  "generatedAt": "2026-12-26T18:12:16Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -82094,12 +82094,12 @@
           "description": "The Army's manual on rope and rigging: choosing and caring for rope; knots, hitches, lashings and splices, every one with its drawing; hoists, anchors, guy lines and scaffolds.",
           "category": "Manuals",
           "language": "en",
-          "sizeBytes": 4847260,
-          "sha256": "33bcadb470c026748caa392be78e4b356e120fbedeabe47af9aef23b62730221",
+          "sizeBytes": 4848910,
+          "sha256": "ed9af5757e45ad00adc90790b4b3dfc3b25c9f19ef69ab575f091160f08f48e6",
           "urls": [
-            "https://github.com/nealt9000/Granger/releases/download/editions-2026-11-20/re-rigging-fm5-125.epub"
+            "https://github.com/nealt9000/Granger/releases/download/editions-2026-12-26/re-rigging-fm5-125.epub"
           ],
-          "releaseDate": "2026-11-20",
+          "releaseDate": "2026-12-26",
           "license": "Public domain (US government work)",
           "collection": "granger-reading-editions",
           "published": 2001,
@@ -82114,12 +82114,12 @@
           "description": "The USDA's tested guide to canning at home: what keeps canned food safe, then recipes for fruit, tomatoes, vegetables, meat and seafood, pickles, jams and jellies. Process times are checked against the printed tables.",
           "category": "Manuals",
           "language": "en",
-          "sizeBytes": 4272237,
-          "sha256": "91297dfd41c10cb00b8adb81966a705241f29151c4ebc82c301249c3cf07c0b3",
+          "sizeBytes": 4271975,
+          "sha256": "d278e680713b6c1dfa3701b1648878a9fb86c8472b9c032cbf81b1b7a372bcb1",
           "urls": [
-            "https://github.com/nealt9000/Granger/releases/download/editions-2026-11-20/re-usda-home-canning-2015.epub"
+            "https://github.com/nealt9000/Granger/releases/download/editions-2026-12-26/re-usda-home-canning-2015.epub"
           ],
-          "releaseDate": "2026-11-20",
+          "releaseDate": "2026-12-26",
           "license": "Public domain (US government work)",
           "collection": "granger-reading-editions",
           "published": 2015,
@@ -82162,12 +82162,12 @@
           "description": "A Richmond women's club cookbook of 1935, from early Virginia recipes to the club's own. Shown as printed, with a note at the front on its racist caricatures.",
           "category": "Manuals",
           "language": "en",
-          "sizeBytes": 954067,
-          "sha256": "d953f68adda0f4d7b45f72128cd90b9423686f6894a03dec7199ce4cd3f7667e",
+          "sizeBytes": 954297,
+          "sha256": "b2bec65ef37aa741705b4af1c66343140a33d0fe35532874bdc9987987349d1a",
           "urls": [
-            "https://github.com/nealt9000/Granger/releases/download/editions-2026-11-20/re-old-virginia-recipes-1935.epub"
+            "https://github.com/nealt9000/Granger/releases/download/editions-2026-12-26/re-old-virginia-recipes-1935.epub"
           ],
-          "releaseDate": "2026-11-20",
+          "releaseDate": "2026-12-26",
           "license": "Public domain (published 1935 without a copyright notice)",
           "collection": "granger-reading-editions",
           "published": 1935,
