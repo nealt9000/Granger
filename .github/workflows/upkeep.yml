@@ -55,6 +55,8 @@ jobs:
           python tools/upkeep/on_github.py prepare --out "$RUNNER_TEMP/upkeep"
           echo "ready=$(jq .ready "$RUNNER_TEMP/upkeep/proposal.json")" >> "$GITHUB_OUTPUT"
           cat "$RUNNER_TEMP/upkeep/report.md" >> "$GITHUB_STEP_SUMMARY"
+          # No comparison when the build failed; the report says so.
+          if [ -f "$RUNNER_TEMP/upkeep/compare.md" ]; then cat "$RUNNER_TEMP/upkeep/compare.md" >> "$GITHUB_STEP_SUMMARY"; fi
 
       - uses: actions/upload-artifact@v7
         with:

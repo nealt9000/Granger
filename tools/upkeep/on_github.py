@@ -81,17 +81,27 @@ def prepare(out, root=REPO_ROOT, run=run):
     return result
 
 
-def pull_request_text(findings):
+def pull_request_text(findings, comparison="", branch="upkeep/<year-month>"):
+    """How to sign comes first, then what moves, then the comparison: a body that is too long loses its end."""
     moves = [f for f in findings if f["kind"] in MOVES]
     return "\n".join([
         "**Not signed yet: don't merge as it is.** Phones read the catalog from main, and refuse one whose signature "
         "doesn't match.", "",
-        "To take it, on the Mac: check out this branch, sign the catalog, run "
-        "`./gradlew :core:catalog:testDebugUnitTest :core:catalog-api:jvmTest` (a pack added or removed changes the "
-        "pack counts in the second), push, and mark this ready. The checks start with that push. To skip it, close "
-        "it: next month brings a new one.", "",
+        "## To sign (Neal, on the Mac that holds the key)", "",
+        "First read the comparison below, above all **Search vectors left out**. Then, in a clean checkout:", "",
+        "```sh",
+        f"git fetch origin && git switch {branch}",
+        "~/.venvs/granger-catalog/bin/python tools/catalog-gen/catalog_gen.py check-links catalog/catalog.json   # sign refuses without it",
+        "~/.venvs/granger-catalog/bin/python tools/catalog-gen/catalog_gen.py sign catalog/catalog.json",
+        "./gradlew :core:catalog:testDebugUnitTest :core:catalog-api:jvmTest",
+        "git add catalog/catalog.json.sig && git commit -m 'Catalog signed'",
+        "git push",
+        "```", "",
+        "A pack added or removed changes the pack counts `:core:catalog-api:jvmTest` pins: update them in the same "
+        "commit. Then mark this ready; the checks start with your push. Merging publishes it. To skip it, close it: "
+        "next month brings a new one.", "",
         "Checked in the run: every new link answers, the packs' contents were read, and the catalog tools' tests pass.",
-        "", "## What moves", ""] + [f"- {plain(f['summary'])}" for f in moves])[:LIMIT] + "\n"
+        "", "## What moves", ""] + [f"- {plain(f['summary'])}" for f in moves] + ["", plain(comparison)])[:LIMIT] + "\n"
 
 
 def propose(out, root=REPO_ROOT, today=None, run=run):
@@ -114,7 +124,8 @@ def propose(out, root=REPO_ROOT, today=None, run=run):
         run("git", "commit", "-q", "-F", "-", cwd=root, stdin=f"{title}\n\n{moves}\n")
         run("git", "push", "origin", f"HEAD:refs/heads/{branch}", cwd=root)
     return run("gh", "pr", "create", "--draft", "--base", "main", "--head", branch, "--title", title,
-               "--body-file", "-", cwd=root, stdin=pull_request_text(findings))
+               "--body-file", "-", cwd=root,
+               stdin=pull_request_text(findings, (out / "compare.md").read_text(encoding="utf-8"), branch))
 
 
 # ---- the issue -----------------------------------------------------------------------------------------------------

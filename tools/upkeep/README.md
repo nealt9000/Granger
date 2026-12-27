@@ -12,10 +12,12 @@ The upkeep loop keeps Granger's catalog current with as little of Neal's time as
 It runs every Monday on GitHub (`.github/workflows/upkeep.yml`), against the catalog on main:
 - The issue **Upkeep** (label `upkeep`) is rewritten with the report. If a run breaks, a line on top says so and the last
   good report stays.
-- The run's files (the ones below, plus `proposal.json`) are kept with it for 60 days.
+- The run's files (the ones below, plus `proposal.json`) are kept with it for 60 days. The run's summary page shows the
+  report and the candidate-against-published comparison.
 - Packs that are ready are tried out: the candidate is put in place, its packs are read, and the catalog tools' tests run.
   With the pull request turned on, the first run of a month that passes puts it on the branch `upkeep/<year-month>` as a
-  **draft**, unsigned. That is the apply-candidate playbook up to its step 4; Neal signs and merges (step 5).
+  **draft**, unsigned, with the comparison and the signing commands in its text. That is the apply-candidate playbook up
+  to its step 4; Neal signs and merges (step 5). The signing key stays on his Mac and never goes to GitHub.
 
 To run it now: `gh workflow run upkeep.yml`. Two things are off until Neal sets them up in the repository's settings:
 - **Heartbeat.** GitHub stops a scheduled workflow after 60 days without activity in the repository, and says nothing
@@ -33,6 +35,8 @@ This replaces the Mac's launchd agent, dead since 2026-11-20. To remove it from 
 - `report.md`: what to read.
 - `findings.json`: the same findings, for an agent.
 - `candidate.json`: the candidate catalog. It is unsigned and keeps the published pins of packs that aren't ready to move.
+- `compare.md`: the candidate beside the published catalog (bookSets, presets, titles, sizes, search vectors left out).
+  For any other two catalogs: `compare.py published.json candidate.json --report kiwix-report.txt`.
 
 ## Rules for an agent running the loop
 
@@ -87,8 +91,8 @@ For all `snapshot-ready` and `pack-added` findings together, and only when the r
    passes. (`:core:catalog` tests read the signature, so they run after Neal signs.)
 4. Commit with the message `Catalog: Kiwix refresh <date> (unsigned)`, listing the moved and added packs from the
    report.
-5. Stop: a **draft** PR at most. Phones read the catalog from main, so it must be signed before it's merged. Neal signs on
-   the branch, then `./gradlew :core:catalog:testDebugUnitTest :core:catalog-api:jvmTest` (the second pins the published
+5. Stop: a **draft** PR at most. Phones read the catalog from main, so it must be signed before it's merged. Neal runs
+   `check-links` again (`sign` refuses a file it hasn't checked on that machine) and signs on the branch, then `./gradlew :core:catalog:testDebugUnitTest :core:catalog-api:jvmTest` (the second pins the published
    catalog's pack counts: a pack added or removed changes them, so update its numbers in the same commit), push and merge.
 
 ### review-copy
