@@ -12,6 +12,7 @@ newer upstream release, and writes to DIR (default ~/granger-upkeep/<date>):
   findings.json   one finding per thing to know or do: {kind, group, ids, summary, action}
   report.md       the same, short enough to read on a phone, grouped: needs Neal, ready, review, waiting
   candidate.json  the candidate catalog (unsigned), for the apply playbook; candidate-report.txt is its build report
+  compare.md      the candidate beside the published catalog: bookSets, presets, titles, sizes (compare.py)
 
 Each finding's `kind` is one of KINDS, and its `action` is that kind's playbook in tools/upkeep/README.md. An agent
 running the loop takes one finding at a time and follows its playbook; it never signs, uploads, pushes or uses the
@@ -28,9 +29,11 @@ import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO_ROOT / "tools/catalog-gen"))
 sys.path.insert(0, str(REPO_ROOT / "tools/bookpacks"))
 import catalog_gen as cg  # noqa: E402
+import compare as comparison  # noqa: E402
 
 DEADLINE_DAYS = 90
 
@@ -334,6 +337,7 @@ def check(out_dir, published_path, curated_path, build=cg.build, status=None, sl
         (out_dir / "candidate.json").write_text(json.dumps(candidate, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         lines += cg.tier_tables(candidate)  # as `catalog_gen.py build` ends kiwix-report.txt
         (out_dir / "candidate-report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (out_dir / "compare.md").write_text(comparison.markdown(published, candidate, "\n".join(lines)), encoding="utf-8")
         findings += compare(published, candidate, holds)
         findings += budget_findings(candidate)
         findings += bookpacks(published, candidate, holds)

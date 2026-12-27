@@ -42,6 +42,7 @@ def places(tmp_path):
         (root / target).write_text("old")
     for name in gh.FILES:
         (out / name).write_text("new")
+    (out / "compare.md").write_text("## Candidate against published\n- by @someone\n")
     (out / "findings.json").write_text(json.dumps({"findings": found("snapshot-ready", "copy-changed")}))
     return out, root
 
@@ -79,6 +80,8 @@ def test_propose_pushes_a_branch_and_opens_a_draft(places):
     assert "--draft" in commands.ran("pr create")[0]
     assert (root / "tools/catalog-gen/pack_contents.json").read_text() == "new"
     body = commands.stdin[-1]
+    assert body.index("catalog_gen.py check-links") < body.index("catalog_gen.py sign") and "git switch upkeep/2027-01" in body
+    assert "Candidate against published" in body and "@someone" not in body
     assert "Not signed yet" in body and "snapshot-ready of p" in body and "copy-changed" not in body
 
 
