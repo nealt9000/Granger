@@ -4,6 +4,7 @@
  "packs": [
   {
    "id": "wikipedia_es_medicine_nopic",
+   "skipPathPrefixes": ["Category:"],
    "domain": "medicine",
    "maxChunksPerArticle": 12
   },
@@ -14,21 +15,25 @@
   },
   {
    "id": "wikipedia_es_physics_nopic",
+   "skipPathPrefixes": ["Category:"],
    "domain": "science",
    "maxChunksPerArticle": 12
   },
   {
    "id": "wikipedia_es_chemistry_nopic",
+   "skipPathPrefixes": ["Category:"],
    "domain": "science",
    "maxChunksPerArticle": 12
   },
   {
    "id": "wikipedia_es_mathematics_nopic",
+   "skipPathPrefixes": ["Category:"],
    "domain": "science",
    "maxChunksPerArticle": 12
   },
   {
    "id": "wikipedia_es_computer_nopic",
+   "skipPathPrefixes": ["Category:"],
    "domain": "technology",
    "maxChunksPerArticle": 8
   },
@@ -38,11 +43,13 @@
   },
   {
    "id": "wikipedia_es_top_nopic",
+   "skipPathPrefixes": ["Category:"],
    "domain": "reference",
    "maxChunksPerArticle": 8
   },
   {
    "id": "wikipedia_es_history_nopic",
+   "skipPathPrefixes": ["Category:"],
    "domain": "thought",
    "maxChunksPerArticle": 8
   }
