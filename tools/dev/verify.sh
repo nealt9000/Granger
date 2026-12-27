@@ -82,7 +82,7 @@ plan_fast() {
   if grep -q '^app/src/main/kotlin/app/granger/theme/GrangerTheme.kt$\|^ios/Granger/Sources/App/Palette.swift$' <<< "$files"; then
     echo "check python3 -I tools/ios/make_palette.py --check"
   fi
-  if grep -q '^tools/ios/\|^ios/Granger/Resources/Licences.json$\|Package.resolved$' <<< "$files"; then
+  if grep -q '^tools/ios/\|^ios/Granger/Resources/Licences.json$\|Package.resolved$\|^app/src/main/assets/licences.json$\|^gradle/libs.versions.toml$' <<< "$files"; then
     echo "check python3 -I tools/ios/make_licences.py --check"
   fi
 }

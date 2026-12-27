@@ -233,4 +233,17 @@
     <string name="settings_show_tips">Show tips again</string>
     <string name="settings_show_tips_summary">The one-time tips about Keep and Local only</string>
     <string name="settings_show_tips_done">They\'ll show again where they belong</string>
+    <!-- Sources and licences (GRA-206) -->
+    <string name="credits_title">Sources and licences</string>
+    <string name="credits_packs">Packs</string>
+    <string name="credits_books">Books</string>
+    <string name="credits_models">Models</string>
+    <string name="credits_voices">Voices</string>
+    <string name="credits_nothing">Nothing downloaded yet.</string>
+    <string name="credits_source">From %1$s</string>
+    <string name="credits_source_unknown">Source not in Granger\'s catalog</string>
+    <string name="credits_licence">Licence: %1$s</string>
+    <string name="credits_read_licence">Read the licence</string>
+    <string name="credits_software">Third-party software</string>
+    <string name="credits_software_summary">The open-source libraries and fonts in Granger</string>
 </resources>

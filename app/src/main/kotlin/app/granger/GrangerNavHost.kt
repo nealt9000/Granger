@@ -1,5 +1,7 @@
 package app.granger
 
+import app.granger.credits.CreditsScreen
+import app.granger.credits.installedCredits
 import app.granger.core.downloads.working
 import app.granger.core.speech.of
 import app.granger.home.Prefs
@@ -420,6 +422,8 @@ internal fun inLibraryRoute(kind: ArchiveKind, identifier: String): Any =
 @Serializable object VoiceRoute
 /** Settings → Appearance → Language (Plan L2 Task 3). */
 @Serializable object LanguageRoute
+/** Settings → About → Sources and licences (GRA-206). */
+@Serializable object CreditsRoute
 
 /**
  * The rail tool a destination belongs to. Get more and its sources are part of the Library, as is everything they lead
@@ -450,7 +454,8 @@ internal fun railToolOf(
         destination.hasRoute<DownloadsRoute>() || destination.hasRoute<GetMoreRoute>() || destination.hasRoute<ReadinessRoute>() -> RailTool.LIBRARY
     destination.hasRoute<SearchRoute>() -> RailTool.SEARCH
     destination.hasRoute<ResearchRoute>() -> RailTool.RESEARCH
-    destination.hasRoute<SettingsRoute>() || destination.hasRoute<MediaSettingsRoute>() || destination.hasRoute<LanguageRoute>() -> RailTool.SETTINGS
+    destination.hasRoute<SettingsRoute>() || destination.hasRoute<MediaSettingsRoute>() || destination.hasRoute<LanguageRoute>() ||
+        destination.hasRoute<CreditsRoute>() -> RailTool.SETTINGS
     else -> null
 }
 
@@ -1822,6 +1827,18 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     onFeedback = if (crashLog != null) ({ feedbackOpen = true }) else null,
                     crashReports = crashReports,
                     voiceInput = container.voiceInput,
+                    onCredits = { nav.navigate(CreditsRoute) { launchSingleTop = true } },
+                )
+            }
+            composable<CreditsRoute> {
+                LaunchedEffect(Unit) { container.catalog.load() }
+                val state by container.catalog.state.collectAsStateWithLifecycle()
+                val records by container.downloads.records.collectAsStateWithLifecycle(emptyList())
+                val packs by container.library.packs.collectAsStateWithLifecycle(emptyList())
+                val books by container.bookshelf.books.collectAsStateWithLifecycle(emptyList())
+                CreditsScreen(
+                    groups = remember(state.catalog, records, packs, books) { installedCredits(state.catalog, records, packs, books) },
+                    onBack = { nav.popBackStack() },
                 )
             }
             composable<LanguageRoute> {

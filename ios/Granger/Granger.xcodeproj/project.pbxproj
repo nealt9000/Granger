@@ -118,6 +118,7 @@
 		A278C80F8670B2C5A60557E6 /* MiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 252ECAD634842C713EB73C31 /* MiniPlayer.swift */; };
 		A43B194A4C42B8FF1721640F /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 121EB01691142EB7DA202FBB /* SettingsScreen.swift */; };
 		A4DAC4956A3AFA6CA247EFA7 /* DeviceCheckUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E71569AA6290121A1332B822 /* DeviceCheckUITests.swift */; };
+		A5CB24D0295769429C4E4786 /* CreditsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 757C5BE29E2B9D4B17217BBA /* CreditsScreen.swift */; };
 		A6570A3E5D1D452C8684AA55 /* KiwixArchiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9A6B4F16D83F391D47CB26 /* KiwixArchiveTests.swift */; };
 		A8CDFA46C5579FA470A0A0F9 /* BookShelfTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6286D5EB2243205D9C2FDDA /* BookShelfTests.swift */; };
 		AC659432CF69DE054C5C50CD /* LanguageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 246C0C74263D65E1D52B8D65 /* LanguageTests.swift */; };
@@ -303,6 +304,7 @@
 		6F7EA26827A05868CC275A31 /* RemoteCollectionScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteCollectionScreen.swift; sourceTree = "<group>"; };
 		6F944126FE23E0C4842347AD /* FeedbackUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackUITests.swift; sourceTree = "<group>"; };
 		712B856885474F7E51A4C42A /* Scrolling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scrolling.swift; sourceTree = "<group>"; };
+		757C5BE29E2B9D4B17217BBA /* CreditsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditsScreen.swift; sourceTree = "<group>"; };
 		7A0C0C1C906AB109E2FCDA1A /* Games.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Games.swift; sourceTree = "<group>"; };
 		7AAD900738FDA8B46FEEBBAB /* SpanishUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpanishUITests.swift; sourceTree = "<group>"; };
 		7ACEC15F49FA3F03A769C7A6 /* GrangerCoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrangerCoreBridge.swift; sourceTree = "<group>"; };
@@ -435,6 +437,7 @@
 		0E93352BBC86098134FA0BD8 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				757C5BE29E2B9D4B17217BBA /* CreditsScreen.swift */,
 				EDF67C00276C446552AA3BEC /* LanguageSettingsScreen.swift */,
 				FB8695BF6701046E574A56E3 /* LicencesScreen.swift */,
 				121EB01691142EB7DA202FBB /* SettingsScreen.swift */,
@@ -1124,6 +1127,7 @@
 				47AE67A55A3B03EA5A5C8B8C /* ComicNatives.swift in Sources */,
 				3A14C67A4ADC44BAECECC538 /* Core.swift in Sources */,
 				84C173E645B1EA85EA6D33A8 /* CrashLog.swift in Sources */,
+				A5CB24D0295769429C4E4786 /* CreditsScreen.swift in Sources */,
 				301072DD94FCC2049358F4FE /* DebugFeedback.swift in Sources */,
 				BEFEC6C675C34F8076E81BBF /* DebugPlay.swift in Sources */,
 				766212E434A588FFA5296F75 /* DebugReset.swift in Sources */,

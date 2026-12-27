@@ -90,6 +90,8 @@ fun SettingsScreen(
     content: ContentPrefs? = null,
     /** Settings → Online's first rows (Plan O2 Task 2); null leaves the section out. */
     online: app.granger.online.OnlineSettingsSource? = null,
+    /** Settings → About → Sources and licences (GRA-206); null leaves the row out. */
+    onCredits: (() -> Unit)? = null,
 ) {
     LifecycleResumeEffect(Unit) {
         viewModel.refreshVolumes()
@@ -204,7 +206,7 @@ fun SettingsScreen(
                         onFeedback,
                     )
                 }
-                About()
+                About(onCredits)
             }
         }
     }
@@ -420,7 +422,7 @@ private fun StorageSection(ui: SettingsUi, onSelect: (String) -> Unit) {
 }
 
 @Composable
-private fun About() {
+private fun About(onCredits: (() -> Unit)? = null) {
     Column(
         Modifier.fillMaxWidth().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -443,6 +445,11 @@ private fun About() {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (onCredits != null) {
+            androidx.compose.material3.TextButton(onClick = onCredits, modifier = Modifier.testTag(SettingsTags.CREDITS)) {
+                Text(stringResource(R.string.credits_title))
+            }
+        }
     }
 }
 
@@ -490,6 +497,7 @@ private fun ExploreSection(store: app.granger.explore.SeenStore, content: Conten
 
 object SettingsTags {
     const val SEEN = "settings_seen"
+    const val CREDITS = "settings_credits"
     const val KEEP_ADULT_OFF = "settings_keep_adult_off"
     const val SEEN_CLEAR = "settings_seen_clear"
 }

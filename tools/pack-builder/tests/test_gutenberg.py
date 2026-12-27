@@ -264,3 +264,11 @@ def test_a_table_of_other_gutenberg_editions_goes():
             b"</table><div id='pg-end-separator'></div></body></html>")
     body = str(gutenberg.clean(html).body)
     assert "22382" not in body and "Achilles" in body
+
+
+def test_a_tune_download_gutenberg_drops_from_ebooks_goes():
+    note = (b'<div><span class="x-ebookmaker-drop">[<a href="music/tune.mxl">MusicXML</a>]</span></div>'
+            b'<p class="x-ebookmaker-drop">Words <a href="music/tune.mp3">listen</a> stay.</p>')
+    html = fixture("pg-modern.html").replace(b"Chapter 5", b"Chapter 5" + note, 1)
+    text = gutenberg.clean(html).body.get_text()
+    assert "MusicXML" not in text and "Words listen stay." in text

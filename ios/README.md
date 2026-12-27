@@ -33,8 +33,8 @@ the GitHub release `ios-core-<date>` and pins it in `GrangerCore/Package.swift`.
 ## Licence
 
 GPL-3.0-or-later (`LICENSE`), with AETHERBOUND LLC's additional permission for app stores under its section 7
-(`LICENSE-APPSTORE.md`). The libraries the app bundles keep their own licences (Settings › About › Open-source
-licences).
+(`LICENSE-APPSTORE.md`). The libraries the app bundles keep their own licences (Settings › About › Sources and
+licences › Third-party software).
 
 ## Feedback
 

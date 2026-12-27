@@ -41,7 +41,7 @@ def test_android_takes_the_same_releases():
 def test_the_licences_screen_names_the_pinned_versions():
     licences = (ROOT / "tools/ios/licences/licences.json").read_text(encoding="utf-8")
     entries = json.loads(licences)
-    entries = entries if isinstance(entries, list) else next(v for v in entries.values() if isinstance(v, list))
+    entries = entries["libraries"]
     for key, script in SCRIPTS.items():
         versions = {e.get("version") for e in entries if e.get("from") == f"vendor:{script}"}
         # CoreKiwix's "14.2.1-2" is its second build of libkiwix 14.2.1.

@@ -864,19 +864,28 @@ class _PrePlay:
             div.append(child.extract())
 
 
+_CLOSING = re.compile(r"[.,;:!?'’\"”)\]—-]$")
+_JOINT_LABEL = re.compile(r"(and|or)\s+[A-Z]{2,}\.")  # `and PHYL.`: a second speaker's name, not a run-on
+
+
 def _join_wrapped(body: list[list[PageElement]], width: int = 0) -> list[list[PageElement]]:
     """Hard-wrapped lines joined back: a line that starts in lower case after a line that doesn't end a sentence
     and is set deeper, or follows a line that runs to the source's wrapping column (a prose speech in a verse play,
-    `…you two couple, and get you to` / `the wells at Lucca…`)."""
+    `…you two couple, and get you to` / `the wells at Lucca…`). A long line that stops with no punctuation at all
+    runs on too, though a longer line elsewhere in the source hides where its column was."""
     out: list[list[PageElement]] = []
     for line in body:
         text = _text(line)
         before = _text(out[-1]) if out else ""
         if out and _starts_lower(text) and (_lead(text) > _lead(before) + 1
-                                            or width >= 50 and len(before.rstrip()) >= 0.85 * width) \
+                                            or width >= 50 and len(before.rstrip()) >= 0.85 * width
+                                            or len(before.strip()) >= 45 and not _CLOSING.search(before.rstrip())
+                                            and not _JOINT_LABEL.match(text.lstrip())) \
                 and not re.search(r"[.!?]['’\"”)]*\s*$", before):
-            out[-1] = out[-1] + [NavigableString(" ")] + [NavigableString(text.lstrip()) if isinstance(line[0], NavigableString) and i == 0 else n
-                                                          for i, n in enumerate(line)]
+            first, *rest = line
+            if isinstance(first, NavigableString):
+                first = NavigableString(str(first).lstrip())
+            out[-1] = out[-1] + [NavigableString(" "), first, *rest]
             continue
         out.append(list(line))
     return out
@@ -984,6 +993,52 @@ def _wrap_bracket_runs(block: Tag) -> int:
 
 
 # --- the pass ------------------------------------------------------------------------------------------------------
+
+_STAGE_LINE = re.compile(r"(Enter|Re-enter|Reenter|Re-Enter|Exit|Exeunt|Manet|Flourish)(\.|$| (?=[A-Z]|an? |the ))")
+
+
+def _is_stage_line(text: str, cell: bool = False) -> bool:
+    """A line that is nothing but a direction: in brackets from end to end, opening with a capital (in square
+    brackets, a few words will do, or one in a table cell), or `Enter …`.
+    A bracketed line of a song carries on (`…with the squire,)`) and is left alone."""
+    if _STAGE_LINE.match(text):
+        return len(text) <= 80
+    if len(text) > 600 or not _bracketed(text) or _DIGITS.match(text):
+        return False
+    inner = text.rstrip(" .").rstrip("])").rstrip()
+    opens = text[1:].lstrip()[:1].isupper() or text[0] == "[" and (len(text.split()) > 1 or cell)
+    return opens and not inner.endswith((",", ";"))
+
+
+def _inside_a_sentence(line: Tag) -> bool:
+    """A verse line in round brackets whose neighbour above runs on into it is an aside of the poem itself."""
+    above = line.find_previous_sibling("span", class_="gv-l") if line.name == "span" else None
+    return above is not None and not re.search(r"[.!?:—)\]'’\"”]\s*$", above.get_text())
+
+
+def mark_directions(soup: BeautifulSoup) -> int:
+    """Directions that `structure` never saw: lines the verse layout made out of a `<pre>` outside any speech, and
+    table cells beside a sung ensemble (`[<span>exclaiming together</span>]`). Runs on the laid-out page."""
+    marked = ["gd-sd", "gd-sdi", "gd-head", "gd-who", "gd-act", "gd-scene", "footnote"]
+    count = 0
+    for unit in soup.find_all(["p", "span", "td"]):
+        if unit.name == "span" and "gv-l" not in (unit.get("class") or []):
+            continue
+        if (set(unit.get("class") or []) & set(marked) or unit.find_parent(class_=marked)
+                or unit.find(class_=["gd-sdi", "gd-who", "gv-l"]) or unit.find(["p", "div", "table", "br"])
+                or unit.find_parent(["nav", "table"]) is not None and unit.name != "td"):
+            continue
+        text = _flat(unit.get_text())
+        if not _is_stage_line(text, unit.name == "td") or text[0] == "(" and _inside_a_sentence(unit):
+            continue
+        nodes = _meaningful(list(unit.children))
+        span = _new("span", "gd-sdi")
+        nodes[0].insert_before(span)
+        for node in list(span.next_siblings):
+            span.append(node.extract())
+        count += 1
+    return count
+
 
 def structure(body: Tag, hints: Hints | None = None, min_speeches: int = MIN_SPEECHES) -> Report:
     """Marks the play's speeches, directions, acts and scenes in place (see the module docstring)."""

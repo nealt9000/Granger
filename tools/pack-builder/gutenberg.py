@@ -21,6 +21,7 @@ START = re.compile(r"\*\*\*\s*START OF (THE|THIS) PROJECT GUTENBERG[^*]*\*\*\*",
 END = re.compile(r"\*\*\*\s*END OF (THE|THIS) PROJECT GUTENBERG[^*]*\*\*\*", re.I)
 REMOVED_TAGS = ["script", "link", "meta", "img", "svg", "object", "iframe", "form", "audio", "video", "picture",
                 "noscript", "embed"]
+TUNE_FILE = re.compile(r"\.(mxl|midi?|mp3|ly)$", re.I)
 BLOCKS = {"p", "div", "pre", "blockquote", "table", "li", "ul", "ol", "dl", "section", "header", "footer",
           "h1", "h2", "h3", "h4", "h5", "h6", "figure", "center"}
 HEADINGS = re.compile(r"^h[1-6]$")
@@ -79,6 +80,7 @@ def clean(html: bytes, cut_after: str | None = None) -> Cleaned:
         image.replace_with(image["alt"])
     for tag in root.find_all(REMOVED_TAGS):
         tag.decompose()
+    _drop_tune_links(root)
     for link in root.find_all("a", href=True):
         if SCHEME.match(link["href"].strip()):
             unwrap_link(link)
@@ -93,6 +95,16 @@ def clean(html: bytes, cut_after: str | None = None) -> Cleaned:
     if kept == 0 or removed_chars > max(kept, GUTTED_CHARS):
         raise CleaningError(f"cleaning left {kept} characters and removed {removed_chars} as branding")
     return Cleaned(body=body, styles=styles, branding_removed=removed)
+
+
+def _drop_tune_links(root: Tag) -> None:
+    """`[MusicXML]`: a download of a tune file that Gutenberg itself leaves out of its e-books. The file isn't in
+    ours, so the words would be a dead button (and read as a stage direction in a play)."""
+    for extra in root.select(".x-ebookmaker-drop"):
+        links = extra.find_all("a", href=True)
+        if (links and all(TUNE_FILE.search(a["href"]) for a in links)
+                and extra.get_text().strip(" \t\r\n[]()|") == " ".join(a.get_text() for a in links).strip()):
+            extra.decompose()
 
 
 def unwrap_link(link: Tag) -> None:

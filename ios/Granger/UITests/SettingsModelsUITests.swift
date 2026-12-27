@@ -41,13 +41,19 @@ final class SettingsModelsUITests: XCTestCase {
         shot(app, "models")
     }
 
-    /// Open-source licences: every library, and each one's text in full; Granger's with the App Store permission's place.
+    /// Sources and licences › Third-party software: every library, and each one's text in full; Granger's with the App Store
+    /// permission's place.
     func testLicencesListEveryLibraryWithItsText() {
         let app = launch()
+        let sources = app.buttons["settings-credits"]
+        reveal(app, sources)
+        sources.tap()
+        XCTAssertTrue(app.navigationBars["Sources and licences"].waitForExistence(timeout: 10), "the sources screen")
+        shot(app, "credits")
         let row = app.buttons["settings-licences"]
         reveal(app, row)
         row.tap()
-        XCTAssertTrue(app.navigationBars["Open-source licences"].waitForExistence(timeout: 10), "the licences screen")
+        XCTAssertTrue(app.navigationBars["Third-party software"].waitForExistence(timeout: 10), "the licences screen")
         let granger = app.buttons["licence-Granger"]
         XCTAssertTrue(granger.waitForExistence(timeout: 10), "Granger first")
         shot(app, "licences")

@@ -89,6 +89,43 @@ final class ReadAloudUITests: XCTestCase {
         again.buttons["listen-stop"].tap()
     }
 
+    /// GRA-033: at the largest text size Listen's controls stay where they are as the sentences change, on screen.
+    func testListenControlsStayPutAtTheLargestText() throws {
+        let voice = try env("GRANGER_TEST_VOICE")
+        let zim = try env("GRANGER_TEST_ZIM")
+        let app = launch(["-debugVoice", voice, "-debugPack", zim, "-debugPackReader", "YES",
+                          "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 30), "the pack's page in the reader")
+        let listen = app.buttons["reader-listen"]
+        XCTAssertTrue(listen.waitForExistence(timeout: 20), "Listen in the reader's bar")
+        sleep(2)
+        listen.tap()
+        let pause = app.buttons["mini-play-pause"]
+        waitFor(pause, label: "Pause", timeout: 30)
+        pause.tap()
+        waitFor(pause, label: "Play")
+        app.tabBars.buttons["Listen"].tap()
+        let sentence = app.staticTexts["listen-sentence"]
+        XCTAssertTrue(sentence.waitForExistence(timeout: 10))
+        let play = app.buttons["listen-play-pause"]
+        XCTAssertTrue(play.isHittable, "on screen without scrolling")
+        let stop = app.buttons["listen-stop"]
+        let before = (play.frame.minY, stop.frame.minY)
+        var heights: Set<CGFloat> = [sentence.frame.height]
+        for i in 1...6 {
+            let was = sentence.label
+            app.buttons["Next sentence"].tap()
+            expectation(for: NSPredicate(format: "label != %@", was), evaluatedWith: sentence)
+            waitForExpectations(timeout: 10)
+            heights.insert(sentence.frame.height)
+            XCTAssertEqual(play.frame.minY, before.0, accuracy: 1, "Play after \(i)")
+            XCTAssertEqual(stop.frame.minY, before.1, accuracy: 1, "Stop after \(i)")
+        }
+        XCTAssertGreaterThan(heights.count, 1, "the sentences were of different heights")
+        shot(app, "readaloud-largest-text")
+        stop.tap()
+    }
+
     /// The sleep timer: set from Listen, it says when it stops; cancelled, it's off; End of chapter says so.
     func testSleepTimer() throws {
         let voice = try env("GRANGER_TEST_VOICE")
@@ -120,7 +157,7 @@ final class ReadAloudUITests: XCTestCase {
         openSleep()
         XCTAssertTrue(app.reveal(app.buttons["sleep-cancel"], timeout: 10)); app.buttons["sleep-cancel"].tap()
         waitFor(state, label: "Off")
-        // Paused, so the page holds still: at the accessibility sizes each new sentence moves the rows under it.
+        // Paused, so the page holds still: at the accessibility sizes each new sentence moves the rows under the sentences.
         app.buttons["mini-play-pause"].tap()
         openSleep()
         let chapterButton = app.buttons["sleep-chapter"]

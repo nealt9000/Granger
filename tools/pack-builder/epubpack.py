@@ -309,6 +309,8 @@ def _prepare(html: str, line_numbers: str = "margin", reads_as_verse: bool = Fal
         verse.mark(soup, gloss=not is_drama)
     else:
         verse.mark_pre(soup)
+    if is_drama and language == "en":
+        drama.mark_directions(soup)
     if angle_marks:  # after the verse, whose margin glosses hold marks too: "*implore <12>"
         textfix.note_markers(soup, "angles")
     if language == "en":  # title case follows English rules

@@ -195,4 +195,17 @@
     <string name="settings_show_tips">Mostrar los consejos otra vez</string>
     <string name="settings_show_tips_summary">Los consejos de una sola vez sobre Guardar y Solo local</string>
     <string name="settings_show_tips_done">Volverán a aparecer donde corresponde</string>
+    <!-- Sources and licences (GRA-206) -->
+    <string name="credits_title">Fuentes y licencias</string>
+    <string name="credits_packs">Paquetes</string>
+    <string name="credits_books">Libros</string>
+    <string name="credits_models">Modelos</string>
+    <string name="credits_voices">Voces</string>
+    <string name="credits_nothing">Todavía no has descargado nada.</string>
+    <string name="credits_source">De %1$s</string>
+    <string name="credits_source_unknown">El origen no figura en el catálogo de Granger</string>
+    <string name="credits_licence">Licencia: %1$s</string>
+    <string name="credits_read_licence">Leer la licencia</string>
+    <string name="credits_software">Software de terceros</string>
+    <string name="credits_software_summary">Las bibliotecas libres y tipografías que incluye Granger</string>
 </resources>
