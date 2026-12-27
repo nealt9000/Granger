@@ -39,14 +39,23 @@ def test_descriptors_skip_the_copies_kept_for_an_old_file(tmp_path):
     assert [p.name for _, p, _ in monthly.descriptors(tmp_path)] == ["wikipedia_en_a.gqid.json"]
 
 
-def test_left_out_and_held_wikipedia_packs_are_problems():
+def test_left_out_lost_and_held_wikipedia_packs_are_problems():
     clean = "Search vectors left out:\n  none\n\nSidecars left out:\n  none\n"
     held = {"kind": "snapshot-held-vectors", "ids": ["wikipedia_en_a"], "summary": "held"}
     other = {"kind": "snapshot-held-vectors", "ids": ["ifixit_en_all"], "summary": "held"}
-    assert monthly.problems(clean, [other]) == []
-    assert monthly.problems(clean, [held]) == ["snapshot-held-vectors: held"]
-    assert monthly.problems(clean.replace("  none", "  a: left out", 1), []) == ["Search vectors left out: a: left out"]
-    assert monthly.problems("", []) != []
+    pack = {"id": "wikipedia_en_a", "vectors": {"url": "v"}, "sidecars": [{"kind": "gqid"}]}
+    same = {"packs": [pack]}
+
+    def problems(report, findings=(), new=same):
+        return monthly.problems(report, list(findings), same, new)
+
+    assert problems(clean, [other]) == []
+    assert problems(clean, [held]) == ["snapshot-held-vectors: held"]
+    assert problems(clean.replace("  none", "  a: left out", 1)) == ["Search vectors left out: a: left out"]
+    assert problems(clean.replace("Sidecars left out:\n  none", "Sidecars left out:\n  b: left out")) == []
+    assert problems(clean, new={"packs": [{"id": "wikipedia_en_a"}]}) == [
+        "wikipedia_en_a lost its gqid sidecar", "wikipedia_en_a lost its vectors"]
+    assert problems("") != []
 
 
 def test_publish_fields_names_the_new_release(tmp_path):

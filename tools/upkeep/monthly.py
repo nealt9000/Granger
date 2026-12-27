@@ -224,11 +224,27 @@ def left_out(report):
     return out
 
 
-def problems(report, findings):
-    """Why the candidate isn't good yet: anything left out, or a Wikipedia pack held for something this batch builds."""
-    out = [f"{section}: {line}" for section, lines in left_out(report).items() for line in lines]
-    if "Search vectors left out" not in left_out(report):
+def lost(published, candidate):
+    """(pack id, what) for each search file a published pack had and the candidate's doesn't."""
+    def has(p):
+        return ({k for k in ("vectors", "timeIndex") if p.get(k)}
+                | {f"{s['kind']} sidecar" for s in p.get("sidecars") or []})
+
+    new = {p["id"]: p for p in candidate["packs"]}
+    return [(p["id"], what) for p in published["packs"] if p["id"] in new
+            for what in sorted(has(p) - has(new[p["id"]]))]
+
+
+def problems(report, findings, published, candidate):
+    """Why the candidate isn't good yet: vectors or time indexes left out, a published pack that lost a search file, or
+    a Wikipedia pack held for something this batch builds. A "Sidecars left out" line alone isn't one: it also names an
+    old copy of a descriptor that no published file uses any more."""
+    sections = left_out(report)
+    out = [f"{section}: {line}" for section, lines in sections.items() if section != "Sidecars left out"
+           for line in lines]
+    if "Search vectors left out" not in sections:
         out.append("the report has no 'Search vectors left out' section")
+    out += [f"{pid} lost its {what}" for pid, what in lost(published, candidate)]
     kinds = ("snapshot-held-vectors", "snapshot-held-timeindex", "snapshot-held-sidecar", "derived-dropped",
              "snapshot-forced", "build-failed")
     out += [f"{f['kind']}: {f['summary']}" for f in findings
@@ -258,7 +274,10 @@ def candidate(a, published):
             subprocess.run([str(CATALOG_PY), str(HERE / "compare.py"), str(ROOT / "catalog/catalog.json"),
                             str(check / "candidate.json"), "--report", str(check / "candidate-report.txt")],
                            check=True, stdout=f)
-    wrong = problems(report, findings)
+    new = json.loads((check / "candidate.json").read_text(encoding="utf-8"))
+    wrong = problems(report, findings, published, new)
+    for line in left_out(report).get("Sidecars left out", []):
+        print(f"note, sidecar left out: {line}")
     files = sorted(set(uploads(published, a.out)))
     lines = ["# Upload these, then run `upkeep.py check` again and sign", ""]
     for tag in sorted({t for t, _ in files}):
@@ -269,7 +288,7 @@ def candidate(a, published):
     if wrong:
         print("NOT READY:\n  " + "\n  ".join(wrong))
         return 1
-    print("Ready: nothing left out, no Wikipedia pack held for a rebuild.")
+    print("Ready: no search file left out or lost, no Wikipedia pack held for a rebuild.")
     return 0
 
 
