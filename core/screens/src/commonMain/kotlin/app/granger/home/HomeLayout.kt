@@ -4,6 +4,8 @@ package app.granger.home
 sealed interface HomePart {
     val token: String
 
+    /** Today's reading from a study plan (GRA-209). */
+    data object Today : HomePart { override val token = "today" }
     data object Continue : HomePart { override val token = "continue" }
     data object Timeline : HomePart { override val token = "timeline" }
     data object Play : HomePart { override val token = "play" }
@@ -16,7 +18,7 @@ sealed interface HomePart {
          * Home as your desk (Plan O3, Neal 2026-11-19: A + B): Continue, Ready offline, the Timeline, and up to two feeds.
          * Play and Wander have left Home (Explore's Ways on has them; games get their own rail place later).
          */
-        val BUILT_IN: List<HomePart> = listOf(Continue, Readiness, Timeline)
+        val BUILT_IN: List<HomePart> = listOf(Today, Continue, Readiness, Timeline)
     }
 }
 
@@ -70,7 +72,7 @@ data class HomeLayout(val order: List<String> = DEFAULT, val hidden: Set<String>
 
     companion object {
         const val FEEDS = "feeds"
-        val DEFAULT = listOf("continue", "readiness", "timeline", FEEDS)
+        val DEFAULT = listOf("today", "continue", "readiness", "timeline", FEEDS)
         /** Feeds Home shows at most (Neal, 2026-11-19). */
         const val MAX_FEEDS = 2
         /** Tokens of sections that have left Home: an order saved with them is from before Plan O3's Home. */

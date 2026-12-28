@@ -9,11 +9,11 @@ class HomeLayoutTest {
 
     @Test fun byDefaultContinueThenReadyOfflineThenTheTimelineThenTheFeeds() {
         assertThat(tokens(HomeLayout().parts(listOf(7, 3))))
-            .containsExactly("continue", "readiness", "timeline", "feed:7", "feed:3").inOrder()
+            .containsExactly("today", "continue", "readiness", "timeline", "feed:7", "feed:3").inOrder()
     }
 
     @Test fun atMostTwoFeedsShow() {
-        assertThat(tokens(HomeLayout().visible(listOf(7, 3, 5)))).containsExactly("continue", "readiness", "timeline", "feed:7", "feed:3").inOrder()
+        assertThat(tokens(HomeLayout().visible(listOf(7, 3, 5)))).containsExactly("today", "continue", "readiness", "timeline", "feed:7", "feed:3").inOrder()
         // Arrange still lists the third, so it can be moved up.
         assertThat(tokens(HomeLayout().parts(listOf(7, 3, 5)))).contains("feed:5")
     }
@@ -22,13 +22,13 @@ class HomeLayoutTest {
         val arranged = HomeLayout.arranged(listOf(HomePart.Feed(3), HomePart.Continue, HomePart.Timeline, HomePart.Readiness), hidden = setOf("timeline"))
         assertThat(arranged.order).containsExactly("feed:3", "feeds", "continue", "timeline", "readiness").inOrder()
         // Feed 9 is new, feed 3 was removed.
-        assertThat(tokens(arranged.visible(listOf(9)))).containsExactly("feed:9", "continue", "readiness").inOrder()
-        assertThat(tokens(arranged.parts(listOf(3, 9)))).containsExactly("feed:3", "feed:9", "continue", "timeline", "readiness").inOrder()
+        assertThat(tokens(arranged.visible(listOf(9)))).containsExactly("today", "feed:9", "continue", "readiness").inOrder()
+        assertThat(tokens(arranged.parts(listOf(3, 9)))).containsExactly("today", "feed:3", "feed:9", "continue", "timeline", "readiness").inOrder()
     }
 
     @Test fun moveStepsOverHiddenSections() {
         val layout = HomeLayout(hidden = setOf("readiness"))
-        assertThat(tokens(layout.move("timeline", up = true, feedIds = emptyList()).visible(emptyList()))).containsExactly("timeline", "continue").inOrder()
+        assertThat(tokens(layout.move("timeline", up = true, feedIds = emptyList()).visible(emptyList()))).containsExactly("today", "timeline", "continue").inOrder()
     }
 
     @Test fun aSavedOrderFromBeforeThisHomeStartsFromTheNewDefault() {

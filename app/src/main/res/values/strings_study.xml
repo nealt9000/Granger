@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Study plans (GRA-209): Home's Today card, the plan page and the widget. -->
+<resources>
+    <string name="study_home">Today’s reading</string>
+    <string name="study_choose_title">Read the Bible in a year</string>
+    <string name="study_choose_body">A daily reading plan, on this phone only.</string>
+    <string name="study_choose">Choose a plan</string>
+    <string name="study_day">Day %1$d of %2$d</string>
+    <string name="study_catch_up">29 February: no reading today. A day to catch up.</string>
+    <string name="study_done">Done</string>
+    <string name="study_undo">Undo</string>
+    <string name="study_done_today">Done for today</string>
+    <string name="study_missed">Earlier days not marked done: %1$d</string>
+    <string name="study_family">Family</string>
+    <string name="study_secret">Private</string>
+    <string name="study_get_line">This plan needs a Bible.</string>
+    <string name="study_get_line_sized">This plan needs a Bible (%1$s).</string>
+    <string name="study_get">Get %1$s</string>
+    <string name="study_getting">Added to Downloads.</string>
+    <string name="study_get_failed">Couldn’t start the download. Look for the Bible in Browse.</string>
+    <string name="study_local_only">Local only is on, so it will download when you turn it off.</string>
+    <string name="study_reading_from">Opens in %1$s</string>
+    <string name="study_suggest">This plan was written for the %1$s.</string>
+    <string name="study_bible_web">World English Bible</string>
+    <string name="study_bible_bsb">Berean Standard Bible</string>
+    <string name="study_bible_kjv">King James Bible</string>
+    <string name="study_by">By %1$s</string>
+    <string name="study_source">Source: %1$s · %2$s</string>
+    <string name="study_length">365 days</string>
+    <string name="study_needs">Needs: a Bible (World English, Berean or King James)</string>
+    <string name="study_start">Start with today’s date</string>
+    <string name="study_start_one">Start from day 1</string>
+    <string name="study_missed_heading">Earlier days</string>
+    <string name="study_missed_more">More missed days: %1$d</string>
+    <string name="study_shift">Shift the plan to today</string>
+    <string name="study_stop">Stop this plan</string>
+    <string name="study_stop_note">Your progress is kept.</string>
+    <string name="study_widget_name">Today’s reading</string>
+    <string name="study_widget_description">The passages your reading plan has for today.</string>
+    <string name="study_widget_choose">Choose a reading plan</string>
+    <string name="study_widget_no_bible">Needs a Bible. Tap to get one.</string>
+    <string name="study_widget_stale">Open Granger to see today’s reading.</string>
+    <string name="study_widget_preview">Genesis 1\nMatthew 1\nEzra 1\nActs 1</string>
+</resources>

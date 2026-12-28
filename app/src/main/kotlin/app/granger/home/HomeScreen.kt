@@ -113,6 +113,8 @@ fun HomeScreen(
     readyOffline: app.granger.online.ReadyOfflineUi? = null,
     readyActions: ReadyActions = ReadyActions(),
     privacyNotice: PrivacyNotice? = null,
+    /** Today's reading (GRA-209); null hides it. */
+    today: (@Composable () -> Unit)? = null,
 ) {
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
@@ -149,6 +151,7 @@ fun HomeScreen(
         arrangeActions = remember(viewModel) { ArrangeActions(viewModel::arrange) },
         wanderJump = viewModel.wanderJumps.collectAsStateWithLifecycle().value,
         readyOffline = readyOffline, readyActions = readyActions, onlineOn = app.granger.Features.ONLINE, privacyNotice = privacyNotice,
+        today = today,
     )
 }
 
@@ -192,6 +195,7 @@ fun HomeContent(
     /** Wikipedia online is on: with nothing read yet, a line to Outfitting stands where the old strip did. */
     onlineOn: Boolean = false,
     privacyNotice: PrivacyNotice? = null,
+    today: (@Composable () -> Unit)? = null,
 ) {
     var adding by rememberSaveable { mutableStateOf(false) }
     var arranging by rememberSaveable { mutableStateOf(false) }
@@ -221,7 +225,7 @@ fun HomeContent(
         listState.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) touched = true }
     }
     val keys = listOfNotNull(crashNotice?.let { "crash" }, ui.downloads?.let { "downloads" }) + ui.tidy.map { it.key } + parts.map { it.token }
-    LaunchedEffect(keys) {
+    LaunchedEffect(keys, today != null) {
         if (!touched && (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)) listState.scrollToItem(0)
     }
     // A topic page's Wander from here (Plan LL2): Wander is started there, and Home brings it into view.
@@ -283,6 +287,7 @@ fun HomeContent(
             val feedsById = ui.feeds.associateBy { it.feed.id }
             for ((i, part) in parts.withIndex()) {
                 when (part) {
+                    HomePart.Today -> if (today != null) item(key = "today") { HomeSection("today-section", bottom = 4.dp) { today() } }
                     HomePart.Continue -> if (ui.continueCards.isNotEmpty()) item(key = "continue") {
                         // Your desk opens with what you were reading (Plan O3: direction A's lead plate).
                         HomeSection("continue-section") { ContinueDesk(ui.continueCards, onOpenTab, onPlay) }
@@ -368,6 +373,7 @@ class ArrangeActions(val onArrange: (HomeLayout) -> Unit = {})
 /** A section's name in Arrange: its heading on Home, a feed's title. */
 @Composable
 private fun partLabel(part: HomePart, feeds: List<FeedUi>): String = when (part) {
+    HomePart.Today -> stringResource(R.string.study_home)
     HomePart.Continue -> stringResource(R.string.home_continue)
     HomePart.Timeline -> stringResource(R.string.home_timeline)
     HomePart.Play -> stringResource(R.string.home_play)

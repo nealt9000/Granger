@@ -63,6 +63,18 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/player_widget_info" />
         </receiver>
+        <!-- "Today's reading" (GRA-209): the study plan's passages; redrawn at local midnight. -->
+        <receiver
+            android:name=".study.StudyWidgetReceiver"
+            android:label="@string/study_widget_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/study_widget_info" />
+        </receiver>
         <!-- "Show in other apps": downloaded media, read-only. Off until the Settings switch enables it. -->
         <provider
             android:name=".media.MediaDocumentsProvider"

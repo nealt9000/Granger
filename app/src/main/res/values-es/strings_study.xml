@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Study plans (GRA-209): Home's Today card, the plan page and the widget. -->
+<resources>
+    <string name="study_home">Lectura de hoy</string>
+    <string name="study_choose_title">Lee la Biblia en un año</string>
+    <string name="study_choose_body">Un plan de lectura diaria, solo en este teléfono.</string>
+    <string name="study_choose">Elegir un plan</string>
+    <string name="study_day">Día %1$d de %2$d</string>
+    <string name="study_catch_up">29 de febrero: hoy no hay lectura. Un día para ponerte al día.</string>
+    <string name="study_done">Hecho</string>
+    <string name="study_undo">Deshacer</string>
+    <string name="study_done_today">Hecho por hoy</string>
+    <string name="study_missed">Días anteriores sin marcar: %1$d</string>
+    <string name="study_family">Familia</string>
+    <string name="study_secret">A solas</string>
+    <string name="study_get_line">Este plan necesita una Biblia.</string>
+    <string name="study_get_line_sized">Este plan necesita una Biblia (%1$s).</string>
+    <string name="study_get">Obtener %1$s</string>
+    <string name="study_getting">Añadido a Descargas.</string>
+    <string name="study_get_failed">No se pudo iniciar la descarga. Busca la Biblia en Explorar.</string>
+    <string name="study_local_only">Solo local está activado: se descargará cuando lo desactives.</string>
+    <string name="study_reading_from">Se abre en %1$s</string>
+    <string name="study_suggest">Este plan se escribió para la %1$s.</string>
+    <string name="study_bible_web">World English Bible</string>
+    <string name="study_bible_bsb">Berean Standard Bible</string>
+    <string name="study_bible_kjv">King James Bible</string>
+    <string name="study_by">De %1$s</string>
+    <string name="study_source">Fuente: %1$s · %2$s</string>
+    <string name="study_length">365 días</string>
+    <string name="study_needs">Necesita: una Biblia (World English, Berean o King James)</string>
+    <string name="study_start">Empezar con la fecha de hoy</string>
+    <string name="study_start_one">Empezar desde el día 1</string>
+    <string name="study_missed_heading">Días anteriores</string>
+    <string name="study_missed_more">Más días pendientes: %1$d</string>
+    <string name="study_shift">Mover el plan a hoy</string>
+    <string name="study_stop">Dejar este plan</string>
+    <string name="study_stop_note">Tu progreso se conserva.</string>
+    <string name="study_widget_name">Lectura de hoy</string>
+    <string name="study_widget_description">Los pasajes que tu plan de lectura tiene para hoy.</string>
+    <string name="study_widget_choose">Elige un plan de lectura</string>
+    <string name="study_widget_no_bible">Falta una Biblia. Toca para obtenerla.</string>
+    <string name="study_widget_stale">Abre Granger para ver la lectura de hoy.</string>
+    <string name="study_widget_preview">Genesis 1\nMatthew 1\nEzra 1\nActs 1</string>
+</resources>

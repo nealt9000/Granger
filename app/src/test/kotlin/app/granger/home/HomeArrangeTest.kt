@@ -63,7 +63,7 @@ class HomeArrangeTest {
         compose.onNodeWithTag("arrange-done").performClick()
         val layout = saved.single()
         assertThat(layout.hidden).containsExactly("timeline")
-        assertThat(layout.visible(listOf(4)).map { it.token }).containsExactly("feed:4", "continue", "readiness").inOrder()
+        assertThat(layout.visible(listOf(4)).map { it.token }).containsExactly("today", "feed:4", "continue", "readiness").inOrder()
         compose.onNodeWithTag("timeline-section").assertDoesNotExist()
         assertThat(top("feed-section-4")).isLessThan(top("continue-section"))
     }

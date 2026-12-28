@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Makes the bundled study-plan files (GRA-209), written to app/src/main/assets/studyplans/.
+
+  python3 -I tools/studyplans/make.py --mcheyne mcheyne.imp.txt --bibles DIR
+
+`mcheyne.imp.txt` is src/mcheyne.imp.txt of https://github.com/DavidHaslam/MCheyne-Daily-Bread-SWORD (public domain,
+commit 5409338). DIR holds the three Bible EPUBs as the catalog ships them, named `<catalog id>*.epub`.
+
+A table says, for one Bible edition, where each chapter starts (file, heading anchor, how far into the file, and the
+words there) and where each verse starts that a bundled plan's reading begins at. Run it again when a plan or a Bible
+edition changes; BundledPlanTest checks that every passage resolves.
+"""
+import argparse
+import glob
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree
+
+OUT = Path(__file__).resolve().parents[2] / "app/src/main/assets/studyplans"
+
+OSIS = (
+    "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer "
+    "Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal "
+    "Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev"
+).split()
+
+# The World English and Berean headings, in the same order as OSIS (their split files say "Genesis 28–50").
+NAMES = (
+    "Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|"
+    "2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalms|Proverbs|Ecclesiastes|Song of Solomon|Isaiah|Jeremiah|Lamentations|"
+    "Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|"
+    "Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|"
+    "1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|"
+    "3 John|Jude|Revelation"
+).split("|")
+BY_NAME = dict(zip(NAMES, OSIS), Song=OSIS[21])
+
+EDITIONS = ("gc-world-english-bible", "gc-berean-standard-bible", "gc-king-james-bible")
+
+# Typing errors in the source, each checked against the readings either side of it.
+FIXES = {
+    "Jer.0": "Jer.50",
+    "Hos.": "Hos.5",
+    "Ps.119.97-Ps.199.120": "Ps.119.97-Ps.119.120",
+    "Deut.28.1-Deut..8.19": "Deut.28.1-Deut.28.19",
+    "Isa.10.1-Isa.10-4": "Isa.10.1-Isa.10.4",
+    "Ps.119.1-Ps.119-24": "Ps.119.1-Ps.119.24",
+    "Ps.78.-Ps.78.37": "Ps.78.1-Ps.78.37",
+    "Zech.13.2-Zech..13.9": "Zech.13.2-Zech.13.9",
+}
+
+# A right-looking reference that is wrong on its day (the source's own label says Psalms 52).
+DAY_FIXES = {("09-10", "Ps.2"): "Ps.52"}
+
+MONTHS = "January February March April May June July August September October November December".split()
+
+REF = re.compile(r"^([1-3]?[A-Za-z]+)\.(\d+)(?:\.(\d+))?(?:-\1\.(\d+)(?:\.(\d+))?)?$")
+
+
+def parse_ref(ref):
+    """(book, chapter, verse or None, end chapter, end verse or None)."""
+    m = REF.match(ref)
+    if not m or m[1] not in OSIS:
+        sys.exit(f"bad reference: {ref}")
+    chapter = int(m[2])
+    verse = int(m[3]) if m[3] else None
+    end_chapter = int(m[4]) if m[4] else chapter
+    end_verse = int(m[5]) if m[5] else (verse if not m[4] else None)
+    return m[1], chapter, verse, end_chapter, end_verse
+
+
+def mcheyne(path):
+    units = []
+    date = None
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.startswith("$$$"):
+            key = line[3:]
+            date = None if key.endswith(".00") or key == "02.29" else key.replace(".", "-")
+            if date:
+                units.append({"id": date, "date": date, "section": MONTHS[int(date[:2]) - 1], "passages": []})
+            continue
+        group = re.match(r"<lb/>(Family|Secret) Reading:", line)
+        if not date or not group:
+            continue
+        for ref in re.findall(r'osisRef="([^"]*)"', line):
+            ref = DAY_FIXES.get((date, ref), FIXES.get(ref, ref))
+            parse_ref(ref)
+            units[-1]["passages"].append({"role": "scripture", "group": group[1].lower(), "bible": ref})
+    if len(units) != 365 or len({u["id"] for u in units}) != 365:
+        sys.exit(f"expected 365 days, got {len(units)}")
+    return {
+        "id": "mcheyne-1842",
+        "version": 1,
+        "subject": "devotion",
+        "focus": "bible",
+        "title": "M'Cheyne's Bible Reading Calendar",
+        "language": "en",
+        "author": "Robert Murray M'Cheyne (1842)",
+        "source": "https://github.com/DavidHaslam/MCheyne-Daily-Bread-SWORD",
+        "rights": "Public domain",
+        "throughLine": "The Old Testament once, and the New Testament and Psalms twice, in a year of family and private reading.",
+        "schedule": "date",
+        "requirements": [{"id": "bible", "kind": "bible", "accepts": list(EDITIONS), "required": True}],
+        "units": units,
+    }
+
+
+def local(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+class Chapter:
+    def __init__(self, entry):
+        self.entry = entry
+        self.verses = {}
+
+
+def walk(body):
+    """The body's textContent, and each element with the offset its text starts at, in document order."""
+    text = []
+    length = 0
+    found = []
+
+    def visit(element):
+        nonlocal length
+        found.append((element, length))
+        if element.text:
+            text.append(element.text)
+            length += len(element.text)
+        for child in element:
+            visit(child)
+            if child.tail:
+                text.append(child.tail)
+                length += len(child.tail)
+
+    visit(body)
+    return "".join(text), found
+
+
+def place(href, content, offset):
+    """[file, anchor, how far into the file, the words before, the words there]."""
+    words = content[offset:offset + 40]
+    if content[offset + 40:offset + 41].strip() and " " in words.strip():
+        words = words.rsplit(None, 1)[0]  # the reader highlights these words: don't stop inside one
+    return [href, "", round(offset / max(len(content), 1), 5), content[max(0, offset - 32):offset], words]
+
+
+def spine(epub):
+    """(zip path, body element) for each document in reading order."""
+    with zipfile.ZipFile(epub) as z:
+        container = ElementTree.fromstring(z.read("META-INF/container.xml"))
+        opf_path = next(e for e in container.iter() if local(e.tag) == "rootfile").get("full-path")
+        opf = ElementTree.fromstring(z.read(opf_path))
+        base = opf_path.rsplit("/", 1)[0] + "/" if "/" in opf_path else ""
+        items = {e.get("id"): e.get("href") for e in opf.iter() if local(e.tag) == "item"}
+        for ref in (e for e in opf.iter() if local(e.tag) == "itemref"):
+            path = base + items[ref.get("idref")]
+            root = ElementTree.fromstring(z.read(path))
+            body = next((e for e in root.iter() if local(e.tag) == "body"), None)
+            if body is not None:
+                yield path, body
+
+
+def chaptered(epub):
+    """World English and Berean: `<h2>Genesis 28–50</h2>`, `<h3 id="c28">`, `<sup class="v">1</sup>`."""
+    books = {}
+    for href, body in spine(epub):
+        content, elements = walk(body)
+        book = None
+        number = None
+        for element, offset in elements:
+            tag = local(element.tag)
+            if tag == "h2":
+                name = re.sub(r"\s+\d+[–-]\d+$", "", "".join(element.itertext()).strip())
+                book, number = BY_NAME.get(name), None
+            elif book is None:
+                continue
+            elif tag == "h3" and re.fullmatch(r"c\d+", element.get("id", "")):
+                number = int(element.get("id")[1:])
+                entry = place(href, content, offset)
+                entry[1], entry[3], entry[4] = element.get("id"), "", ""
+                books.setdefault(book, {})[number] = Chapter(entry)
+            elif tag == "sup" and element.get("class") == "v":
+                verses = [int(v) for v in re.findall(r"\d+", element.text or "")]
+                if not verses:
+                    continue
+                if number is None:  # a book of one chapter has no chapter headings
+                    number = 1
+                    books.setdefault(book, {})[1] = Chapter(place(href, content, offset))
+                for verse in range(verses[0], verses[-1] + 1):
+                    books[book][number].verses[verse] = place(href, content, offset)
+    return books
+
+
+def king_james(epub):
+    """King James: an `<h2>` per book, `<span class="gx-n">119:1</span>` per verse, no chapter headings."""
+    books = {}
+    order = iter(OSIS)
+    book = None
+    for href, body in spine(epub):
+        content, elements = walk(body)
+        for element, offset in elements:
+            tag = local(element.tag)
+            if tag == "h2":
+                title = "".join(element.itertext()).strip()
+                if "Testament of" in title:
+                    book = None
+                else:
+                    book = next(order)
+            elif book and tag == "span" and element.get("class") == "gx-n":
+                chapter, verse = (int(n) for n in element.text.strip().split(":"))
+                chapters = books.setdefault(book, {})
+                if chapter not in chapters:
+                    chapters[chapter] = Chapter(place(href, content, offset))
+                chapters[chapter].verses[verse] = place(href, content, offset)
+    if next(order, None) is not None:
+        sys.exit("King James: not every book found")
+    return books
+
+
+def table(edition, epub, plans):
+    books = king_james(epub) if edition == "gc-king-james-bible" else chaptered(epub)
+    out = {"edition": edition, "books": {}, "verses": {}}
+    for book in OSIS:
+        chapters = books.get(book)
+        if not chapters or sorted(chapters) != list(range(1, len(chapters) + 1)):
+            sys.exit(f"{edition}: {book} has chapters {sorted(chapters or [])}")
+        # [file, anchor, progression, before, highlight, last verse]
+        out["books"][book] = [chapters[n].entry + [max(chapters[n].verses)] for n in sorted(chapters)]
+    for plan in plans:
+        for unit in plan["units"]:
+            for passage in unit["passages"]:
+                if "bible" not in passage:
+                    continue
+                book, chapter, verse, end_chapter, end_verse = parse_ref(passage["bible"])
+                for c, v in ((chapter, verse), (end_chapter, end_verse)):
+                    if c not in books[book] or (v and v not in books[book][c].verses):
+                        sys.exit(f"{edition}: {passage['bible']} on {unit['id']}: no {book} {c}:{v}")
+                if verse and verse > 1:
+                    out["verses"][f"{book}.{chapter}.{verse}"] = books[book][chapter].verses[verse]
+    return out
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def main():
+    args = argparse.ArgumentParser()
+    args.add_argument("--mcheyne", required=True)
+    args.add_argument("--bibles", required=True)
+    args.add_argument("--out", default=str(OUT))
+    a = args.parse_args()
+    out = Path(a.out)
+    plans = [mcheyne(a.mcheyne)]
+    for plan in plans:
+        write(out / f"plans/{plan['id']}.json", plan)
+    for edition in EDITIONS:
+        found = sorted(glob.glob(f"{glob.escape(a.bibles)}/{edition}*.epub"))
+        if len(found) != 1:
+            sys.exit(f"expected one {edition}*.epub in {a.bibles}, found {len(found)}")
+        write(out / f"bibles/{edition}.json", table(edition, found[0], plans))
+
+
+if __name__ == "__main__":
+    main()
