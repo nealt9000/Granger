@@ -15,7 +15,7 @@ Site: [opengranger.org](https://opengranger.org) · Licensed under GPL-3.0 (see 
 
 ## Build
 
-Requires JDK 21 and the Android SDK (`ANDROID_HOME` set).
+Requires JDK 17 and the Android SDK (`ANDROID_HOME` set).
 
     ./gradlew assembleDebug           # build
     ./gradlew test                    # JVM unit tests
