@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-26T21:58:09Z",
+  "generatedAt": "2026-12-28T06:25:36Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -124,18 +124,18 @@
       "description": "A selection of the best 50,000 Wikipedia articles",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 2745850723,
-      "sha256": "8369b95b6b2179051b56ebed0d43fd3646020d03367eb03d7fc34d84090c501b",
+      "sizeBytes": 3467743184,
+      "sha256": "e587d14ebbb7fbe3809e14ffc221ec19d33beb1b2df602117906ffc8f6ec9705",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_top_nopic_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_top_nopic_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_top_nopic_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_top_nopic_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_top_nopic_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_top_nopic_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-14",
+      "snapshotDate": "2026-12-13",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "65d4124b-2288-7c85-1e69-e675a5bbd288",
+      "zimUuid": "cd533749-ee56-c560-4ca5-24f0358cdf00",
       "zimName": "wikipedia_en_top",
       "featured": true,
       "family": "wikipedia",
@@ -143,28 +143,28 @@
       "content": "",
       "flavour": "nopic",
       "vectors": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/wikipedia_en_top_nopic_2026-09-14.gvec",
-        "sha256": "21830a6ea71291ba4cfd93ddc37255edd2c374bd064606224d9962334bbdde84",
-        "sizeBytes": 167411695,
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-12-27/wikipedia_en_top_nopic_2026-12-13.gvec",
+        "sha256": "99632d15ea8ac3363cabd7f9b6ab63911b579542dea53abeb9e8ca3c5d24a73d",
+        "sizeBytes": 168433852,
         "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
         "dims": 256,
         "dtype": "int8",
         "chunkerVersion": 1
       },
       "timeIndex": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-11-08/wikipedia_en_top_maxi_2026-09-14.gtime",
-        "sha256": "4ac1de9be47754551d739fcdb3e456fa2513a09392d69c1e5029929e4abbb378",
-        "sizeBytes": 2330624,
-        "count": 26592,
+        "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-12-27/wikipedia_en_top_maxi_2026-12-13.gtime",
+        "sha256": "7ab614cdacea859cfa9dd164fc0eab62511686c64ddb96742c23d5d37dd56375",
+        "sizeBytes": 2334720,
+        "count": 26641,
         "format": 1,
         "lanesVersion": 1
       },
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_top_nopic_2026-09-14.gqid",
-          "sha256": "2d3dc4b178b425aee7f450778da43440177d851eac55860bf5345f2b17272f05",
-          "sizeBytes": 16953344,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_top_nopic_2026-12-13.gqid",
+          "sha256": "89e1f6e6565ddec9fab1fc7626c144518f0aaaeb83526f610ddd2202060a4748",
+          "sizeBytes": 16941056,
           "schemaVersion": 1
         }
       ],
@@ -181,18 +181,18 @@
       "description": "A selection of the best 50,000 Wikipedia articles",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 6991081681,
-      "sha256": "7c08d2a7557ef7e3da751bb429d081e1c7c8971e50fee4fef097021a03ea6b0a",
+      "sizeBytes": 7748075450,
+      "sha256": "67baf08ea025ef3951e3738db0633037dc335db661121b68323fdc11e231d732",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_top_maxi_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_top_maxi_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_top_maxi_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_top_maxi_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_top_maxi_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_top_maxi_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-14",
+      "snapshotDate": "2026-12-13",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "a23995dc-abaf-1016-344b-730d6ab92fe2",
+      "zimUuid": "38647e1b-dc5f-272c-0603-0876624b059a",
       "zimName": "wikipedia_en_top",
       "featured": true,
       "family": "wikipedia",
@@ -200,28 +200,28 @@
       "content": "",
       "flavour": "maxi",
       "vectors": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/wikipedia_en_top_nopic_2026-09-14.gvec",
-        "sha256": "21830a6ea71291ba4cfd93ddc37255edd2c374bd064606224d9962334bbdde84",
-        "sizeBytes": 167411695,
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-12-27/wikipedia_en_top_nopic_2026-12-13.gvec",
+        "sha256": "99632d15ea8ac3363cabd7f9b6ab63911b579542dea53abeb9e8ca3c5d24a73d",
+        "sizeBytes": 168433852,
         "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
         "dims": 256,
         "dtype": "int8",
         "chunkerVersion": 1
       },
       "timeIndex": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-11-08/wikipedia_en_top_maxi_2026-09-14.gtime",
-        "sha256": "4ac1de9be47754551d739fcdb3e456fa2513a09392d69c1e5029929e4abbb378",
-        "sizeBytes": 2330624,
-        "count": 26592,
+        "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-12-27/wikipedia_en_top_maxi_2026-12-13.gtime",
+        "sha256": "7ab614cdacea859cfa9dd164fc0eab62511686c64ddb96742c23d5d37dd56375",
+        "sizeBytes": 2334720,
+        "count": 26641,
         "format": 1,
         "lanesVersion": 1
       },
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_top_nopic_2026-09-14.gqid",
-          "sha256": "2d3dc4b178b425aee7f450778da43440177d851eac55860bf5345f2b17272f05",
-          "sizeBytes": 16953344,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_top_nopic_2026-12-13.gqid",
+          "sha256": "89e1f6e6565ddec9fab1fc7626c144518f0aaaeb83526f610ddd2202060a4748",
+          "sizeBytes": 16941056,
           "schemaVersion": 1
         }
       ],
@@ -630,18 +630,18 @@
       "description": "A selection of Wikipedia articles on mathematics",
       "category": "Science & Math",
       "language": "en",
-      "sizeBytes": 996187168,
-      "sha256": "069b5c59f508d795f223e91e875190007e5d9ac23681cf07cfb72ee6d64d5793",
+      "sizeBytes": 979224479,
+      "sha256": "4dd52e0c04faff606d7889c84c6652b9f0b15f7613cceb33e90c555a89ce3abe",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_mathematics_maxi_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_mathematics_maxi_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_mathematics_maxi_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_mathematics_maxi_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_mathematics_maxi_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_mathematics_maxi_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-15",
+      "snapshotDate": "2026-12-14",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "dae7677f-b798-1c28-f383-ac3a127800cc",
+      "zimUuid": "c53c4ce7-a319-70b9-842b-d225c707f041",
       "zimName": "wikipedia_en_mathematics",
       "featured": true,
       "family": "wikipedia",
@@ -649,28 +649,28 @@
       "content": "",
       "flavour": "maxi",
       "vectors": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/wikipedia_en_mathematics_maxi_2026-09-15.gvec",
-        "sha256": "82ac7c4929fb15890db3021ff2d10afc5390b8e4f09258955f19a8060475fd91",
-        "sizeBytes": 41791298,
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-12-27/wikipedia_en_mathematics_maxi_2026-12-14.gvec",
+        "sha256": "3031c1f6422688073d2034fa63c87f287aa19ddce1be4527d6af4c583707c215",
+        "sizeBytes": 39071059,
         "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
         "dims": 256,
         "dtype": "int8",
         "chunkerVersion": 1
       },
       "timeIndex": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-11-08/wikipedia_en_mathematics_maxi_2026-09-15.gtime",
-        "sha256": "6a8a9eef19e6e48036619efd4fbf447cac077f94befcb7b1151a469089ef10ba",
+        "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-12-27/wikipedia_en_mathematics_maxi_2026-12-14.gtime",
+        "sha256": "f0a6ea67a9406d2f8a54104a546b188301630a0dfd9d86db09b5215d68d35630",
         "sizeBytes": 483328,
-        "count": 5091,
+        "count": 5087,
         "format": 1,
         "lanesVersion": 1
       },
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_mathematics_maxi_2026-09-15.gqid",
-          "sha256": "ac2be948dc33112492b92d889106e495612fb41b6b9b3dd6a7a453529fc688a6",
-          "sizeBytes": 3203072,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_mathematics_mini_2026-12-14.gqid",
+          "sha256": "6e49d1626f9c26c2c61cc248e59b7584fbade4217026418a9aedc8b08a128354",
+          "sizeBytes": 3194880,
           "schemaVersion": 1
         }
       ],
@@ -1058,6 +1058,14 @@
           "schemaVersion": 1
         }
       ],
+      "records": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
+        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
+        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
+        "dirSizeBytes": 333088,
+        "sizeBytes": 200831886,
+        "version": 2
+      },
       "set": "wikipedia_es",
       "setRank": 2,
       "setLabel": "Todo",
@@ -1071,14 +1079,6 @@
           "setTitle": "Wikipedia in Spanish",
           "setDescription": "The free encyclopedia in Spanish, from the best 50,000 articles to all of it."
         }
-      },
-      "records": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
-        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
-        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
-        "dirSizeBytes": 333088,
-        "sizeBytes": 200831886,
-        "version": 2
       }
     },
     {
@@ -1114,6 +1114,14 @@
           "schemaVersion": 1
         }
       ],
+      "records": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
+        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
+        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
+        "dirSizeBytes": 333088,
+        "sizeBytes": 200831886,
+        "version": 2
+      },
       "set": "wikipedia_es",
       "setRank": 2,
       "setLabel": "Todo",
@@ -1127,14 +1135,6 @@
           "setTitle": "Wikipedia in Spanish",
           "setDescription": "The free encyclopedia in Spanish, from the best 50,000 articles to all of it."
         }
-      },
-      "records": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
-        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
-        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
-        "dirSizeBytes": 333088,
-        "sizeBytes": 200831886,
-        "version": 2
       }
     },
     {
@@ -13729,16 +13729,16 @@
       "description": "OpenLayers documentation, by DevDocs",
       "category": "Programming",
       "language": "en",
-      "sizeBytes": 868633,
-      "sha256": "1545a2cf0d0b2af6a1bdde912768e6a4bd16297034ee5a56dea045a8722be1c1",
+      "sizeBytes": 871396,
+      "sha256": "60b55dc63031a77922495e6b167a55468628a97301544ae8c69e5a564e1c13dc",
       "urls": [
-        "https://download.kiwix.org/zim/devdocs/devdocs_en_openlayers_2026-09.zim"
+        "https://download.kiwix.org/zim/devdocs/devdocs_en_openlayers_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-25",
+      "snapshotDate": "2026-12-24",
       "license": "Open licenses, per project (MIT, Apache, BSD, CC)",
       "hasFulltextIndex": false,
       "topics": [],
-      "zimUuid": "99e85d7c-e275-29d8-4e49-29f2561585c3",
+      "zimUuid": "00f2dcd3-c0c0-61f6-56d3-d34a728fa2a0",
       "zimName": "devdocs_en_openlayers",
       "featured": false,
       "family": "devdocs",
@@ -20627,18 +20627,18 @@
       "description": "Una selección de artículos de Wikipedia sobre el baloncesto",
       "category": "Reference",
       "language": "es",
-      "sizeBytes": 197603098,
-      "sha256": "ef8304b4449f5c917f3c6f76379d5877e8b46d497231b2022e98a46bd5380bb1",
+      "sizeBytes": 268558738,
+      "sha256": "27ea1df968395b97300f36c9caab9f4a94215c54e8a7acc77bcad95be73f97f2",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_es_basketball_maxi_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_es_basketball_maxi_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_es_basketball_maxi_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_es_basketball_maxi_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_es_basketball_maxi_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_es_basketball_maxi_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-17",
+      "snapshotDate": "2026-12-16",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "2b22de33-184d-c9be-7a0d-fc87333ea931",
+      "zimUuid": "1e0f3792-faf6-32ae-0007-b169edaa77e5",
       "zimName": "wikipedia_es_basketball",
       "featured": false,
       "family": "wikipedia",
@@ -20648,8 +20648,8 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_es_basketball_nopic_2026-09.gqid",
-          "sha256": "55c52405791dd1725e1a2081f656410aea06b6fc4b229dc0d4894049b310c684",
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_es_basketball_nopic_2026-12-16.gqid",
+          "sha256": "f9c65ba97fd2a661ea1e5f4f468835cc9f902e59c9a43b06b6c2fe8e74a02bed",
           "sizeBytes": 1654784,
           "schemaVersion": 1
         }
@@ -20666,18 +20666,18 @@
       "description": "Una selección de artículos de Wikipedia sobre el baloncesto",
       "category": "Reference",
       "language": "es",
-      "sizeBytes": 80806964,
-      "sha256": "600872688b73f29874189b0f4cf5fe98b9f8dab56be26aba4d82714e916c7d43",
+      "sizeBytes": 140368794,
+      "sha256": "40cd2a826c65ecf7c612d087f08849b3d7061085280aba3f932b16184d8cd386",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_es_basketball_nopic_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_es_basketball_nopic_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_es_basketball_nopic_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_es_basketball_nopic_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_es_basketball_nopic_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_es_basketball_nopic_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-17",
+      "snapshotDate": "2026-12-16",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "fa2496dc-6e3d-b950-f64d-6e1c63681583",
+      "zimUuid": "539bc00f-a6d6-2937-f7e3-bc50f32c4f09",
       "zimName": "wikipedia_es_basketball",
       "featured": false,
       "family": "wikipedia",
@@ -20687,8 +20687,8 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_es_basketball_nopic_2026-09.gqid",
-          "sha256": "55c52405791dd1725e1a2081f656410aea06b6fc4b229dc0d4894049b310c684",
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_es_basketball_nopic_2026-12-16.gqid",
+          "sha256": "f9c65ba97fd2a661ea1e5f4f468835cc9f902e59c9a43b06b6c2fe8e74a02bed",
           "sizeBytes": 1654784,
           "schemaVersion": 1
         }
@@ -20705,18 +20705,18 @@
       "description": "A selection of Wikipedia articles on baseball",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 870372996,
-      "sha256": "fcf432a2623bbcebc9cf62971ecd0330eddbf2c9033f52116f6b8dde02878590",
+      "sizeBytes": 1182295922,
+      "sha256": "47823198e55559cf974a7a29a5ddd73190c6513ff38941e5a081a7fa7ab33423",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_baseball_maxi_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_baseball_maxi_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_baseball_maxi_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_baseball_maxi_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_baseball_maxi_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_baseball_maxi_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-12",
+      "snapshotDate": "2026-12-11",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "ce05bb9a-de40-90ca-3259-7be79921abcd",
+      "zimUuid": "2c68dd2a-7be8-bc40-3d42-8745b90fb101",
       "zimName": "wikipedia_en_baseball",
       "featured": false,
       "family": "wikipedia",
@@ -20726,8 +20726,8 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_baseball_nopic_2026-09.gqid",
-          "sha256": "afe48e975576b44599e792c036f0e9b343d7d8eb394dd523102a192e9085d2db",
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_baseball_nopic_2026-12-11.gqid",
+          "sha256": "3e84bc96a21bb57a7e15695fe23198049e10489e4c183c04fb12a3243f985b1a",
           "sizeBytes": 5521408,
           "schemaVersion": 1
         }
@@ -20746,18 +20746,18 @@
       "description": "A selection of Wikipedia articles on baseball",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 502328367,
-      "sha256": "c307422c8a3c8e0edf367c14995b2ff41a07d75b1773d4f4ea6427be3c3642a2",
+      "sizeBytes": 804426513,
+      "sha256": "d49f291eb21da8bce0975f98e7229a2143655a09a38e942eb76c6ec0b520c466",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_baseball_nopic_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_baseball_nopic_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_baseball_nopic_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_baseball_nopic_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_baseball_nopic_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_baseball_nopic_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-12",
+      "snapshotDate": "2026-12-11",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "5a3d7679-729b-8333-8419-c5fea9f400d6",
+      "zimUuid": "d6cb60b1-e8f6-18b7-6a6a-eaba28ef682a",
       "zimName": "wikipedia_en_baseball",
       "featured": false,
       "family": "wikipedia",
@@ -20767,8 +20767,8 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_baseball_nopic_2026-09.gqid",
-          "sha256": "afe48e975576b44599e792c036f0e9b343d7d8eb394dd523102a192e9085d2db",
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_baseball_nopic_2026-12-11.gqid",
+          "sha256": "3e84bc96a21bb57a7e15695fe23198049e10489e4c183c04fb12a3243f985b1a",
           "sizeBytes": 5521408,
           "schemaVersion": 1
         }
@@ -20787,18 +20787,18 @@
       "description": "A selection of Wikipedia articles on basketball",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 509617622,
-      "sha256": "72c327a62548967525b5dd29522cd9cc06fa722e44aa96c63bbfadda47a54275",
+      "sizeBytes": 816560887,
+      "sha256": "0117754dd4ba9c07e302af0833d0af7ecf99051dadb2f757163df254cf1304ae",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_basketball_maxi_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_basketball_maxi_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_basketball_maxi_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_basketball_maxi_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_basketball_maxi_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_basketball_maxi_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-17",
+      "snapshotDate": "2026-12-16",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "a17abb11-019d-6154-0cc7-c433c6c0f1ac",
+      "zimUuid": "0d5866d7-da5c-5ffe-b90d-698ca979365e",
       "zimName": "wikipedia_en_basketball",
       "featured": false,
       "family": "wikipedia",
@@ -20808,9 +20808,9 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_basketball_nopic_2026-09.gqid",
-          "sha256": "cab8af70e8ade153ed7130ede1e4b01d0be40c7de3ce7d279d52ef8bb68b3bf7",
-          "sizeBytes": 4272128,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_basketball_nopic_2026-12-16.gqid",
+          "sha256": "99ed2b9e4811c953ef18cd58843c01b3072a70c2362787d2ed63b1a64bfd8eda",
+          "sizeBytes": 4268032,
           "schemaVersion": 1
         }
       ],
@@ -20828,18 +20828,18 @@
       "description": "A selection of Wikipedia articles on basketball",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 334035758,
-      "sha256": "ae93ba06a548a1e7819876ec46d2535e5117e082e42fe0bb14e99614e1588d9e",
+      "sizeBytes": 630447611,
+      "sha256": "3c6b4f63b4a47718169894d4e66001ba2d850be63f9eabf1452e1382f100bfbb",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_basketball_nopic_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_basketball_nopic_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_basketball_nopic_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_basketball_nopic_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_basketball_nopic_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_basketball_nopic_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-17",
+      "snapshotDate": "2026-12-16",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "1e8ebbc8-34ac-52f8-e661-adf4eeec3534",
+      "zimUuid": "aa9c2559-e210-fafb-8d22-aa2cd692a561",
       "zimName": "wikipedia_en_basketball",
       "featured": false,
       "family": "wikipedia",
@@ -20849,9 +20849,9 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_basketball_nopic_2026-09.gqid",
-          "sha256": "cab8af70e8ade153ed7130ede1e4b01d0be40c7de3ce7d279d52ef8bb68b3bf7",
-          "sizeBytes": 4272128,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_basketball_nopic_2026-12-16.gqid",
+          "sha256": "99ed2b9e4811c953ef18cd58843c01b3072a70c2362787d2ed63b1a64bfd8eda",
+          "sizeBytes": 4268032,
           "schemaVersion": 1
         }
       ],
@@ -21699,18 +21699,18 @@
       "description": "A selection of Wikipedia articles on computer",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 910009884,
-      "sha256": "fbaade6136c2e1d3d49b6fc74bedf1bd669ccaa344bd38aa10a9da505e523653",
+      "sizeBytes": 1080883958,
+      "sha256": "37fca94f5884b7de8dbc143dd7a93d4a6b0dd47edff036cf6ab36327a86a5fd7",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_computer_maxi_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_computer_maxi_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_computer_maxi_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_computer_maxi_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_computer_maxi_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_computer_maxi_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-15",
+      "snapshotDate": "2026-12-14",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "b3205f8a-30df-fb40-5f3e-65c97a86f4e6",
+      "zimUuid": "4063cc08-5e5b-fc3e-1a15-4a604c9f84f5",
       "zimName": "wikipedia_en_computer",
       "featured": false,
       "family": "wikipedia",
@@ -21720,9 +21720,9 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_computer_nopic_2026-09.gqid",
-          "sha256": "47afd57502d9e4d517953c09470caf957d6635395e168fd9de194f47b04c8c5d",
-          "sizeBytes": 5316608,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_computer_nopic_2026-12-14.gqid",
+          "sha256": "52747950d8b56e2ae1d591dda16afd389bc82e77c03308699dc143076df25676",
+          "sizeBytes": 5292032,
           "schemaVersion": 1
         }
       ],
@@ -21740,18 +21740,18 @@
       "description": "A selection of Wikipedia articles on computer",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 516701150,
-      "sha256": "c8a15f493234047154b87fe72ff0f60e1f71654d73a264c53b086bfa7420976a",
+      "sizeBytes": 686145859,
+      "sha256": "20e58fa8ffbcaaaa8f4eab0a987508a034a0565602f16f2aca348879533f3bd4",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_computer_nopic_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_computer_nopic_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_computer_nopic_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_computer_nopic_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_computer_nopic_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_computer_nopic_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-15",
+      "snapshotDate": "2026-12-14",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "4cef1959-aaa1-7570-fc24-5bc8a3a6e888",
+      "zimUuid": "0ada8c49-afc4-536c-4ad3-9b739dc024ed",
       "zimName": "wikipedia_en_computer",
       "featured": false,
       "family": "wikipedia",
@@ -21761,9 +21761,9 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_computer_nopic_2026-09.gqid",
-          "sha256": "47afd57502d9e4d517953c09470caf957d6635395e168fd9de194f47b04c8c5d",
-          "sizeBytes": 5316608,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_computer_nopic_2026-12-14.gqid",
+          "sha256": "52747950d8b56e2ae1d591dda16afd389bc82e77c03308699dc143076df25676",
+          "sizeBytes": 5292032,
           "schemaVersion": 1
         }
       ],
@@ -22011,18 +22011,18 @@
       "description": "Selección de artículos de Wikipedia para Venezuela",
       "category": "Reference",
       "language": "es",
-      "sizeBytes": 198624681,
-      "sha256": "4994ac3f6cda5adc7997fd9d5fb6a1bc827802636e912c62660f6b5d5c98d91a",
+      "sizeBytes": 278609548,
+      "sha256": "f197d874aff5669c60cb20340103cec734ebe59fec2e2bf63090646c8528fd12",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_es_venezuela_maxi_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_es_venezuela_maxi_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_es_venezuela_maxi_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_es_venezuela_maxi_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_es_venezuela_maxi_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_es_venezuela_maxi_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-16",
+      "snapshotDate": "2026-12-15",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "3b691cdd-d221-eaa7-39a8-64960978c65e",
+      "zimUuid": "0df06dbc-6090-7bca-61f6-0be19615b133",
       "zimName": "wikipedia_es_venezuela",
       "featured": false,
       "family": "wikipedia",
@@ -22032,8 +22032,8 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_es_venezuela_nopic_2026-09.gqid",
-          "sha256": "8c2618f8a7a9bb712cfa5db38986b732058a4b75b17ebc2fdbbac21806127c16",
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_es_venezuela_nopic_2026-12-15.gqid",
+          "sha256": "dfa9545cf7e5b4ea7f0fb5642a19a3514fee62662a608f2f91d9f4be08c2d891",
           "sizeBytes": 1236992,
           "schemaVersion": 1
         }
@@ -22050,18 +22050,18 @@
       "description": "Selección de artículos de Wikipedia para Venezuela",
       "category": "Reference",
       "language": "es",
-      "sizeBytes": 69377293,
-      "sha256": "ae4adade5606e8fe2ffe07885ce6e836d3a973b0c983e6f6de18fd2199f34a56",
+      "sizeBytes": 138942714,
+      "sha256": "48ce91feab24f797b489258a38327badc602b6c7886cd59068492c2e4afefb62",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_es_venezuela_nopic_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_es_venezuela_nopic_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_es_venezuela_nopic_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_es_venezuela_nopic_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_es_venezuela_nopic_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_es_venezuela_nopic_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-16",
+      "snapshotDate": "2026-12-15",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "9db21b08-ee7e-0dfa-abe3-5fdbd5ac8c5d",
+      "zimUuid": "d01ec878-856a-7b66-9d71-84d0a411a6d9",
       "zimName": "wikipedia_es_venezuela",
       "featured": false,
       "family": "wikipedia",
@@ -22071,8 +22071,8 @@
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_es_venezuela_nopic_2026-09.gqid",
-          "sha256": "8c2618f8a7a9bb712cfa5db38986b732058a4b75b17ebc2fdbbac21806127c16",
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_es_venezuela_nopic_2026-12-15.gqid",
+          "sha256": "dfa9545cf7e5b4ea7f0fb5642a19a3514fee62662a608f2f91d9f4be08c2d891",
           "sizeBytes": 1236992,
           "schemaVersion": 1
         }
@@ -23316,30 +23316,38 @@
       "description": "A selection of Wikipedia articles on mathematics",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 58395788,
-      "sha256": "d77564b03e42f94541b0d11f6c85d32a4b265980bb3a9d371ed4ac290426d48d",
+      "sizeBytes": 181292289,
+      "sha256": "a6f687144957ddf37172b6d6170c7eb2efdcb08369e23e91dabc7d5824a90f23",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_mathematics_mini_2026-06.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_mathematics_mini_2026-06.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_mathematics_mini_2026-06.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_mathematics_mini_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_mathematics_mini_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_mathematics_mini_2026-12.zim"
       ],
-      "snapshotDate": "2026-06-17",
+      "snapshotDate": "2026-12-14",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "5451f49d-4b3c-511f-b3bf-02187f91c242",
+      "zimUuid": "4ea90be8-160f-8634-2e9e-ce3e407c9dc6",
       "zimName": "wikipedia_en_mathematics",
       "featured": false,
       "family": "wikipedia",
       "domain": "science",
       "content": "",
       "flavour": "mini",
+      "timeIndex": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-12-27/wikipedia_en_mathematics_maxi_2026-12-14.gtime",
+        "sha256": "f0a6ea67a9406d2f8a54104a546b188301630a0dfd9d86db09b5215d68d35630",
+        "sizeBytes": 483328,
+        "count": 5087,
+        "format": 1,
+        "lanesVersion": 1
+      },
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_mathematics_mini_2026-06.gqid",
-          "sha256": "0d0848125b56ac44ef146b8169dd3899919288a8a4efa8b2f8c660c0f5453f61",
-          "sizeBytes": 3203072,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_mathematics_mini_2026-12-14.gqid",
+          "sha256": "6e49d1626f9c26c2c61cc248e59b7584fbade4217026418a9aedc8b08a128354",
+          "sizeBytes": 3194880,
           "schemaVersion": 1
         }
       ],
@@ -23357,18 +23365,18 @@
       "description": "A selection of Wikipedia articles on mathematics",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 366084957,
-      "sha256": "d7dddf8f5f0f6f6f6681a6347ba2ac7782f6e32bad1a57747131ebbf99aac3b5",
+      "sizeBytes": 404023954,
+      "sha256": "ae5c8d7ea6bf898abd88c96e518c6f40f9fe0eec87e6b329de0848debf9064d4",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_mathematics_nopic_2026-09.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_mathematics_nopic_2026-09.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_mathematics_nopic_2026-09.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_mathematics_nopic_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_mathematics_nopic_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_mathematics_nopic_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-15",
+      "snapshotDate": "2026-12-14",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "f548e4a6-8cbc-bd4b-8632-5e2cee938284",
+      "zimUuid": "3286981e-f93f-71cd-a22f-acecbd9c8c78",
       "zimName": "wikipedia_en_mathematics",
       "featured": false,
       "family": "wikipedia",
@@ -23376,28 +23384,28 @@
       "content": "",
       "flavour": "nopic",
       "vectors": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/wikipedia_en_mathematics_maxi_2026-09-15.gvec",
-        "sha256": "82ac7c4929fb15890db3021ff2d10afc5390b8e4f09258955f19a8060475fd91",
-        "sizeBytes": 41791298,
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-12-27/wikipedia_en_mathematics_maxi_2026-12-14.gvec",
+        "sha256": "3031c1f6422688073d2034fa63c87f287aa19ddce1be4527d6af4c583707c215",
+        "sizeBytes": 39071059,
         "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
         "dims": 256,
         "dtype": "int8",
         "chunkerVersion": 1
       },
       "timeIndex": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-11-08/wikipedia_en_mathematics_maxi_2026-09-15.gtime",
-        "sha256": "6a8a9eef19e6e48036619efd4fbf447cac077f94befcb7b1151a469089ef10ba",
+        "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-12-27/wikipedia_en_mathematics_maxi_2026-12-14.gtime",
+        "sha256": "f0a6ea67a9406d2f8a54104a546b188301630a0dfd9d86db09b5215d68d35630",
         "sizeBytes": 483328,
-        "count": 5091,
+        "count": 5087,
         "format": 1,
         "lanesVersion": 1
       },
       "sidecars": [
         {
           "kind": "gqid",
-          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_mathematics_maxi_2026-09-15.gqid",
-          "sha256": "ac2be948dc33112492b92d889106e495612fb41b6b9b3dd6a7a453529fc688a6",
-          "sizeBytes": 3203072,
+          "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_mathematics_mini_2026-12-14.gqid",
+          "sha256": "6e49d1626f9c26c2c61cc248e59b7584fbade4217026418a9aedc8b08a128354",
+          "sizeBytes": 3194880,
           "schemaVersion": 1
         }
       ],
@@ -24482,18 +24490,18 @@
       "description": "The free encyclopedia",
       "category": "Reference",
       "language": "en",
-      "sizeBytes": 127418087648,
-      "sha256": "34162d18b9f96f494eac48a73a309c72e0bc95d85f76be405d0f5de795854aa6",
+      "sizeBytes": 129997918840,
+      "sha256": "58f0fde55ce82e97b8a8b5e2c6504e2b5c61f620883c91be036639f35dd757f1",
       "urls": [
-        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_maxi_2026-08.zim",
-        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_all_maxi_2026-08.zim",
-        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_all_maxi_2026-08.zim"
+        "https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_maxi_2026-12.zim",
+        "https://ftpmirror.your.org/pub/kiwix/zim/wikipedia/wikipedia_en_all_maxi_2026-12.zim",
+        "https://dumps.wikimedia.org/kiwix/zim/wikipedia/wikipedia_en_all_maxi_2026-12.zim"
       ],
-      "snapshotDate": "2026-08-25",
+      "snapshotDate": "2026-12-11",
       "license": "CC BY-SA 4.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "50e94998-c1ec-b5e7-ec34-499f1d907c30",
+      "zimUuid": "57e08916-66ee-8bb0-14a3-c445da1685bb",
       "zimName": "wikipedia_en_all",
       "featured": false,
       "family": "wikipedia",
@@ -24602,6 +24610,14 @@
           "schemaVersion": 1
         }
       ],
+      "records": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
+        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
+        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
+        "dirSizeBytes": 333088,
+        "sizeBytes": 200831886,
+        "version": 2
+      },
       "set": "wikipedia_es",
       "setRank": 2,
       "setLabel": "Todo",
@@ -24615,14 +24631,6 @@
           "setTitle": "Wikipedia in Spanish",
           "setDescription": "The free encyclopedia in Spanish, from the best 50,000 articles to all of it."
         }
-      },
-      "records": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grec",
-        "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_es_all_mini_2026-10.grdir",
-        "dirSha256": "bdd098e34251ebd447ce64d8cf18751f22f40028c3cdc6863a2eae017fa9fab8",
-        "dirSizeBytes": 333088,
-        "sizeBytes": 200831886,
-        "version": 2
       }
     },
     {
@@ -24733,12 +24741,6 @@
           "schemaVersion": 1
         }
       ],
-      "set": "wikipedia_en",
-      "setRank": 3,
-      "setLabel": "Top 1 million articles",
-      "articles": 999593,
-      "setTitle": "Wikipedia",
-      "setDescription": "The free encyclopedia, from 100 essential articles to all of it.",
       "records": {
         "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-04.grec",
         "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-04.grdir",
@@ -24746,7 +24748,13 @@
         "dirSizeBytes": 155428,
         "sizeBytes": 100035981,
         "version": 2
-      }
+      },
+      "set": "wikipedia_en",
+      "setRank": 3,
+      "setLabel": "Top 1 million articles",
+      "articles": 999593,
+      "setTitle": "Wikipedia",
+      "setDescription": "The free encyclopedia, from 100 essential articles to all of it."
     },
     {
       "id": "wikipedia_en_top1m_mini",
@@ -24781,12 +24789,6 @@
           "schemaVersion": 1
         }
       ],
-      "set": "wikipedia_en",
-      "setRank": 3,
-      "setLabel": "Top 1 million articles",
-      "articles": 999593,
-      "setTitle": "Wikipedia",
-      "setDescription": "The free encyclopedia, from 100 essential articles to all of it.",
       "records": {
         "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-11.grec",
         "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-11.grdir",
@@ -24794,7 +24796,13 @@
         "dirSizeBytes": 156228,
         "sizeBytes": 100303352,
         "version": 2
-      }
+      },
+      "set": "wikipedia_en",
+      "setRank": 3,
+      "setLabel": "Top 1 million articles",
+      "articles": 999593,
+      "setTitle": "Wikipedia",
+      "setDescription": "The free encyclopedia, from 100 essential articles to all of it."
     },
     {
       "id": "wikipedia_en_top1m_nopic",
@@ -24829,12 +24837,6 @@
           "schemaVersion": 1
         }
       ],
-      "set": "wikipedia_en",
-      "setRank": 3,
-      "setLabel": "Top 1 million articles",
-      "articles": 999593,
-      "setTitle": "Wikipedia",
-      "setDescription": "The free encyclopedia, from 100 essential articles to all of it.",
       "records": {
         "url": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-11.grec",
         "dirUrl": "https://github.com/nealt9000/Granger/releases/download/records-2026-11-19/wikipedia_en_top1m_mini_2026-11.grdir",
@@ -24842,7 +24844,13 @@
         "dirSizeBytes": 156228,
         "sizeBytes": 100303352,
         "version": 2
-      }
+      },
+      "set": "wikipedia_en",
+      "setRank": 3,
+      "setLabel": "Top 1 million articles",
+      "articles": 999593,
+      "setTitle": "Wikipedia",
+      "setDescription": "The free encyclopedia, from 100 essential articles to all of it."
     },
     {
       "id": "wikiversity_es_all_maxi",
@@ -26016,16 +26024,16 @@
       "description": "Make it easy to execute statistical techniques in statistical software.",
       "category": "Science & Math",
       "language": "en",
-      "sizeBytes": 36016559,
-      "sha256": "90dc8bed6b39372dc2844d8c7bacaa8e567840f931d5f0955818425caffee693",
+      "sizeBytes": 34975431,
+      "sha256": "b8e1f63de86fb52176899b327956f36e277b61756558a5c7e2d5e46540a2377c",
       "urls": [
-        "https://download.kiwix.org/zim/zimit/lost-stats.github.io_en_all_2026-09.zim"
+        "https://download.kiwix.org/zim/zimit/lost-stats.github.io_en_all_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-25",
+      "snapshotDate": "2026-12-24",
       "license": "GPL-2.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "ef17a95e-2fbe-c0c9-a1db-a41f6bfdb5d2",
+      "zimUuid": "080c34a4-23cd-5cb5-ca28-82d3b155fb5e",
       "zimName": "lost-stats.github.io_en_all",
       "featured": false,
       "family": "lost-stats.github.io",

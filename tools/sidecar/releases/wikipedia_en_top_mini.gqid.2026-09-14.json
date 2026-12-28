@@ -1,0 +1,14 @@
+{
+ "id": "wikipedia_en_top_mini",
+ "kind": "pack",
+ "sidecar": "gqid",
+ "fileName": "wikipedia_en_top_nopic_2026-09-14.gqid",
+ "sizeBytes": 16953344,
+ "sha256": "2d3dc4b178b425aee7f450778da43440177d851eac55860bf5345f2b17272f05",
+ "schemaVersion": 1,
+ "sourceSha256": "9e75b5f03b4ff61864772d811bd9715c9cdc27a429229abb779aaa3cc3aa8e05",
+ "builder": "tools/qidindex/build.py",
+ "builderVersion": 4,
+ "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/wikipedia_en_top_nopic_2026-09-14.gqid",
+ "note": "Kiwix has no newer top mini than 2026-09-14, so it keeps the published qid file, which was built from the nopic file of that snapshot (same article paths). Delete this once top_mini moves."
+}

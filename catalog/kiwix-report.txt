@@ -330,13 +330,6 @@ Newer snapshots held back:
   gutenberg_es_all: held at 2026-01-05, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
   gutenberg_mul_all: held at 2025-11-27, not 2026-11-13: made by papers2zim 1, not gutenberg2zim 3 (try the app with it first)
   milneopentextbooks.org_en_all: held at 2026-08-15, not 2026-11-13: would drop its gbooks sidecar (rebuild for the new file)
-  wikipedia_en_baseball: held at 2026-09-12, not 2026-12-11: would drop its gqid sidecar (rebuild for the new file)
-  wikipedia_en_basketball: held at 2026-09-17, not 2026-12-16: would drop its gqid sidecar (rebuild for the new file)
-  wikipedia_en_computer: held at 2026-09-15, not 2026-12-14: would drop its gqid sidecar (rebuild for the new file)
-  wikipedia_en_mathematics: held at 2026-09-15, not 2026-12-14: would drop its search vectors (rebuild for the new file); would drop its time index (rebuild for the new file); would drop its gqid sidecar (rebuild for the new file)
-  wikipedia_en_top: held at 2026-09-14, not 2026-12-13: would drop its search vectors (rebuild for the new file); would drop its time index (rebuild for the new file); would drop its gqid sidecar (rebuild for the new file)
-  wikipedia_es_basketball: held at 2026-09-17, not 2026-12-16: would drop its gqid sidecar (rebuild for the new file)
-  wikipedia_es_venezuela: held at 2026-09-16, not 2026-12-15: would drop its gqid sidecar (rebuild for the new file)
 
 Search vectors left out:
   none
@@ -345,9 +338,10 @@ Time indexes left out:
   none
 
 Sidecars left out:
-  none
+  wikipedia_en_top1m_mini gqid: built from wikipedia_en_top1m_mini_2026-04.gqid, which the catalog no longer lists; rebuild it
 
 Sidecars kept from the previous catalog (no descriptor; add one):
+  wikipedia_en_top_mini: gqid
   wikipedia_en_top1m_maxi: gqid
 
 Topic records left out:
@@ -358,12 +352,12 @@ Readiness tiers in en, essential / comprehensive (one pack per ZIM, held ZIMs an
   food: 0.1 GB / 5.0 GB
   making: 4.5 GB / 13.3 GB
   science: 2.4 GB / 13.3 GB
-  technology: 0.9 GB / 11.3 GB
+  technology: 1.1 GB / 11.4 GB
   maps: 1.2 GB / 4.2 GB
-  reference: 7.2 GB / 46.6 GB
+  reference: 7.9 GB / 46.6 GB
   literature: 0.2 GB / 10.0 GB
   thought: 0.1 GB / 3.9 GB
-  All: 18.6 GB / 111.8 GB
+  All: 19.5 GB / 111.9 GB
 
 Readiness tiers in es, essential / comprehensive (one pack per ZIM, held ZIMs and the region's map left out):
   medicine: 0.5 GB / 2.3 GB
