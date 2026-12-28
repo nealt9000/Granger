@@ -1,12 +1,12 @@
 {
  "id": "wikipedia_en_top_maxi",
  "kind": "pack",
- "fileName": "wikipedia_en_top_maxi_2026-09-14.gtime",
- "sizeBytes": 2330624,
- "sha256": "4ac1de9be47754551d739fcdb3e456fa2513a09392d69c1e5029929e4abbb378",
- "count": 26592,
+ "fileName": "wikipedia_en_top_maxi_2026-12-13.gtime",
+ "sizeBytes": 2334720,
+ "sha256": "7ab614cdacea859cfa9dd164fc0eab62511686c64ddb96742c23d5d37dd56375",
+ "count": 26641,
  "format": 1,
  "lanesVersion": 1,
- "sourceSha256": "7c08d2a7557ef7e3da751bb429d081e1c7c8971e50fee4fef097021a03ea6b0a",
- "url": null
+ "sourceSha256": "67baf08ea025ef3951e3738db0633037dc335db661121b68323fdc11e231d732",
+ "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-12-27/wikipedia_en_top_maxi_2026-12-13.gtime"
 }

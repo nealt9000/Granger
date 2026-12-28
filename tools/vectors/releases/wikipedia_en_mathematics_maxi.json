@@ -1,14 +1,14 @@
 {
  "id": "wikipedia_en_mathematics_maxi",
  "kind": "pack",
- "fileName": "wikipedia_en_mathematics_maxi_2026-09-15.gvec",
- "sizeBytes": 41791298,
- "sha256": "82ac7c4929fb15890db3021ff2d10afc5390b8e4f09258955f19a8060475fd91",
- "count": 139785,
+ "fileName": "wikipedia_en_mathematics_maxi_2026-12-14.gvec",
+ "sizeBytes": 39071059,
+ "sha256": "3031c1f6422688073d2034fa63c87f287aa19ddce1be4527d6af4c583707c215",
+ "count": 130654,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "069b5c59f508d795f223e91e875190007e5d9ac23681cf07cfb72ee6d64d5793",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/wikipedia_en_mathematics_maxi_2026-09-15.gvec"
+ "sourceSha256": "4dd52e0c04faff606d7889c84c6652b9f0b15f7613cceb33e90c555a89ce3abe",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-12-27/wikipedia_en_mathematics_maxi_2026-12-14.gvec"
 }

@@ -2,12 +2,12 @@
  "id": "wikipedia_en_basketball_nopic",
  "kind": "pack",
  "sidecar": "gqid",
- "fileName": "wikipedia_en_basketball_nopic_2026-09.gqid",
- "sizeBytes": 4272128,
- "sha256": "cab8af70e8ade153ed7130ede1e4b01d0be40c7de3ce7d279d52ef8bb68b3bf7",
+ "fileName": "wikipedia_en_basketball_nopic_2026-12-16.gqid",
+ "sizeBytes": 4268032,
+ "sha256": "99ed2b9e4811c953ef18cd58843c01b3072a70c2362787d2ed63b1a64bfd8eda",
  "schemaVersion": 1,
- "sourceSha256": "ae93ba06a548a1e7819876ec46d2535e5117e082e42fe0bb14e99614e1588d9e",
+ "sourceSha256": "3c6b4f63b4a47718169894d4e66001ba2d850be63f9eabf1452e1382f100bfbb",
  "builder": "tools/qidindex/build.py",
  "builderVersion": 4,
- "url": null
+ "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_basketball_nopic_2026-12-16.gqid"
 }

@@ -2,12 +2,12 @@
  "id": "wikipedia_en_mathematics_mini",
  "kind": "pack",
  "sidecar": "gqid",
- "fileName": "wikipedia_en_mathematics_mini_2026-06.gqid",
- "sizeBytes": 3203072,
- "sha256": "0d0848125b56ac44ef146b8169dd3899919288a8a4efa8b2f8c660c0f5453f61",
+ "fileName": "wikipedia_en_mathematics_mini_2026-12-14.gqid",
+ "sizeBytes": 3194880,
+ "sha256": "6e49d1626f9c26c2c61cc248e59b7584fbade4217026418a9aedc8b08a128354",
  "schemaVersion": 1,
- "sourceSha256": "d77564b03e42f94541b0d11f6c85d32a4b265980bb3a9d371ed4ac290426d48d",
+ "sourceSha256": "a6f687144957ddf37172b6d6170c7eb2efdcb08369e23e91dabc7d5824a90f23",
  "builder": "tools/qidindex/build.py",
  "builderVersion": 4,
- "url": null
+ "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_mathematics_mini_2026-12-14.gqid"
 }

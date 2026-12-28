@@ -2,12 +2,12 @@
  "id": "wikipedia_es_venezuela_nopic",
  "kind": "pack",
  "sidecar": "gqid",
- "fileName": "wikipedia_es_venezuela_nopic_2026-09.gqid",
+ "fileName": "wikipedia_es_venezuela_nopic_2026-12-15.gqid",
  "sizeBytes": 1236992,
- "sha256": "8c2618f8a7a9bb712cfa5db38986b732058a4b75b17ebc2fdbbac21806127c16",
+ "sha256": "dfa9545cf7e5b4ea7f0fb5642a19a3514fee62662a608f2f91d9f4be08c2d891",
  "schemaVersion": 1,
- "sourceSha256": "ae4adade5606e8fe2ffe07885ce6e836d3a973b0c983e6f6de18fd2199f34a56",
+ "sourceSha256": "48ce91feab24f797b489258a38327badc602b6c7886cd59068492c2e4afefb62",
  "builder": "tools/qidindex/build.py",
  "builderVersion": 4,
- "url": null
+ "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_es_venezuela_nopic_2026-12-15.gqid"
 }

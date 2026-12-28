@@ -2,12 +2,12 @@
  "id": "wikipedia_en_top_nopic",
  "kind": "pack",
  "sidecar": "gqid",
- "fileName": "wikipedia_en_top_nopic_2026-09-14.gqid",
- "sizeBytes": 16953344,
- "sha256": "2d3dc4b178b425aee7f450778da43440177d851eac55860bf5345f2b17272f05",
+ "fileName": "wikipedia_en_top_nopic_2026-12-13.gqid",
+ "sizeBytes": 16941056,
+ "sha256": "89e1f6e6565ddec9fab1fc7626c144518f0aaaeb83526f610ddd2202060a4748",
  "schemaVersion": 1,
- "sourceSha256": "8369b95b6b2179051b56ebed0d43fd3646020d03367eb03d7fc34d84090c501b",
+ "sourceSha256": "e587d14ebbb7fbe3809e14ffc221ec19d33beb1b2df602117906ffc8f6ec9705",
  "builder": "tools/qidindex/build.py",
  "builderVersion": 4,
- "url": null
+ "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_top_nopic_2026-12-13.gqid"
 }
