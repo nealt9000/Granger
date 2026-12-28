@@ -117,7 +117,7 @@
     </plurals>
     <string name="topic_quilt_key_more">temas más llevan aquí</string>
     <string name="topic_quilt_key_shared">también en la colcha anterior</string>
-    <string name="topic_quilt_key_hold">Mantén una lámina para ver su etiqueta</string>
+    <string name="topic_quilt_key_hold">Mantén presionada una lámina para ver su etiqueta</string>
     <string name="topic_quilt_show_label">Ver su etiqueta</string>
     <string name="topic_quilt_index">Todo, por grupo</string>
     <string name="topic_quilt_thread">Tu hilo</string>

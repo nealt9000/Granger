@@ -30,12 +30,12 @@
         }
       }
     },
-    "%@ are from the %llds." : {
+    "%@ are from the %@s." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ son de los años %2$lld."
+            "value" : "%1$@ son del siglo %2$@."
           }
         }
       }
