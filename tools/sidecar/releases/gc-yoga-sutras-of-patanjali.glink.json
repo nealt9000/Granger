@@ -1,0 +1,13 @@
+{
+ "id": "gc-yoga-sutras-of-patanjali",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-yoga-sutras-of-patanjali_2026-12-28.glink",
+ "sizeBytes": 28672,
+ "sha256": "f989fc69b381b267a59ef41dfe4dfd885777d5b8aa4147b043fc177793e49e84",
+ "schemaVersion": 1,
+ "sourceSha256": "79d555cc6f28ee1539027ba426c66bc2335a583625c537fcde4b5f794fa4a679",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-yoga-sutras-of-patanjali_2026-12-28.glink"
+}

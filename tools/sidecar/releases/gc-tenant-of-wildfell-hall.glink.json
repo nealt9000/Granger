@@ -2,12 +2,12 @@
  "id": "gc-tenant-of-wildfell-hall",
  "kind": "book",
  "sidecar": "glink",
- "fileName": "gc-tenant-of-wildfell-hall_2026-11-09.glink",
+ "fileName": "gc-tenant-of-wildfell-hall_2026-12-23.glink",
  "sizeBytes": 36864,
- "sha256": "6abe6f5cfed78676d2b93108a583593bd1ae9eb57a85269a3d7e05a1ac70d62f",
+ "sha256": "09b057058bb15a61d2473b7bd3dd47411c41cab2e26dbb3ed34876ff0f32ff02",
  "schemaVersion": 1,
- "sourceSha256": "f88bf15050d27a7628817da6ce1f3d44911ba922b0f01d571bcd5d361cb84c28",
+ "sourceSha256": "a9b545c82112433b70911cb66638a088427936516691de213bfde2d9d45671d8",
  "builder": "tools/links/build.py",
  "builderVersion": 3,
- "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-tenant-of-wildfell-hall_2026-11-09.glink"
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-tenant-of-wildfell-hall_2026-12-23.glink"
 }

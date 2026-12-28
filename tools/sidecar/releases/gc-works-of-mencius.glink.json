@@ -1,0 +1,13 @@
+{
+ "id": "gc-works-of-mencius",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-works-of-mencius_2026-12-28.glink",
+ "sizeBytes": 36864,
+ "sha256": "8b2f138b71ace2971c92be4f271b17368ad5a8cf58b8ad3f8f54762da00ad98a",
+ "schemaVersion": 1,
+ "sourceSha256": "b5cbd3ae29d45108f73001fc858cd5f54f4b0c5d155552a78c361946e4e62b3c",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-works-of-mencius_2026-12-28.glink"
+}

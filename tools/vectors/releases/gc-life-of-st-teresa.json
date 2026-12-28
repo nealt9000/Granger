@@ -1,0 +1,14 @@
+{
+ "id": "gc-life-of-st-teresa",
+ "kind": "book",
+ "fileName": "gc-life-of-st-teresa_2026-12-28.gvec",
+ "sizeBytes": 386746,
+ "sha256": "921dccd1c145fa2ec0036464dad6eae17ee9b5e81955089972e5404935a45b8e",
+ "count": 1315,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "4cc7224eae9982fec639d2aea21be8ef6199880782e2174af574066ff9bee952",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-life-of-st-teresa_2026-12-28.gvec"
+}

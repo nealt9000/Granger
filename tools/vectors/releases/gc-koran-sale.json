@@ -1,14 +1,14 @@
 {
  "id": "gc-koran-sale",
  "kind": "book",
- "fileName": "gc-koran-sale_2026-11-09.gvec",
+ "fileName": "gc-koran-sale_2026-12-23.gvec",
  "sizeBytes": 803052,
- "sha256": "33c4d7974ce083c80682281e566e5dadc60d5a547db4148d44f855675ca5f186",
+ "sha256": "f6e7037fa62baec9d659400aa7876418252ffe5218e2b982a0280d2dc4fe0a02",
  "count": 2722,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "7db93c852df0844a6d7cde692ebf10742f2a5383fd115d0e6f2fb30f6f1de48a",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/gc-koran-sale_2026-11-09.gvec"
+ "sourceSha256": "0bd86c51bcd527a70f099a4a719312c578cb6b1fde9e9889c8d7c168a9e353aa",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-koran-sale_2026-12-23.gvec"
 }

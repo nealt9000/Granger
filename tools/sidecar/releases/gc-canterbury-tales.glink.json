@@ -2,12 +2,12 @@
  "id": "gc-canterbury-tales",
  "kind": "book",
  "sidecar": "glink",
- "fileName": "gc-canterbury-tales_2026-11-09.glink",
+ "fileName": "gc-canterbury-tales_2026-12-23.glink",
  "sizeBytes": 126976,
- "sha256": "bbe6b7d7e4dac2c691470250ae1af0fbeda9a6b45ca665b237ad01c318fa690b",
+ "sha256": "41db62bbbeba2492e2358b80aa4eb5d9930933540e8b43bcfbbbaeb21f2da5c8",
  "schemaVersion": 1,
- "sourceSha256": "0493cf60076d98abe565b9de5ac1663c87aed8edea9ab7c71001b113a268f3c8",
+ "sourceSha256": "d98cf1a4bcd2b0326eb55616883c3a9df38a649c5e5c1c38c142c891fe5ab16f",
  "builder": "tools/links/build.py",
  "builderVersion": 3,
- "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-canterbury-tales_2026-11-09.glink"
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-canterbury-tales_2026-12-23.glink"
 }

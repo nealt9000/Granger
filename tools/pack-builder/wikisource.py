@@ -4,7 +4,7 @@ A page that links to subpages of its own (`Title/Book 1`, in the order its text 
 its own text is dropped and each subpage is followed in turn, under a heading made from the link's words
 (`h2` for the work's subpages, `h3` for theirs, and so on). A page without subpages is the text itself; its own
 headings move below the heading it was given. A subpage named in the manifest's `wsSkip` (its last part, such as
-"Index") isn't followed. A contents page that links a subpage Wikisource doesn't have yet (a red link) fails the
+"Index") isn't followed; `wsDeep` also follows links more than one level down (`Title/Book 1/Chapter 2`). A contents page that links a subpage Wikisource doesn't have yet (a red link) fails the
 build: the work isn't all there.
 
 What goes: Wikisource's header and navigation, page-number markers, edit links, licence boxes, everything marked
@@ -79,7 +79,7 @@ def licence(page: dict) -> Licence | None:
                    government=any(GOVERNMENT.match(t) for t in templates), text=text)
 
 
-def read(source, title: str, skip: list[str] | tuple = ()) -> WsBook:
+def read(source, title: str, skip: list[str] | tuple = (), deep: bool = False) -> WsBook:
     """The work at `title` (a `sources.WikisourceSource`), followed through its subpages."""
     root = source.parse(title)
     found = licence(root)
@@ -99,7 +99,7 @@ def read(source, title: str, skip: list[str] | tuple = ()) -> WsBook:
         for style in soup.find_all("style"):
             styles.setdefault(style.get_text().strip(), None)
         _strip(soup)
-        children = _children(soup, page["title"], skip)
+        children = _children(soup, page["title"], skip, deep)
         if children and depth < MAX_DEPTH:
             if depth:
                 body.append(_heading(holder, depth, heading, number))
@@ -171,25 +171,28 @@ def _strip(soup: BeautifulSoup) -> None:
             del tag.attrs[attr]
 
 
-def _children(soup: BeautifulSoup, title: str, skip) -> list[tuple[str, str]]:
+def _children(soup: BeautifulSoup, title: str, skip, deep: bool = False) -> list[tuple[str, str]]:
     """The page's own subpages (`<title>/<name>`, one level down), in the order its text links them."""
     prefix = _key(title) + "/"
     found, seen = [], set()
     for link in soup.find_all("a", href=True):
         href = link["href"]
         missing = re.match(r"^/w/index\.php\?title=([^&]+)&action=edit&redlink=1", href)
-        if missing and _key(missing.group(1)).startswith(prefix):
+        if missing and _key(missing.group(1)).startswith(prefix) and _key(missing.group(1))[len(prefix):] not in skip:
             raise Incomplete(f"{title!r} links {_key(missing.group(1))!r}, which Wikisource doesn't have yet")
         if not href.startswith("/wiki/"):
             continue
         target = _key(href[len("/wiki/"):].split("#", 1)[0])
-        if not target.startswith(prefix) or "/" in target[len(prefix):] or target in seen:
+        if not target.startswith(prefix) or ("/" in target[len(prefix):] and not deep) or target in seen:
             continue
         name = target[len(prefix):]
         if name in skip:
             continue
         seen.add(target)
-        found.append((target, " ".join(link.get_text(" ").split()).rstrip(".:")))
+        words = " ".join(link.get_text(" ").split()).rstrip(".:")
+        if "/" in name:  # a chapter two levels down takes its book's name, or both books have a "Chapter I"
+            words = f"{name.rsplit('/', 1)[0]}, {words}"
+        found.append((target, words))
     return found
 
 

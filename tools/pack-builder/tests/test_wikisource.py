@@ -155,3 +155,17 @@ def test_a_link_unwrapped_from_around_blocks_leaves_its_id():
     wrapper = BeautifulSoup('<div><a id="n1" href="#x"><p>One</p><p>Two</p></a></div>', "lxml").div
     wikisource._fix_nesting(wrapper)
     assert wrapper.a is None and wrapper.find(id="n1").find_next("p").get_text() == "One"
+
+
+def test_a_skipped_subpage_may_be_missing():
+    pages = dict(PAGES)
+    pages["Test Work"] = page("Test Work", '<a href="/w/index.php?title=Test_Work/Book_3&amp;action=edit&amp;'
+                                           'redlink=1">Book III</a><a href="/wiki/Test_Work/Book_1">Book I</a>')
+    assert wikisource.read(FakeWikisource(pages), "Test Work", ["Book 3"]).pages == ["Test Work", "Test Work/Book 1"]
+
+
+def test_deep_follows_chapters_two_levels_down_under_their_books_name():
+    pages = {"Test Work": page("Test Work", '<a href="/wiki/Test_Work/Book_One/Chapter_1">Chapter I</a>'),
+             "Test Work/Book One/Chapter 1": page("Test Work/Book One/Chapter 1", "<p>Words.</p>", templates=())}
+    body = wikisource.read(FakeWikisource(pages), "Test Work", deep=True).cleaned.body
+    assert [h.get_text() for h in body.find_all("h2")] == ["Book One, Chapter I"]

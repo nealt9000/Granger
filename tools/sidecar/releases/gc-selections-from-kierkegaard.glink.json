@@ -1,0 +1,13 @@
+{
+ "id": "gc-selections-from-kierkegaard",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-selections-from-kierkegaard_2026-12-28.glink",
+ "sizeBytes": 45056,
+ "sha256": "7ddeeb2e040f7a8747aa10a43eb387bab8b0b811e630ad76d6d1c9661151a35a",
+ "schemaVersion": 1,
+ "sourceSha256": "d83e4f8f97bc2ecbdc4db7ef51a3315095c5ea5104eed269c152eebd6a0defdf",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-selections-from-kierkegaard_2026-12-28.glink"
+}

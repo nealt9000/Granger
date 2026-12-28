@@ -1,14 +1,14 @@
 {
  "id": "gc-pilgrim-s-progress",
  "kind": "book",
- "fileName": "gc-pilgrim-s-progress_2026-11-09.gvec",
- "sizeBytes": 127144,
- "sha256": "4ab38a23fac0e3f3450fd747f9b88a0c44b0bf0811691eae797db6610409bb21",
- "count": 432,
+ "fileName": "gc-pilgrim-s-progress_2026-12-23.gvec",
+ "sizeBytes": 127438,
+ "sha256": "c03d5ee43a1e60fb83968b572f0c58b495aca010b79fc05f7e912a9d46698908",
+ "count": 433,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "eb89c37fc869773d96b2ee251860a3ef06a926cf3c3c83b634ba9ced156a068a",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-11-09/gc-pilgrim-s-progress_2026-11-09.gvec"
+ "sourceSha256": "bb089c280e0c5ca3b8256c8beaead8958df736837c70bb31da8b289bd8aa58da",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-pilgrim-s-progress_2026-12-23.gvec"
 }

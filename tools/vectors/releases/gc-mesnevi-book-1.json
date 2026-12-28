@@ -1,0 +1,14 @@
+{
+ "id": "gc-mesnevi-book-1",
+ "kind": "book",
+ "fileName": "gc-mesnevi-book-1_2026-12-28.gvec",
+ "sizeBytes": 450544,
+ "sha256": "f1f8f86a418aac4cb4b836b4f6d58c79f52c453b698b59f350a64dcd8f942a40",
+ "count": 1532,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "dd42ee871aac1fb0f981a3850457856aca5a3996931fce763a0e0d7c42cdb066",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-mesnevi-book-1_2026-12-28.gvec"
+}

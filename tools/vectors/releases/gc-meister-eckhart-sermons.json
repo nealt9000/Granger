@@ -1,0 +1,14 @@
+{
+ "id": "gc-meister-eckhart-sermons",
+ "kind": "book",
+ "fileName": "gc-meister-eckhart-sermons_2026-12-28.gvec",
+ "sizeBytes": 21010,
+ "sha256": "6da378b04c960dfbdcc5699a6cf681d1a2a34a6d1a134e0c62f5936051bfb15f",
+ "count": 71,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "4ff7c86e0b9cc818f8e9389ebd661faf0c24305796a3b439ef1e3d1c197a7e74",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-meister-eckhart-sermons_2026-12-28.gvec"
+}

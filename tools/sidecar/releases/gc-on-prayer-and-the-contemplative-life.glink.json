@@ -1,0 +1,13 @@
+{
+ "id": "gc-on-prayer-and-the-contemplative-life",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-on-prayer-and-the-contemplative-life_2026-12-28.glink",
+ "sizeBytes": 40960,
+ "sha256": "6cb3ff2db2f52538e754f7b4af9bbb1b578a05ee6f70ebcc19ae311ca7868dc4",
+ "schemaVersion": 1,
+ "sourceSha256": "c4f4bb42dfbf32acb61153120f706ba531140041eb589a60c0e25d5c911288d3",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-on-prayer-and-the-contemplative-life_2026-12-28.glink"
+}

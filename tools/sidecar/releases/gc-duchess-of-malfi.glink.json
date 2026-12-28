@@ -2,12 +2,12 @@
  "id": "gc-duchess-of-malfi",
  "kind": "book",
  "sidecar": "glink",
- "fileName": "gc-duchess-of-malfi_2026-11-09.glink",
+ "fileName": "gc-duchess-of-malfi_2026-12-23.glink",
  "sizeBytes": 28672,
- "sha256": "377e34bc15cfa09ebb4ba94a6539c9e6fc2e35c2eec0b3e4d4a140c2c2a04d86",
+ "sha256": "6e68f186f357444e7d12ef068825b4fe652fbad002660e6db1c890b2d390c1d3",
  "schemaVersion": 1,
- "sourceSha256": "d8c400df5799a1220571c64111462d10fe425514b1f53ddab884dccceb50b47f",
+ "sourceSha256": "9f4a243c027ca70bd0d2e0a218825f203375abacabeb3e800ae1212f74ee5db4",
  "builder": "tools/links/build.py",
  "builderVersion": 3,
- "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-duchess-of-malfi_2026-11-09.glink"
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-duchess-of-malfi_2026-12-23.glink"
 }

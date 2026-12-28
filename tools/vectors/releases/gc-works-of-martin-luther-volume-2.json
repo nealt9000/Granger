@@ -1,14 +1,14 @@
 {
  "id": "gc-works-of-martin-luther-volume-2",
  "kind": "book",
- "fileName": "gc-works-of-martin-luther-volume-2_2026-11-09.gvec",
- "sizeBytes": 158256,
- "sha256": "0020039e4c1ca31c066ef306467d82f4a8eb03ead5569504e778deb746a80676",
- "count": 536,
+ "fileName": "gc-works-of-martin-luther-volume-2_2026-12-23.gvec",
+ "sizeBytes": 161490,
+ "sha256": "deae86d23d7831fd7ffe6c4c246324a418844a0d3e0e8e6cf693ae3e2705e0f7",
+ "count": 547,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "6528cc1f11fc6a6677ec7bb5e4041735f8f48b1fa701c22b4ce93deab30ab476",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/gc-works-of-martin-luther-volume-2_2026-11-09.gvec"
+ "sourceSha256": "cc1610017ca71e32090de0640f5879ebf61ea2ca0b77e09ca87948a909d7fb10",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-works-of-martin-luther-volume-2_2026-12-23.gvec"
 }

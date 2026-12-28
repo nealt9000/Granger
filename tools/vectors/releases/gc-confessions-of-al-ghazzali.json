@@ -1,0 +1,14 @@
+{
+ "id": "gc-confessions-of-al-ghazzali",
+ "kind": "book",
+ "fileName": "gc-confessions-of-al-ghazzali_2026-12-28.gvec",
+ "sizeBytes": 27772,
+ "sha256": "397416f0888e1ce58ccd8adea3ad3be9034f6925224da80441c17227053df5f5",
+ "count": 94,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "7f0c1b00108711ffad163322d2a2e2ff1f37d0619c10f9ee1c4282d5b50ac24f",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-confessions-of-al-ghazzali_2026-12-28.gvec"
+}

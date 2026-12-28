@@ -2,12 +2,12 @@
  "id": "gc-way-we-live-now",
  "kind": "book",
  "sidecar": "glink",
- "fileName": "gc-way-we-live-now_2026-11-09.glink",
+ "fileName": "gc-way-we-live-now_2026-12-23.glink",
  "sizeBytes": 102400,
- "sha256": "a99b59bd3127f05aa4159199f0757239e62f1afaaa01a751664c2e006c360d0a",
+ "sha256": "026c986a3b7c73982bcea5dd0b0408e45d1374b2848ce67589b521734e2a4721",
  "schemaVersion": 1,
- "sourceSha256": "1189e2a1aadf1b4ee1091cce3ab8e1bd40e122c42f8bd3b0382828750d36e611",
+ "sourceSha256": "b086c167d46ed1dda57a10579d74e05015a5fc19edcdd2b9b2bbf8b8e284b81c",
  "builder": "tools/links/build.py",
  "builderVersion": 3,
- "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-way-we-live-now_2026-11-09.glink"
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-way-we-live-now_2026-12-23.glink"
 }

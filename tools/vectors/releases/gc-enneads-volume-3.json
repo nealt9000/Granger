@@ -1,0 +1,14 @@
+{
+ "id": "gc-enneads-volume-3",
+ "kind": "book",
+ "fileName": "gc-enneads-volume-3_2026-12-28.gvec",
+ "sizeBytes": 175948,
+ "sha256": "0386cb0498768a7dd5b8398c314cc5c953e3e97da3dc6091610bab0a25be20e2",
+ "count": 598,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "909590e5d8ba573d8efbe5103bc806615b248771e3241d7ebfd1b2eb6a261ddf",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-enneads-volume-3_2026-12-28.gvec"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "gc-cur-deus-homo",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-cur-deus-homo_2026-12-28.glink",
+ "sizeBytes": 28672,
+ "sha256": "938a604ea758f103c99dd1bd7f3f83d16de566aa0ed27b1433f19194f9117ee4",
+ "schemaVersion": 1,
+ "sourceSha256": "fe122dcb6009cba849995edb3a625f524239075379167b85117fe0ca3c892a3e",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-cur-deus-homo_2026-12-28.glink"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "gc-on-prayer-and-the-contemplative-life",
+ "kind": "book",
+ "fileName": "gc-on-prayer-and-the-contemplative-life_2026-12-28.gvec",
+ "sizeBytes": 157720,
+ "sha256": "393f87d80e438924f0ed67a6f79eb83ea05b3cf875ee0dc156c4ded0468029b2",
+ "count": 536,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "c4f4bb42dfbf32acb61153120f706ba531140041eb589a60c0e25d5c911288d3",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-on-prayer-and-the-contemplative-life_2026-12-28.gvec"
+}

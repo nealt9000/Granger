@@ -60,6 +60,12 @@ def _ebible_work(spec: WorkSpec, ebible: EBibleSource, language: str = "en") -> 
 def _edit(spec: WorkSpec, body) -> None:
     """Granger's own edition of the text, when the row asks for one: the name map. (The editor's note goes in at
     write time, on the first page and in the colophon, so it can't change how the book splits into pages.)"""
+    for old, new in (spec.replace or {}).items():
+        found = body.find_all(string=lambda s: old in s)
+        if not found:
+            raise ValueError(f"replace: {old!r} is not in the text")
+        for string in found:
+            string.replace_with(string.replace(old, new))
     if spec.rename:
         names = editions.load_names(spec.rename["names"])
         start, stop = spec.rename.get("from"), spec.rename.get("to")
@@ -78,10 +84,10 @@ def _cleaned(spec: WorkSpec, source: GutenbergSource, se: StandardEbooksSource |
         book = standardebooks.read((se or StandardEbooksSource()).epub(spec.se))
         return book.cleaned
     if spec.source == "wikisource":
-        return wikisource.read(ws or WikisourceSource(), spec.wikisource, spec.ws_skip).cleaned
+        return wikisource.read(ws or WikisourceSource(), spec.wikisource, spec.ws_skip, spec.ws_deep).cleaned
     if spec.source == "compiled":
         return _compiled(spec, source, ws)
-    return gutenberg.clean(source.html(spec.gutenberg), spec.cut_after)
+    return gutenberg.clean(source.html(spec.gutenberg), spec.cut_after, spec.cut_before)
 
 
 def _compiled(spec: WorkSpec, source: GutenbergSource, ws: WikisourceSource | None) -> gutenberg.Cleaned:
@@ -156,6 +162,8 @@ def restructure(spec: WorkSpec, body, language: str = "en") -> None:
     if spec.labels == "chapter-verse":
         promoted = textfix.promote(body)
         print(f"{'':>6} {spec.slug:<40} {promoted['chapters']} chapter labels, {promoted['verses']} verse numbers")
+    if spec.labels == "questions":
+        print(f"{'':>6} {spec.slug:<40} {textfix.questions(body)} question headings")
     if spec.verse_refs == "split":
         print(f"{'':>6} {spec.slug:<40} {textfix.verse_refs(body)} verse references set apart")
     marks = textfix.section_marks(body), textfix.note_brackets(body)

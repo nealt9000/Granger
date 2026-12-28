@@ -1,0 +1,13 @@
+{
+ "id": "gc-guide-for-the-perplexed",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-guide-for-the-perplexed_2026-12-28.glink",
+ "sizeBytes": 86016,
+ "sha256": "a8e89b55e9060fa59f9b7d5d6b571c22bf2d68a114d9b96b170e5ec589315979",
+ "schemaVersion": 1,
+ "sourceSha256": "233dbcb0318a31f12f8a7559f6366fcc036780eb69436d1b305d26f513becc5c",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-guide-for-the-perplexed_2026-12-28.glink"
+}

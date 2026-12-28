@@ -24,13 +24,13 @@ class PublishedCatalogTest {
         assertThat(catalog.models.size).isEqualTo((raw["models"] as kotlinx.serialization.json.JsonArray).size)
         assertThat(catalog.books.size).isEqualTo((raw["books"] as kotlinx.serialization.json.JsonArray).size)
         // Granger Classics (GC2, 2026-11-09) and Clásicos Granger (Plan L3).
-        assertThat(catalog.books.count { it.language == "en" }).isEqualTo(437)
+        assertThat(catalog.books.count { it.language == "en" }).isEqualTo(466)
         assertThat(catalog.books.count { it.language == "es" }).isEqualTo(185)
-        assertThat(catalog.books).hasSize(622)
+        assertThat(catalog.books).hasSize(651)
         assertThat(catalog.packs.map { it.id }).doesNotContain("granger_classics_en")
-        // Starter: the 4 non-Classics items plus the 437 books (GC2, 2026-11-09).
-        assertThat(catalog.presets.single { it.id == "starter" }.items).hasSize(441)
-        assertThat(catalog.presets.single { it.id == "granger-classics" }.items).hasSize(437)
+        // Starter: the 4 non-Classics items plus the 466 books (GC2; 29 more in GRA-214).
+        assertThat(catalog.presets.single { it.id == "starter" }.items).hasSize(470)
+        assertThat(catalog.presets.single { it.id == "granger-classics" }.items).hasSize(466)
         assertThat(catalog.presets.single { it.id == "clasicos-granger" }.items).hasSize(185)
     }
 
@@ -240,12 +240,12 @@ class PublishedCatalogTest {
             assertThat(s.sha256).hasLength(64)
             assertThat(s.schemaVersion).isEqualTo(1)
         }
-        // Plan LL1 Task 7: every Classic carries its reference links, from their own release.
+        // Plan LL1 Task 7: every Classic carries its reference links, from their own dated releases.
         val linked = catalog.books.filter { it.sidecars.isNotEmpty() }
-        assertThat(linked.size).isEqualTo(622)
+        assertThat(linked.size).isEqualTo(651)
         for (s in linked.flatMap { it.sidecars }) {
             assertThat(s.kind).isEqualTo("glink")
-            assertThat(s.url).startsWith("https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/")
+            assertThat(s.url).matches("https://github\\.com/nealt9000/Granger/releases/download/links-\\d{4}-\\d{2}-\\d{2}/.+")
             assertThat(s.sha256).hasLength(64)
         }
     }

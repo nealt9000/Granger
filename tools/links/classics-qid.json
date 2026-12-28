@@ -323,6 +323,12 @@
   "year": 1843,
   "how": "work"
  },
+ "gc-chuang-tzu": {
+  "qid": null,
+  "label": "",
+  "year": 1889,
+  "how": "published"
+ },
  "gc-city-of-god-volume-1": {
   "qid": null,
   "label": "",
@@ -339,6 +345,12 @@
   "qid": 1170621,
   "label": "Civilization and Its Discontents",
   "year": 1930,
+  "how": "work"
+ },
+ "gc-cloud-of-unknowing": {
+  "qid": 1217629,
+  "label": "The Cloud of Unknowing",
+  "year": 1400,
   "how": "work"
  },
  "gc-clouds": {
@@ -376,6 +388,12 @@
   "label": "Confessions",
   "year": 1838,
   "how": "work-no-date"
+ },
+ "gc-confessions-of-al-ghazzali": {
+  "qid": null,
+  "label": "",
+  "year": 1111,
+  "how": "author-death"
  },
  "gc-connecticut-yankee-in-king-arthur-s-court": {
   "qid": 848612,
@@ -429,6 +447,12 @@
   "qid": 267634,
   "label": "Crito",
   "year": -400,
+  "how": "work"
+ },
+ "gc-cur-deus-homo": {
+  "qid": 83522,
+  "label": "Cur Deus homo",
+  "year": 1098,
   "how": "work"
  },
  "gc-cymbeline": {
@@ -604,6 +628,30 @@
   "label": "An Enemy of the People",
   "year": 1882,
   "how": "work"
+ },
+ "gc-enneads-volume-1": {
+  "qid": null,
+  "label": "",
+  "year": 270,
+  "how": "author-death"
+ },
+ "gc-enneads-volume-2": {
+  "qid": null,
+  "label": "",
+  "year": 270,
+  "how": "author-death"
+ },
+ "gc-enneads-volume-3": {
+  "qid": null,
+  "label": "",
+  "year": 270,
+  "how": "author-death"
+ },
+ "gc-enneads-volume-4": {
+  "qid": null,
+  "label": "",
+  "year": 270,
+  "how": "author-death"
  },
  "gc-enquiry-concerning-human-understanding": {
   "qid": 1306656,
@@ -1913,6 +1961,12 @@
   "year": 1922,
   "how": "author-death"
  },
+ "gc-guide-for-the-perplexed": {
+  "qid": null,
+  "label": "",
+  "year": 1904,
+  "how": "published"
+ },
  "gc-gulliver-s-travels": {
   "qid": 181488,
   "label": "Gulliver's Travels",
@@ -2098,6 +2152,18 @@
   "label": "The Importance of Being Earnest",
   "year": 1895,
   "how": "work-no-date"
+ },
+ "gc-institutes-of-the-christian-religion-volume-1": {
+  "qid": null,
+  "label": "",
+  "year": 1564,
+  "how": "author-death"
+ },
+ "gc-institutes-of-the-christian-religion-volume-2": {
+  "qid": null,
+  "label": "",
+  "year": 1564,
+  "how": "author-death"
  },
  "gc-invisible-man": {
   "qid": 1539509,
@@ -2315,6 +2381,12 @@
   "year": 1651,
   "how": "work"
  },
+ "gc-life-of-st-teresa": {
+  "qid": null,
+  "label": "",
+  "year": 1870,
+  "how": "published"
+ },
  "gc-little-dorrit": {
   "qid": 565638,
   "label": "Little Dorrit",
@@ -2459,6 +2531,12 @@
   "year": 200,
   "how": "work"
  },
+ "gc-meister-eckhart-sermons": {
+  "qid": null,
+  "label": "",
+  "year": 1328,
+  "how": "author-death"
+ },
  "gc-men-without-women": {
   "qid": 4179831,
   "label": "Men Without Women",
@@ -2482,6 +2560,12 @@
   "label": "The Merry Wives of Windsor",
   "year": 1597,
   "how": "work"
+ },
+ "gc-mesnevi-book-1": {
+  "qid": null,
+  "label": "",
+  "year": 1273,
+  "how": "author-death"
  },
  "gc-metamorphoses": {
   "qid": null,
@@ -2530,6 +2614,12 @@
   "label": "The Moonstone",
   "year": 1868,
   "how": "work"
+ },
+ "gc-moral-letters-to-lucilius": {
+  "qid": null,
+  "label": "",
+  "year": 65,
+  "how": "author-death"
  },
  "gc-mrs-dalloway": {
   "qid": 752584,
@@ -2669,6 +2759,12 @@
   "year": 1859,
   "how": "work"
  },
+ "gc-on-prayer-and-the-contemplative-life": {
+  "qid": null,
+  "label": "",
+  "year": 1914,
+  "how": "published"
+ },
  "gc-on-the-nature-of-things": {
   "qid": null,
   "label": "",
@@ -2715,6 +2811,12 @@
   "qid": 622303,
   "label": "A Passage to India",
   "year": 1924,
+  "how": "work"
+ },
+ "gc-pensees": {
+  "qid": 17360856,
+  "label": "Pensées",
+  "year": 1670,
   "how": "work"
  },
  "gc-pericles": {
@@ -2770,6 +2872,12 @@
   "label": "The Pilgrim’s Progress",
   "year": 1678,
   "how": "work"
+ },
+ "gc-pirke-avot": {
+  "qid": null,
+  "label": "",
+  "year": 1913,
+  "how": "published"
  },
  "gc-playboy-of-the-western-world": {
   "qid": 451517,
@@ -2849,6 +2957,12 @@
   "year": 1907,
   "how": "work"
  },
+ "gc-practice-of-the-presence-of-god": {
+  "qid": 7757999,
+  "label": "The Practice of the Presence of God",
+  "year": 1692,
+  "how": "work"
+ },
  "gc-pragmatism": {
   "qid": null,
   "label": "",
@@ -2883,6 +2997,12 @@
   "qid": null,
   "label": "",
   "year": -456,
+  "how": "author-death"
+ },
+ "gc-proslogium-and-monologium": {
+  "qid": null,
+  "label": "",
+  "year": 1109,
   "how": "author-death"
  },
  "gc-protagoras": {
@@ -2944,6 +3064,12 @@
   "label": "The Return of the Native",
   "year": 1878,
   "how": "work"
+ },
+ "gc-revelations-of-divine-love": {
+  "qid": 7317855,
+  "label": "Revelations of Divine Love",
+  "year": 1901,
+  "how": "work-no-date"
  },
  "gc-rhinegold-the-valkyrie": {
   "qid": null,
@@ -3082,6 +3208,12 @@
   "label": "",
   "year": 1930,
   "how": "published"
+ },
+ "gc-selections-from-kierkegaard": {
+  "qid": null,
+  "label": "",
+  "year": 1855,
+  "how": "author-death"
  },
  "gc-sense-and-sensibility": {
   "qid": 274744,
@@ -3232,6 +3364,30 @@
   "label": "A Study in Scarlet",
   "year": 1887,
   "how": "work"
+ },
+ "gc-summa-theologica-volume-1": {
+  "qid": null,
+  "label": "",
+  "year": 1911,
+  "how": "published"
+ },
+ "gc-summa-theologica-volume-2": {
+  "qid": null,
+  "label": "",
+  "year": 1914,
+  "how": "published"
+ },
+ "gc-summa-theologica-volume-3": {
+  "qid": null,
+  "label": "",
+  "year": 1917,
+  "how": "published"
+ },
+ "gc-summa-theologica-volume-4": {
+  "qid": null,
+  "label": "",
+  "year": 1914,
+  "how": "published"
  },
  "gc-sun-also-rises": {
   "qid": 501351,
@@ -3533,6 +3689,12 @@
   "year": 1902,
   "how": "work"
  },
+ "gc-vedanta-sutras-volume-1": {
+  "qid": null,
+  "label": "",
+  "year": 1890,
+  "how": "published"
+ },
  "gc-venus-and-adonis": {
   "qid": 1066765,
   "label": "Venus and Adonis",
@@ -3707,6 +3869,12 @@
   "year": 1546,
   "how": "author-death"
  },
+ "gc-works-of-mencius": {
+  "qid": null,
+  "label": "",
+  "year": -289,
+  "how": "author-death"
+ },
  "gc-world-as-will-and-idea-volume-1": {
   "qid": null,
   "label": "",
@@ -3730,5 +3898,11 @@
   "label": "The Yellow Wall Paper",
   "year": 1892,
   "how": "work"
+ },
+ "gc-yoga-sutras-of-patanjali": {
+  "qid": 1068646,
+  "label": "Yoga Sutras of Patanjali",
+  "year": 1912,
+  "how": "work-no-date"
  }
 }

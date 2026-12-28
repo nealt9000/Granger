@@ -1,0 +1,13 @@
+{
+ "id": "gc-chuang-tzu",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-chuang-tzu_2026-12-28.glink",
+ "sizeBytes": 40960,
+ "sha256": "024e50fc8e813cb63b6ac720537774fe18dd3fd4c0802d6980384a9cb449326e",
+ "schemaVersion": 1,
+ "sourceSha256": "be1be77c64c2cd9487e9ea58f75027cbbcc9186d111578d9dc3d4aa360f5a2e9",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-chuang-tzu_2026-12-28.glink"
+}

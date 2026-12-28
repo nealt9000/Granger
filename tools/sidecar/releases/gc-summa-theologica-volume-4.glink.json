@@ -1,0 +1,13 @@
+{
+ "id": "gc-summa-theologica-volume-4",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-summa-theologica-volume-4_2026-12-28.glink",
+ "sizeBytes": 86016,
+ "sha256": "1abbf157eb656b57edbaf87b4cd7b9bfb3da2e9ac4e9bce53d4e6ca7fe8cb873",
+ "schemaVersion": 1,
+ "sourceSha256": "592b498f7f7d849a37f83094f7780c580932979b98394324314fab2fa8b6558d",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-summa-theologica-volume-4_2026-12-28.glink"
+}

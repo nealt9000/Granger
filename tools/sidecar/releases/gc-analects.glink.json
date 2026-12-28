@@ -2,12 +2,12 @@
  "id": "gc-analects",
  "kind": "book",
  "sidecar": "glink",
- "fileName": "gc-analects_2026-11-09.glink",
+ "fileName": "gc-analects_2026-12-23.glink",
  "sizeBytes": 28672,
- "sha256": "d5078ac52cc966431977c89ec6c8d9347042c99847f36cb4da9254c1e8391b12",
+ "sha256": "04969aa1e974252336a88043fbc8bf444157b783f7c68c7e1deb3d861a58233b",
  "schemaVersion": 1,
- "sourceSha256": "0b31926c15dfa06ab2d0e489cb8668e7dce7187f09d5eda4ba32d71761df906e",
+ "sourceSha256": "ca5aade3ad63480ca4a1081cc4f9cefd42b10e99933431e12caef6518c7e6d49",
  "builder": "tools/links/build.py",
  "builderVersion": 3,
- "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-analects_2026-11-09.glink"
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-analects_2026-12-23.glink"
 }

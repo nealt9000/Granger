@@ -1,0 +1,13 @@
+{
+ "id": "gc-moral-letters-to-lucilius",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-moral-letters-to-lucilius_2026-12-28.glink",
+ "sizeBytes": 143360,
+ "sha256": "191ac32c64d063b05c87cf965c39e5f71813f8630f140aea6606a29f7c15dd1e",
+ "schemaVersion": 1,
+ "sourceSha256": "63f20bc8715732e760d78c94ae9fd2e272b92130527e57a7235c7201ad02046e",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-moral-letters-to-lucilius_2026-12-28.glink"
+}

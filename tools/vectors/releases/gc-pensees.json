@@ -1,0 +1,14 @@
+{
+ "id": "gc-pensees",
+ "kind": "book",
+ "fileName": "gc-pensees_2026-12-28.gvec",
+ "sizeBytes": 275908,
+ "sha256": "074e7457a114f961b7651213831ef9fa37a9b7a0cfd72fe8e0e6977b5f23fdd2",
+ "count": 938,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "3739cd66feefa6bdd398078eda3690abf6d34e3f88c7d23a2b95f1e35c4e091c",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-pensees_2026-12-28.gvec"
+}

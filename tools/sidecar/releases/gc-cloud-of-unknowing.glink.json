@@ -1,0 +1,13 @@
+{
+ "id": "gc-cloud-of-unknowing",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-cloud-of-unknowing_2026-12-28.glink",
+ "sizeBytes": 28672,
+ "sha256": "a3e535cd616d219506981b0280b278d5babc437863a5f820d8990348acc23937",
+ "schemaVersion": 1,
+ "sourceSha256": "91ccf27609c951852444e90ba72ce33cb4befbef27a8d4e173c33ab5cc4e660f",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-cloud-of-unknowing_2026-12-28.glink"
+}

@@ -42,13 +42,14 @@
       "published": 1734,
       "section": "Scripture & religion",
       "language": "en",
-      "sizeBytes": 1012952,
-      "sha256": "7db93c852df0844a6d7cde692ebf10742f2a5383fd115d0e6f2fb30f6f1de48a",
+      "sizeBytes": 1017201,
+      "sha256": "0bd86c51bcd527a70f099a4a719312c578cb6b1fde9e9889c8d7c168a9e353aa",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-koran-sale_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-koran-sale_2026-12-23.epub"
       ],
       "volume": "Scripture & religion",
-      "volumeId": "scripture"
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-apocrypha-deuterocanonical-books",
@@ -218,13 +219,14 @@
       "published": 1861,
       "section": "Scripture & religion",
       "language": "en",
-      "sizeBytes": 119919,
-      "sha256": "0b31926c15dfa06ab2d0e489cb8668e7dce7187f09d5eda4ba32d71761df906e",
+      "sizeBytes": 120474,
+      "sha256": "ca5aade3ad63480ca4a1081cc4f9cefd42b10e99933431e12caef6518c7e6d49",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-analects_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-analects_2026-12-23.epub"
       ],
       "volume": "Scripture & religion",
-      "volumeId": "scripture"
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-imitation-of-christ",
@@ -266,13 +268,14 @@
       "published": 1916,
       "section": "Scripture & religion",
       "language": "en",
-      "sizeBytes": 432414,
-      "sha256": "6528cc1f11fc6a6677ec7bb5e4041735f8f48b1fa701c22b4ce93deab30ab476",
+      "sizeBytes": 449836,
+      "sha256": "cc1610017ca71e32090de0640f5879ebf61ea2ca0b77e09ca87948a909d7fb10",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-works-of-martin-luther-volume-2_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-works-of-martin-luther-volume-2_2026-12-23.epub"
       ],
       "volume": "Scripture & religion",
-      "volumeId": "scripture"
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-large-catechism",
@@ -298,13 +301,14 @@
       "published": 1678,
       "section": "Scripture & religion",
       "language": "en",
-      "sizeBytes": 162105,
-      "sha256": "eb89c37fc869773d96b2ee251860a3ef06a926cf3c3c83b634ba9ced156a068a",
+      "sizeBytes": 162626,
+      "sha256": "bb089c280e0c5ca3b8256c8beaead8958df736837c70bb31da8b289bd8aa58da",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-pilgrim-s-progress_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-pilgrim-s-progress_2026-12-23.epub"
       ],
       "volume": "Scripture & religion",
-      "volumeId": "scripture"
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-hebraic-literature-translations-from-the-talmud-midrashim-an",
@@ -321,6 +325,295 @@
       ],
       "volume": "Scripture & religion",
       "volumeId": "scripture"
+    },
+    {
+      "id": "gc-summa-theologica-volume-1",
+      "title": "Summa Theologica, Part I (Prima Pars)",
+      "author": "Saint Thomas Aquinas",
+      "translator": "Fathers of the English Dominican Province",
+      "published": 1911,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 1079397,
+      "sha256": "920a79d066c38fe8ae66473b3448bce5125336652d4985573978484d32d08697",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-summa-theologica-volume-1_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-summa-theologica-volume-2",
+      "title": "Summa Theologica, Part I-II (Prima Secundae)",
+      "author": "Saint Thomas Aquinas",
+      "translator": "Fathers of the English Dominican Province",
+      "published": 1914,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 1084150,
+      "sha256": "b280208243f0c9609cb898131768e69ed9c82968a1c5e3dd8d44850e94ce6825",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-summa-theologica-volume-2_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-summa-theologica-volume-3",
+      "title": "Summa Theologica, Part II-II (Secunda Secundae)",
+      "author": "Saint Thomas Aquinas",
+      "translator": "Fathers of the English Dominican Province",
+      "published": 1917,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 1634834,
+      "sha256": "bba4fb49498ba2378e85444bff97e067c7a4044096d77df68fec140a9b1a9957",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-summa-theologica-volume-3_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-summa-theologica-volume-4",
+      "title": "Summa Theologica, Part III (Tertia Pars)",
+      "author": "Saint Thomas Aquinas",
+      "translator": "Fathers of the English Dominican Province",
+      "published": 1914,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 1037886,
+      "sha256": "592b498f7f7d849a37f83094f7780c580932979b98394324314fab2fa8b6558d",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-summa-theologica-volume-4_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-on-prayer-and-the-contemplative-life",
+      "title": "On Prayer and the Contemplative Life",
+      "author": "Saint Thomas Aquinas",
+      "translator": "Hugh Pope",
+      "published": 1914,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 256379,
+      "sha256": "c4f4bb42dfbf32acb61153120f706ba531140041eb589a60c0e25d5c911288d3",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-on-prayer-and-the-contemplative-life_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-life-of-st-teresa",
+      "title": "The Life of St. Teresa of Jesus",
+      "author": "Saint Teresa of Avila",
+      "translator": "David Lewis",
+      "published": 1870,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 551736,
+      "sha256": "4cc7224eae9982fec639d2aea21be8ef6199880782e2174af574066ff9bee952",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-life-of-st-teresa_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-revelations-of-divine-love",
+      "title": "Revelations of Divine Love",
+      "author": "Julian of Norwich",
+      "translator": "Grace Warrack",
+      "published": 1901,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 309348,
+      "sha256": "7a609343cf47344b71ed6347473daaa4b5cd8c114d54b0197e7d7acb9def9254",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-revelations-of-divine-love_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-practice-of-the-presence-of-god",
+      "title": "The Practice of the Presence of God",
+      "author": "Brother Lawrence",
+      "translator": "",
+      "published": 1895,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 74835,
+      "sha256": "7609935653e84b9275d613cfacc31a870f93a0f4124382d405f0dd7dc75068ee",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-practice-of-the-presence-of-god_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-institutes-of-the-christian-religion-volume-1",
+      "title": "Institutes of the Christian Religion, Volume I",
+      "author": "John Calvin",
+      "translator": "John Allen",
+      "published": 1813,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 928288,
+      "sha256": "75bc4eaeea3baa49fdddea627d37f60f5cb68aeea37b02368ac8fd57f9e342e6",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-institutes-of-the-christian-religion-volume-1_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-institutes-of-the-christian-religion-volume-2",
+      "title": "Institutes of the Christian Religion, Volume II",
+      "author": "John Calvin",
+      "translator": "John Allen",
+      "published": 1813,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 882828,
+      "sha256": "577be57947991fc5a045c5e91921930a32c5d2ea95cca226666919b84be6d68b",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-institutes-of-the-christian-religion-volume-2_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-pirke-avot",
+      "title": "Pirke Avot: The Sayings of the Jewish Fathers",
+      "author": "Anonymous",
+      "translator": "Joseph I. Gorfinkle",
+      "published": 1913,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 132819,
+      "sha256": "bc17982a6583bd1146656faaa332a1b4883f782532e793befd7bad2e01678a43",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-pirke-avot_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-confessions-of-al-ghazzali",
+      "title": "The Confessions of Al Ghazzali",
+      "author": "Al-Ghazali",
+      "translator": "Claud Field",
+      "published": 1909,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 89519,
+      "sha256": "7f0c1b00108711ffad163322d2a2e2ff1f37d0619c10f9ee1c4282d5b50ac24f",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-confessions-of-al-ghazzali_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-yoga-sutras-of-patanjali",
+      "title": "The Yoga Sutras of Patanjali",
+      "author": "Patanjali",
+      "translator": "Charles Johnston",
+      "published": 1912,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 119273,
+      "sha256": "79d555cc6f28ee1539027ba426c66bc2335a583625c537fcde4b5f794fa4a679",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-yoga-sutras-of-patanjali_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-vedanta-sutras-volume-1",
+      "title": "The Vedanta-Sutras with the Commentary by Sankaracarya, Part I",
+      "author": "Sankaracarya",
+      "translator": "George Thibaut",
+      "published": 1890,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 493616,
+      "sha256": "4d6ffd5d5b0146ecb219d66dffa24230f86964e7f8ec1b3ddb9d646acfe1a48c",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-vedanta-sutras-volume-1_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-meister-eckhart-sermons",
+      "title": "Sermons",
+      "author": "Meister Eckhart",
+      "translator": "Claud Field",
+      "published": 1909,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 67450,
+      "sha256": "4ff7c86e0b9cc818f8e9389ebd661faf0c24305796a3b439ef1e3d1c197a7e74",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-meister-eckhart-sermons_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-cloud-of-unknowing",
+      "title": "The Cloud of Unknowing",
+      "author": "",
+      "translator": null,
+      "published": 1922,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 183375,
+      "sha256": "91ccf27609c951852444e90ba72ce33cb4befbef27a8d4e173c33ab5cc4e660f",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-cloud-of-unknowing_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-cur-deus-homo",
+      "title": "Cur Deus Homo",
+      "author": "Anselm of Canterbury",
+      "translator": "Sidney Norton Deane",
+      "published": 1903,
+      "section": "Scripture & religion",
+      "language": "en",
+      "sizeBytes": 138984,
+      "sha256": "fe122dcb6009cba849995edb3a625f524239075379167b85117fe0ca3c892a3e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-cur-deus-homo_2026-12-28.epub"
+      ],
+      "volume": "Scripture & religion",
+      "volumeId": "scripture",
+      "releaseDate": "2026-12-28"
     },
     {
       "id": "gc-republic",
@@ -1460,6 +1753,193 @@
       "volumeId": "philosophy"
     },
     {
+      "id": "gc-selections-from-kierkegaard",
+      "title": "Selections from the Writings of Kierkegaard",
+      "author": "Søren Kierkegaard",
+      "translator": "L. M. Hollander",
+      "published": 1923,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 290709,
+      "sha256": "d83e4f8f97bc2ecbdc4db7ef51a3315095c5ea5104eed269c152eebd6a0defdf",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-selections-from-kierkegaard_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-pensees",
+      "title": "Pensées",
+      "author": "Blaise Pascal",
+      "translator": "W. F. Trotter",
+      "published": 1904,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 306269,
+      "sha256": "3739cd66feefa6bdd398078eda3690abf6d34e3f88c7d23a2b95f1e35c4e091c",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-pensees_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-guide-for-the-perplexed",
+      "title": "The Guide for the Perplexed",
+      "author": "Moses Maimonides",
+      "translator": "M. Friedländer",
+      "published": 1904,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 838794,
+      "sha256": "233dbcb0318a31f12f8a7559f6366fcc036780eb69436d1b305d26f513becc5c",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-guide-for-the-perplexed_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-chuang-tzu",
+      "title": "Chuang Tzu: Mystic, Moralist, and Social Reformer",
+      "author": "Zhuangzi",
+      "translator": "Herbert A. Giles",
+      "published": 1889,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 408698,
+      "sha256": "be1be77c64c2cd9487e9ea58f75027cbbcc9186d111578d9dc3d4aa360f5a2e9",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-chuang-tzu_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-enneads-volume-1",
+      "title": "Plotinos: Complete Works, Volume 1",
+      "author": "Plotinus",
+      "translator": "Kenneth Sylvan Guthrie",
+      "published": 1918,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 268614,
+      "sha256": "17870fb74b46a4d14309679c480a3693ea7a3571215f9cbb8f9b61a2b7efd670",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-enneads-volume-1_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-enneads-volume-2",
+      "title": "Plotinos: Complete Works, Volume 2",
+      "author": "Plotinus",
+      "translator": "Kenneth Sylvan Guthrie",
+      "published": 1918,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 298251,
+      "sha256": "93d62a315006e7f708ec49bc56038e607e4e3221a3447e02de60681e561ecd0c",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-enneads-volume-2_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-enneads-volume-3",
+      "title": "Plotinos: Complete Works, Volume 3",
+      "author": "Plotinus",
+      "translator": "Kenneth Sylvan Guthrie",
+      "published": 1918,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 360650,
+      "sha256": "909590e5d8ba573d8efbe5103bc806615b248771e3241d7ebfd1b2eb6a261ddf",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-enneads-volume-3_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-enneads-volume-4",
+      "title": "Plotinos: Complete Works, Volume 4",
+      "author": "Plotinus",
+      "translator": "Kenneth Sylvan Guthrie",
+      "published": 1918,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 453649,
+      "sha256": "efdf39e31e2f4989451b8d1b72ac928f120785ab56bbfc9a1903593756f20880",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-enneads-volume-4_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-proslogium-and-monologium",
+      "title": "Proslogium and Monologium",
+      "author": "Anselm of Canterbury",
+      "translator": "Sidney Norton Deane",
+      "published": 1903,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 184046,
+      "sha256": "01128d77a4d6d06c6f8b337f513e5082e3f5221f6b7fa5fe29b91861aa5a962b",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-proslogium-and-monologium_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-works-of-mencius",
+      "title": "The Works of Mencius",
+      "author": "Mencius",
+      "translator": "James Legge",
+      "published": 1895,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 242636,
+      "sha256": "b5cbd3ae29d45108f73001fc858cd5f54f4b0c5d155552a78c361946e4e62b3c",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-works-of-mencius_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-moral-letters-to-lucilius",
+      "title": "Moral Letters to Lucilius",
+      "author": "Seneca",
+      "translator": "Richard Mott Gummere",
+      "published": 1925,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 766248,
+      "sha256": "63f20bc8715732e760d78c94ae9fd2e272b92130527e57a7235c7201ad02046e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-moral-letters-to-lucilius_2026-12-28.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
+    },
+    {
       "id": "gc-iliad",
       "title": "The Iliad",
       "author": "Homer",
@@ -1707,13 +2187,14 @@
       "published": 1400,
       "section": "Epic & poetry",
       "language": "en",
-      "sizeBytes": 808862,
-      "sha256": "0493cf60076d98abe565b9de5ac1663c87aed8edea9ab7c71001b113a268f3c8",
+      "sizeBytes": 810739,
+      "sha256": "d98cf1a4bcd2b0326eb55616883c3a9df38a649c5e5c1c38c142c891fe5ab16f",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-canterbury-tales_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-canterbury-tales_2026-12-23.epub"
       ],
       "volume": "Epic & poetry",
-      "volumeId": "poetry"
+      "volumeId": "poetry",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-paradise-lost",
@@ -1755,13 +2236,14 @@
       "published": 1871,
       "section": "Epic & poetry",
       "language": "en",
-      "sizeBytes": 168256,
-      "sha256": "2c51477bc17000d522c55d02ec63fcfd36a009c9aeabe2e4b2ae19338b04d9a0",
+      "sizeBytes": 174720,
+      "sha256": "539ef52188212f0bde739d3c9631280cd0521566af83d754a1e3dc5ef2cf494b",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-faust-part-one_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-faust-part-one_2026-12-23.epub"
       ],
       "volume": "Epic & poetry",
-      "volumeId": "poetry"
+      "volumeId": "poetry",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-leaves-of-grass",
@@ -2114,6 +2596,23 @@
       ],
       "volume": "Epic & poetry",
       "volumeId": "poetry"
+    },
+    {
+      "id": "gc-mesnevi-book-1",
+      "title": "The Mesnevi, Book 1",
+      "author": "Rumi",
+      "translator": "James W. Redhouse",
+      "published": 1881,
+      "section": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 478550,
+      "sha256": "dd42ee871aac1fb0f981a3850457856aca5a3996931fce763a0e0d7c42cdb066",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-mesnevi-book-1_2026-12-28.epub"
+      ],
+      "volume": "Epic & poetry",
+      "volumeId": "poetry",
+      "releaseDate": "2026-12-28"
     },
     {
       "id": "gc-all-s-well-that-ends-well",
@@ -2923,13 +3422,14 @@
       "published": 1604,
       "section": "Drama",
       "language": "en",
-      "sizeBytes": 96646,
-      "sha256": "c6a1c30a3fa2e301cee4847af7747685b1e056f0d90dcbbcd98718311f1222ea",
+      "sizeBytes": 98104,
+      "sha256": "7a491114ccda4538e4cacc7947db51a29d370270c6a8be4aaa6a7374781ee348",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-doctor-faustus_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-doctor-faustus_2026-12-23.epub"
       ],
       "volume": "Drama",
-      "volumeId": "drama"
+      "volumeId": "drama",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-tamburlaine-the-great-part-1",
@@ -2971,13 +3471,14 @@
       "published": 1592,
       "section": "Drama",
       "language": "en",
-      "sizeBytes": 121833,
-      "sha256": "1af5eec2f50f4610728e97fe0cf20de5a5039abfaf697e76760efbb4df25c06f",
+      "sizeBytes": 121846,
+      "sha256": "e7f77e8c44edfdab52c675d0f606744bccd580e1e7e7a7d1eb6c872c5c9d4ec0",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-spanish-tragedy_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-spanish-tragedy_2026-12-23.epub"
       ],
       "volume": "Drama",
-      "volumeId": "drama"
+      "volumeId": "drama",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-volpone-or-the-fox",
@@ -3019,13 +3520,14 @@
       "published": 1623,
       "section": "Drama",
       "language": "en",
-      "sizeBytes": 122879,
-      "sha256": "d8c400df5799a1220571c64111462d10fe425514b1f53ddab884dccceb50b47f",
+      "sizeBytes": 123231,
+      "sha256": "9f4a243c027ca70bd0d2e0a218825f203375abacabeb3e800ae1212f74ee5db4",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-duchess-of-malfi_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-duchess-of-malfi_2026-12-23.epub"
       ],
       "volume": "Drama",
-      "volumeId": "drama"
+      "volumeId": "drama",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-tartuffe",
@@ -5035,13 +5537,14 @@
       "published": 1848,
       "section": "Novels & stories",
       "language": "en",
-      "sizeBytes": 496314,
-      "sha256": "f88bf15050d27a7628817da6ce1f3d44911ba922b0f01d571bcd5d361cb84c28",
+      "sizeBytes": 496358,
+      "sha256": "a9b545c82112433b70911cb66638a088427936516691de213bfde2d9d45671d8",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-tenant-of-wildfell-hall_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-tenant-of-wildfell-hall_2026-12-23.epub"
       ],
       "volume": "Novels: Britain & Ireland",
-      "volumeId": "novels-britain"
+      "volumeId": "novels-britain",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-great-expectations",
@@ -5355,13 +5858,14 @@
       "published": 1875,
       "section": "Novels & stories",
       "language": "en",
-      "sizeBytes": 892846,
-      "sha256": "1189e2a1aadf1b4ee1091cce3ab8e1bd40e122c42f8bd3b0382828750d36e611",
+      "sizeBytes": 892861,
+      "sha256": "b086c167d46ed1dda57a10579d74e05015a5fc19edcdd2b9b2bbf8b8e284b81c",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-way-we-live-now_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-way-we-live-now_2026-12-23.epub"
       ],
       "volume": "Novels: Britain & Ireland",
-      "volumeId": "novels-britain"
+      "volumeId": "novels-britain",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-robinson-crusoe",
@@ -6507,13 +7011,14 @@
       "published": 1914,
       "section": "Novels & stories",
       "language": "en",
-      "sizeBytes": 560481,
-      "sha256": "3b39faab1b5cafdfeec138df29ae3b29c9b1a7fd81675a2c10ab77439f72132a",
+      "sizeBytes": 561509,
+      "sha256": "78ccbcdd7923fc3f31ec401218d9d6cb79969016bf31ee7ae2f9933023d29b1c",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-crime-and-punishment_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-crime-and-punishment_2026-12-23.epub"
       ],
       "volume": "Novels: Europe & the world",
-      "volumeId": "novels-world"
+      "volumeId": "novels-world",
+      "releaseDate": "2026-12-23"
     },
     {
       "id": "gc-brothers-karamazov",

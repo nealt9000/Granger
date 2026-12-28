@@ -2,12 +2,12 @@
  "id": "gc-faust-part-one",
  "kind": "book",
  "sidecar": "glink",
- "fileName": "gc-faust-part-one_2026-11-09.glink",
+ "fileName": "gc-faust-part-one_2026-12-23.glink",
  "sizeBytes": 28672,
- "sha256": "b8d7335147850bac19002849324932176c6aecae93f541fd1f7e7782e1f84d63",
+ "sha256": "be9781d5ccf36266378b5453ea2d9d4c9e08268872a34fa395a99c3d0493bce4",
  "schemaVersion": 1,
- "sourceSha256": "2c51477bc17000d522c55d02ec63fcfd36a009c9aeabe2e4b2ae19338b04d9a0",
+ "sourceSha256": "539ef52188212f0bde739d3c9631280cd0521566af83d754a1e3dc5ef2cf494b",
  "builder": "tools/links/build.py",
  "builderVersion": 3,
- "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-faust-part-one_2026-11-09.glink"
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-faust-part-one_2026-12-23.glink"
 }

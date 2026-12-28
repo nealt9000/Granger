@@ -1,0 +1,13 @@
+{
+ "id": "gc-revelations-of-divine-love",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-revelations-of-divine-love_2026-12-28.glink",
+ "sizeBytes": 40960,
+ "sha256": "4b41e15e3fa7eb208603f0d6725b8a1d3d68f659d3e99df9408bf13ecc9cbf45",
+ "schemaVersion": 1,
+ "sourceSha256": "7a609343cf47344b71ed6347473daaa4b5cd8c114d54b0197e7d7acb9def9254",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-revelations-of-divine-love_2026-12-28.glink"
+}

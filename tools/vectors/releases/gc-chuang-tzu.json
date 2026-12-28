@@ -1,0 +1,14 @@
+{
+ "id": "gc-chuang-tzu",
+ "kind": "book",
+ "fileName": "gc-chuang-tzu_2026-12-28.gvec",
+ "sizeBytes": 340882,
+ "sha256": "16ef62fd43a6690d856ec25bf8b85bbcae95d06d7b07982d402e248c71861fd2",
+ "count": 1159,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "be1be77c64c2cd9487e9ea58f75027cbbcc9186d111578d9dc3d4aa360f5a2e9",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-chuang-tzu_2026-12-28.gvec"
+}

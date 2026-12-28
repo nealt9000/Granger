@@ -1,0 +1,14 @@
+{
+ "id": "gc-selections-from-kierkegaard",
+ "kind": "book",
+ "fileName": "gc-selections-from-kierkegaard_2026-12-28.gvec",
+ "sizeBytes": 140374,
+ "sha256": "4dfe1731834aa214a327a18bdc428b9ecb1f7ab6078ea85606d708d4470965e2",
+ "count": 477,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "d83e4f8f97bc2ecbdc4db7ef51a3315095c5ea5104eed269c152eebd6a0defdf",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-selections-from-kierkegaard_2026-12-28.gvec"
+}

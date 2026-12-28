@@ -2,12 +2,12 @@
  "id": "gc-koran-sale",
  "kind": "book",
  "sidecar": "glink",
- "fileName": "gc-koran-sale_2026-11-09.glink",
+ "fileName": "gc-koran-sale_2026-12-23.glink",
  "sizeBytes": 118784,
- "sha256": "a230d1b8659fefd9b496ec86f0bd33b32fdd08386f25651e3206cc6489e2036a",
+ "sha256": "5dcc15851c2a2d87f8bc01d30e801c8df887fd11db7452170104837ba934a694",
  "schemaVersion": 1,
- "sourceSha256": "7db93c852df0844a6d7cde692ebf10742f2a5383fd115d0e6f2fb30f6f1de48a",
+ "sourceSha256": "0bd86c51bcd527a70f099a4a719312c578cb6b1fde9e9889c8d7c168a9e353aa",
  "builder": "tools/links/build.py",
  "builderVersion": 3,
- "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-koran-sale_2026-11-09.glink"
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-koran-sale_2026-12-23.glink"
 }

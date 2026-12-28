@@ -392,3 +392,36 @@ def note_brackets(body: Tag) -> int:
         out.append(NavigableString(text[at:]))
         string.replace_with(*[n for n in out if not (isinstance(n, NavigableString) and not str(n))])
     return count
+
+
+# --- the Summa's questions ----------------------------------------------------------------------------------------
+
+_QUESTION = re.compile(r"^\s*QUESTION\s+(\d+)\s*$")
+_FIRST_ARTICLE = re.compile(r"^\s*FIRST ARTICLE \[[IVX-]+, Q\. (\d+), Art\. 1\]")
+_ARTICLE_COUNT = re.compile(r"\([^()]*\bArticles?\)")
+
+
+def questions(body: Tag) -> int:
+    """The Summa Theologica's questions (manifest `labels: "questions"`), which Gutenberg sets in `h5`, below the
+    levels the chapter split reads: each becomes an `h2` "Question n". Where the source lost a question's
+    heading, one goes before the question's title, found from its "FIRST ARTICLE" label. Returns the count."""
+    seen: set[int] = set()
+    for tag in body.find_all(["h5", "p"]):
+        text = " ".join(tag.get_text().split())
+        match = _QUESTION.match(text) if tag.name == "h5" else None
+        if match and int(match.group(1)) not in seen:
+            seen.add(int(match.group(1)))
+            tag.name = "h2"
+            tag.string = f"Question {match.group(1)}"
+            continue
+        match = _FIRST_ARTICLE.match(text) if tag.name == "p" else None
+        if match and int(match.group(1)) not in seen:
+            title = next((p for p in tag.find_all_previous("p", limit=30)
+                          if _ARTICLE_COUNT.search(" ".join(p.get_text().split()))), None)
+            if title is None:
+                raise ValueError(f"question {match.group(1)} has no heading and no title to put one before")
+            seen.add(int(match.group(1)))
+            heading = _HOLDER.new_tag("h2")
+            heading.string = f"Question {match.group(1)}"
+            title.insert_before(heading)
+    return len(seen)
