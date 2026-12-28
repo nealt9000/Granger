@@ -236,11 +236,11 @@ def lost(published, candidate):
 
 
 def problems(report, findings, published, candidate):
-    """Why the candidate isn't good yet: vectors or time indexes left out, a published pack that lost a search file, or
-    a Wikipedia pack held for something this batch builds. A "Sidecars left out" line alone isn't one: it also names an
-    old copy of a descriptor that no published file uses any more."""
+    """Why the candidate isn't good yet: vectors left out, a published pack that lost a search file, or a Wikipedia pack
+    held for something this batch builds. A "Time indexes left out" or "Sidecars left out" line alone isn't one: each
+    also names an old copy of a descriptor that no published file uses any more."""
     sections = left_out(report)
-    out = [f"{section}: {line}" for section, lines in sections.items() if section != "Sidecars left out"
+    out = [f"{section}: {line}" for section, lines in sections.items() if section == "Search vectors left out"
            for line in lines]
     if "Search vectors left out" not in sections:
         out.append("the report has no 'Search vectors left out' section")
@@ -276,8 +276,9 @@ def candidate(a, published):
                            check=True, stdout=f)
     new = json.loads((check / "candidate.json").read_text(encoding="utf-8"))
     wrong = problems(report, findings, published, new)
-    for line in left_out(report).get("Sidecars left out", []):
-        print(f"note, sidecar left out: {line}")
+    for section in ("Time indexes left out", "Sidecars left out"):
+        for line in left_out(report).get(section, []):
+            print(f"note, {section}: {line}")
     files = sorted(set(uploads(published, a.out)))
     lines = ["# Upload these, then run `upkeep.py check` again and sign", ""]
     for tag in sorted({t for t, _ in files}):

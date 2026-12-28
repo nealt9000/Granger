@@ -14,8 +14,10 @@ The first time in a worktree, build the chunker: `vault lock heavy-build <ticket
 What it does: finds the Wikipedia release descriptors (`tools/{vectors,timeindex,sidecar}/releases`) whose source is no
 longer Kiwix's newest file; downloads those files to `vectors-work/sources` and checks their sha256; rebuilds gqid
 (`tools/sidecar/kinds.json`), time index and search vectors (under `vault lock gpu`), checking each; gives every new
-descriptor its upload address; and runs `upkeep.py check` for the candidate catalog. It exits 1 when vectors or a time
-index are left out, or a published pack lost a search file (a "Sidecars left out" line by itself is only a note). It stops before starting if the batch needs more than 24 GPU hours or the disk is short.
+descriptor its upload address; and runs `upkeep.py check` for the candidate catalog. It exits 1 when search vectors are
+left out or a published pack lost a search file. If a flavour Kiwix hasn't updated loses its time index or qid file, keep
+the old descriptor as `<id>.<date>.json` (`<id>.gqid.<date>.json`) with that file's `sourceSha256`; `monthly.py` never
+rebuilds those. It stops before starting if the batch needs more than 24 GPU hours or the disk is short.
 
 It doesn't upload, sign, commit or delete. Then:
 1. Commit the descriptors, and apply the candidate (README's apply-candidate playbook) on a draft pull request. The

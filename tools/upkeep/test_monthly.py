@@ -53,6 +53,7 @@ def test_left_out_lost_and_held_wikipedia_packs_are_problems():
     assert problems(clean, [held]) == ["snapshot-held-vectors: held"]
     assert problems(clean.replace("  none", "  a: left out", 1)) == ["Search vectors left out: a: left out"]
     assert problems(clean.replace("Sidecars left out:\n  none", "Sidecars left out:\n  b: left out")) == []
+    assert problems(clean + "\nTime indexes left out:\n  c: rebuild it\n") == []
     assert problems(clean, new={"packs": [{"id": "wikipedia_en_a"}]}) == [
         "wikipedia_en_a lost its gqid sidecar", "wikipedia_en_a lost its vectors"]
     assert problems("") != []

@@ -1,0 +1,13 @@
+{
+ "id": "wikipedia_en_top_mini",
+ "kind": "pack",
+ "fileName": "wikipedia_en_top_maxi_2026-09-14.gtime",
+ "sizeBytes": 2330624,
+ "sha256": "4ac1de9be47754551d739fcdb3e456fa2513a09392d69c1e5029929e4abbb378",
+ "count": 26592,
+ "format": 1,
+ "lanesVersion": 1,
+ "sourceSha256": "9e75b5f03b4ff61864772d811bd9715c9cdc27a429229abb779aaa3cc3aa8e05",
+ "url": "https://github.com/nealt9000/Granger/releases/download/timeindex-2026-11-08/wikipedia_en_top_maxi_2026-09-14.gtime",
+ "note": "Kiwix has no newer top mini than 2026-09-14, so it keeps the published index, which was built from the maxi file of that snapshot (same article paths). Delete this once top_mini moves."
+}
