@@ -144,6 +144,7 @@ import app.granger.library.shelf.LibraryViewPrefs
 import app.granger.widget.PlayerWidget
 import app.granger.widget.WidgetModel
 import app.granger.widget.WidgetModelStore
+import app.granger.study.keepWidget
 import app.granger.widget.WidgetUpdater
 import androidx.glance.appwidget.updateAll
 import app.granger.research.ModelsAdapter
@@ -285,6 +286,8 @@ open class GrangerApp : Application(), DownloadsHost {
             container.widgetStore.save(model)
             PlayerWidget().updateAll(this)
         }
+        // The reading widget follows the plan: started, a day done, a Bible arriving.
+        container.study.keepWidget(this, container.appScope)
         // Granger's own downloads: no permission needed. Quiet, on the app scope: a failure never crashes the start.
         container.appScope.launch { container.mediaDownloader.rescanQuietly() }
         container.appScope.launch(Dispatchers.IO) { container.artwork.warm() }
@@ -1241,6 +1244,9 @@ class AppContainer(context: Context) {
         knowledgeLanguages.languages.stateIn(appScope, SharingStarted.Eagerly, listOf(app.granger.core.catalog.ENGLISH))
     }
     val homePrefs: HomePrefs = SharedHomePrefs(context)
+
+    /** Study plans and their progress (GRA-209). */
+    val study by lazy { app.granger.study.StudyRepository(appContext, bookshelf, ::catalogBook, ::keepBook) }
     /** The tidy offers Keep both answered (Plan WF Decision 5), shared by Home and Downloads. */
     val tidyDismissals = app.granger.sources.tidyDismissals(context.getSharedPreferences("home", Context.MODE_PRIVATE))
     val onboardingPrefs: OnboardingPrefs = SharedOnboardingPrefs(context)

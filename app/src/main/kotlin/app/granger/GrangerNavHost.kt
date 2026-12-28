@@ -204,6 +204,8 @@ internal fun LibraryRoute.noticeText(): UiText? = notice?.let { UiText.Res(it.te
 
 /** Home (Plan H2): the readiness strip, Continue and the feeds. A rail tool, pushed over the Library. */
 @Serializable object HomeRoute
+/** The reading plan's page (GRA-209), opened from Home's Today card and the reading widget. */
+@Serializable data object PlanRoute
 /** The full-screen Timeline, opened from Home's glance on the article its lens was on (Plan H5b). */
 @Serializable data class TimelineRoute(val packId: String? = null, val path: String? = null)
 /** The Games screen (Plan H5c): both games on the time index, opened from Home's Play. */
@@ -587,7 +589,7 @@ private class CurrentTab : ViewModel() {
 }
 
 @Composable
-fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerRequests: Int = 0, openDownloadsRequests: Int = 0, openOnlineTitle: String? = null) {
+fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerRequests: Int = 0, openDownloadsRequests: Int = 0, openOnlineTitle: String? = null, openStudyRequests: Int = 0) {
     val nav = rememberNavController()
     val shell = rememberShellState()
     // True only for the first resume navigation; read when that navigation's transitions are chosen.
@@ -692,6 +694,8 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
     LaunchedEffect(openPlayerRequests) { if (openPlayerRequests > 0 && Features.PLAYER) { player?.resetTab(); nav.showPlayer() } }
     // A download notification's tap: Downloads, over whatever the launch opened.
     LaunchedEffect(openDownloadsRequests) { if (openDownloadsRequests > 0) nav.navigate(DownloadsRoute) { launchSingleTop = true } }
+    // The reading widget's tap.
+    LaunchedEffect(openStudyRequests) { if (openStudyRequests > 0) nav.navigate(PlanRoute) { launchSingleTop = true } }
     // Debug only (Plan O1): open a live Wikipedia article (`--es online_title Moon`).
     LaunchedEffect(openOnlineTitle) {
         val title = openOnlineTitle ?: return@LaunchedEffect
@@ -709,6 +713,26 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
     fun showTab(tabId: Long) {
         scope.launch { container.sessions.tab(tabId)?.let { nav.openTab(it) } }
     }
+
+    /** What the Today card and the plan page do (GRA-209). */
+    fun studyActions(ui: app.granger.study.StudyUi?) = app.granger.study.StudyActions(
+        onOpen = { reference ->
+            scope.launch {
+                val place = ui?.let { container.study.place(it.bible, reference) } ?: return@launch
+                val tabId = container.sessions.openTab(place.bookId, "", place.title)
+                val at = place.href?.let {
+                    BookTarget(it, place.progression, place.highlight.takeIf(String::isNotBlank)?.let { words -> TextQuote(place.before, words, "") })
+                }
+                container.sessions.tab(tabId)?.let { nav.showTab(it, at) }
+            }
+        },
+        onDone = container.study::setDone,
+        onGet = container.study::get,
+        onStart = container.study::start,
+        onShift = container.study::shiftToToday,
+        onStop = container.study::stop,
+        onPlan = { nav.navigate(PlanRoute) { launchSingleTop = true } },
+    )
 
     /**
      * The one way an installed pack opens: from Browse, a source's Open and Downloads (Plan U3b Decision 3). [newTab]:
@@ -1920,7 +1944,13 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                         container.appScope.launch(Dispatchers.IO) { thumbs.prune() }
                     }
                 }
+                val study by container.study.ui.collectAsStateWithLifecycle(null)
+                androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                    container.study.refresh()
+                    onPauseOrDispose {}
+                }
                 HomeScreen(
+                    today = study?.let { ui -> { app.granger.study.TodayCard(ui, studyActions(ui), reachNow == app.granger.online.ReachState.LOCAL_ONLY) } },
                     viewModel = viewModel {
                         HomeViewModel(
                             container.catalog, container.library, container.bookshelf, container.downloads, railViewModel.ui,
@@ -1996,6 +2026,18 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                             is CardTarget.Search -> nav.navigate(SearchRoute(target.query))
                         }
                     },
+                )
+            }
+            composable<PlanRoute> {
+                val study by container.study.ui.collectAsStateWithLifecycle(null)
+                val reachNow = container.reachControl?.state?.collectAsStateWithLifecycle()?.value
+                androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                    container.study.refresh()
+                    onPauseOrDispose {}
+                }
+                app.granger.study.PlanScreen(
+                    study, studyActions(study), onBack = { nav.popBackStack() },
+                    localOnly = reachNow == app.granger.online.ReachState.LOCAL_ONLY,
                 )
             }
             composable<TimelineRoute> { entry ->

@@ -59,6 +59,10 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | Timeline card, full timeline, time scale, Show in time | Same | I3 | [x] |
 | Games (6, Games hub in Explore's Ways on, runs of 10, a subject's quiz) | Same | I3 | [x] |
 | Arrange Home | Same (SwiftUI list editing, Android's tokens) | I3 | [x] |
+| Study plans: the plan format and engine, the M'Cheyne plan and Bible reference tables (`core/screens` `study/`, assets `studyplans/`) | The shared code is ready; the plan files need bundling and a passage must open at its address | GRA-209 | [ ] |
+| Home's Today card: today's passages, mark done, missed days, getting a Bible | SwiftUI card, `today` added to the arranged sections | GRA-209 | [ ] |
+| Plan page: start today or from day 1, move missed days, stop, source | SwiftUI page | GRA-209 | [ ] |
+| Home-screen widget for today's passages, changing at midnight | WidgetKit timeline with one entry a day | GRA-209 | [ ] |
 
 ## Explore
 

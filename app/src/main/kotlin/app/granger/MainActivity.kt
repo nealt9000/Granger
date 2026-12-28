@@ -56,6 +56,7 @@ class MainActivity : FragmentActivity() {
 
     /** Counts requests to show Downloads (a download notification's tap); each new one opens it. */
     private val openDownloads = mutableIntStateOf(0)
+    private val openStudy = mutableIntStateOf(0)
     /**
      * Debug only (Plan O1): `--es online_title Moon` opens an article online; `--es local_only on|off|never` sets the
      * network mode until O3's switch exists.
@@ -115,6 +116,7 @@ class MainActivity : FragmentActivity() {
         // Not on a re-creation: the intent that started this activity was already handled then.
         if (savedInstanceState == null && opensPlayer(intent)) openPlayer.intValue++
         if (savedInstanceState == null && opensDownloads(intent)) openDownloads.intValue++
+        if (savedInstanceState == null && opensStudy(intent)) openStudy.intValue++
         if (BuildConfig.DEBUG) intent?.getStringExtra("local_only")?.let { debugNetwork(it) }
         if (BuildConfig.DEBUG) intent?.getStringExtra("online_title")?.let { openOnline.value = it }
         if (BuildConfig.DEBUG && intent?.getStringExtra("kept_clear") == "all") (application as GrangerApp).container.debugClearKept()
@@ -155,6 +157,7 @@ class MainActivity : FragmentActivity() {
                     CompositionLocalProvider(LocalPackCovers provides container.gutenbergCovers::thumbnail, app.granger.online.LocalMarks provides container.marks, app.granger.online.LocalRoomKeep provides container.roomKeep, app.granger.online.LocalReach provides container.reachControl, app.granger.online.LocalHints provides container.hints) {
                         GrangerNavHost(
                             container, decided, openPlayerRequests = openPlayer.intValue, openDownloadsRequests = openDownloads.intValue,
+                            openStudyRequests = openStudy.intValue,
                             openOnlineTitle = openOnline.value,
                         )
                         if (Features.READ_ALOUD) app.granger.voice.StartOfferDialog(container.startOffers)
@@ -187,6 +190,7 @@ class MainActivity : FragmentActivity() {
         setIntent(intent)
         if (opensPlayer(intent)) openPlayer.intValue++
         if (opensDownloads(intent)) openDownloads.intValue++
+        if (opensStudy(intent)) openStudy.intValue++
         if (BuildConfig.DEBUG) intent.getStringExtra("local_only")?.let { debugNetwork(it) }
         if (BuildConfig.DEBUG) intent.getStringExtra("online_title")?.let { openOnline.value = it }
         if (BuildConfig.DEBUG && intent.getStringExtra("kept_clear") == "all") (application as GrangerApp).container.debugClearKept()
@@ -246,6 +250,18 @@ class MainActivity : FragmentActivity() {
         internal fun opensPlayer(intent: Intent?): Boolean = Features.PLAYER && intent != null &&
             intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 &&
             intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false)
+
+        /** Boolean extra: show the reading plan's page. */
+        const val EXTRA_OPEN_STUDY = "app.granger.extra.OPEN_STUDY"
+
+        /** Opens Granger at the reading plan, as the reading widget's tap does. */
+        fun openStudyIntent(context: Context): Intent = Intent(context, MainActivity::class.java)
+            .putExtra(EXTRA_OPEN_STUDY, true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        internal fun opensStudy(intent: Intent?): Boolean = intent != null &&
+            intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 &&
+            intent.getBooleanExtra(EXTRA_OPEN_STUDY, false)
 
         /** A download notification's tap ([DOWNLOADS_LINK]), and not a relaunch from Recents. */
         internal fun opensDownloads(intent: Intent?): Boolean = intent != null &&
