@@ -75,3 +75,9 @@ def test_publish_fields_names_the_new_release(tmp_path):
     d.update(id="wikipedia_en_w", fileName=built.name)
     (folder / "wikipedia_en_w.gqid.json").write_text(json.dumps(d))
     assert [t for t, _ in monthly.uploads(published, tmp_path / "out", tmp_path / "root")] == ["sidecars-2026-12-27"]
+
+
+def test_upload_command_names_the_repo_so_it_runs_from_any_folder():
+    command = monthly.upload_command("sidecars-2026-12-27", ["/a b/one.gqid", "/a b/two.gqid"])
+    assert command.startswith("gh release create sidecars-2026-12-27 -R nealt9000/Granger --title ")
+    assert command.endswith("'/a b/one.gqid' '/a b/two.gqid'")

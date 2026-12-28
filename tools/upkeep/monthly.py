@@ -27,7 +27,8 @@ VECTORS_PY = HOME / ".venvs/granger-vectors/bin/python"
 PACK_PY = HOME / ".venvs/granger-pack/bin/python"
 ITEMS = "/Volumes/X10 Pro/granger-ll/items-{site}.jsonl"
 CLASSES = DRIVE / "granger-g1/classes.jsonl"
-RELEASE = "https://github.com/nealt9000/Granger/releases/download/{tag}/{name}"
+REPO = "nealt9000/Granger"
+RELEASE = "https://github.com/" + REPO + "/releases/download/{tag}/{name}"
 # Kind -> (descriptor folder, descriptor name's ending, release tag's stem)
 KINDS = {"vectors": ("tools/vectors/releases", ".json", "vectors-v2"),
          "timeindex": ("tools/timeindex/releases", ".json", "timeindex"),
@@ -264,6 +265,12 @@ def uploads(published, out, root=ROOT):
                 yield tag, file
 
 
+def upload_command(tag, files):
+    """The command Neal runs to upload [files] as release [tag], from any folder."""
+    quoted = " ".join(f"'{f}'" for f in files)
+    return f"gh release create {tag} -R {REPO} --title {tag} --notes 'Rebuilt for newer Kiwix files.' {quoted}"
+
+
 def candidate(a, published):
     check = a.run / "check"
     run([str(CATALOG_PY), "tools/upkeep/upkeep.py", "check", "--out", str(check)])
@@ -282,8 +289,7 @@ def candidate(a, published):
     files = sorted(set(uploads(published, a.out)))
     lines = ["# Upload these, then run `upkeep.py check` again and sign", ""]
     for tag in sorted({t for t, _ in files}):
-        quoted = " ".join(f"'{f}'" for t, f in files if t == tag)
-        lines += ["```sh", f"gh release create {tag} --title {tag} --notes 'Rebuilt for newer Kiwix files.' {quoted}", "```", ""]
+        lines += ["```sh", upload_command(tag, [f for t, f in files if t == tag]), "```", ""]
     (a.run / "uploads.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"candidate: {check}/candidate.json\nupload commands: {a.run}/uploads.md")
     if wrong:
