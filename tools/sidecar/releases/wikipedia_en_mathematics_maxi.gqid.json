@@ -2,12 +2,12 @@
  "id": "wikipedia_en_mathematics_maxi",
  "kind": "pack",
  "sidecar": "gqid",
- "fileName": "wikipedia_en_mathematics_maxi_2026-09-15.gqid",
- "sizeBytes": 3203072,
- "sha256": "ac2be948dc33112492b92d889106e495612fb41b6b9b3dd6a7a453529fc688a6",
+ "fileName": "wikipedia_en_mathematics_maxi_2026-12-14.gqid",
+ "sizeBytes": 3194880,
+ "sha256": "a6fcd66327e462920c6d87f11f839e0e560ca0754e5c854a9e3ca55fd29fb26a",
  "schemaVersion": 1,
- "sourceSha256": "069b5c59f508d795f223e91e875190007e5d9ac23681cf07cfb72ee6d64d5793",
+ "sourceSha256": "4dd52e0c04faff606d7889c84c6652b9f0b15f7613cceb33e90c555a89ce3abe",
  "builder": "tools/qidindex/build.py",
  "builderVersion": 4,
- "url": null
+ "url": "https://github.com/nealt9000/Granger/releases/download/sidecars-2026-12-27/wikipedia_en_mathematics_maxi_2026-12-14.gqid"
 }

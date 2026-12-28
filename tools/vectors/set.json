@@ -1,8 +1,9 @@
 {
- "comment": "The vector set (spec §3.2, Plan R1; trimmed by Neal 2026-10-21). Domains are the readiness domains' draft ids; they move to the catalog's domain field when H1 lands. maxChunksPerArticle keeps an article's first N chunks (keyword search still covers the rest); skipPathSuffixes drops translated pages. skipPathPrefixes drops profile and listing pages.",
+ "comment": "The vector set (spec §3.2, Plan R1; trimmed by Neal 2026-10-21). Domains are the readiness domains' draft ids; they move to the catalog's domain field when H1 lands. maxChunksPerArticle keeps an article's first N chunks (keyword search still covers the rest); skipPathSuffixes drops translated pages. skipPathPrefixes drops profile and listing pages, and the Category pages newer Wikipedia files carry as articles (GRA-006).",
  "packs": [
   {
    "id": "wikipedia_en_medicine_nopic",
+   "skipPathPrefixes": ["Category:"],
    "domain": "medicine",
    "maxChunksPerArticle": 12
   },
@@ -25,21 +26,25 @@
   },
   {
    "id": "wikipedia_en_knots_maxi",
+   "skipPathPrefixes": ["Category:"],
    "domain": "making",
    "maxChunksPerArticle": 12
   },
   {
    "id": "wikipedia_en_physics_maxi",
+   "skipPathPrefixes": ["Category:"],
    "domain": "science",
    "maxChunksPerArticle": 12
   },
   {
    "id": "wikipedia_en_chemistry_maxi",
+   "skipPathPrefixes": ["Category:"],
    "domain": "science",
    "maxChunksPerArticle": 12
   },
   {
    "id": "wikipedia_en_mathematics_maxi",
+   "skipPathPrefixes": ["Category:"],
    "domain": "science",
    "maxChunksPerArticle": 12
   },
@@ -113,6 +118,7 @@
   },
   {
    "id": "wikipedia_en_top_nopic",
+   "skipPathPrefixes": ["Category:"],
    "domain": "reference",
    "maxChunksPerArticle": 12
   },
@@ -122,6 +128,7 @@
   },
   {
    "id": "wikipedia_en_history_nopic",
+   "skipPathPrefixes": ["Category:"],
    "domain": "thought",
    "maxChunksPerArticle": 12
   }
