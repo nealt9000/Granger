@@ -1,0 +1,13 @@
+{
+ "id": "gc-enneads-volume-3",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-enneads-volume-3_2026-12-28.glink",
+ "sizeBytes": 36864,
+ "sha256": "157d171147a7c3ccfea5c1bec31b831bb05cd90ea2ccef8bdefd9e7f2848e280",
+ "schemaVersion": 1,
+ "sourceSha256": "909590e5d8ba573d8efbe5103bc806615b248771e3241d7ebfd1b2eb6a261ddf",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-enneads-volume-3_2026-12-28.glink"
+}

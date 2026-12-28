@@ -544,6 +544,12 @@ def kiwix_entries(config, families, feed, curated_keys, fetch=http_get, workers=
 
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(pin_with_retries, kept))
+    # Kiwix sometimes renames a ZIM (gardenology_en_all became gardenology.org_en_all "full", 2026-12). Phones and
+    # presets know a pack by its id, so "renamed" ({new id: our id}) keeps it; zimName stays the file's own.
+    renamed = config.get("renamed", {})
+    for p, _ in results:
+        if p:
+            p["id"] = renamed.get(p["id"], p["id"])
     copy = config.get("copy", {})
     for p, _ in results:
         if p and p["zimName"] in copy:
@@ -645,7 +651,7 @@ def book_entries(curated, head=http_head, root=None):
             # Classics volumes: the book is filed under its volume; domain and subjects stay with its section.
             "category": book.get("volume") or book["section"], "language": bcp47(book["language"]),
             "sizeBytes": book["sizeBytes"],
-            "sha256": book["sha256"], "urls": book["urls"], "releaseDate": descriptor["releaseDate"],
+            "sha256": book["sha256"], "urls": book["urls"], "releaseDate": book.get("releaseDate") or descriptor["releaseDate"],
             "license": curated["license"], "collection": descriptor["collection"],
             "published": book["published"],
             "domain": book.get("domain") or BOOK_DOMAINS.get(book["section"], BOOK_DOMAIN_DEFAULT),
@@ -823,7 +829,7 @@ def settle_flavours(feed, known_ids):
             and pack_id(e["name"], e["flavour"]) not in known_ids else e for e in feed]
 
 
-def withdrawn_packs(feed, previous, dropped=(), status=None, sleep=time.sleep):
+def withdrawn_packs(feed, previous, dropped=(), status=None, sleep=time.sleep, renamed={}):
     """
     The [previous] catalog's Kiwix packs that are no longer in [feed]. Kiwix takes a pack off its catalog before (or
     without) deleting the file, and one missing pack must not stop a build, so a pack stays listed, as it was, for as
@@ -833,6 +839,7 @@ def withdrawn_packs(feed, previous, dropped=(), status=None, sleep=time.sleep):
     """
     status = status or http_status
     listed = {pack_id(e["name"], e["flavour"]) for e in feed}
+    listed = {renamed.get(i, i) for i in listed}
     kept, records = {}, []
     for p in previous.get("packs", []):
         kiwix = any("://download.kiwix.org/" in u for u in p.get("urls", []))
@@ -992,7 +999,8 @@ def build(curated, fetch=http_get, now=None, head=http_head, report=None, root=N
         feed = settle_flavours(kiwix_feed(fetch), curated_ids | {p["id"] for p in (previous or {}).get("packs", [])})
         withdrawn = {}
         if previous is not None:
-            withdrawn, gone = withdrawn_packs(feed, previous, kiwix.get("dropped", ()), status)
+            withdrawn, gone = withdrawn_packs(feed, previous, kiwix.get("dropped", ()), status,
+                                              renamed=kiwix.get("renamed", {}))
         contents = load_contents(root, kiwix.get("contents", CONTENTS))
         by_key = {(e["name"], e["flavour"]): e for e in feed}
         packs = []

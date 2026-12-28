@@ -299,6 +299,17 @@ def test_only_builds_the_named_works(tmp_path):
     assert path.name == "gc-koran-rodwell_2026-11-09.epub"
 
 
+def test_a_trial_build_validates_only_the_volumes_its_works_are_in(tmp_path, monkeypatch):
+    import manifest as manifests
+    from pack_builder import _validate
+    m = two_works(tmp_path)
+    m = dataclasses.replace(m, volumes=[("scripture", "Scripture"), ("novels", "Novels")])
+    seen = {}
+    monkeypatch.setattr(manifests, "validate", lambda m, *args: seen.setdefault("errors", manifests.volume_errors(m)))
+    ebible = type("E", (), {"details": None})()
+    assert _validate(m, FakeSource(), ebible, only={"koran-rodwell"}) == []
+
+
 def test_describe_epubs_with_volumes_orders_by_volume_and_lists_them(tmp_path):
     from pack_builder import build_epubs, describe_epubs
     m = two_works(tmp_path)  # modern-book (novels), then koran-rodwell (scripture)

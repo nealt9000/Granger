@@ -1,0 +1,14 @@
+{
+ "id": "gc-practice-of-the-presence-of-god",
+ "kind": "book",
+ "fileName": "gc-practice-of-the-presence-of-god_2026-12-28.gvec",
+ "sizeBytes": 26890,
+ "sha256": "b5c4c93fe7405f2b4a7c572435a273217673c69f05637a0cbd174d0c563990cb",
+ "count": 91,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "7609935653e84b9275d613cfacc31a870f93a0f4124382d405f0dd7dc75068ee",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-practice-of-the-presence-of-god_2026-12-28.gvec"
+}

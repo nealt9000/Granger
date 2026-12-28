@@ -1,0 +1,13 @@
+{
+ "id": "gc-summa-theologica-volume-2",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-summa-theologica-volume-2_2026-12-28.glink",
+ "sizeBytes": 61440,
+ "sha256": "80c34bcaa52db08dca426f323165d6aa083cd4bd55fd0ba0a0995879d887a50b",
+ "schemaVersion": 1,
+ "sourceSha256": "b280208243f0c9609cb898131768e69ed9c82968a1c5e3dd8d44850e94ce6825",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-summa-theologica-volume-2_2026-12-28.glink"
+}

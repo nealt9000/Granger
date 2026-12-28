@@ -1,0 +1,14 @@
+{
+ "id": "gc-works-of-mencius",
+ "kind": "book",
+ "fileName": "gc-works-of-mencius_2026-12-28.gvec",
+ "sizeBytes": 131554,
+ "sha256": "d2cb423ca45ae8b208f31427ef6dc11bb4f86d2c7b8edb90cbdc352d2a29fff4",
+ "count": 447,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "b5cbd3ae29d45108f73001fc858cd5f54f4b0c5d155552a78c361946e4e62b3c",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-works-of-mencius_2026-12-28.gvec"
+}

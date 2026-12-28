@@ -1,0 +1,13 @@
+{
+ "id": "gc-institutes-of-the-christian-religion-volume-1",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-institutes-of-the-christian-religion-volume-1_2026-12-28.glink",
+ "sizeBytes": 77824,
+ "sha256": "cc3be622370ab2cb9eac32e90d749612e52e6a6dd1016be3be21d41e2370f0b3",
+ "schemaVersion": 1,
+ "sourceSha256": "75bc4eaeea3baa49fdddea627d37f60f5cb68aeea37b02368ac8fd57f9e342e6",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-institutes-of-the-christian-religion-volume-1_2026-12-28.glink"
+}

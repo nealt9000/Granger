@@ -2,12 +2,12 @@
  "id": "gc-confessions",
  "kind": "book",
  "sidecar": "glink",
- "fileName": "gc-confessions_2026-11-09.glink",
- "sizeBytes": 28672,
- "sha256": "f0a9bf9e556e988581b70a285284164cc77efe3557049ef2b8993972820dbb33",
+ "fileName": "gc-confessions_2026-12-28.glink",
+ "sizeBytes": 36864,
+ "sha256": "768490bf9cf34651f36333c02dafb2a7fc2cbbf6eee970353c3e04c66cb6053c",
  "schemaVersion": 1,
- "sourceSha256": "5e9f38cb19a9e8afd85f7d1bc962a459d7af76eb35b604431536712e87a6e859",
+ "sourceSha256": "937e4af43f9672fe0bb8a55b0263b8018ba2ece10828cfbf17435ba996aa7383",
  "builder": "tools/links/build.py",
  "builderVersion": 3,
- "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-confessions_2026-11-09.glink"
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-confessions_2026-12-28.glink"
 }

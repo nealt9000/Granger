@@ -1,0 +1,14 @@
+{
+ "id": "gc-pirke-avot",
+ "kind": "book",
+ "fileName": "gc-pirke-avot_2026-12-28.gvec",
+ "sizeBytes": 60112,
+ "sha256": "5d68a5ae3fec910a61b084a4d8a47080fea79d6aab3452b6eca5c9a6d78d65b2",
+ "count": 204,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "bc17982a6583bd1146656faaa332a1b4883f782532e793befd7bad2e01678a43",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-pirke-avot_2026-12-28.gvec"
+}

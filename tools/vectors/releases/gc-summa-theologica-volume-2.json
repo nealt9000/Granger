@@ -1,0 +1,14 @@
+{
+ "id": "gc-summa-theologica-volume-2",
+ "kind": "book",
+ "fileName": "gc-summa-theologica-volume-2_2026-12-28.gvec",
+ "sizeBytes": 1140268,
+ "sha256": "6ccee2dcf106cbe429fe702390232975b320b7e08aec7587744e6a185dc6f356",
+ "count": 3878,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "b280208243f0c9609cb898131768e69ed9c82968a1c5e3dd8d44850e94ce6825",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-summa-theologica-volume-2_2026-12-28.gvec"
+}

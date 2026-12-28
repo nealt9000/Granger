@@ -1,0 +1,14 @@
+{
+ "id": "gc-yoga-sutras-of-patanjali",
+ "kind": "book",
+ "fileName": "gc-yoga-sutras-of-patanjali_2026-12-28.gvec",
+ "sizeBytes": 75694,
+ "sha256": "670904b9df4466b42ab86d8d272c0cfc4cdb5cfe8873de4660b48ae4f894a3df",
+ "count": 257,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "79d555cc6f28ee1539027ba426c66bc2335a583625c537fcde4b5f794fa4a679",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-yoga-sutras-of-patanjali_2026-12-28.gvec"
+}

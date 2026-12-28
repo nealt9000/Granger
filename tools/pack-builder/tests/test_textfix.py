@@ -98,3 +98,12 @@ def test_ids_of_joined_and_relabelled_paragraphs_stay():
     body = body_of('<p>CHAP. I. Words.</p><p id="c2"><a id="c2a"></a>CHAP. II.</p><p>More.</p>')
     textfix.promote(body)
     assert body.find(id="c2").parent.get_text() == body.find(id="c2a").parent.get_text() == "Chapter 2"
+
+
+def test_summa_questions_become_headings_and_a_lost_one_is_restored():
+    body = body_of('<h5>TREATISE ON MAN</h5><h5>QUESTION 1</h5><p>OF GOD<br/>(In Ten Articles)</p>'
+                   '<p>FIRST ARTICLE [I, Q. 1, Art. 1]</p><h5>QUESTION 1</h5><p>Whether?</p>'
+                   '<p>ON FATE (In Four Articles)</p><p>We come to fate.</p><p>FIRST ARTICLE [I, Q. 2, Art. 1]</p>')
+    assert textfix.questions(body) == 2
+    assert [h.get_text() for h in body.find_all("h2")] == ["Question 1", "Question 2"]
+    assert body.find_all("h2")[1].find_next_sibling().get_text() == "ON FATE (In Four Articles)"

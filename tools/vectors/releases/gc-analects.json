@@ -1,14 +1,14 @@
 {
  "id": "gc-analects",
  "kind": "book",
- "fileName": "gc-analects_2026-11-09.gvec",
+ "fileName": "gc-analects_2026-12-23.gvec",
  "sizeBytes": 90982,
- "sha256": "4e4a1fc765330f2bc215ebc74bd83b4446054aef4437e47e4a7f33ede9735acf",
+ "sha256": "02a9feddb7f94b45c458b8646d9b2987af3ff76bc5acca6e2a5d56532c0a9058",
  "count": 309,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "0b31926c15dfa06ab2d0e489cb8668e7dce7187f09d5eda4ba32d71761df906e",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-11-09/gc-analects_2026-11-09.gvec"
+ "sourceSha256": "ca5aade3ad63480ca4a1081cc4f9cefd42b10e99933431e12caef6518c7e6d49",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-analects_2026-12-23.gvec"
 }

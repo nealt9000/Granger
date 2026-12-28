@@ -471,7 +471,7 @@
   },
   {
    "family": "gardenology",
-   "match": "^gardenology_",
+   "match": "^gardenology(\\.org)?_",
    "category": "How-to",
    "license": "CC BY-SA 3.0",
    "nonCommercial": false,

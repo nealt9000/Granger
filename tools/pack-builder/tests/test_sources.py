@@ -13,8 +13,8 @@ def test_second_read_comes_from_cache(tmp_path):
     s = GutenbergSource(tmp_path, fetch=fetch, delay_s=0)
     assert s.html(10) == b"<html/>" and s.html(10) == b"<html/>"
     s.rdf(10)
-    assert calls == ["https://aleph.pglaf.org/cache/epub/10/pg10-images.html",
-                     "https://aleph.pglaf.org/cache/epub/10/pg10.rdf"]
+    assert calls == ["https://gutenberg.pglaf.org/cache/epub/10/pg10-images.html",
+                     "https://gutenberg.pglaf.org/cache/epub/10/pg10.rdf"]
 
 
 def test_cache_writes_are_atomic(tmp_path):

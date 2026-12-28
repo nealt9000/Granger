@@ -56,7 +56,7 @@ class Cleaned:
     branding_removed: int
 
 
-def clean(html: bytes, cut_after: str | None = None) -> Cleaned:
+def clean(html: bytes, cut_after: str | None = None, cut_before: str | None = None) -> Cleaned:
     """The work alone. `cut_after` (the manifest's `cutAfter`) is the work's last words: anything after them, such
     as a publisher's catalogue, goes too. They must appear exactly once, so a changed source fails the build."""
     soup = BeautifulSoup(html, "lxml")
@@ -75,6 +75,8 @@ def clean(html: bytes, cut_after: str | None = None) -> Cleaned:
     _drop_before(start, root)
     if cut_after:
         _cut_after(soup, root, cut_after)
+    if cut_before:
+        _cut_before(soup, root, cut_before)
 
     for image in root.select("h1 img[alt], h2 img[alt], h3 img[alt], h4 img[alt], h5 img[alt], h6 img[alt]"):
         image.replace_with(image["alt"])
@@ -153,6 +155,18 @@ def _cut_after(soup: BeautifulSoup, root: Tag, words: str) -> None:
     marker = soup.new_tag("span")
     found[0].replace_with(NavigableString(text[:match.end()]), marker, NavigableString(text[match.end():]))
     _drop_after(marker, root)
+
+
+def _cut_before(soup: BeautifulSoup, root: Tag, anchor: str) -> None:
+    """Drops everything before the heading that is, or holds, the id `anchor` (the manifest's `cutBefore`): an
+    introduction still in copyright, say. The heading and its anchor stay."""
+    target = root.find(id=anchor)
+    if target is None:
+        raise CleaningError(f"cutBefore: no element with id {anchor!r}")
+    heading = target.find_parent(re.compile("^h[1-6]$")) or target
+    marker = soup.new_tag("span")
+    heading.insert_before(marker)
+    _drop_before(marker, root)
 
 
 def _drop_before(marker: Tag, root: Tag) -> None:

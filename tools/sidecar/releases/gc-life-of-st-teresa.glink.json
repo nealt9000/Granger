@@ -1,0 +1,13 @@
+{
+ "id": "gc-life-of-st-teresa",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-life-of-st-teresa_2026-12-28.glink",
+ "sizeBytes": 61440,
+ "sha256": "31eed78e3d12ed8a1707d66a9a2c55dc478cc1e203926a4c5dea6c191b0e7189",
+ "schemaVersion": 1,
+ "sourceSha256": "4cc7224eae9982fec639d2aea21be8ef6199880782e2174af574066ff9bee952",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-life-of-st-teresa_2026-12-28.glink"
+}

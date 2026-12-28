@@ -1,0 +1,13 @@
+{
+ "id": "gc-pensees",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-pensees_2026-12-28.glink",
+ "sizeBytes": 57344,
+ "sha256": "8b19006b109d16e3f428c17e3badb569ecd5456561a5b98a0dbdb7168e61d70c",
+ "schemaVersion": 1,
+ "sourceSha256": "3739cd66feefa6bdd398078eda3690abf6d34e3f88c7d23a2b95f1e35c4e091c",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-pensees_2026-12-28.glink"
+}

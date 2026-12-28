@@ -1,0 +1,13 @@
+{
+ "id": "gc-vedanta-sutras-volume-1",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-vedanta-sutras-volume-1_2026-12-28.glink",
+ "sizeBytes": 40960,
+ "sha256": "6e27a1ff5b75a3b05a5b28d2244c2094a71f4092bdd5def45b0fc8ff059969c4",
+ "schemaVersion": 1,
+ "sourceSha256": "4d6ffd5d5b0146ecb219d66dffa24230f86964e7f8ec1b3ddb9d646acfe1a48c",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-vedanta-sutras-volume-1_2026-12-28.glink"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "gc-enneads-volume-4",
+ "kind": "book",
+ "fileName": "gc-enneads-volume-4_2026-12-28.gvec",
+ "sizeBytes": 338530,
+ "sha256": "9b03f3f28cdca983210b1e99303576cdf7456930ad597085588b70a585816230",
+ "count": 1151,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "efdf39e31e2f4989451b8d1b72ac928f120785ab56bbfc9a1903593756f20880",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-enneads-volume-4_2026-12-28.gvec"
+}

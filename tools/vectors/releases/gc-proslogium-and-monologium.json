@@ -1,0 +1,14 @@
+{
+ "id": "gc-proslogium-and-monologium",
+ "kind": "book",
+ "fileName": "gc-proslogium-and-monologium_2026-12-28.gvec",
+ "sizeBytes": 105388,
+ "sha256": "db2d3e9a4f09ad80ac69bf2c643e796aa4ec97f819dd5617084043142cb2c245",
+ "count": 358,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "01128d77a4d6d06c6f8b337f513e5082e3f5221f6b7fa5fe29b91861aa5a962b",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-proslogium-and-monologium_2026-12-28.gvec"
+}

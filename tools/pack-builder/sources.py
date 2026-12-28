@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 from typing import Callable
 
-MIRROR = "https://aleph.pglaf.org/cache/epub"
+MIRROR = "https://gutenberg.pglaf.org/cache/epub"
 
 
 class FetchError(RuntimeError):

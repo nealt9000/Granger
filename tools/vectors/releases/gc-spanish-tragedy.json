@@ -1,14 +1,14 @@
 {
  "id": "gc-spanish-tragedy",
  "kind": "book",
- "fileName": "gc-spanish-tragedy_2026-11-09.gvec",
+ "fileName": "gc-spanish-tragedy_2026-12-23.gvec",
  "sizeBytes": 63346,
- "sha256": "5ebe56095a0e7e922c8be3f9c51d302b855d97fac9edc29a26c90343c914dfc8",
+ "sha256": "a97699dbe45011929357e0bb15bebdb45fef684c94524419b5ab229234da8402",
  "count": 215,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "1af5eec2f50f4610728e97fe0cf20de5a5039abfaf697e76760efbb4df25c06f",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-11-09/gc-spanish-tragedy_2026-11-09.gvec"
+ "sourceSha256": "e7f77e8c44edfdab52c675d0f606744bccd580e1e7e7a7d1eb6c872c5c9d4ec0",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-spanish-tragedy_2026-12-23.gvec"
 }

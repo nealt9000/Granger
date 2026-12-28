@@ -1,0 +1,14 @@
+{
+ "id": "gc-institutes-of-the-christian-religion-volume-2",
+ "kind": "book",
+ "fileName": "gc-institutes-of-the-christian-religion-volume-2_2026-12-28.gvec",
+ "sizeBytes": 391450,
+ "sha256": "28660d33944538a840d53d9626e4c413cd29376c6a98ef9572d775045c46cafd",
+ "count": 1331,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "577be57947991fc5a045c5e91921930a32c5d2ea95cca226666919b84be6d68b",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-institutes-of-the-christian-religion-volume-2_2026-12-28.gvec"
+}

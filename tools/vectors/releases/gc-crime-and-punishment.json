@@ -1,14 +1,14 @@
 {
  "id": "gc-crime-and-punishment",
  "kind": "book",
- "fileName": "gc-crime-and-punishment_2026-11-09.gvec",
- "sizeBytes": 774240,
- "sha256": "c9c80d3ae7527f59eaf95c8ebc93c1f398b13c365f2d1569423c6b78e29f01a5",
- "count": 2624,
+ "fileName": "gc-crime-and-punishment_2026-12-23.gvec",
+ "sizeBytes": 775416,
+ "sha256": "5c5ec9ff54f8cd677dcf5327c1de15324ab01ab1cd5d63e6e0156973930e19af",
+ "count": 2628,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "3b39faab1b5cafdfeec138df29ae3b29c9b1a7fd81675a2c10ab77439f72132a",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/gc-crime-and-punishment_2026-11-09.gvec"
+ "sourceSha256": "78ccbcdd7923fc3f31ec401218d9d6cb79969016bf31ee7ae2f9933023d29b1c",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-crime-and-punishment_2026-12-23.gvec"
 }

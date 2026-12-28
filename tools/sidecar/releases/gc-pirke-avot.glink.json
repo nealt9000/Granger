@@ -1,0 +1,13 @@
+{
+ "id": "gc-pirke-avot",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-pirke-avot_2026-12-28.glink",
+ "sizeBytes": 40960,
+ "sha256": "8775a03cfa4acac6896242ff4f8629d170a1b55c78398806b35ada437bb5f2a0",
+ "schemaVersion": 1,
+ "sourceSha256": "bc17982a6583bd1146656faaa332a1b4883f782532e793befd7bad2e01678a43",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-pirke-avot_2026-12-28.glink"
+}

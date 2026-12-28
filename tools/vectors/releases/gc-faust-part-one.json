@@ -1,14 +1,14 @@
 {
  "id": "gc-faust-part-one",
  "kind": "book",
- "fileName": "gc-faust-part-one_2026-11-09.gvec",
- "sizeBytes": 141550,
- "sha256": "193e253184170431bd194c80a54279bbb0bbaf6e12565b5ee56e39f07b567ac6",
- "count": 481,
+ "fileName": "gc-faust-part-one_2026-12-23.gvec",
+ "sizeBytes": 145372,
+ "sha256": "b1d5199d1f8f9710e31cbc2c203c07d017c656314efcac2b2383326668076d93",
+ "count": 494,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "2c51477bc17000d522c55d02ec63fcfd36a009c9aeabe2e4b2ae19338b04d9a0",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-11-09/gc-faust-part-one_2026-11-09.gvec"
+ "sourceSha256": "539ef52188212f0bde739d3c9631280cd0521566af83d754a1e3dc5ef2cf494b",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-faust-part-one_2026-12-23.gvec"
 }

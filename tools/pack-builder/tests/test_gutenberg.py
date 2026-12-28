@@ -272,3 +272,9 @@ def test_a_tune_download_gutenberg_drops_from_ebooks_goes():
     html = fixture("pg-modern.html").replace(b"Chapter 5", b"Chapter 5" + note, 1)
     text = gutenberg.clean(html).body.get_text()
     assert "MusicXML" not in text and "Words listen stay." in text
+
+
+def test_cut_before_drops_what_comes_ahead_of_the_named_heading():
+    html = fixture("pg-modern.html").replace(b"<h2>Chapter 5</h2>", b"<h2><a id='own'></a>Chapter 5</h2>")
+    text = gutenberg.clean(html, cut_before="own").body.get_text()
+    assert "Chapter 5" in text and "Chapter 1" not in text

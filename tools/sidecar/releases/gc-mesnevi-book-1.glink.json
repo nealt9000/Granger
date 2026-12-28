@@ -1,0 +1,13 @@
+{
+ "id": "gc-mesnevi-book-1",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-mesnevi-book-1_2026-12-28.glink",
+ "sizeBytes": 61440,
+ "sha256": "4b123fba71a83026ac2a6be2bad8fb62d88d5c530be38e88980895e85a1797c5",
+ "schemaVersion": 1,
+ "sourceSha256": "dd42ee871aac1fb0f981a3850457856aca5a3996931fce763a0e0d7c42cdb066",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-mesnevi-book-1_2026-12-28.glink"
+}

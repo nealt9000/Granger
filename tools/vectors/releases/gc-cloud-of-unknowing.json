@@ -1,0 +1,14 @@
+{
+ "id": "gc-cloud-of-unknowing",
+ "kind": "book",
+ "fileName": "gc-cloud-of-unknowing_2026-12-28.gvec",
+ "sizeBytes": 84514,
+ "sha256": "b2bc7163a12744832210bfcf80ad1cf087eaec7fdd7ada4d03523c9b47562ba2",
+ "count": 287,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "91ccf27609c951852444e90ba72ce33cb4befbef27a8d4e173c33ab5cc4e660f",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-cloud-of-unknowing_2026-12-28.gvec"
+}

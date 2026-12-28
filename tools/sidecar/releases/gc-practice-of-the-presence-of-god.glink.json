@@ -1,0 +1,13 @@
+{
+ "id": "gc-practice-of-the-presence-of-god",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-practice-of-the-presence-of-god_2026-12-28.glink",
+ "sizeBytes": 28672,
+ "sha256": "6b2eb3b31dc2e5cba7dcde9e7ae488558a4d9dc9d81516c298c37c3f09b6cd94",
+ "schemaVersion": 1,
+ "sourceSha256": "7609935653e84b9275d613cfacc31a870f93a0f4124382d405f0dd7dc75068ee",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-practice-of-the-presence-of-god_2026-12-28.glink"
+}

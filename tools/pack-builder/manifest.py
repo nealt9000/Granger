@@ -18,7 +18,7 @@ A Standard Ebooks work (`"source": "standardebooks"`, `"se": "<author>/<title>[/
 released book (not one of SE's placeholder pages), carry SE's CC0 dedication in its `dc:rights`, and meet the
 year line like a Gutenberg work: SE produces only what is public domain in the US, but the year is ours to check.
 A Wikisource work (`"source": "wikisource"`, `"wikisource": "<page title>"`, `wsSkip` naming subpages to leave
-out) must carry a US public-domain licence template on its page, and meet the year line unless that template
+out; `wsDeep` following pages two levels down) must carry a US public-domain licence template on its page, and meet the year line unless that template
 says it's a US government work.
 
 A compiled work (`"source": "compiled"`) is one book made of `parts`, each with its own `title` and a source of
@@ -31,11 +31,13 @@ Reading settings: `verse` turns verse layout on or off (the default follows the 
 line numbers in the margin or drops them, and `titleOverrides` replaces contents titles by page number.
 `packSections` packs a too-big page's sections into even pages rather than one page each (a Bible's chapters).
 `cutAfter` gives a Gutenberg work's last words, so whatever follows them (a publisher's catalogue) is cut.
+`cutBefore` gives the id the work starts at, so what comes before it (a later introduction) is cut, and
+`replace` swaps the source's stand-ins for characters it couldn't type (`{"@n": "n̄"}`).
 
 Structure repairs (formatting audit 2026-11-09): `drama` turns the play pass (drama.py) off with `false`, on
 outside the drama and libretti sections with `true`, or tunes it (`{"labels": "titlecase", "prose": true,
 "labelsWithoutStop": true}`); `labels: "chapter-verse"` promotes a text file's "CHAP. III." and "2." labels
-(textfix.py); `textfix: false` turns its paragraph repair off; `verseRefs: "split"` starts each "36:16"
+(textfix.py), `labels: "questions"` the Summa's "QUESTION 2" labels; `textfix: false` turns its paragraph repair off; `verseRefs: "split"` starts each "36:16"
 verse on a line of its own; `noteMarkers` ("letters", "digits" or "angles") sets
 apart note marks: "thee,g", "orphan2", "Lancaster <10>".
 
@@ -63,7 +65,7 @@ PD_LINE = 1930
 PD_RIGHTS = "Public domain in the USA."
 VERSE_SECTIONS = {"poetry", "drama", "libretti", "scripture"}
 DRAMA_SECTIONS = {"drama", "libretti"}  # English only: Spanish teatro labels (JORNADA, ESCENA) are another round
-LABELS = ("chapter-verse",)
+LABELS = ("chapter-verse", "questions")
 VERSE_REFS = ("split",)
 NOTE_MARKERS = ("letters", "digits", "angles")
 LINE_NUMBERS = ("margin", "drop")
@@ -96,6 +98,7 @@ class PartSpec:
     gutenberg: int | None = None
     wikisource: str | None = None
     ws_skip: list[str] = field(default_factory=list)
+    ws_deep: bool = False
     select: str | None = None
     html: str | None = None
     licence: str | None = None
@@ -120,6 +123,8 @@ class WorkSpec:
     ebible: str | None = None
     licence: str | None = None
     cut_after: str | None = None
+    cut_before: str | None = None
+    replace: dict | None = None
     pack_sections: bool = False
     learner: bool = False
     people: list[Person] | None = None
@@ -129,6 +134,7 @@ class WorkSpec:
     se: str | None = None
     wikisource: str | None = None
     ws_skip: list[str] = field(default_factory=list)
+    ws_deep: bool = False
     parts: list[PartSpec] | None = None
     drama: bool | dict | None = None
     labels: str | None = None
@@ -223,12 +229,13 @@ def load(path: Path) -> Manifest:
                       title_check=w.get("titleCheck", True), verse=w.get("verse"),
                       line_numbers=w.get("lineNumbers", "margin"), title_overrides=w.get("titleOverrides", {}),
                       source=w.get("source", "gutenberg"), ebible=w.get("ebible"), licence=w.get("licence"),
-                      cut_after=w.get("cutAfter"), pack_sections=w.get("packSections", False),
+                      cut_after=w.get("cutAfter"), cut_before=w.get("cutBefore"),
+                      replace=w.get("replace"), pack_sections=w.get("packSections", False),
                       learner=w.get("learner", False), people=_people(w.get("people")), note=w.get("note", ""),
                       drama=w.get("drama"), labels=w.get("labels"), textfix=w.get("textfix", True),
                       verse_refs=w.get("verseRefs"), note_markers=w.get("noteMarkers"),
                       rename=w.get("rename"), editor_note=w.get("editorNote", ""), volume=w.get("volume"),
-                      se=w.get("se"), wikisource=w.get("wikisource"), ws_skip=w.get("wsSkip", []),
+                      se=w.get("se"), wikisource=w.get("wikisource"), ws_skip=w.get("wsSkip", []), ws_deep=w.get("wsDeep", False),
                       parts=[_part(p) for p in w["parts"]] if w.get("parts") is not None else None)
              for w in data["works"]]
     domains = {s["id"]: s["domain"] for s in data["sections"] if s.get("domain")}
@@ -436,6 +443,11 @@ def _reading_errors(w: WorkSpec) -> list[str]:
         errors.append(f"packSections must be true or false, not {w.pack_sections!r}")
     if w.cut_after is not None and not (isinstance(w.cut_after, str) and w.cut_after.strip()):
         errors.append(f"cutAfter must be the work's last words, not {w.cut_after!r}")
+    if w.cut_before is not None and not (isinstance(w.cut_before, str) and w.cut_before.strip()):
+        errors.append(f"cutBefore must be the id the work starts at, not {w.cut_before!r}")
+    if w.replace is not None and not (isinstance(w.replace, dict) and all(
+            isinstance(k, str) and k and isinstance(v, str) for k, v in w.replace.items())):
+        errors.append(f"replace must map text to text, not {w.replace!r}")
     if not (w.drama is None or isinstance(w.drama, bool) or (
             isinstance(w.drama, dict) and set(w.drama) <= {"labels", "prose", "labelsWithoutStop"}
             and w.drama.get("labels", "titlecase") == "titlecase")):

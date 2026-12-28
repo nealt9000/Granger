@@ -1,0 +1,14 @@
+{
+ "id": "gc-moral-letters-to-lucilius",
+ "kind": "book",
+ "fileName": "gc-moral-letters-to-lucilius_2026-12-28.gvec",
+ "sizeBytes": 419968,
+ "sha256": "739afa25c91aefbf147035e2f78bc04696ad017165f8a4b391b7a64e666ff463",
+ "count": 1428,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "63f20bc8715732e760d78c94ae9fd2e272b92130527e57a7235c7201ad02046e",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-moral-letters-to-lucilius_2026-12-28.gvec"
+}

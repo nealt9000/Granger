@@ -1,0 +1,14 @@
+{
+ "id": "gc-guide-for-the-perplexed",
+ "kind": "book",
+ "fileName": "gc-guide-for-the-perplexed_2026-12-28.gvec",
+ "sizeBytes": 394390,
+ "sha256": "1dba6998190d6a0cab06097b766435a36b17ffc85bb9f772f18f1b5355311a72",
+ "count": 1341,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "233dbcb0318a31f12f8a7559f6366fcc036780eb69436d1b305d26f513becc5c",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-guide-for-the-perplexed_2026-12-28.gvec"
+}

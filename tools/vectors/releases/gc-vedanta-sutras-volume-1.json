@@ -1,0 +1,14 @@
+{
+ "id": "gc-vedanta-sutras-volume-1",
+ "kind": "book",
+ "fileName": "gc-vedanta-sutras-volume-1_2026-12-28.gvec",
+ "sizeBytes": 298546,
+ "sha256": "02e28596d7401f5d1f816003c351259897591eadfc302255ed37059d3b3cce6a",
+ "count": 1015,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "4d6ffd5d5b0146ecb219d66dffa24230f86964e7f8ec1b3ddb9d646acfe1a48c",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-vedanta-sutras-volume-1_2026-12-28.gvec"
+}

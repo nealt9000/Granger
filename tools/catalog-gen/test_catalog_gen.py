@@ -295,6 +295,16 @@ def test_book_domain_from_the_descriptor_wins_over_the_section_title(tmp_path, m
                                                                 "gc-es-marianela": "literature"}
 
 
+def test_a_book_replaced_after_the_release_keeps_its_own_date(tmp_path, monkeypatch):
+    books = {**BOOKS, "books": [{**BOOKS["books"][0], "releaseDate": "2026-12-28"}, BOOKS["books"][1]]}
+    (tmp_path / "books.json").write_text(json.dumps(books))
+    monkeypatch.setattr(cg, "REPO_ROOT", tmp_path)
+    sizes = {b["urls"][0]: b["sizeBytes"] for b in books["books"]}
+    catalog = cg.build({"packs": [], "models": [], "books": [BOOK_ROW], "presets": []}, fake_fetch(ROUTES),
+                       head=lambda url: sizes[url])
+    assert [b["releaseDate"] for b in catalog["books"]] == ["2026-12-28", "2026-10-17"]
+
+
 def test_book_size_mismatch_fails(tmp_path, monkeypatch):
     (tmp_path / "books.json").write_text(json.dumps(BOOKS))
     monkeypatch.setattr(cg, "REPO_ROOT", tmp_path)
@@ -528,6 +538,17 @@ def test_kiwix_copy_replaces_a_title_on_every_flavour_without_featuring_it():
         assert by_id[f"wikipedia_en_computer_{flavour}"]["description"] == "Sobre informática"
         assert by_id[f"wikipedia_en_computer_{flavour}"]["featured"] is False
     assert by_id["wikipedia_en_physics_maxi"]["title"] == "Physics"
+
+
+def test_a_renamed_zim_keeps_its_id_and_is_not_withdrawn():
+    xml = feed(feed_entry("wikipedia.org_en_physics", "full"))
+    renamed = {"wikipedia.org_en_physics_full": "wikipedia_en_physics"}
+    families = [{**row, "match": "^wikipedia"} for row in FAMILIES[:1]]
+    previous = {"packs": [{"id": "wikipedia_en_physics", "urls": ["https://download.kiwix.org/zim/old.zim"]}]}
+    assert cg.withdrawn_packs(cg.kiwix_feed(feed_fetch(xml)), previous, renamed=renamed) == ({}, [])
+    packs, _ = cg.kiwix_entries({"languages": ["eng"], "renamed": renamed}, families,
+                                cg.kiwix_feed(feed_fetch(xml)), set(), feed_fetch(xml), workers=2, sleep=lambda s: None)
+    assert [(p["id"], p["zimName"]) for p in packs] == [("wikipedia_en_physics", "wikipedia.org_en_physics")]
 
 
 def test_kiwix_copy_takes_only_a_title_and_description():

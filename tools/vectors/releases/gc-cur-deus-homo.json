@@ -1,0 +1,14 @@
+{
+ "id": "gc-cur-deus-homo",
+ "kind": "book",
+ "fileName": "gc-cur-deus-homo_2026-12-28.gvec",
+ "sizeBytes": 66874,
+ "sha256": "1a9868211c02d4fcafb45027911bec7174e09bc5a00507651a8f62909f817785",
+ "count": 227,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "fe122dcb6009cba849995edb3a625f524239075379167b85117fe0ca3c892a3e",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-cur-deus-homo_2026-12-28.gvec"
+}

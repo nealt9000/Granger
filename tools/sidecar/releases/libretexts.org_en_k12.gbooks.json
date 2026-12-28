@@ -3,9 +3,9 @@
  "kind": "pack",
  "sidecar": "gbooks",
  "fileName": "libretexts.org_en_k12_2026-01.gbooks",
- "sizeBytes": 970752,
- "sha256": "0368303620fad061c00b07758b3e7ac95983085acd25c37bd286f5cfacf42552",
+ "sizeBytes": 929792,
+ "sha256": "511f3d8c75aafe91b5209b8dcdef036589bebec18829a71ff22921092298344b",
  "schemaVersion": 2,
  "sourceSha256": "101d5b54aba8ff5c6c63c263b2da6ef1a60eda3d5a600a4182bf55c6bc853895",
- "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-11/libretexts.org_en_k12_2026-01.gbooks"
+ "url": "https://github.com/nealt9000/Granger/releases/download/bookpacks-2026-12-28/libretexts.org_en_k12_2026-01.gbooks"
 }

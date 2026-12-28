@@ -1,14 +1,14 @@
 {
  "id": "gc-way-we-live-now",
  "kind": "book",
- "fileName": "gc-way-we-live-now_2026-11-09.gvec",
+ "fileName": "gc-way-we-live-now_2026-12-23.gvec",
  "sizeBytes": 659640,
- "sha256": "4cc80fcbb22f21bb4a4c00ffbd0b60ef23fd6c5345ef0ba0ff8a47d6895ef547",
+ "sha256": "9a3ebd43e1b031b41f1dc55eb167902d5c74400e0fca31630ea63a2637065f9f",
  "count": 2236,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "1189e2a1aadf1b4ee1091cce3ab8e1bd40e122c42f8bd3b0382828750d36e611",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/gc-way-we-live-now_2026-11-09.gvec"
+ "sourceSha256": "b086c167d46ed1dda57a10579d74e05015a5fc19edcdd2b9b2bbf8b8e284b81c",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-way-we-live-now_2026-12-23.gvec"
 }

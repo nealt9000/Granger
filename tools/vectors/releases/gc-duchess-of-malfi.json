@@ -1,14 +1,14 @@
 {
  "id": "gc-duchess-of-malfi",
  "kind": "book",
- "fileName": "gc-duchess-of-malfi_2026-11-09.gvec",
+ "fileName": "gc-duchess-of-malfi_2026-12-23.gvec",
  "sizeBytes": 80986,
- "sha256": "e63838c3a0b49624a993fa4ac3b20c09ebf2ea03fe8b76e65e04b85b7b391008",
+ "sha256": "9457caef786db91fca2039239a04a867dae6ff90e123b26d4eaf8f21cdfc8771",
  "count": 275,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "d8c400df5799a1220571c64111462d10fe425514b1f53ddab884dccceb50b47f",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-11-09/gc-duchess-of-malfi_2026-11-09.gvec"
+ "sourceSha256": "9f4a243c027ca70bd0d2e0a218825f203375abacabeb3e800ae1212f74ee5db4",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-duchess-of-malfi_2026-12-23.gvec"
 }

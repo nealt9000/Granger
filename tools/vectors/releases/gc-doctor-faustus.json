@@ -1,14 +1,14 @@
 {
  "id": "gc-doctor-faustus",
  "kind": "book",
- "fileName": "gc-doctor-faustus_2026-11-09.gvec",
- "sizeBytes": 53056,
- "sha256": "de11f6fa959b16836e2d9f6a2cf64194306c244329dad17feaed64a0b4639145",
- "count": 180,
+ "fileName": "gc-doctor-faustus_2026-12-23.gvec",
+ "sizeBytes": 53350,
+ "sha256": "8a58dcff8a3bacec2c521b202b9c8c7f748d0b6bf35a05b9ae2a800a8e0894ae",
+ "count": 181,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "c6a1c30a3fa2e301cee4847af7747685b1e056f0d90dcbbcd98718311f1222ea",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-11-09/gc-doctor-faustus_2026-11-09.gvec"
+ "sourceSha256": "7a491114ccda4538e4cacc7947db51a29d370270c6a8be4aaa6a7374781ee348",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-doctor-faustus_2026-12-23.gvec"
 }

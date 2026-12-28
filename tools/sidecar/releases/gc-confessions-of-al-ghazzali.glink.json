@@ -1,0 +1,13 @@
+{
+ "id": "gc-confessions-of-al-ghazzali",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-confessions-of-al-ghazzali_2026-12-28.glink",
+ "sizeBytes": 28672,
+ "sha256": "52a98e913f9466afdf5f4745cc110f90ce67d633b3952d20e799f3041e5fae6e",
+ "schemaVersion": 1,
+ "sourceSha256": "7f0c1b00108711ffad163322d2a2e2ff1f37d0619c10f9ee1c4282d5b50ac24f",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-confessions-of-al-ghazzali_2026-12-28.glink"
+}

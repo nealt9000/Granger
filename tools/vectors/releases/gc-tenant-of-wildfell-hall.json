@@ -1,14 +1,14 @@
 {
  "id": "gc-tenant-of-wildfell-hall",
  "kind": "book",
- "fileName": "gc-tenant-of-wildfell-hall_2026-11-09.gvec",
+ "fileName": "gc-tenant-of-wildfell-hall_2026-12-23.gvec",
  "sizeBytes": 376608,
- "sha256": "303db7b20deb5d176044a1d09e734becba5c9e7fae15fab8b0d4d6c9f238db08",
+ "sha256": "d5d373212ce831e59afcb3b420fbe9b48e2f065b39017ae0b1711818137dc104",
  "count": 1276,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "f88bf15050d27a7628817da6ce1f3d44911ba922b0f01d571bcd5d361cb84c28",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-v2-2026-11-12/gc-tenant-of-wildfell-hall_2026-11-09.gvec"
+ "sourceSha256": "a9b545c82112433b70911cb66638a088427936516691de213bfde2d9d45671d8",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-tenant-of-wildfell-hall_2026-12-23.gvec"
 }

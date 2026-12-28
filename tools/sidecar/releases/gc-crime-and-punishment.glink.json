@@ -2,12 +2,12 @@
  "id": "gc-crime-and-punishment",
  "kind": "book",
  "sidecar": "glink",
- "fileName": "gc-crime-and-punishment_2026-11-09.glink",
+ "fileName": "gc-crime-and-punishment_2026-12-23.glink",
  "sizeBytes": 40960,
- "sha256": "faeaa39377b70f77d4167ffc12df4a64579d505caf5af82f6f44b256664b09b8",
+ "sha256": "1e1a9587f2576c648dde067d185b2e7ba0d2c67b3908b4e55e53ea93964b7ea9",
  "schemaVersion": 1,
- "sourceSha256": "3b39faab1b5cafdfeec138df29ae3b29c9b1a7fd81675a2c10ab77439f72132a",
+ "sourceSha256": "78ccbcdd7923fc3f31ec401218d9d6cb79969016bf31ee7ae2f9933023d29b1c",
  "builder": "tools/links/build.py",
  "builderVersion": 3,
- "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-crime-and-punishment_2026-11-09.glink"
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-crime-and-punishment_2026-12-23.glink"
 }

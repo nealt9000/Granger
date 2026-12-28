@@ -1,0 +1,13 @@
+{
+ "id": "gc-meister-eckhart-sermons",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-meister-eckhart-sermons_2026-12-28.glink",
+ "sizeBytes": 28672,
+ "sha256": "0ceab351306f2273e616fcee28c515f2bfad4c329910afc2903ba42411f9893a",
+ "schemaVersion": 1,
+ "sourceSha256": "4ff7c86e0b9cc818f8e9389ebd661faf0c24305796a3b439ef1e3d1c197a7e74",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-meister-eckhart-sermons_2026-12-28.glink"
+}

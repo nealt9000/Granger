@@ -2,12 +2,12 @@
  "id": "gc-spanish-tragedy",
  "kind": "book",
  "sidecar": "glink",
- "fileName": "gc-spanish-tragedy_2026-11-09.glink",
+ "fileName": "gc-spanish-tragedy_2026-12-23.glink",
  "sizeBytes": 28672,
- "sha256": "8317caa3ba95fea8b3d3d0ed523615692864d8aa9be7f925295af79868f85b2e",
+ "sha256": "622c1254ef0e01eea38430557c9261b476f697ae9074b254d37b597610f40257",
  "schemaVersion": 1,
- "sourceSha256": "1af5eec2f50f4610728e97fe0cf20de5a5039abfaf697e76760efbb4df25c06f",
+ "sourceSha256": "e7f77e8c44edfdab52c675d0f606744bccd580e1e7e7a7d1eb6c872c5c9d4ec0",
  "builder": "tools/links/build.py",
  "builderVersion": 3,
- "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-spanish-tragedy_2026-11-09.glink"
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-spanish-tragedy_2026-12-23.glink"
 }
