@@ -645,7 +645,7 @@ def book_entries(curated, head=http_head, root=None):
             # Classics volumes: the book is filed under its volume; domain and subjects stay with its section.
             "category": book.get("volume") or book["section"], "language": bcp47(book["language"]),
             "sizeBytes": book["sizeBytes"],
-            "sha256": book["sha256"], "urls": book["urls"], "releaseDate": descriptor["releaseDate"],
+            "sha256": book["sha256"], "urls": book["urls"], "releaseDate": book.get("releaseDate") or descriptor["releaseDate"],
             "license": curated["license"], "collection": descriptor["collection"],
             "published": book["published"],
             "domain": book.get("domain") or BOOK_DOMAINS.get(book["section"], BOOK_DOMAIN_DEFAULT),

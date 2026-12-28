@@ -354,7 +354,10 @@ def _validate(m: Manifest, source: GutenbergSource, ebible: EBibleSource,
               only: set[str] | None = None) -> list[str]:
     se, ws = se or StandardEbooksSource(), ws or WikisourceSource()
     if only is not None:
-        m = dataclasses.replace(m, works=[w for w in m.works if w.slug in only])
+        works = [w for w in m.works if w.slug in only]
+        held = {w.volume_id for w in works}  # the other volumes have no work in a trial build
+        m = dataclasses.replace(m, works=works,
+                                volumes=None if m.volumes is None else [v for v in m.volumes if v[0] in held])
     return manifests.validate(m, lambda book_id: manifests.parse_rdf(source.rdf(book_id)), ebible.details,
                               lambda se_id: _se_record(se, se_id),
                               lambda title: wikisource.licence(ws.parse(title)))

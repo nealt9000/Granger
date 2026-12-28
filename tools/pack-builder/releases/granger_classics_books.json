@@ -730,13 +730,14 @@
       "published": 1838,
       "section": "Philosophy",
       "language": "en",
-      "sizeBytes": 92154,
-      "sha256": "5e9f38cb19a9e8afd85f7d1bc962a459d7af76eb35b604431536712e87a6e859",
+      "sizeBytes": 287853,
+      "sha256": "937e4af43f9672fe0bb8a55b0263b8018ba2ece10828cfbf17435ba996aa7383",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-confessions_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-confessions_2026-12-28.epub"
       ],
       "volume": "Philosophy",
-      "volumeId": "philosophy"
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-28"
     },
     {
       "id": "gc-city-of-god-volume-1",
