@@ -82,7 +82,8 @@ sampled text is more than half shelf pages (traced by mindtouch2zim's `lt-<libra
 overlap with a same-titled shelf page; `--no-body-check` turns it off; upkeep's drift check never reads bodies and keeps
 the Courses the previous manifest had). With `--elsewhere DIR` (the other packs' built `.gbooks`), their shelf pages
 count as shelf text too, and a pack set to `coursesDropElsewhere` (Chemistry) drops a Course another pack took.
-Workbench, Learning_Objects and Ancillary_Materials stay out. A Course's `group_name` is `Courses`, or `Lumen Learning`
+A book or Course in which no page has any text or picture, only the titles of its subpages, stays out too (the
+release build reads for this; `--no-body-check` turns it off). Workbench, Learning_Objects and Ancillary_Materials stay out. A Course's `group_name` is `Courses`, or `Lumen Learning`
 for Lumen's books; both come after the subjects, each sorted by title. Its `author` is its institution ("Smith · Some
 College" when the title names an author too). Its title: a root named "Text", "Chapters"… takes its course's title, a
 chapter number and "Book-" go from a nested one, and a term ("S23 ", ", Fall 2024", "(Fall 2025)") goes where that

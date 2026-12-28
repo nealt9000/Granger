@@ -1201,10 +1201,71 @@ def mt_library(zim_name):
     return zim_name.rsplit("_", 1)[-1]
 
 
+class _PageWords(html.parser.HTMLParser):
+    """Whether a page shows anything of its own: a picture or media, or text outside its subpage listing's titles."""
+    MEDIA = {"img", "svg", "math", "video", "audio", "object", "embed", "iframe"}
+    VOID = {"img", "br", "hr", "input", "meta", "link", "source", "track", "wbr", "area", "base", "col", "embed"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.open, self.hidden, self.found = [], 0, False
+
+    def handle_starttag(self, tag, attrs):
+        self.found |= tag in self.MEDIA
+        if tag not in self.VOID:
+            hide = tag in ("script", "style") or "mt-listing-detailed-title" in (dict(attrs).get("class") or "")
+            self.open.append((tag, hide))
+            self.hidden += hide
+
+    def handle_startendtag(self, tag, attrs):
+        self.found |= tag in self.MEDIA
+
+    def handle_endtag(self, tag):
+        for n in range(len(self.open) - 1, -1, -1):
+            if self.open[n][0] == tag:
+                self.hidden -= sum(hide for _, hide in self.open[n:])
+                del self.open[n:]
+                break
+
+    def handle_data(self, data):
+        if not self.hidden and data.strip():
+            self.found = True
+
+
+def mt_has_content(body):
+    words = _PageWords()
+    words.feed(body)
+    words.close()
+    return words.found
+
+
+def empty_books(items, read_bodies, first=3):
+    """
+    The keys of [items] in which no page has any text or picture: LibreTexts lists some books whose pages were never
+    written (only the titles of their subpages). A single word anywhere keeps a book, and so does a page that
+    [read_bodies] ({page id: HTML} for the ids it could read) didn't give. The [first] deepest pages of every book are
+    read together, which settles nearly all of them; only the rest are read whole.
+    """
+    seen = {}
+
+    def empty(books, ids_of):
+        ids = {pid for i in books for pid in ids_of(i)} - seen.keys()
+        got = read_bodies(sorted(ids))
+        seen.update({pid: pid not in got or mt_has_content(got[pid]) for pid in ids})
+        return [i for i in books if not any(seen[pid] for pid in ids_of(i))]
+
+    def deepest(i):
+        return [p["pageId"] for p in sorted(i["pages"], key=lambda p: -p["depth"])]
+
+    left = empty(items, lambda i: deepest(i)[:first])
+    return [i["key"] for i in empty(left, deepest)]
+
+
 def build_mindtouch(name, src, cfg, previous=None, body_check_on=True, elsewhere=None):
     """
     A mindtouch2zim pack's manifest (Plan LB3): its textbooks from `content/shared.json`, read by range, and the Courses
-    that pass the rule. [body_check_on]: read 4–6 pages of each Course taken and drop those mostly made of shelf text
+    that pass the rule, less the books with nothing written in them ([empty_books]). [body_check_on]: drop those, and read
+    4–6 pages of each Course taken to drop those mostly made of shelf text
     (decision 2; on for the release build, off for upkeep's drift check, which then keeps the previous choice).
     [elsewhere]: [load_elsewhere] of the other packs: their shelf pages count as shelf text, and with the pack's
     `coursesDropElsewhere` (Chemistry: decision 3) a Course another pack took is dropped here.
@@ -1233,6 +1294,23 @@ def build_mindtouch(name, src, cfg, previous=None, body_check_on=True, elsewhere
             report["coursesDroppedElsewhere"] = sorted(gone)
             items = [i for i in items if i["key"] not in gone]
             courses = [c for c in courses if c["key"] not in gone]
+
+        def read_bodies(ids):
+            got = {}
+            by_cluster = collections.defaultdict(list)
+            for pid in ids:
+                d = index.get(pid)
+                if d is not None:
+                    by_cluster[d["cluster"]].append((pid, d))
+            for c in sorted(by_cluster):
+                blobs = z.blobs(c, sorted({d["blob"] for _, d in by_cluster[c]}))
+                for pid, d in by_cluster[c]:
+                    try:
+                        got[pid] = json.loads(blobs[d["blob"]].decode("utf-8")).get("htmlBody", "")
+                    except ValueError:
+                        pass
+            return got
+
         report["coursesDroppedBody"], report["courseShares"] = {}, {}
         if courses and body_check_on:
             lib = mt_library(name)
@@ -1248,25 +1326,11 @@ def build_mindtouch(name, src, cfg, previous=None, body_check_on=True, elsewhere
             shelf_titles = {t: pid for t, pid in shelf_titles.items()
                             if t and t not in MT_STOCK_TITLES and len(books_of[t]) < COURSE_GENERIC_BOOKS}
 
-            def read_bodies(ids):
-                got = {}
-                by_cluster = collections.defaultdict(list)
-                for pid in ids:
-                    d = index.get(pid)
-                    if d is not None:
-                        by_cluster[d["cluster"]].append((pid, d))
-                for c in sorted(by_cluster):
-                    blobs = z.blobs(c, sorted({d["blob"] for _, d in by_cluster[c]}))
-                    for pid, d in by_cluster[c]:
-                        try:
-                            got[pid] = json.loads(blobs[d["blob"]].decode("utf-8")).get("htmlBody", "")
-                        except ValueError:
-                            pass
-                return got
-
             drop, shares = body_check(courses, lib, shelf_ids, shelf_titles, read_bodies)
             report["coursesDroppedBody"], report["courseShares"] = drop, shares
             items = [i for i in items if i["key"] not in drop]
+        report["emptyDropped"] = sorted(empty_books(items, read_bodies)) if body_check_on else []
+        items = [i for i in items if i["key"] not in report["emptyDropped"]]
         for i in items:
             i.pop("_specific", None)
             i.pop("_overlap", None)
@@ -1296,7 +1360,7 @@ def build_mindtouch(name, src, cfg, previous=None, body_check_on=True, elsewhere
                       "coursesDroppedElsewhere": report["coursesDroppedElsewhere"],
                       "coursesDroppedBody": report["coursesDroppedBody"],
                       "courseShares": report["courseShares"], "bodyCheck": bool(body_check_on and courses),
-                      "pagesMissing": missing,
+                      "pagesMissing": missing, "emptyDropped": report["emptyDropped"],
                       "fetchedBytes": r.fetched, "requests": r.requests},
             "items": items,
         }
