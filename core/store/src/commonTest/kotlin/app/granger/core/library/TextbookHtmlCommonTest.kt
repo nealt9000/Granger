@@ -45,6 +45,22 @@ class TextbookHtmlCommonTest {
         assertTrue(html.contains("rel=\"prev\" href=\"page_1\"") && html.contains("rel=\"next\" href=\"page_3\""))
     }
 
+    @Test fun aPageThePackHoldsNothingForSaysSo() {
+        // K-12's "College Algebra": every section's htmlBody is empty, so the reader showed only the book's line and foot.
+        for (body in listOf("", " \n", "<p>&nbsp;</p>", "<div><!-- <img> --></div>", "<p></p><script>x()</script>")) {
+            val html = page(body)
+            assertTrue(html.contains("<p class=\"g-empty\">This page has no text in this pack.</p></div>"), "for: $body")
+            footIsLast(html)
+        }
+        assertTrue(page("", TextbookWords(noText = "Sin texto")).contains("Sin texto"))
+    }
+
+    @Test fun aPageWithWordsOrAPictureSaysNothingOfThat() {
+        for (body in listOf("<p>Factor.</p>", "plain", "<p><img src=\"content/a.png\"></p>", "<svg></svg>", "&nbsp;x")) {
+            assertFalse(page(body).contains("class=\"g-empty\""), "for: $body")
+        }
+    }
+
     @Test fun aPageEndingWithAnEmbeddedVideoKeepsItsFoot() {
         // As K-12's Algebra pages end (page 4269): the video's picture, linked, then the emptied frame.
         val k12 = "<p>Video:</p><div class=\"mt-video-widget mt-video-width-55\"><div style=\"width: 450px; height: 0px; position: relative; " +

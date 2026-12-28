@@ -123,7 +123,8 @@ final class Core: PageSource {
         TextbookWords(
             contents: L("Contents"), previous: L("Previous"), next: L("Next"), start: L("Start reading"),
             continueAt: L("Continue · {title}"), pagesRead: L("{read} of {total} pages read"), read: L("Already read"),
-            ownSite: L("Open the pack's own site"), video: L("Watch the video online")
+            ownSite: L("Open the pack's own site"), video: L("Watch the video online"),
+            noText: L("This page has no text in this pack.")
         )
     }
 

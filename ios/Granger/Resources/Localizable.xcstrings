@@ -10890,6 +10890,16 @@
         }
       }
     },
+    "This page has no text in this pack." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta página no tiene texto en este paquete."
+          }
+        }
+      }
+    },
     "This part is %@. Download it?" : {
       "localizations" : {
         "es" : {
