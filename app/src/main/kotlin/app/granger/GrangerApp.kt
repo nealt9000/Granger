@@ -720,7 +720,7 @@ class AppContainer(context: Context) {
             next = context.getString(R.string.lb3_next), start = context.getString(R.string.lb3_start),
             continueAt = context.getString(R.string.lb3_continue_at), pagesRead = context.getString(R.string.lb3_pages_read),
             read = context.getString(R.string.lb3_read), ownSite = context.getString(R.string.lb3_own_site),
-            video = context.getString(R.string.lb3_video),
+            video = context.getString(R.string.lb3_video), noText = context.getString(R.string.lb3_no_text),
         )
     }.also { app.granger.core.library.TextbookPages.shared = it }
     val resolver = ZimResolver(library::archive, library::cachedArchive, inApp = { onlineSources.inApp(it) }, pageOverride = textbookPages::item)

@@ -18,6 +18,7 @@
     <string name="lb3_own_site">Open the pack\'s own site</string>
     <!-- In a textbook page, in place of an embedded video, which can't play offline: a link to it online. -->
     <string name="lb3_video">Watch the video online</string>
+    <string name="lb3_no_text">This page has no text in this pack.</string>
     <!-- A textbook on its shelf: how many pages it has. -->
     <plurals name="lb3_pages">
         <item quantity="one">%d page</item>

@@ -114,6 +114,8 @@ data class TextbookWords(
     val ownSite: String = "Open the pack's own site",
     /** The link in place of an embedded video, which can't play offline. */
     val video: String = "Watch the video online",
+    /** Said on a page the pack holds nothing for (an unwritten page of an unfinished book). */
+    val noText: String = "This page has no text in this pack.",
 )
 
 /**
@@ -371,7 +373,9 @@ object TextbookHtml {
                 append(escape(bookTitle ?: "")).append(" · ").append(escape(words.contents)).append("</a></nav>")
             }
             if (title.isNotEmpty()) append("<h1>").append(escape(title)).append("</h1>")
-            append("<div class=\"g-page\">").append(cleaned).append("</div>")
+            append("<div class=\"g-page\">").append(cleaned)
+            if (isBlank(cleaned)) append("<p class=\"g-empty\">").append(escape(words.noText)).append("</p>")
+            append("</div>")
             if (at != null) nav(at, words)
             append("</body></html>")
         }
@@ -472,6 +476,36 @@ object TextbookHtml {
         }
         out.append(body, from, body.length)
         return out.toString()
+    }
+
+    private val SHOWN = listOf("img", "svg", "math", "video", "audio", "object", "embed")
+    private val SPACES = listOf("&nbsp;", "&#160;", "&#xa0;")
+
+    /**
+     * Whether [body] would show nothing: no words (tags, comments and hard spaces aside) and no picture or other media.
+     * LibreTexts' unwritten pages come as an empty `htmlBody` (K-12's "College Algebra", every section). One scan, no regex.
+     */
+    fun isBlank(body: String): Boolean {
+        var i = 0
+        while (i < body.length) {
+            val c = body[i]
+            if (c == '<') {
+                val comment = body.startsWith("<!--", i)
+                if (!comment && SHOWN.any { body.startsWith(it, i + 1, ignoreCase = true) }) return false
+                val close = if (comment) "-->" else ">"
+                val end = body.indexOf(close, i + 1)
+                if (end < 0) return true
+                i = end + close.length
+                continue
+            }
+            if (!c.isWhitespace() && c != '\u00a0') {
+                val space = SPACES.firstOrNull { body.startsWith(it, i, ignoreCase = true) } ?: return false
+                i += space.length
+                continue
+            }
+            i++
+        }
+        return true
     }
 
     /**
@@ -635,6 +669,7 @@ ol.g-toc li.g-chapter > a { font-family: serif; font-size: 1.1em; }
 ol.g-toc li.g-here > a { font-weight: bold; }
 .g-mark { color: var(--g-link); }
 .g-site { margin-top: 2em; font-size: .9em; }
+.g-empty { color: var(--g-ink2); font-style: italic; }
 .g-page .mt-section > span:empty { display: none; }
 .g-page figure { display: table; max-width: 100%; }
 .g-page .mt-video-widget, .g-page .mt-video-widget > div { width: auto !important; max-width: 100%; height: auto !important;
