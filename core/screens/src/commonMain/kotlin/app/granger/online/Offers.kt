@@ -1,7 +1,10 @@
 package app.granger.online
 
+import app.granger.core.catalog.PackEntry
 import app.granger.core.library.KeptArticle
 import app.granger.core.online.OnlineWikipediaArchive
+import app.granger.explore.Subject
+import app.granger.library.LibraryShelves
 
 // Plan I4 Task 2: the offers both phones make (keep a room, get a pack, what it would take) and what Outfitting works
 // on. The sheets and screens that show them stay per phone.
@@ -11,6 +14,23 @@ data class RoomOffer(val articles: List<Pair<String, String>>, val estimateBytes
 
 /** A Kiwix pack whose subject covers the room, offered first (builder's call 6). */
 data class PackOffer(val id: String, val title: String, val sizeBytes: Long)
+
+/** The catalog packs an offer by subject may name: Keep this room's, and Ready offline's suggestions. */
+object SubjectPacks {
+    /**
+     * [packs] on [subjectId] in the first of the library's [languages] (main first) that has any: never one in a language
+     * the library isn't in (a pack in many counts), nor a sample.
+     */
+    fun on(packs: List<PackEntry>, subjectId: String, languages: List<String>): List<PackEntry> {
+        val onSubject = packs.filter { !it.sample && Subject.ofDomain(it.domain)?.id == subjectId }
+        return languages.firstNotNullOfOrNull { lang -> onSubject.filter { LibraryShelves.inLanguages(it, listOf(lang)) }.ifEmpty { null } }.orEmpty()
+    }
+
+    /** The smallest of [on] for each subject that has one, with its subject id. */
+    fun smallestEach(packs: List<PackEntry>, languages: List<String>): List<Pair<PackOffer, String>> = Subject.entries.mapNotNull { subject ->
+        on(packs, subject.id, languages).minByOrNull { it.sizeBytes }?.let { PackOffer(it.id, it.title, it.sizeBytes) to subject.id }
+    }
+}
 
 /** A room's offer, worked out (pure, for tests). */
 object RoomOffers {
@@ -23,19 +43,19 @@ object RoomOffers {
 
     /**
      * From the room's [ranked] articles (pack id, path), best known first: the online ones not yet kept, their estimated
-     * size, and the smallest catalog pack whose subject is [subjectId] (each of [packs] is (id, title, size) to its
-     * subject id). Null when there's nothing to offer.
+     * size, and the smallest of [packs] on [subjectId] in the library's [languages] ([SubjectPacks]). Null when there's
+     * nothing to offer.
      */
     fun build(
         ranked: List<Pair<String, String>>, isKept: (String, String) -> Boolean, keepsPictures: Boolean,
-        packs: List<Pair<Triple<String, String, Long>, String?>>, subjectId: String,
+        packs: List<PackEntry>, subjectId: String, languages: List<String>,
     ): RoomOffer? {
         val online = ranked.mapNotNull { (packId, path) -> OnlineWikipediaArchive.languageOf(packId)?.let { it to path } }
             .filter { (l, t) -> !isKept(l, t) }.distinct()
         // A Wikipedia subject pack (WikiMed for health) covers a room best; else the smallest pack on the subject.
-        val onSubject = packs.filter { it.second == subjectId }.map { it.first }
-        val pack = (onSubject.filter { it.first.startsWith("wikipedia_") }.minByOrNull { it.third } ?: onSubject.minByOrNull { it.third })
-            ?.let { PackOffer(it.first, it.second, it.third) }
+        val onSubject = SubjectPacks.on(packs, subjectId, languages)
+        val pack = (onSubject.filter { it.id.startsWith("wikipedia_") }.minByOrNull { it.sizeBytes } ?: onSubject.minByOrNull { it.sizeBytes })
+            ?.let { PackOffer(it.id, it.title, it.sizeBytes) }
         if (online.isEmpty() && pack == null) return null
         return RoomOffer(online, online.size * (if (keepsPictures) EACH_WITH_PICTURES else EACH_TEXT), pack)
     }
