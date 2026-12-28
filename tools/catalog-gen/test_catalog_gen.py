@@ -540,6 +540,17 @@ def test_kiwix_copy_replaces_a_title_on_every_flavour_without_featuring_it():
     assert by_id["wikipedia_en_physics_maxi"]["title"] == "Physics"
 
 
+def test_a_renamed_zim_keeps_its_id_and_is_not_withdrawn():
+    xml = feed(feed_entry("wikipedia.org_en_physics", "full"))
+    renamed = {"wikipedia.org_en_physics_full": "wikipedia_en_physics"}
+    families = [{**row, "match": "^wikipedia"} for row in FAMILIES[:1]]
+    previous = {"packs": [{"id": "wikipedia_en_physics", "urls": ["https://download.kiwix.org/zim/old.zim"]}]}
+    assert cg.withdrawn_packs(cg.kiwix_feed(feed_fetch(xml)), previous, renamed=renamed) == ({}, [])
+    packs, _ = cg.kiwix_entries({"languages": ["eng"], "renamed": renamed}, families,
+                                cg.kiwix_feed(feed_fetch(xml)), set(), feed_fetch(xml), workers=2, sleep=lambda s: None)
+    assert [(p["id"], p["zimName"]) for p in packs] == [("wikipedia_en_physics", "wikipedia.org_en_physics")]
+
+
 def test_kiwix_copy_takes_only_a_title_and_description():
     with pytest.raises(SystemExit):
         cg.kiwix_copy("x", {"category": "Medical"})

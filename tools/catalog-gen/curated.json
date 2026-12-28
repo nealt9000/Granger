@@ -7,6 +7,9 @@
     ],
     "families": "tools/catalog-gen/kiwix_families.json",
     "contents": "tools/catalog-gen/pack_contents.json",
+    "renamed": {
+      "gardenology.org_en_all_full": "gardenology_en_all"
+    },
     "copy": {
       "wikipedia_es_computer": {
         "title": "Informática por Wikipedia",

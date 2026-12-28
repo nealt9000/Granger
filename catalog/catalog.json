@@ -2456,17 +2456,17 @@
       "description": "A complete plant and garden encyclopedia",
       "category": "How-to",
       "language": "en",
-      "sizeBytes": 112499438,
-      "sha256": "796c4930a18174ef39c2f7aa676d9773d4d9c0f7c9f0eeae9a9338889edfd6c9",
+      "sizeBytes": 113751260,
+      "sha256": "b9e4c3be065bebfcd36dd87b724f8fa0d4b2ec4213509cf9f621f10f530f18c0",
       "urls": [
-        "https://download.kiwix.org/zim/other/gardenology.org_en_all_2026-09.zim"
+        "https://download.kiwix.org/zim/other/gardenology.org_en_all_full_2026-12.zim"
       ],
-      "snapshotDate": "2026-09-09",
+      "snapshotDate": "2026-12-08",
       "license": "CC BY-SA 3.0",
       "hasFulltextIndex": true,
       "topics": [],
-      "zimUuid": "02e5374f-9e77-efb8-792e-8cc9f11a51b1",
-      "zimName": "gardenology_en_all",
+      "zimUuid": "f988444c-6653-e7e7-92d1-9ea01cfb79bc",
+      "zimName": "gardenology.org_en_all",
       "featured": false,
       "family": "gardenology",
       "domain": "food",
