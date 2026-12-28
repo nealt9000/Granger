@@ -1,14 +1,14 @@
 {
  "id": "gc-confessions",
  "kind": "book",
- "fileName": "gc-confessions_2026-11-09.gvec",
- "sizeBytes": 28654,
- "sha256": "57be891ce57ef064b221c56f04c8bb46f27fddf0ddee87cebf6acd31fab86e5a",
- "count": 97,
+ "fileName": "gc-confessions_2026-12-28.gvec",
+ "sizeBytes": 139198,
+ "sha256": "23bffb9f82076847b1282638ad519231476e03f3e8559099096f41e3186d3417",
+ "count": 473,
  "dims": 256,
  "dtype": "int8",
  "chunkerVersion": 1,
  "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
- "sourceSha256": "5e9f38cb19a9e8afd85f7d1bc962a459d7af76eb35b604431536712e87a6e859",
- "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-11-09/gc-confessions_2026-11-09.gvec"
+ "sourceSha256": "937e4af43f9672fe0bb8a55b0263b8018ba2ece10828cfbf17435ba996aa7383",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-confessions_2026-12-28.gvec"
 }

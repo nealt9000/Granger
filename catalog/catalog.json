@@ -27970,12 +27970,12 @@
       "description": "",
       "category": "Philosophy",
       "language": "en",
-      "sizeBytes": 92154,
-      "sha256": "5e9f38cb19a9e8afd85f7d1bc962a459d7af76eb35b604431536712e87a6e859",
+      "sizeBytes": 287853,
+      "sha256": "937e4af43f9672fe0bb8a55b0263b8018ba2ece10828cfbf17435ba996aa7383",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2026-11-09/gc-confessions_2026-11-09.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-28/gc-confessions_2026-12-28.epub"
       ],
-      "releaseDate": "2026-11-09",
+      "releaseDate": "2026-12-28",
       "license": "Public domain (US)",
       "collection": "granger-classics",
       "published": 1838,
@@ -27984,9 +27984,9 @@
         "religion"
       ],
       "vectors": {
-        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-11-09/gc-confessions_2026-11-09.gvec",
-        "sha256": "57be891ce57ef064b221c56f04c8bb46f27fddf0ddee87cebf6acd31fab86e5a",
-        "sizeBytes": 28654,
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-28/gc-confessions_2026-12-28.gvec",
+        "sha256": "23bffb9f82076847b1282638ad519231476e03f3e8559099096f41e3186d3417",
+        "sizeBytes": 139198,
         "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
         "dims": 256,
         "dtype": "int8",
@@ -27995,9 +27995,9 @@
       "sidecars": [
         {
           "kind": "glink",
-          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-confessions_2026-11-09.glink",
-          "sha256": "f0a9bf9e556e988581b70a285284164cc77efe3557049ef2b8993972820dbb33",
-          "sizeBytes": 28672,
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-confessions_2026-12-28.glink",
+          "sha256": "768490bf9cf34651f36333c02dafb2a7fc2cbbf6eee970353c3e04c66cb6053c",
+          "sizeBytes": 36864,
           "schemaVersion": 1
         }
       ]

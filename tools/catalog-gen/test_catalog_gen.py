@@ -295,6 +295,16 @@ def test_book_domain_from_the_descriptor_wins_over_the_section_title(tmp_path, m
                                                                 "gc-es-marianela": "literature"}
 
 
+def test_a_book_replaced_after_the_release_keeps_its_own_date(tmp_path, monkeypatch):
+    books = {**BOOKS, "books": [{**BOOKS["books"][0], "releaseDate": "2026-12-28"}, BOOKS["books"][1]]}
+    (tmp_path / "books.json").write_text(json.dumps(books))
+    monkeypatch.setattr(cg, "REPO_ROOT", tmp_path)
+    sizes = {b["urls"][0]: b["sizeBytes"] for b in books["books"]}
+    catalog = cg.build({"packs": [], "models": [], "books": [BOOK_ROW], "presets": []}, fake_fetch(ROUTES),
+                       head=lambda url: sizes[url])
+    assert [b["releaseDate"] for b in catalog["books"]] == ["2026-12-28", "2026-10-17"]
+
+
 def test_book_size_mismatch_fails(tmp_path, monkeypatch):
     (tmp_path / "books.json").write_text(json.dumps(BOOKS))
     monkeypatch.setattr(cg, "REPO_ROOT", tmp_path)
