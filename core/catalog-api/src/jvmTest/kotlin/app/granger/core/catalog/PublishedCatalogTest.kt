@@ -235,7 +235,8 @@ class PublishedCatalogTest {
         assertThat(indexed.map { it.id }.filter { it.startsWith("wikipedia_en_all_") }).isEmpty()
         assertThat(indexed.size).isAtLeast(90)
         for (s in indexed.flatMap { it.sidecars }) {
-            assertThat(s.url).startsWith("https://github.com/nealt9000/Granger/releases/download/sidecars-2026-11-18/")
+            // Each monthly batch (GRA-006) adds its own dated release beside the earlier ones.
+            assertThat(s.url).matches("https://github\\.com/nealt9000/Granger/releases/download/sidecars-\\d{4}-\\d{2}-\\d{2}/.+")
             assertThat(s.sha256).hasLength(64)
             assertThat(s.schemaVersion).isEqualTo(1)
         }
