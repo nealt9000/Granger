@@ -82,8 +82,8 @@
     <string name="explore_map_subjects">Temas</string>
     <string name="explore_map_time">Tiempo</string>
     <string name="explore_map_open_subject">Abrir el tema</string>
-    <string name="explore_map_open_era">Abrir en la línea de tiempo</string>
-    <string name="explore_map_hint">Cada círculo es tan grande como los artículos que reúne. Toca uno para entrar; mantén pulsado para abrirlo.</string>
+    <string name="explore_map_open_era">Abrir en la línea del tiempo</string>
+    <string name="explore_map_hint">Cada círculo es tan grande como los artículos que reúne. Toca uno para entrar; mantén presionado para abrirlo.</string>
     <string name="explore_map_hint_inside">Toca un artículo para abrir su página de tema. Atrás para salir.</string>
     <string name="explore_map_more">También</string>
     <string name="explore_subject_collections">Colecciones de libros</string>
@@ -204,7 +204,7 @@
         <item quantity="other">%1$d juegos con fechas</item>
     </plurals>
     <string name="explore_online_index_coming">Explorar está descargando su índice para Wikipedia en línea (19 MB). Los temas, las salas y las épocas aparecen cuando llegue.</string>
-    <string name="explore_online_index_wifi">Explorar necesita un índice de 19 MB para Wikipedia en línea. Está esperando wifi.</string>
+    <string name="explore_online_index_wifi">Explorar necesita un índice de 19 MB para Wikipedia en línea. Está esperando Wi-Fi.</string>
     <string name="explore_online_index_now">Descargarlo ahora</string>
     <string name="online_index_title">Índice de Wikipedia en línea</string>
     <!-- Plan OB call 3 -->

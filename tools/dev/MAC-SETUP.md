@@ -8,7 +8,7 @@ Set up 2026-10-19 for Plan M1 on Neal's Mac Studio (M2 Max, 64 GB, macOS 26, App
 |---|---|---|
 | JDK | OpenJDK 17.0.20.1 (Homebrew) | `brew install openjdk@17` |
 | Android SDK command-line tools | latest cask | `brew install --cask android-commandlinetools` |
-| Android SDK Platform | `platforms;android-37.0` (API 37, revision 2) | `sdkmanager` |
+| Android SDK Platform | `platforms;android-37.1` (API 37.1) | `sdkmanager` |
 | Build-tools | `build-tools;37.0.0` | `sdkmanager` |
 | NDK | `ndk;30.0.16248370` (r30, the 2026 LTS) | `sdkmanager` |
 | CMake | `cmake;3.22.1` (AGP's default) | `sdkmanager` |
@@ -31,10 +31,10 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 export PATH="$JAVA_HOME/bin:$PATH"
 
 yes | sdkmanager --licenses
-sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;30.0.16248370" "cmake;3.22.1"
+sdkmanager "platforms;android-37.1" "build-tools;37.0.0" "ndk;30.0.16248370" "cmake;3.22.1"
 ```
 
-`sdkmanager` names API 37 `platforms;android-37.0`; `compileSdk = 37` resolves to it.
+`sdkmanager` names API 37 `platforms;android-37.1`; `compileSdk = 37` resolves to it.
 
 ## Shell setup
 

@@ -47,7 +47,7 @@ struct SubjectScreen: View {
         .padding(.horizontal, 16).padding(.top, 16)
         if !cards.isEmpty {
             let rooms = Words.rooms(Int32(cards.count))
-            let said = ui.finding.flatMap { f in f.share.map { L("\(Words.dated($0)) are from the \(f.centuryStart!.int64Value)s.") } }
+            let said = ui.finding.flatMap { f in f.share.map { L("\(Words.dated($0)) are from the \(centuryWord(f.centuryStart!.int64Value))s.") } }
             SpreadHead(eyebrow: L("The rooms"), title: said.map { "\(rooms). \($0)" } ?? "\(rooms), \(Words.topics(ui.count))")
                 .padding(.horizontal, 16).padding(.top, 30).padding(.bottom, 12)
             let pairs = stride(from: 0, to: cards.count, by: 2).map { Array(cards[$0..<min($0 + 2, cards.count)]) }
@@ -261,7 +261,7 @@ struct RoomScreen: View {
         if ui.count > 0 { parts.append(Words.topics(ui.count) + ".") }
         if let f = ui.room?.finding ?? ui.finding {
             if let o = f.oldest, let m = o.mark { parts.append(L("The oldest dated here is \(o.title) (\(YearWords.app.of(m: m))).")) }
-            if let share = f.share, let c = f.centuryStart { parts.append(L("\(Words.dated(share)) are from the \(c.int64Value)s.")) }
+            if let share = f.share, let c = f.centuryStart { parts.append(L("\(Words.dated(share)) are from the \(centuryWord(c.int64Value))s.")) }
         }
         return parts.joined(separator: " ")
     }
@@ -442,4 +442,9 @@ struct DoLabel: View {
             .overlay(RoundedRectangle(cornerRadius: 2).stroke(palette.outline))
             .foregroundStyle(palette.onSurface)
     }
+}
+
+/// As Android's RoomScreen: English names a century by its years (the 1900s), Spanish counts it (el siglo XX).
+@MainActor private func centuryWord(_ start: Int64) -> String {
+    ScreenText.spanish ? RoundView.roman(Int(start / 100) + 1) : "\(start)"
 }

@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "app.granger.core.taglib"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     ndkVersion = libs.versions.ndk.get()
     defaultConfig {
         minSdk = 29

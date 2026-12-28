@@ -9,7 +9,7 @@ plugins {
 kotlin {
     android {
         namespace = "app.granger.core.books"
-        compileSdk = 37
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 29
         withHostTestBuilder {}.configure {
             isIncludeAndroidResources = true

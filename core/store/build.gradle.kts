@@ -9,7 +9,7 @@ plugins {
 kotlin {
     android {
         namespace = "app.granger.core.store"
-        compileSdk = 37
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 29
         // Plan I6 Task 1: the common tests (the media index on the shared fold) run on the JVM host too.
         withHostTestBuilder {}.configure { isReturnDefaultValues = true }
