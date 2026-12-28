@@ -349,6 +349,21 @@ def test_a_book_with_only_front_matter_reads_its_front_matter():
     assert report["books"] == 1
 
 
+def test_only_a_book_with_nothing_on_any_page_counts_as_empty():
+    listing = ('<div class="mt-guide-content"><ul><li><dl><dt class="mt-listing-detailed-title"><a href="#/x">1.1: Sets'
+               '</a></dt></dl></li></ul></div><script>var a = 1;</script>')
+    bodies = {"blank": listing, "word": listing + "<p>Sets.</p>", "picture": '<p><img src="content/a.png"/></p>'}
+
+    def book(key, *pages):
+        return {"key": key, "pages": [{"pageId": pid, "depth": depth} for pid, depth in pages]}
+
+    books = [book("empty", ("blank", 0), ("blank", 1)),
+             book("intro only", ("word", 0), ("blank", 1), ("blank", 1), ("blank", 1)),
+             book("a picture", ("blank", 0), ("picture", 1)),
+             book("unread", ("blank", 0), ("lost", 1))]
+    assert build.empty_books(books, lambda ids: {i: bodies[i] for i in ids if i in bodies}) == ["empty"]
+
+
 def test_titles_lose_book_and_author_but_keep_numbers():
     assert build.mt_title("Book: Physics - From Stargazers to Starships (CK-12)") == (
         "Physics - From Stargazers to Starships", "CK-12")
