@@ -56,7 +56,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import app.granger.core.library.Audiobook
 import app.granger.core.library.isChosenCover
+import app.granger.library.ConfirmDialog
 import app.granger.library.MovePackDialog
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -123,6 +125,8 @@ fun AudiobookShelfScreen(
     }
     val menu = BookMenu(
         onMove = { moving = it },
+        inOwnCollection = vm::inOwnCollection,
+        onRemove = vm::removeFromCollection,
         onReplaceCover = {
             coverFor = it.id
             coverPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -137,6 +141,18 @@ fun AudiobookShelfScreen(
             snackbar.showSnackbar(coverFailedText)
             vm.coverFailureShown()
         }
+    }
+    val canDelete by vm.canDeleteCollection.collectAsStateWithLifecycle()
+    var collectionMenu by remember { mutableStateOf(false) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
+    if (deleting) {
+        ConfirmDialog(
+            title = stringResource(R.string.library_delete_collection_title),
+            message = stringResource(R.string.audiobooks_delete_collection_body),
+            confirm = stringResource(R.string.common_delete),
+            onConfirm = { vm.deleteCollection(onBack) },
+            onDismiss = { deleting = false },
+        )
     }
     moving?.let { book ->
         MovePackDialog(
@@ -155,6 +171,14 @@ fun AudiobookShelfScreen(
             TopAppBar(
                 title = { Text(loaded?.title?.resolve().orEmpty()) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) } },
+                actions = {
+                    if (canDelete) Box {
+                        IconButton(onClick = { collectionMenu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.common_more)) }
+                        DropdownMenu(collectionMenu, { collectionMenu = false }) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.common_delete)) }, onClick = { collectionMenu = false; deleting = true })
+                        }
+                    }
+                },
             )
         },
     ) { padding ->
@@ -208,6 +232,8 @@ fun AudiobookShelfScreen(
 /** What a book's long-press menu does, wherever the shelf shows the book. */
 private class BookMenu(
     val onMove: (Audiobook) -> Unit,
+    val inOwnCollection: (Audiobook) -> Boolean,
+    val onRemove: (Audiobook) -> Unit,
     val onReplaceCover: (Audiobook) -> Unit,
     val onOriginalCover: (Audiobook) -> Unit,
 )
@@ -217,6 +243,9 @@ private class BookMenu(
 private fun BookDropdown(book: Audiobook, menu: BookMenu, open: Boolean, onClose: () -> Unit) {
     DropdownMenu(open, onClose) {
         DropdownMenuItem(text = { Text(stringResource(R.string.library_move_to_collection)) }, onClick = { onClose(); menu.onMove(book) })
+        if (menu.inOwnCollection(book)) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.audiobooks_remove_from_collection)) }, onClick = { onClose(); menu.onRemove(book) })
+        }
         DropdownMenuItem(text = { Text(stringResource(R.string.audiobooks_replace_cover)) }, onClick = { onClose(); menu.onReplaceCover(book) })
         if (isChosenCover(book.coverPath)) {
             DropdownMenuItem(text = { Text(stringResource(R.string.audiobooks_original_cover)) }, onClick = { onClose(); menu.onOriginalCover(book) })

@@ -105,6 +105,48 @@ class AudiobooksViewModelTest {
         media.chapterList.update { it + chapters }
     }
 
+    private fun collectionOfBooks(userCreated: Boolean, vararg books: Audiobook) {
+        val type = MediaType("audiobooks", "Audiobooks", builtIn = true, sortOrder = 0)
+        val collection = ShelfCollection("c:mine", "Mine", "audiobooks", userCreated = userCreated, defaultKey = null)
+        shelves.shelfList.value = listOf(Shelf(type, listOf(CollectionRow(collection, emptyList(), audiobooks = books.toList()))))
+    }
+
+    @Test fun aBookIsRemovableOnlyFromACollectionTheUserMade() = runTest(main.dispatcher) {
+        val hobbit = book("hobbit")
+        add(hobbit, chaptersOf(hobbit, 100_000L))
+        val vm = vm()
+        backgroundScope.launch { vm.moveTargets.collect {} }
+        collectionOfBooks(userCreated = false, hobbit)
+        advanceUntilIdle()
+        assertThat(vm.inOwnCollection(hobbit)).isFalse()
+        collectionOfBooks(userCreated = true, hobbit)
+        advanceUntilIdle()
+        assertThat(vm.inOwnCollection(hobbit)).isTrue()
+        vm.removeFromCollection(hobbit)
+        advanceUntilIdle()
+        assertThat(shelves.unfiled).containsExactly(hobbit.id)
+    }
+
+    @Test fun onlyAUserMadeCollectionCanBeDeleted() = runTest(main.dispatcher) {
+        collectionOfBooks(userCreated = true)
+        val mine = vm("c:mine")
+        val all = vm()
+        backgroundScope.launch { mine.canDeleteCollection.collect {} }
+        backgroundScope.launch { all.canDeleteCollection.collect {} }
+        advanceUntilIdle()
+        assertThat(mine.canDeleteCollection.value).isTrue()
+        assertThat(all.canDeleteCollection.value).isFalse()
+        var left = 0
+        all.deleteCollection { left++ }
+        mine.deleteCollection { left++ }
+        advanceUntilIdle()
+        assertThat(shelves.deleted).containsExactly("c:mine")
+        assertThat(left).isEqualTo(1)
+        collectionOfBooks(userCreated = false)
+        advanceUntilIdle()
+        assertThat(mine.canDeleteCollection.value).isFalse()
+    }
+
     @Test fun shelfIsAToZWithAContinueRowOfBooksPartWay() = runTest(main.dispatcher) {
         val older = book("older", "Zebra")
         val newer = book("newer", "The Yak")
