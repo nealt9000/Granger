@@ -496,6 +496,36 @@ class ShelvesTest {
         assertThat(row.audiobooks.single().narrator).isEqualTo("Andy Serkis")
     }
 
+    @Test fun unfilingAnAudiobookPutsItBackInTheCollectionThatEmptied() = runTest {
+        val (s, _) = shelves()
+        sync(emptyList(), listOf(scanned("hobbit", "The Hobbit")))
+        val before = s.shelves.first().single().collections.single()
+        val book = before.audiobooks.single()
+        val mine = s.createCollection("Mine", "audiobooks")
+        s.moveAudiobook(book, mine)
+        // The emptied app-made collection is hidden, so "Move to collection" can't offer it.
+        assertThat(s.shelves.first().single().collections.map { it.collection.id }).containsExactly(mine)
+        s.unfileAudiobook(book)
+        val after = s.shelves.first().single().collections.associateBy { it.collection.id }
+        assertThat(after.getValue(before.collection.id).audiobooks.map { it.id }).containsExactly(book.id)
+        // The user's collection stays, empty, until deleted.
+        assertThat(after.getValue(mine).audiobooks).isEmpty()
+    }
+
+    @Test fun deletingACollectionKeepsItsAudiobooksAndFiles() = runTest {
+        val (s, _) = shelves()
+        sync(emptyList(), listOf(scanned("hobbit", "The Hobbit")))
+        val before = s.shelves.first().single().collections.single()
+        val mine = s.createCollection("Mine", "audiobooks")
+        s.moveAudiobook(before.audiobooks.single(), mine)
+        val tracks = db.mediaDao().tracksOf(MediaOrigin.PHONE)
+        s.deleteCollection(mine)
+        val row = s.shelves.first().single().collections.single()
+        assertThat(row.collection.id).isEqualTo(before.collection.id)
+        assertThat(row.audiobooks).isEqualTo(before.audiobooks)
+        assertThat(db.mediaDao().tracksOf(MediaOrigin.PHONE)).isEqualTo(tracks)
+    }
+
     @Test fun musicShelfHiddenWhenNoTracks() = runTest {
         val (s, _) = shelves(top)
         assertThat(s.shelves.first().map { it.mediaType.id }).containsExactly("literature")

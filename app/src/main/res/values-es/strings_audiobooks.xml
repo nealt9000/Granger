@@ -30,4 +30,7 @@
     <string name="audiobooks_replace_cover">Cambiar la portada…</string>
     <string name="audiobooks_original_cover">Usar la portada original</string>
     <string name="audiobooks_cover_failed">No se pudo usar esa imagen. La portada no ha cambiado.</string>
+    <!-- Undoing a move (GRA-225): a book's long-press item in a collection the user made, and that collection's Delete. -->
+    <string name="audiobooks_remove_from_collection">Quitar de la colección</string>
+    <string name="audiobooks_delete_collection_body">Sus audiolibros vuelven a sus colecciones habituales. No se quita nada del teléfono.</string>
 </resources>

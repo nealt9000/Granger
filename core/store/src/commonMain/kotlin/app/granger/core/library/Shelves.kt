@@ -50,6 +50,9 @@ interface Shelves {
     /** A manual move; it survives the audiobook being re-scanned. */
     suspend fun moveAudiobook(book: Audiobook, toCollectionId: String)
 
+    /** Undoes a manual move: the audiobook goes back to its default collection, even one hidden since it emptied. */
+    suspend fun unfileAudiobook(book: Audiobook)
+
     /** Moves the collection to the top of [toMediaTypeId], out of any folder. */
     suspend fun moveCollection(collectionId: String, toMediaTypeId: String)
 
@@ -279,6 +282,10 @@ class RoomShelves(
 
     override suspend fun moveAudiobook(book: Audiobook, toCollectionId: String) {
         dao.upsertPlacement(Placement(Filing.audiobookKey(book), toCollectionId, userSet = true))
+    }
+
+    override suspend fun unfileAudiobook(book: Audiobook) {
+        dao.deletePlacement(Filing.audiobookKey(book))
     }
 
     override suspend fun moveCollection(collectionId: String, toMediaTypeId: String) {
