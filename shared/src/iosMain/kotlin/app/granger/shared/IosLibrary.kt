@@ -1550,10 +1550,9 @@ class IosLibrary(
         val packs = catalog?.packs.orEmpty()
         val top = packs.filter { it.id.startsWith("wikipedia_${lang}_top_") && it.zimName !in installed }
             .minByOrNull { it.sizeBytes }?.let { app.granger.online.PackOffer(it.id, it.title, it.sizeBytes) }
-        val subjectPacks = packs.filter { it.zimName !in installed && !it.id.startsWith("wikipedia_${lang}_top") }
-            .mapNotNull { e -> app.granger.explore.Subject.ofDomain(e.domain)?.let { e to it.id } }
-            .groupBy { it.second }.mapNotNull { (_, es) -> es.minByOrNull { it.first.sizeBytes } }
-            .map { (e, subject) -> app.granger.online.PackOffer(e.id, e.title, e.sizeBytes) to subject }
+        val subjectPacks = app.granger.online.SubjectPacks.smallestEach(
+            packs.filter { it.zimName !in installed && !it.id.startsWith("wikipedia_${lang}_top") }, languages(),
+        )
         return app.granger.online.ReadyOffline.of(counted, each, top, app.granger.online.ReadyOffline.SUBJECTS, subjectPacks)
     }
 

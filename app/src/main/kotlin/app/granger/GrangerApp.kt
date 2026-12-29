@@ -911,11 +911,10 @@ class AppContainer(context: Context) {
             .filter { it.id.startsWith("wikipedia_${lang}_top_") && it.zimName !in installed }
             .minByOrNull { it.sizeBytes }?.let { app.granger.online.PackOffer(it.id, it.title, it.sizeBytes) }
         // Subject packs the catalog has and the phone hasn't, for Outfitting's suggestions (Plan O4 builder's call 3).
-        val subjectPacks = catalog.state.value.catalog?.packs.orEmpty()
-            .filter { it.zimName !in installed && !it.id.startsWith("wikipedia_${lang}_top") }
-            .mapNotNull { e -> app.granger.explore.Subject.ofDomain(e.domain)?.let { e to it.id } }
-            .groupBy { it.second }.mapNotNull { (_, es) -> es.minByOrNull { it.first.sizeBytes } }
-            .map { (e, subject) -> app.granger.online.PackOffer(e.id, e.title, e.sizeBytes) to subject }
+        val subjectPacks = app.granger.online.SubjectPacks.smallestEach(
+            catalog.state.value.catalog?.packs.orEmpty().filter { it.zimName !in installed && !it.id.startsWith("wikipedia_${lang}_top") },
+            knowledgeNow.value,
+        )
         app.granger.online.ReadyOffline.of(reads, each, top, subjects, subjectPacks)
     }
 
@@ -1082,9 +1081,9 @@ class AppContainer(context: Context) {
             return app.granger.online.RoomOffers.build(
                 ranked.map { it.packId to it.path }, isKept = { l, t -> keptStore.get(l, t) != null },
                 keepsPictures = onlinePrefs.offlinePictures.value == app.granger.online.OnlinePrefs.OfflinePictures.SAVE,
-                packs = catalog.state.value.catalog?.packs.orEmpty().filter { it.zimName !in installed }
-                    .map { Triple(it.id, it.title, it.sizeBytes) to app.granger.explore.Subject.ofDomain(it.domain)?.id },
+                packs = catalog.state.value.catalog?.packs.orEmpty().filter { it.zimName !in installed },
                 subjectId = subjectId,
+                languages = knowledgeNow.value,
             )
         }
         override fun keep(roomKey: String, name: String, articles: List<Pair<String, String>>) = app.granger.online.KeepWorker.start(appContext, roomKey, articles)
