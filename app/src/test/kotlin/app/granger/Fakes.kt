@@ -280,12 +280,15 @@ class FakeShelves : Shelves {
     override suspend fun moveBook(book: Book, toCollectionId: String) { moves += book.id to toCollectionId }
     override suspend fun moveAlbum(album: AlbumSummary, toCollectionId: String) { moves += Filing.albumKey(album) to toCollectionId }
     override suspend fun moveAudiobook(book: Audiobook, toCollectionId: String) { moves += book.id to toCollectionId }
+    val unfiled = mutableListOf<String>()
+    val deleted = mutableListOf<String>()
+    override suspend fun unfileAudiobook(book: Audiobook) { unfiled += book.id }
     override suspend fun moveCollection(collectionId: String, toMediaTypeId: String) {}
     override suspend fun createMediaType(name: String) = "new-${nextId++}"
     override suspend fun deleteMediaType(id: String) = false
     override suspend fun createCollection(name: String, mediaTypeId: String) = "new-${nextId++}"
     override suspend fun renameCollection(id: String, name: String) {}
-    override suspend fun deleteCollection(id: String) {}
+    override suspend fun deleteCollection(id: String) { deleted += id }
 }
 
 fun book(id: String, title: String = id, author: String = "", status: PackStatus = PackStatus.OK, coverPath: String? = null) =

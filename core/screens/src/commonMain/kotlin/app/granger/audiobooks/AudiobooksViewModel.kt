@@ -219,7 +219,7 @@ interface ChosenCoverFiles {
  * bookmarks write [listening]. Nothing here deletes a state row.
  */
 class AudiobooksViewModel(
-    collectionId: String?,
+    private val collectionId: String?,
     private val media: MediaLibrary,
     private val shelves: Shelves,
     private val listening: AudiobookListening,
@@ -281,6 +281,29 @@ class AudiobooksViewModel(
     /** The collection [book] is in now, so the move dialog can leave it out. */
     fun collectionOf(book: Audiobook): String? =
         moveTargets.value.flatMap { it.collections }.firstOrNull { row -> row.audiobooks.any { it.id == book.id } }?.collection?.id
+
+    /** Whether [book] is in a collection the user made, so it can be taken out of it. */
+    fun inOwnCollection(book: Audiobook): Boolean = moveTargets.value.flatMap { it.collections }
+        .any { row -> row.collection.userCreated && row.audiobooks.any { it.id == book.id } }
+
+    /** Takes [book] out of its collection, back to the one it came from. */
+    fun removeFromCollection(book: Audiobook) = act("remove ${book.id} from its collection") {
+        shelves.unfileAudiobook(book)
+    }
+
+    /** Whether this shelf is a collection the user made, which can be deleted. */
+    val canDeleteCollection: StateFlow<Boolean> =
+        (if (collectionId == null) flowOf(false) else shelves.collection(collectionId).map { it?.collection?.userCreated == true })
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** Deletes this shelf's collection, never its books or their files: they go back to where they came from. */
+    fun deleteCollection(onDeleted: () -> Unit) {
+        val id = collectionId ?: return
+        act("delete collection $id") {
+            shelves.deleteCollection(id)
+            onDeleted()
+        }
+    }
 
     fun moveAudiobook(book: Audiobook, toCollectionId: String) = act("move ${book.id}") {
         shelves.moveAudiobook(book, toCollectionId)
