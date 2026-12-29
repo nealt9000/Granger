@@ -117,6 +117,8 @@ class SearchViewModel(
     fieldText: SearchFieldText? = null,
     /** The packs that would answer a search that found little in what's kept (Plan GX, G23); null names none. */
     private val pointerSource: PackPointerSource? = null,
+    /** "Books that match" for a query that asks for a book (GRA-226); null leaves Search without them. */
+    private val cardSource: BookCardSource? = null,
 ) : ViewModel() {
     data class State(
         val query: String = "",
@@ -161,7 +163,17 @@ class SearchViewModel(
         val onlinePages: List<SearchHit> = emptyList(),
         /** Packs that would answer the query (Plan GX, G23), when little was found in what's kept; under the results. */
         val pointers: List<PackPointer> = emptyList(),
+        /** Books whose introduction matches a query that asks for a book (GRA-226), from their own search. */
+        val bookCards: List<BookCard> = emptyList(),
+        val bookCardsLoading: Boolean = false,
     ) {
+        /** "Books that match" under the filter, without a book already listed under Titles. */
+        val bookCardsShown: List<BookCard>
+            get() = if (!showing(SearchFilter.BOOKS)) emptyList() else {
+                val titled = titles.flatMap { listOf(it) + it.also }.mapTo(HashSet()) { it.packId }
+                bookCards.filter { it.shelfId == null || it.shelfId !in titled }
+            }
+
         /** Results found in what's kept: titles, articles and books (Wikipedia online's don't count). */
         val keptResults: Int get() = titles.size + fullText.size + books.size
         /** The phone's titles, in words, so an online hit for an article already listed is dropped (the local copy wins). */
@@ -189,7 +201,7 @@ class SearchViewModel(
                 bookText = books.isNotEmpty(),
                 media = !media.isEmpty,
                 bestArticles = best.any { !it.isBook },
-                bestBooks = best.any { it.isBook },
+                bestBooks = best.any { it.isBook } || bookCards.isNotEmpty(),
             )
 
         /** Whether the [filter] shows results of [kind]. */
@@ -211,8 +223,8 @@ class SearchViewModel(
 
         /** The search has finished and found nothing at all: the empty state's one plain line shows. */
         val nothingFound: Boolean
-            get() = query.isNotBlank() && !searching && !bestLoading && titles.isEmpty() && media.isEmpty &&
-                fullText.isEmpty() && books.isEmpty() && best.isEmpty() && define == null && onlineTitles.isEmpty() && onlinePages.isEmpty()
+            get() = query.isNotBlank() && !searching && !bestLoading && !bookCardsLoading && titles.isEmpty() && media.isEmpty &&
+                fullText.isEmpty() && books.isEmpty() && best.isEmpty() && bookCards.isEmpty() && define == null && onlineTitles.isEmpty() && onlinePages.isEmpty()
 
         /** The keyword groups found nothing (Best matches by meaning may still list something): a typo is likely. */
         val keywordsFoundNothing: Boolean
@@ -235,6 +247,9 @@ class SearchViewModel(
 
     /** The running Best matches search; a new query cancels it. */
     private var bestJob: kotlinx.coroutines.Job? = null
+
+    /** The running book card search; a new query cancels it. */
+    private var cardJob: kotlinx.coroutines.Job? = null
 
     /** The running dictionary lookup for the Define card; a new query cancels it. */
     private var defineJob: kotlinx.coroutines.Job? = null
@@ -295,6 +310,7 @@ class SearchViewModel(
                 val q = request.text
                 nearJob?.cancel()
                 bestJob?.cancel()
+                cardJob?.cancel()
                 defineJob?.cancel()
                 onlineJob?.cancel()
                 pointerJob?.cancel()
@@ -308,7 +324,7 @@ class SearchViewModel(
                             titles = emptyList(), media = MediaResults(), fullText = emptyList(), books = emptyList(), searching = false,
                             best = emptyList(), bestLoading = false, bestWords = emptyList(), define = null, medical = false,
                             expanded = emptySet(), capped = emptySet(), onlineTitles = emptyList(), onlinePages = emptyList(),
-                            pointers = emptyList(),
+                            pointers = emptyList(), bookCards = emptyList(), bookCardsLoading = false,
                         )
                     }
                     return@collectLatest
@@ -324,7 +340,10 @@ class SearchViewModel(
                 }
                 // Wikipedia online (Plan O1 Task 7): asked beside the phone's search, never waited for. No signal or
                 // Local only answers nothing, and nothing is said (O3 adds its line).
-                if (!again) _state.update { it.copy(onlineTitles = emptyList(), onlinePages = emptyList(), pointers = emptyList()) }
+                if (!again) _state.update {
+                    it.copy(onlineTitles = emptyList(), onlinePages = emptyList(), pointers = emptyList(), bookCards = emptyList())
+                }
+                _state.update { it.copy(bookCardsLoading = false) }
                 online?.let { source ->
                     onlineJob = viewModelScope.launch {
                         val found = try { source.search(q) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
@@ -361,6 +380,22 @@ class SearchViewModel(
                         } catch (e: Exception) {
                             if (query.value.text == q) _state.update { it.copy(bestLoading = false) }
                         }
+                    }
+                }
+                // Books that match (GRA-226): their own search, after the same pause as Best matches.
+                cardSource?.takeIf { BookCue.asks(q) }?.let { source ->
+                    val submitted = request.generation > 0
+                    cardJob = viewModelScope.launch {
+                        if (!submitted) kotlinx.coroutines.delay(BEST_PAUSE_MS)
+                        _state.update { it.copy(bookCardsLoading = true) }
+                        val found = try {
+                            source.cards(q)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            emptyList()
+                        }
+                        if (query.value.text == q) _state.update { it.copy(bookCards = found, bookCardsLoading = false) }
                     }
                 }
                 // Each group's results land with its cap, so its Show all label is right from the first frame.
@@ -461,6 +496,20 @@ class SearchViewModel(
         val source = pointerSource ?: return
         _state.update { it.copy(pointers = it.pointers - pointer) }
         viewModelScope.launch { source.keep(pointer) }
+    }
+
+    /** Download on a book card: queued, and the row says so. */
+    fun keepBook(card: BookCard) {
+        val source = cardSource ?: return
+        viewModelScope.launch {
+            if (source.keep(card)) _state.update { s -> s.copy(bookCards = s.bookCards.map { if (it.bookId == card.bookId) it.copy(coming = true) else it }) }
+        }
+    }
+
+    /** Remembers the query, opens the card's book (on the phone, so [BookCard.shelfId] is set) and returns its tab id. */
+    suspend fun openCard(card: BookCard): Long {
+        sessions.recordSearch(query.value.text)
+        return sessions.openTab(checkNotNull(card.shelfId), "", card.title)
     }
 
     private suspend fun suggestTyped(q: String) {
