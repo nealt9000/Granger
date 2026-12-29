@@ -35,6 +35,23 @@ class BestMatchesTest {
         assertThat(result.matches.first().passage.location).isEqualTo("Thermal_burns")
     }
 
+    @Test fun onlyTheEmbeddedTextLosesTheOpening() = runTest {
+        val embedded = mutableListOf<String>()
+        val searched = mutableListOf<String>()
+        val weighed = mutableListOf<String>()
+        val dense = passage("gutenberg", "Flight", "Flight", "The boy flew out of the window and never grew up.", cosine = 0.80)
+        val result = BestMatches(
+            PassageFinder { terms -> searched += terms; emptyList() },
+            dense = DenseFinder { listOf(dense) },
+            embed = { embedded += it; FloatArray(4) },
+            sourceWeight = { question, _, _ -> weighed += question; Ranking.NO_WEIGHT },
+        ).find("book about boy never growing up")
+        assertThat(embedded).containsExactly("boy never growing up")
+        assertThat(searched).contains("book")
+        assertThat(result.keywords).contains("book")
+        assertThat(weighed.distinct()).containsExactly("book about boy never growing up")
+    }
+
     @Test fun unsureMeaningHitsStillListWhenNoKeywordPassageMatches() = runTest {
         // Below Ask's gate (0.78) and with no keyword passage: Ask would decline; Search lists its guesses.
         val dense = passage("wikipedia", "Buoyancy", "Buoyancy", "An object floats when it displaces its own weight of water.", cosine = 0.76)

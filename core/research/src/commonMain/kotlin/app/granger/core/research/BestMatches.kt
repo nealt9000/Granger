@@ -15,7 +15,8 @@ import kotlin.time.TimeSource
 /**
  * Search's Best matches (Plan SQ Phase 4): the articles and book chapters that best answer a query, each with the passage
  * that matched and the sentence in it to show. Ask's retrieval with no model at all: the query's plain keywords
- * ([Keywords.extract]) through the per-word keyword search, the query's vector through the dense search, both at once,
+ * ([Keywords.extract]) through the per-word keyword search, the query's vector through the dense search (without an opening
+ * like "a book about", [DescriptionQuery]), both at once,
  * merged by [Ranking.hybrid] (fiction weighted by [sourceWeight]), one row per article or chapter. Offline, Ask's
  * recorded retrieval ranked this way put the answer's article in the top 5 for 68% of the dev questions
  * (`tools/eval/ask_articles.py`); keywords alone, 25%.
@@ -228,7 +229,7 @@ class BestMatches(
         val embedder = embed ?: return null
         return try {
             val start = TimeSource.Monotonic.markNow()
-            val vector = embedder(query)
+            val vector = embedder(DescriptionQuery.forMeaning(query))
             val embedded = TimeSource.Monotonic.markNow()
             lastEmbedMs = (embedded - start).inWholeMilliseconds
             if (vector == null) return null
