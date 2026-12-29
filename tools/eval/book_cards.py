@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Do book cards find a described book better than the book's own text does? (GRA-226)
 
-  vault lock gpu GRA-226 -- book_cards.py WORK --vectors DIR...
+  vault lock gpu GRA-226 -- book_cards.py WORK --vectors DIR... [--queries FILE] [--sentences N]
+
+The confirmation run on new queries with 4-sentence cards has its own fixed pass mark: book_cards_confirm.md.
 
 WORK is where tools/cards/build.py review wrote intros.jsonl; DIR... hold the catalog books' published .gvec files (found
 by name, checked by sha256).
@@ -132,12 +134,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("work")
     ap.add_argument("--vectors", nargs="+", required=True)
+    ap.add_argument("--queries", default=str(HERE / "dataset/describe-dev.json"))
+    ap.add_argument("--sentences", type=int, help="score only this variant, without title cards (book_cards_confirm.md)")
     a = ap.parse_args()
     vb, gvec = cards.vectors_module("build"), cards.vectors_module("gvec")
     catalog = json.loads(cards.CATALOG.read_text(encoding="utf-8"))
     rows = [json.loads(l) for l in (Path(a.work) / "intros.jsonl").open(encoding="utf-8")]
     work_of = {r["id"]: "Q%d" % r["qid"] if r["qid"] else r["id"] for r in rows}
-    dev = json.loads((HERE / "dataset/describe-dev.json").read_text(encoding="utf-8"))
+    dev = json.loads(Path(a.queries).read_text(encoding="utf-8"))
     every = json.loads((HERE / "dataset/dev.json").read_text(encoding="utf-8"))
     questions = factual(every)
 
@@ -164,8 +168,8 @@ def main():
     matched = [i for i in cued if have_intro & set(dev[i]["books"])]
     bare_matched = [i for i in bare if have_intro & set(dev[i]["books"])]
     results = []
-    for titles in (False, True):
-        for n in (2, 4, None):
+    for titles in (False,) if a.sentences else (False, True):
+        for n in (a.sentences,) if a.sentences else (2, 4, None):
             chosen = [r for r in rows if r["intro"] or titles]
             texts = [cards.card_text(vb.doc_text, r["title"], r["author"], cards.cut(r["intro"], n) if r["intro"] else "")
                      for r in chosen]
@@ -238,7 +242,7 @@ def main():
     marks = (a3 >= b3, cue(dev[neal]["query"]) and pick["rank"][neal] is not None and pick["rank"][neal] <= 3, share <= 0.05)
     print("\nGATE %s: (1) cue top-3 cards %d vs body %d: %s; (2) Peter Pan rank %s: %s; (3) factual %.1f%%: %s" % (
         "PASS" if all(marks) else "FAIL", a3, b3, marks[0], pick["rank"][neal], marks[1], 100 * share, marks[2]))
-    (Path(a.work) / "eval-cue.json").write_text(json.dumps({"chosen": {"sentences": pick["sentences"], "titles": pick["titles"]},
+    (Path(a.work) / ("eval-%s.json" % Path(a.queries).stem)).write_text(json.dumps({"chosen": {"sentences": pick["sentences"], "titles": pick["titles"]},
         "ids": [x["id"] for x in dev], "cue": [cue(x["query"]) for x in dev], "cards": pick["rank"], "body": body_rank}) + "\n")
 
 
