@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +15,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -30,15 +34,17 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import app.granger.R
-import app.granger.settings.SettingsHeader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -79,6 +85,9 @@ fun CreditsScreen(groups: List<CreditGroup>, onBack: () -> Unit) {
     val notices by produceState(Notices()) { value = withContext(Dispatchers.IO) { Notices.read(context) } }
     var software by rememberSaveable { mutableStateOf(false) }
     var opened by rememberSaveable { mutableStateOf<String?>(null) }
+    // The groups and items that are open, kept here so they survive the trip to the third-party list and back.
+    var expanded by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val toggle = { key: String -> expanded = ArrayList(if (key in expanded) expanded - key else expanded + key) }
     val library = opened?.let { name -> notices.libraries.firstOrNull { it.name == name } }
     val back = {
         when {
@@ -110,18 +119,33 @@ fun CreditsScreen(groups: List<CreditGroup>, onBack: () -> Unit) {
                     )
                 }
             }
-            else -> Installed(groups, onSoftware = { software = true }, modifier)
+            else -> Installed(groups, expanded, toggle, onSoftware = { software = true }, modifier)
         }
     }
 }
 
 @Composable
-private fun Installed(groups: List<CreditGroup>, onSoftware: () -> Unit, modifier: Modifier) {
+private fun Installed(
+    groups: List<CreditGroup>,
+    expanded: List<String>,
+    onToggle: (String) -> Unit,
+    onSoftware: () -> Unit,
+    modifier: Modifier,
+) {
     LazyColumn(modifier.testTag(CreditsTags.LIST)) {
         if (groups.isEmpty()) item { Text(stringResource(R.string.credits_nothing), Modifier.padding(16.dp)) }
         groups.forEach { group ->
-            item(key = group.section.name) { SettingsHeader(stringResource(group.section.title)) }
-            items(group.items, key = { "${group.section}:${it.id}" }) { Item(it) }
+            val section = group.section.name
+            val open = section in expanded
+            item(key = section) {
+                ExpandRow(stringResource(group.section.title), open, onClick = { onToggle(section) }, count = group.items.size)
+            }
+            if (open) {
+                items(group.items, key = { "$section:${it.id}" }) { item ->
+                    val key = "$section:${item.id}"
+                    Item(item, key in expanded, onClick = { onToggle(key) })
+                }
+            }
         }
         item(key = "software") {
             HorizontalDivider()
@@ -142,25 +166,48 @@ private val CreditSection.title: Int
         CreditSection.VOICES -> R.string.credits_voices
     }
 
+/** A row that shows or hides what is under it: a group, with how many it holds, or one item. */
 @Composable
-private fun Item(item: CreditItem) {
-    val uri = LocalUriHandler.current
+private fun ExpandRow(title: String, open: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, count: Int? = null) {
+    val state = stringResource(if (open) R.string.library_expanded else R.string.library_collapsed)
     ListItem(
-        headlineContent = { Text(item.title) },
-        supportingContent = {
-            Column {
-                Text(item.source?.let { stringResource(R.string.credits_source, it) } ?: stringResource(R.string.credits_source_unknown))
-                if (item.credit.isNotEmpty()) Text(item.credit)
+        headlineContent = { Text(title) },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (count != null) Text("$count")
+                Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
+            }
+        },
+        modifier = modifier.clickable(onClick = onClick).semantics { stateDescription = state },
+    )
+}
+
+/** One installed item: its title, and once opened its source, credit and licence. */
+@Composable
+private fun Item(item: CreditItem, open: Boolean, onClick: () -> Unit) {
+    val uri = LocalUriHandler.current
+    Column {
+        ExpandRow(item.title, open, onClick, Modifier.padding(start = 16.dp))
+        if (open) {
+            Column(Modifier.padding(start = 32.dp, end = 16.dp, bottom = 8.dp)) {
+                val style = MaterialTheme.typography.bodyMedium
+                val colour = MaterialTheme.colorScheme.onSurfaceVariant
+                Text(
+                    item.source?.let { stringResource(R.string.credits_source, it) } ?: stringResource(R.string.credits_source_unknown),
+                    style = style, color = colour,
+                )
+                if (item.credit.isNotEmpty()) Text(item.credit, style = style, color = colour)
                 Text(
                     if (item.licence.isEmpty()) stringResource(R.string.sources_licence_not_stated)
                     else stringResource(R.string.credits_licence, item.licence),
+                    style = style, color = colour,
                 )
                 item.licenceUrl?.let { url ->
                     TextButton(onClick = { runCatching { uri.openUri(url) } }) { Text(stringResource(R.string.credits_read_licence)) }
                 }
             }
-        },
-    )
+        }
+    }
 }
 
 @Composable
