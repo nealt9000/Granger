@@ -71,11 +71,13 @@ def test_sentences_cut_and_excerpt():
     assert build.excerpt("word " * 100, 20).endswith("…")
 
 
-def test_the_evaluation_strips_openings_thresholds_noise_and_counts_works_once():
+def test_the_evaluation_strips_openings_finds_cue_words_and_counts_works_once():
     ev = pytest.importorskip("book_cards")  # needs numpy
     assert ev.stripped("book about boy never growing up") == "boy never growing up"
     assert ev.stripped("novela de teatro") == "novela de teatro"
-    t = ev.threshold([0.9] + [0.5] * 19 + [0.1] * 20)
-    assert t == 0.501
+    for asks in ("book about boy never growing up", "Tales of the sea", "una obra de teatro sobre celos", "CUENTOS de hadas"):
+        assert ev.cue(asks), asks
+    for other in ("history of whales", "who wrote Hamlet", "what does the author say", "la obra de Darwin", "playful otters"):
+        assert not ev.cue(other), other
     assert ev.rank([0.9, 0.8, 0.7], ["Q1", "Q1", "Q2"], {"Q2"}) == 2
-    assert ev.rank([0.9, 0.8], ["Q1", "Q2"], {"Q2"}, floor=0.85) is None
+    assert ev.found(1, 0.5, 3) == 0.5 and ev.found(4, 0.5, 3) == 0.5 * 7 / 8

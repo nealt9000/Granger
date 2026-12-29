@@ -29,5 +29,11 @@ Wikipedia text is CC BY-SA 4.0. `book-cards.json` names the source, licence and 
 excerpts are shortened.
 
 ## Measurement
-`tools/eval/book_cards.py` compares the variants against ranking by body text on `tools/eval/dataset/describe-dev.json`;
-its header states the choice rule and the gate. Tests: `pytest tools/cards/tests`.
+`tools/eval/book_cards.py` compares the variants against ranking by body text on `tools/eval/dataset/describe-dev.json`.
+Tests: `pytest tools/cards/tests`.
+
+The first gate, with a similarity threshold to keep books out of factual searches, failed: the threshold also hid most
+cards. The second (option 1) shows cards only for a search with a cue word (book, novel, story, tale, poem, play; in
+Spanish libro, novela, cuento, relato, poema, obra de teatro) and fits no threshold. It passes only if, on cue queries whose
+book has a card, cards top-3 is at least body text's; Peter Pan is in the top 3 for "book about boy never growing up"; and at
+most 5% of the factual dev questions have a cue word. The script's header has the full rules.
