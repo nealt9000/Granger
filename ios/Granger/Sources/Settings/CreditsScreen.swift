@@ -7,15 +7,31 @@ struct CreditsScreen: View {
     @Environment(\.core) private var core
     @Environment(\.palette) private var palette
     @State private var groups: [CreditGroup]?
+    /// The groups and items that are open; everything starts closed.
+    @State private var expanded: Set<String> = []
 
     var body: some View {
         List {
             if let groups {
                 if groups.isEmpty { Text("Nothing downloaded yet.") }
                 ForEach(groups, id: \.section) { group in
-                    Section(title(group.section)) {
-                        ForEach(group.items, id: \.id) { row($0) }
+                    let section = "\(group.section)"
+                    DisclosureGroup(isExpanded: isOpen(section)) {
+                        ForEach(group.items, id: \.id) { item in
+                            DisclosureGroup(isExpanded: isOpen("\(section):\(item.id)")) {
+                                row(item)
+                            } label: {
+                                Text(verbatim: item.title).foregroundStyle(palette.onSurface)
+                            }
+                        }
+                    } label: {
+                        HStack {
+                            Text(title(group.section)).foregroundStyle(palette.onSurface)
+                            Spacer()
+                            Text(verbatim: "\(group.items.count)").foregroundStyle(palette.onSurfaceVariant)
+                        }
                     }
+                    .accessibilityIdentifier("credits-\(section)")
                 }
             }
             Section {
@@ -46,9 +62,14 @@ struct CreditsScreen: View {
         }
     }
 
+    private func isOpen(_ key: String) -> Binding<Bool> {
+        Binding(get: { expanded.contains(key) }, set: { open in
+            if open { expanded.insert(key) } else { expanded.remove(key) }
+        })
+    }
+
     private func row(_ item: CreditItem) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: item.title).foregroundStyle(palette.onSurface)
             Group {
                 if let source = item.source { Text("From \(source)") } else { Text("Source not in Granger's catalog") }
                 if !item.credit.isEmpty { Text(verbatim: item.credit) }
