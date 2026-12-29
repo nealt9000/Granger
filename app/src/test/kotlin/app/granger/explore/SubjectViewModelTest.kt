@@ -2,7 +2,7 @@ package app.granger.explore
 
 import app.granger.core.library.open
 import android.database.sqlite.SQLiteDatabase
-import app.granger.MainDispatcherRule
+import android.os.Looper
 import app.granger.core.library.QidIndex
 import app.granger.core.library.QidIndexes
 import app.granger.core.library.TimeIndex
@@ -14,19 +14,18 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class SubjectViewModelTest {
     @get:Rule val tmp = TemporaryFolder()
-    @get:Rule val main = MainDispatcherRule(UnconfinedTestDispatcher())
 
     // History: Hastings (1066, main), Napoleon (1769–1821, main), Rome (-27, main), London (second; undated).
     private val articles = listOf(
@@ -114,10 +113,16 @@ class SubjectViewModelTest {
         }, facetId = facet, listing = listing)
     }
 
-    private fun SubjectViewModel.until(test: (SubjectUi) -> Boolean): SubjectUi = runBlocking {
+    /**
+     * Waits for [test], running the main looper's queued work. Dispatchers.Main is left as the app's own, so the model's
+     * writes all happen on this one thread, as on a phone: an unconfined test dispatcher ran them on whichever IO thread
+     * had just finished, where two could write at once and one was lost.
+     */
+    private fun SubjectViewModel.until(test: (SubjectUi) -> Boolean): SubjectUi {
         val end = System.currentTimeMillis() + 5_000
         while (System.currentTimeMillis() < end) {
-            ui.value?.takeIf(test)?.let { return@runBlocking it }
+            shadowOf(Looper.getMainLooper()).idle()
+            ui.value?.takeIf(test)?.let { return it }
             Thread.sleep(10)
         }
         error("never: ${ui.value}")
