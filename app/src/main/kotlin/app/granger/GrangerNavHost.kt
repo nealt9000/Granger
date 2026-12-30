@@ -205,7 +205,9 @@ internal fun LibraryRoute.noticeText(): UiText? = notice?.let { UiText.Res(it.te
 /** Home (Plan H2): the readiness strip, Continue and the feeds. A rail tool, pushed over the Library. */
 @Serializable object HomeRoute
 /** The reading plan's page (GRA-209), opened from Home's Today card and the reading widget. */
-@Serializable data object PlanRoute
+/** A study plan's page; with no id, the one being read, or the list when there is none. */
+@Serializable data class PlanRoute(val planId: String? = null)
+@Serializable data object PlansRoute
 /** The full-screen Timeline, opened from Home's glance on the article its lens was on (Plan H5b). */
 @Serializable data class TimelineRoute(val packId: String? = null, val path: String? = null)
 /** The Games screen (Plan H5c): both games on the time index, opened from Home's Play. */
@@ -588,6 +590,15 @@ private class CurrentTab : ViewModel() {
     val id = MutableStateFlow<Long?>(null)
 }
 
+/** The list of study plans, read off the main thread. */
+@Composable
+private fun StudyPlans(container: AppContainer, activeId: String?, nav: androidx.navigation.NavController) {
+    val plans by androidx.compose.runtime.produceState(emptyList<app.granger.study.StudyPlan>()) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { container.study.plans }
+    }
+    app.granger.study.PlansScreen(plans, activeId, onPick = { nav.navigate(PlanRoute(it)) { launchSingleTop = true } }, onBack = { nav.popBackStack() })
+}
+
 @Composable
 fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerRequests: Int = 0, openDownloadsRequests: Int = 0, openOnlineTitle: String? = null, openStudyRequests: Int = 0) {
     val nav = rememberNavController()
@@ -695,7 +706,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
     // A download notification's tap: Downloads, over whatever the launch opened.
     LaunchedEffect(openDownloadsRequests) { if (openDownloadsRequests > 0) nav.navigate(DownloadsRoute) { launchSingleTop = true } }
     // The reading widget's tap.
-    LaunchedEffect(openStudyRequests) { if (openStudyRequests > 0) nav.navigate(PlanRoute) { launchSingleTop = true } }
+    LaunchedEffect(openStudyRequests) { if (openStudyRequests > 0) nav.navigate(PlanRoute()) { launchSingleTop = true } }
     // Debug only (Plan O1): open a live Wikipedia article (`--es online_title Moon`).
     LaunchedEffect(openOnlineTitle) {
         val title = openOnlineTitle ?: return@LaunchedEffect
@@ -728,10 +739,11 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
         },
         onDone = container.study::setDone,
         onGet = container.study::get,
-        onStart = container.study::start,
+        onStart = { fromDayOne -> ui?.let { container.study.start(it.plan.id, fromDayOne) } },
         onShift = container.study::shiftToToday,
         onStop = container.study::stop,
-        onPlan = { nav.navigate(PlanRoute) { launchSingleTop = true } },
+        onPlan = { nav.navigate(PlanRoute(ui?.plan?.id)) { launchSingleTop = true } },
+        onPlans = { nav.navigate(PlansRoute) { launchSingleTop = true } },
     )
 
     /**
@@ -2028,17 +2040,28 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     },
                 )
             }
-            composable<PlanRoute> {
-                val study by container.study.ui.collectAsStateWithLifecycle(null)
+            composable<PlanRoute> { entry ->
+                val planId = entry.toRoute<PlanRoute>().planId
+                val flow = remember(planId) { planId?.let(container.study::uiFor) ?: container.study.ui }
+                val study by flow.collectAsStateWithLifecycle(null)
                 val reachNow = container.reachControl?.state?.collectAsStateWithLifecycle()?.value
                 androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
                     container.study.refresh()
                     onPauseOrDispose {}
                 }
-                app.granger.study.PlanScreen(
-                    study, studyActions(study), onBack = { nav.popBackStack() },
-                    localOnly = reachNow == app.granger.online.ReachState.LOCAL_ONLY,
-                )
+                // The widget comes here with no id: with no plan being read, choose one.
+                if (planId == null && study?.active == false) {
+                    StudyPlans(container, activeId = null, nav)
+                } else {
+                    app.granger.study.PlanScreen(
+                        study, studyActions(study), onBack = { nav.popBackStack() },
+                        localOnly = reachNow == app.granger.online.ReachState.LOCAL_ONLY,
+                    )
+                }
+            }
+            composable<PlansRoute> {
+                val study by container.study.ui.collectAsStateWithLifecycle(null)
+                StudyPlans(container, activeId = study?.takeIf { it.active }?.plan?.id, nav)
             }
             composable<TimelineRoute> { entry ->
                 val route = entry.toRoute<TimelineRoute>()

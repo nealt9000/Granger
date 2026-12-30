@@ -1,0 +1,232 @@
+{
+  "id": "granger-marriage",
+  "version": 1,
+  "subject": "devotion",
+  "focus": "marriage",
+  "title": "Turned Toward Each Other",
+  "language": "en",
+  "credit": "Arranged by Granger, approved by Neal Thompson",
+  "throughLine": "Two people of equal worth are given to each other, and love is the habit of turning back toward one another. The sessions go from who you are to each other, to what you promise, to listening, carrying, mending and enjoying, and end by looking outward at what a shared life can give.",
+  "schedule": "sequence",
+  "unit": "session",
+  "requirements": [
+    {
+      "id": "bible",
+      "kind": "bible",
+      "accepts": [
+        "gc-world-english-bible",
+        "gc-berean-standard-bible",
+        "gc-king-james-bible"
+      ],
+      "required": true,
+      "recommended": "gc-world-english-bible"
+    }
+  ],
+  "units": [
+    {
+      "id": "s1",
+      "title": "Side by side",
+      "note": "The plan starts with equality: both bear God’s image, and the “helper” of Genesis 2 is the word Psalm 121 uses for God’s own help.",
+      "care": [
+        "“Helper” (Genesis 2:18) has been used to rank wives below husbands. That doesn’t follow: the same word names God’s own help in Psalm 121, so it cannot mean someone lesser.",
+        "We read Genesis 2:24 for closeness. This plan makes no argument about who may marry."
+      ],
+      "questions": [
+        "Where do you see God’s image in the person beside you?",
+        "When has the other been help to you? When have you been help to them?",
+        "What would change this week if you treated each other as equals in one thing?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Gen.1.26-Gen.1.31"
+        },
+        {
+          "role": "scripture",
+          "bible": "Gen.2.18-Gen.2.25"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ps.121"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "A promise with a person in it",
+      "note": "Equals choose to stay. The promise rests on a faithfulness that is new each morning.",
+      "care": [
+        "Ruth’s words are spoken to her mother-in-law, not to a husband. We borrow them for what they show about choosing to stay."
+      ],
+      "questions": [
+        "What have you promised each other, in your own words?",
+        "Which part of that promise takes choosing again now?",
+        "What helps you hope on a morning when it is hard?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Ruth.1.14-Ruth.1.18"
+        },
+        {
+          "role": "scripture",
+          "bible": "Lam.3.21-Lam.3.26"
+        },
+        {
+          "role": "scripture",
+          "bible": "Song.8.6-Song.8.7"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Hearing before answering",
+      "note": "A promise is kept first by listening. Elkanah loves Hannah but talks past her grief; Eli misjudges her, then hears.",
+      "questions": [
+        "When did you last answer before you had heard?",
+        "What is the other carrying that a quick answer would miss?",
+        "Ask one question this week to draw it out. What will it be?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "1Sam.1.4-1Sam.1.18"
+        },
+        {
+          "role": "scripture",
+          "bible": "Prov.18.13"
+        },
+        {
+          "role": "scripture",
+          "bible": "Prov.20.5"
+        },
+        {
+          "role": "scripture",
+          "bible": "Jas.1.19-Jas.1.20"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Carrying each other",
+      "note": "Listening turns into help, and it runs both ways: one another’s feet, one another’s burdens.",
+      "questions": [
+        "What load is the other carrying now?",
+        "What is hard for you to let the other do for you?",
+        "Which load is yours to carry yourself (Galatians 6:5), and which is to be shared?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Eccl.4.9-Eccl.4.12"
+        },
+        {
+          "role": "scripture",
+          "bible": "John.13.3-John.13.15"
+        },
+        {
+          "role": "scripture",
+          "bible": "Phil.2.1-Phil.2.5"
+        },
+        {
+          "role": "scripture",
+          "bible": "Gal.6.2-Gal.6.5"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Mending",
+      "note": "People who carry each other also hurt each other: own your part, tell the truth, forgive.",
+      "care": [
+        "Forgiving is not staying where you are being harmed. If you are being harmed, get safe and tell someone."
+      ],
+      "questions": [
+        "What is your part in a hurt between you, before the other’s?",
+        "Is there something true that still needs saying, and how can you say it kindly?",
+        "What would forgiving look like here?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Matt.7.3-Matt.7.5"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ps.32.1-Ps.32.5"
+        },
+        {
+          "role": "scripture",
+          "bible": "Eph.4.25-Eph.4.32"
+        },
+        {
+          "role": "scripture",
+          "bible": "Col.3.12-Col.3.15"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Delight",
+      "note": "Mended love is free to enjoy. Both voices speak, and love isn’t stirred “until it so desires”.",
+      "questions": [
+        "What do you delight in about the other? Say it to them.",
+        "What simple thing do you enjoy together that has been crowded out?",
+        "What does it look like to wait “until it so desires”?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Song.2.7-Song.2.14"
+        },
+        {
+          "role": "scripture",
+          "bible": "Song.4.9-Song.4.11"
+        },
+        {
+          "role": "scripture",
+          "bible": "Song.5.10-Song.5.16"
+        },
+        {
+          "role": "scripture",
+          "bible": "Eccl.9.7-Eccl.9.9"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "An open door",
+      "note": "Turned toward each other, then outward: Priscilla (Prisca in Romans) and Aquila work, teach and host together.",
+      "care": [
+        "Forgiving is not staying where you are being harmed. If you are being harmed, get safe and tell someone."
+      ],
+      "questions": [
+        "What can the two of you give that neither would give alone?",
+        "Who could you welcome this month?",
+        "What work of your hands do you want God to establish (Psalm 90:17)?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Acts.18.1-Acts.18.3"
+        },
+        {
+          "role": "scripture",
+          "bible": "Acts.18.24-Acts.18.26"
+        },
+        {
+          "role": "scripture",
+          "bible": "Rom.16.3-Rom.16.5"
+        },
+        {
+          "role": "scripture",
+          "bible": "1Cor.13.4-1Cor.13.8"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ps.90.12-Ps.90.17"
+        }
+      ]
+    }
+  ]
+}

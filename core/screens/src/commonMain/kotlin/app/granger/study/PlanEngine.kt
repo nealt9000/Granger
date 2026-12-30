@@ -34,10 +34,13 @@ data class StudyProgress(val active: String? = null, val plans: Map<String, Plan
     }
 }
 
-/** A unit as it falls on a date. */
+/** A unit as it falls on a date; for a plan at your own pace, the unit that is next. */
 data class PlanDay(val date: CivilDate, val index: Int, val unit: PlanUnit, val done: Boolean)
 
-/** The dated schedule's arithmetic. A year is 365 units; 29 February is a day to catch up, with no reading. */
+/**
+ * The schedules' arithmetic. Dated: a year is 365 units, and 29 February is a day to catch up, with no reading.
+ * A sequence has no dates: the first unit not marked done is next, and nothing is ever missed.
+ */
 object PlanEngine {
     private const val YEAR = 365
     private val MONTHS = intArrayOf(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
@@ -46,8 +49,12 @@ object PlanEngine {
     fun yearDay(date: CivilDate): Int? =
         if (date.month == 2 && date.day == 29) null else MONTHS.take(date.month - 1).sum() + date.day - 1
 
-    /** The unit on [date], or null on 29 February. */
+    /** The unit on [date], or null on 29 February; for a sequence the next one, or null when all are done. */
     fun day(plan: StudyPlan, progress: PlanProgress, date: CivilDate): PlanDay? {
+        if (plan.sequence) {
+            val next = plan.units.indexOfFirst { it.id !in progress.done }
+            return if (next < 0) null else PlanDay(date, next, plan.units[next], done = false)
+        }
         val today = yearDay(date) ?: return null
         if (plan.units.isEmpty()) return null
         val index = (today - progress.shift).mod(minOf(YEAR, plan.units.size))
@@ -59,15 +66,20 @@ object PlanEngine {
 
     /** Days before [today] not marked done, oldest first. */
     fun missed(plan: StudyPlan, progress: PlanProgress, today: CivilDate): List<PlanDay> {
+        if (plan.sequence) return emptyList()
         val from = maxOf(progress.since, today.epochDay - YEAR + 1)
         return (from until today.epochDay).mapNotNull { day(plan, progress, CivilDate.ofEpochDay(it)) }.filter { !it.done }
     }
 
     /** Today's date from today, or the plan's first day. */
     fun start(plan: StudyPlan, today: CivilDate, fromDayOne: Boolean): PlanProgress {
-        val shift = if (fromDayOne) yearDay(today) ?: yearDay(today.plusDays(1))!! else 0
+        val shift = if (fromDayOne && !plan.sequence) yearDay(today) ?: yearDay(today.plusDays(1))!! else 0
         return PlanProgress(plan.version, today.epochDay, today.epochDay, shift)
     }
+
+    /** The latest unit marked done, the later in the plan when two share a day: what Undo takes back. */
+    fun lastDone(plan: StudyPlan, progress: PlanProgress): PlanUnit? =
+        plan.units.filter { it.id in progress.done }.sortedBy { progress.done.getValue(it.id) }.lastOrNull()
 
     fun mark(progress: PlanProgress, unitId: String, today: CivilDate, done: Boolean): PlanProgress =
         progress.copy(done = if (done) progress.done + (unitId to today.epochDay) else progress.done - unitId)

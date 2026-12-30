@@ -63,6 +63,7 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | Home's Today card: today's passages, mark done, missed days, getting a Bible | SwiftUI card, `today` added to the arranged sections | GRA-209 | [ ] |
 | Plan page: start today or from day 1, move missed days, stop, source | SwiftUI page | GRA-209 | [ ] |
 | Home-screen widget for today's passages, changing at midnight | WidgetKit timeline with one entry a day | GRA-209 | [ ] |
+| Granger's own plans (Marriage, Women, Parenting, Men): own-pace schedule, notes and questions, the list of plans, the widget showing the next unit | Shared plans and engine are ready; SwiftUI list, notes, Done and Undo, widget entry | GRA-217 | [ ] |
 
 ## Explore
 

@@ -1,0 +1,246 @@
+{
+  "id": "granger-parenting",
+  "version": 1,
+  "subject": "devotion",
+  "focus": "parenting",
+  "title": "Held and Let Go",
+  "language": "en",
+  "credit": "Arranged by Granger, approved by Neal Thompson",
+  "throughLine": "A child belongs to God before belonging to us, so parenting is passing on a love we are still receiving. The weeks move from welcoming a child, through being cared for ourselves, listening, telling, guiding, mending and widening the circle, to letting go with a blessing.",
+  "schedule": "sequence",
+  "unit": "week",
+  "requirements": [
+    {
+      "id": "bible",
+      "kind": "bible",
+      "accepts": [
+        "gc-world-english-bible",
+        "gc-berean-standard-bible",
+        "gc-king-james-bible"
+      ],
+      "required": true,
+      "recommended": "gc-world-english-bible"
+    }
+  ],
+  "units": [
+    {
+      "id": "w1",
+      "title": "Welcome the child you have",
+      "note": "A child arrives already known by God, and Jesus sets one in the middle.",
+      "questions": [
+        "What is this particular child like, apart from what you expected?",
+        "What would it mean to set them in the middle this week?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Mark.10.13-Mark.10.16"
+        },
+        {
+          "role": "scripture",
+          "bible": "Matt.18.1-Matt.18.5"
+        },
+        {
+          "role": "scripture",
+          "bible": "Matt.18.10"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ps.139.13-Ps.139.16"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "title": "Let yourself be cared for",
+      "note": "We can only pass on what we receive: food, sleep and comfort come first for worn-out Elijah.",
+      "questions": [
+        "Which do you need most now: food, sleep or comfort?",
+        "Who could help you get it, and will you ask?",
+        "Where do you find rest?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "1Kgs.19.3-1Kgs.19.8"
+        },
+        {
+          "role": "scripture",
+          "bible": "Isa.49.14-Isa.49.16"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ps.131"
+        },
+        {
+          "role": "scripture",
+          "bible": "Matt.11.28-Matt.11.30"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "title": "Listen for who they are",
+      "note": "Rested enough to notice: Eli helps Samuel hear for himself, and Mary keeps what she doesn’t yet understand.",
+      "questions": [
+        "What has your child said or done lately that you don’t yet understand?",
+        "How could you help them hear for themselves instead of answering for them?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "1Sam.3.1-1Sam.3.10"
+        },
+        {
+          "role": "scripture",
+          "bible": "Luke.2.41-Luke.2.52"
+        },
+        {
+          "role": "scripture",
+          "bible": "Prov.20.12"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "title": "Tell the story in ordinary hours",
+      "note": "After listening, telling: at home, on the road, when a child asks “what do these stones mean?”",
+      "questions": [
+        "When in an ordinary day do you and your child talk most easily?",
+        "What story from your own life or family do you want them to know?",
+        "What have they asked you that deserves a fuller answer?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Deut.6.4-Deut.6.9"
+        },
+        {
+          "role": "scripture",
+          "bible": "Josh.4.20-Josh.4.24"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ps.78.1-Ps.78.7"
+        },
+        {
+          "role": "scripture",
+          "bible": "2Tim.1.3-2Tim.1.7"
+        }
+      ]
+    },
+    {
+      "id": "w5",
+      "title": "Guide without fear",
+      "note": "Teaching becomes daily guidance: holding their arms as they learn to walk, never crushing them.",
+      "care": [
+        "In this plan, “discipline” in Ephesians 6:4 means training. It never means hitting a child.",
+        "We read only the lines to parents, not the “obey” lines just before them (Ephesians 6:1–3, Colossians 3:20), which have been used to silence children who are being harmed."
+      ],
+      "questions": [
+        "Where is your child learning to walk now?",
+        "What in your guidance might discourage them?",
+        "Which fruit of the Spirit is hardest for you at home?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Hos.11.1-Hos.11.4"
+        },
+        {
+          "role": "scripture",
+          "bible": "Isa.40.11"
+        },
+        {
+          "role": "scripture",
+          "bible": "Eph.6.4"
+        },
+        {
+          "role": "scripture",
+          "bible": "Col.3.21"
+        },
+        {
+          "role": "scripture",
+          "bible": "Gal.5.22-Gal.5.23"
+        }
+      ]
+    },
+    {
+      "id": "w6",
+      "title": "Mend, and go first",
+      "note": "Guidance fails some days: a father runs to one son and goes out to the other, and parents confess too.",
+      "questions": [
+        "Which child needs you to run to them, and which to come out to them?",
+        "Is there something you need to say sorry for first?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Luke.15.11-Luke.15.32"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ps.103.8-Ps.103.14"
+        },
+        {
+          "role": "scripture",
+          "bible": "Jas.5.16"
+        }
+      ]
+    },
+    {
+      "id": "w7",
+      "title": "Widen the circle",
+      "note": "Love learned at home is for strangers too, and a boy’s lunch shows that children have something to give.",
+      "care": [
+        "The story of the good Samaritan has been used to sneer at Jews. Jesus is a Jew teaching the Law’s own command, so we read Leviticus 19 first."
+      ],
+      "questions": [
+        "Who is the stranger or neighbour near your family?",
+        "What does your child have to give?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Lev.19.33-Lev.19.34"
+        },
+        {
+          "role": "scripture",
+          "bible": "Luke.10.25-Luke.10.37"
+        },
+        {
+          "role": "scripture",
+          "bible": "Mic.6.8"
+        },
+        {
+          "role": "scripture",
+          "bible": "John.6.5-John.6.13"
+        }
+      ]
+    },
+    {
+      "id": "w8",
+      "title": "Let go with a blessing",
+      "note": "We plant and water, God gives the growth. The last act is to bless and entrust.",
+      "questions": [
+        "What have you planted that you cannot make grow?",
+        "What do you need to entrust to God?",
+        "What blessing do you want to say to your child? Say it."
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "1Cor.3.6-1Cor.3.9"
+        },
+        {
+          "role": "scripture",
+          "bible": "Phil.1.3-Phil.1.11"
+        },
+        {
+          "role": "scripture",
+          "bible": "Num.6.22-Num.6.27"
+        }
+      ]
+    }
+  ]
+}

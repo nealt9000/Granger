@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Makes the bundled study-plan files (GRA-209), written to app/src/main/assets/studyplans/.
 
-  python3 -I tools/studyplans/make.py --mcheyne mcheyne.imp.txt --bibles DIR
+  python3 -I tools/studyplans/make.py --bibles DIR [--mcheyne mcheyne.imp.txt]
 
+The plans in `plans/` are the source for the tables. M'Cheyne's is rebuilt from `--mcheyne` when given; Granger's own
+(`granger-*.json`, GRA-217) are written by hand there.
 `mcheyne.imp.txt` is src/mcheyne.imp.txt of https://github.com/DavidHaslam/MCheyne-Daily-Bread-SWORD (public domain,
 commit 5409338). DIR holds the three Bible EPUBs as the catalog ships them, named `<catalog id>*.epub`.
 
@@ -251,14 +253,17 @@ def write(path, value):
 
 def main():
     args = argparse.ArgumentParser()
-    args.add_argument("--mcheyne", required=True)
+    args.add_argument("--mcheyne")
     args.add_argument("--bibles", required=True)
     args.add_argument("--out", default=str(OUT))
     a = args.parse_args()
     out = Path(a.out)
-    plans = [mcheyne(a.mcheyne)]
-    for plan in plans:
+    if a.mcheyne:
+        plan = mcheyne(a.mcheyne)
         write(out / f"plans/{plan['id']}.json", plan)
+    plans = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((out / "plans").glob("*.json"))]
+    if "mcheyne-1842" not in {p["id"] for p in plans}:
+        sys.exit("no M'Cheyne plan: give --mcheyne")
     for edition in EDITIONS:
         found = sorted(glob.glob(f"{glob.escape(a.bibles)}/{edition}*.epub"))
         if len(found) != 1:

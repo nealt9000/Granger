@@ -1,0 +1,204 @@
+{
+  "id": "granger-men",
+  "version": 1,
+  "subject": "devotion",
+  "focus": "men",
+  "title": "What Strength Is For",
+  "language": "en",
+  "credit": "Arranged by Granger, approved by Neal Thompson",
+  "throughLine": "Strength is given for other people’s good. A man who knows he is loved has nothing to prove, so he can hold back, grieve, admit wrong, use what power he has for others, and hand it on.",
+  "schedule": "sequence",
+  "unit": "session",
+  "requirements": [
+    {
+      "id": "bible",
+      "kind": "bible",
+      "accepts": [
+        "gc-world-english-bible",
+        "gc-berean-standard-bible",
+        "gc-king-james-bible"
+      ],
+      "required": true,
+      "recommended": "gc-world-english-bible"
+    }
+  ],
+  "units": [
+    {
+      "id": "s1",
+      "title": "Loved before proving anything",
+      "note": "Jesus is called beloved before his public work begins, and the first temptation is to prove it.",
+      "questions": [
+        "What do you most feel you have to prove, and to whom?",
+        "What would you do differently this week if you had nothing to prove?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "1Sam.16.6-1Sam.16.7"
+        },
+        {
+          "role": "scripture",
+          "bible": "Matt.3.13-Matt.3.17"
+        },
+        {
+          "role": "scripture",
+          "bible": "Matt.4.1-Matt.4.4"
+        },
+        {
+          "role": "scripture",
+          "bible": "Jer.9.23-Jer.9.24"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "The strength to hold back",
+      "note": "With nothing to prove, David can spare Saul and Jesus can refuse the sword.",
+      "care": [
+        "“The LORD’s anointed” in 1 Samuel 24 has been used to shield abusive leaders. David spares Saul but confronts him in the open."
+      ],
+      "questions": [
+        "Where are you tempted to use force you could hold back?",
+        "What does holding back look like that still tells the truth?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "1Sam.24.1-1Sam.24.12"
+        },
+        {
+          "role": "scripture",
+          "bible": "Prov.16.32"
+        },
+        {
+          "role": "scripture",
+          "bible": "Matt.26.50-Matt.26.53"
+        },
+        {
+          "role": "scripture",
+          "bible": "1Cor.16.13-1Cor.16.14"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Tears and friends",
+      "note": "Holding back isn’t hiding: David and Jonathan weep, and Jesus asks his friends to stay near.",
+      "questions": [
+        "When did you last let someone see you grieve?",
+        "Whom could you ask to stay near?",
+        "What would you say to God in the words of Psalm 42?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "1Sam.20.41-1Sam.20.42"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ps.42"
+        },
+        {
+          "role": "scripture",
+          "bible": "Matt.26.36-Matt.26.38"
+        },
+        {
+          "role": "scripture",
+          "bible": "John.11.32-John.11.36"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Owning it",
+      "note": "Honest about pain, then about harm done: David stops hiding, and Zacchaeus pays people back.",
+      "care": [
+        "The wrong in 2 Samuel 12 is David’s, not Bathsheba’s. We skip verses 8–12, where wives are handed over as reward and punishment.",
+        "We start Psalm 51 at verse 10. Verse 4, “Against you, and you only”, can erase the person who was hurt, so we pair the psalm with making amends."
+      ],
+      "questions": [
+        "What harm have you not yet owned?",
+        "Who was hurt by it?",
+        "What would making amends take, without asking anything of them?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "2Sam.12.1-2Sam.12.7"
+        },
+        {
+          "role": "scripture",
+          "bible": "2Sam.12.13"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ps.51.10-Ps.51.17"
+        },
+        {
+          "role": "scripture",
+          "bible": "Matt.5.23-Matt.5.24"
+        },
+        {
+          "role": "scripture",
+          "bible": "Luke.19.1-Luke.19.10"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Power for someone else",
+      "note": "What strength is for: Boaz makes a field safe, Joseph protects Mary, Jesus serves.",
+      "questions": [
+        "What power do you have, at home or at work?",
+        "Who is safer because of it? Who could be?",
+        "What is one way to serve with it this week?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Job.29.11-Job.29.16"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ruth.2.8-Ruth.2.16"
+        },
+        {
+          "role": "scripture",
+          "bible": "Matt.1.18-Matt.1.25"
+        },
+        {
+          "role": "scripture",
+          "bible": "Mark.10.42-Mark.10.45"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Handing it on",
+      "note": "Strength outlasts us when shared: Barnabas vouches for Saul, and Paul is gentle “like a nursing mother”.",
+      "questions": [
+        "Who vouched for you?",
+        "Whom could you vouch for?",
+        "What do you want to pass on, and to whom?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Ps.71.17-Ps.71.18"
+        },
+        {
+          "role": "scripture",
+          "bible": "Acts.9.26-Acts.9.28"
+        },
+        {
+          "role": "scripture",
+          "bible": "1Thess.2.7-1Thess.2.12"
+        },
+        {
+          "role": "scripture",
+          "bible": "2Tim.2.1-2Tim.2.2"
+        }
+      ]
+    }
+  ]
+}

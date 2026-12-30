@@ -20,15 +20,27 @@ data class StudyPlan(
     val source: String = "",
     val rights: String = "",
     val throughLine: String = "",
-    /** [DATED]: a unit per calendar date of a 365-day year, in order from 1 January. */
+    /** Who is credited, as shown; blank shows [author]. */
+    val credit: String = "",
+    /**
+     * [DATED]: a unit per calendar date of a 365-day year, in order from 1 January.
+     * [SEQUENCE]: at your own pace; the next unit waits until this one is marked done.
+     */
     val schedule: String = DATED,
+    /** What one unit of a [SEQUENCE] plan is called: [WEEK] or [SESSION]. */
+    val unit: String = SESSION,
     val requirements: List<Requirement> = emptyList(),
     val units: List<PlanUnit>,
 ) {
+    val sequence: Boolean get() = schedule == SEQUENCE
+
     fun requirement(kind: String): Requirement? = requirements.firstOrNull { it.kind == kind }
 
     companion object {
         const val DATED = "date"
+        const val SEQUENCE = "sequence"
+        const val WEEK = "week"
+        const val SESSION = "session"
         private val json = Json { ignoreUnknownKeys = true }
         fun decode(text: String): StudyPlan = json.decodeFromString(serializer(), text)
     }
@@ -50,7 +62,18 @@ data class Requirement(
 }
 
 @Serializable
-data class PlanUnit(val id: String, val date: String = "", val section: String = "", val title: String = "", val passages: List<Passage>)
+data class PlanUnit(
+    val id: String,
+    val date: String = "",
+    val section: String = "",
+    val title: String = "",
+    val passages: List<Passage>,
+    /** What the unit is for, in a line or two. */
+    val note: String = "",
+    /** What to say plainly before reading: a hard verse, or a safety line. */
+    val care: List<String> = emptyList(),
+    val questions: List<String> = emptyList(),
+)
 
 @Serializable
 data class Passage(

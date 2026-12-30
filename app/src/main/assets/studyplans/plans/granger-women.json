@@ -1,0 +1,251 @@
+{
+  "id": "granger-women",
+  "version": 1,
+  "subject": "devotion",
+  "focus": "women",
+  "title": "Seen, Heard, Sent",
+  "language": "en",
+  "credit": "Arranged by Granger, approved by Neal Thompson",
+  "throughLine": "God sees women whom others overlook, hears them, and trusts them with something to say or do. Each week asks who sees her, what she says, and what changes because of her. It opens with an enslaved woman alone in a desert and ends with women sent to tell the news and lead in the first churches.",
+  "schedule": "sequence",
+  "unit": "week",
+  "requirements": [
+    {
+      "id": "bible",
+      "kind": "bible",
+      "accepts": [
+        "gc-world-english-bible",
+        "gc-berean-standard-bible",
+        "gc-king-james-bible"
+      ],
+      "required": true,
+      "recommended": "gc-world-english-bible"
+    }
+  ],
+  "units": [
+    {
+      "id": "w1",
+      "title": "Hagar: the God who sees",
+      "note": "Seen: the first in our story to be noticed is a servant with no power, and she gives God a name.",
+      "care": [
+        "In Genesis 16:9 Hagar is told to go back and submit. This verse was used to defend slavery. We keep it and say so, and set beside it Deuteronomy 23:15–16, which forbids handing back an escaped servant.",
+        "The reading skips Genesis 16:12, which has been used with contempt for Ishmael’s descendants.",
+        "Genesis 21:10–12, where Hagar is sent away, is hard. Stay with Hagar, and with God hearing her son."
+      ],
+      "questions": [
+        "Who sees Hagar, and who does not?",
+        "What does she say, and what name does she give God?",
+        "What changes because of her?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Gen.16.1-Gen.16.11"
+        },
+        {
+          "role": "scripture",
+          "bible": "Gen.16.13-Gen.16.14"
+        },
+        {
+          "role": "scripture",
+          "bible": "Gen.21.8-Gen.21.20"
+        },
+        {
+          "role": "scripture",
+          "bible": "Deut.23.15-Deut.23.16"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "title": "The midwives, Miriam and her mother: small refusals",
+      "note": "Being seen becomes courage: women, Pharaoh’s daughter included, save the child who will lead Israel out.",
+      "questions": [
+        "Who sees these women, and what do they see that others miss?",
+        "What do they say?",
+        "What changes because each of them refuses or acts?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Exod.1.8-Exod.1.21"
+        },
+        {
+          "role": "scripture",
+          "bible": "Exod.2.1-Exod.2.10"
+        },
+        {
+          "role": "scripture",
+          "bible": "Exod.15.20-Exod.15.21"
+        },
+        {
+          "role": "scripture",
+          "bible": "Mic.6.4"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "title": "Five sisters and Deborah: a voice in public",
+      "note": "Courage speaks up: five sisters ask for a fairer rule and God says they are right; Deborah judges a nation.",
+      "questions": [
+        "Who sees the sisters and Deborah, and who comes to them?",
+        "What do they say, and to whom?",
+        "What changes because they speak?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Num.27.1-Num.27.7"
+        },
+        {
+          "role": "scripture",
+          "bible": "Judg.4.4-Judg.4.10"
+        },
+        {
+          "role": "scripture",
+          "bible": "Judg.5.1-Judg.5.7"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "title": "Ruth and Naomi: loyalty that rebuilds",
+      "note": "From public life to private loss: a foreign widow’s loyalty carries a family forward.",
+      "questions": [
+        "Who sees Ruth, and who sees Naomi?",
+        "What do they say to each other?",
+        "What changes because Ruth stays?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Ruth.1"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ruth.2.1-Ruth.2.13"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ruth.4.13-Ruth.4.17"
+        }
+      ]
+    },
+    {
+      "id": "w5",
+      "title": "Hannah: prayer that will not be hushed",
+      "note": "Heard: a woman taken for a drunk corrects the priest, and her song is about the lowly being lifted.",
+      "care": [
+        "Not every prayer for a child ends as Hannah’s did."
+      ],
+      "questions": [
+        "Who sees Hannah, and who mistakes her?",
+        "What does she say, to God and to Eli?",
+        "What changes because she will not be hushed?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "1Sam.1.1-1Sam.1.20"
+        },
+        {
+          "role": "scripture",
+          "bible": "1Sam.2.1-1Sam.2.10"
+        },
+        {
+          "role": "scripture",
+          "bible": "Ps.113"
+        }
+      ]
+    },
+    {
+      "id": "w6",
+      "title": "Huldah and Esther: truth in front of power",
+      "note": "The voice reaches kings: one woman explains God’s word to a court, another risks her life for her people.",
+      "questions": [
+        "Who seeks Huldah out, and who sees Esther’s danger?",
+        "What does each of them say?",
+        "What changes because of them?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "2Kgs.22.8-2Kgs.22.20"
+        },
+        {
+          "role": "scripture",
+          "bible": "2Kgs.23.1-2Kgs.23.3"
+        },
+        {
+          "role": "scripture",
+          "bible": "Esth.4"
+        }
+      ]
+    },
+    {
+      "id": "w7",
+      "title": "Mary, Elizabeth and Anna: the first to know",
+      "note": "Hannah’s song returns in Mary’s. Women recognise Jesus early and then fund his work.",
+      "questions": [
+        "Who sees these women, and whom do they recognise?",
+        "What do they say? Where do you hear Hannah in Mary?",
+        "What changes because of them?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "Luke.1.26-Luke.1.38"
+        },
+        {
+          "role": "scripture",
+          "bible": "Luke.1.39-Luke.1.56"
+        },
+        {
+          "role": "scripture",
+          "bible": "Luke.2.36-Luke.2.38"
+        },
+        {
+          "role": "scripture",
+          "bible": "Luke.8.1-Luke.8.3"
+        }
+      ]
+    },
+    {
+      "id": "w8",
+      "title": "Go and tell",
+      "note": "Sent: a Samaritan woman brings her town, Mary Magdalene brings the news of Easter, and Priscilla, Phoebe and Junia serve the churches.",
+      "care": [
+        "The Samaritan woman is often called immoral. The passage never says so.",
+        "In Romans 16:1 the word for Phoebe, “servant” in the World English Bible, is the Greek diakonos, which is elsewhere translated “deacon” (King James, Philippians 1:1)."
+      ],
+      "questions": [
+        "Who sees these women?",
+        "What do they say, and to whom are they sent?",
+        "What changes because of them, and what might you be sent to say or do?"
+      ],
+      "passages": [
+        {
+          "role": "scripture",
+          "bible": "John.4.5-John.4.30"
+        },
+        {
+          "role": "scripture",
+          "bible": "John.4.39-John.4.42"
+        },
+        {
+          "role": "scripture",
+          "bible": "John.20.11-John.20.18"
+        },
+        {
+          "role": "scripture",
+          "bible": "Acts.18.24-Acts.18.26"
+        },
+        {
+          "role": "scripture",
+          "bible": "Rom.16.1-Rom.16.7"
+        }
+      ]
+    }
+  ]
+}
