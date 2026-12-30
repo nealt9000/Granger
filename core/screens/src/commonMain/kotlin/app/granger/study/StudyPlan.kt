@@ -55,9 +55,13 @@ data class Requirement(
     val required: Boolean = true,
     /** The one the plan was written for; suggested when another is in use. */
     val recommended: String? = null,
+    /** What a [BOOK] is called before it is on the phone. */
+    val title: String = "",
 ) {
     companion object {
         const val BIBLE = "bible"
+        /** A book read by chapter (GRA-219); passages name it by [id]. */
+        const val BOOK = "book"
     }
 }
 
@@ -83,5 +87,10 @@ data class Passage(
     val group: String = "",
     /** For Scripture: an OSIS reference, "Ps.119.97-Ps.119.120". */
     val bible: String? = null,
+    /** For a reading: chapters of [book], "1.8" or "4.3-4.4" ([ChapterRef]). */
     val target: String? = null,
+    /** The [Requirement] a reading is in. */
+    val book: String = "",
+    /** Stop before the sentence that starts with these words. */
+    val until: String = "",
 )

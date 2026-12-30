@@ -70,6 +70,8 @@ data class StudySnapshot(
     /** What a sequence's unit is called. */
     val unit: String = "",
     val finished: Boolean = false,
+    /** A book the plan reads by chapter isn't on the phone. */
+    val needsBooks: Boolean = false,
 ) {
     fun save(context: Context) {
         latest.value = this
@@ -91,6 +93,7 @@ data class StudySnapshot(
             return StudySnapshot(
                 ui.plan.title, ui.plan.units.size, ui.bible.missing, days,
                 sequence = ui.plan.sequence, unit = ui.plan.unit, finished = ui.plan.sequence && days.isEmpty(),
+                needsBooks = ui.books.any { it.missing },
             )
         }
 
@@ -117,6 +120,8 @@ class StudyWidget : GlanceAppWidget() {
         val MEDIUM = DpSize(200.dp, 110.dp)
     }
 }
+
+private const val LINES = 6
 
 private val Background = ColorProvider(day = FieldColors.surfaceContainer, night = NightColors.surfaceContainer)
 private val OnSurface = ColorProvider(day = FieldColors.onSurface, night = NightColors.onSurface)
@@ -149,16 +154,26 @@ fun StudyWidgetContent(snapshot: StudySnapshot, today: CivilDate) {
                 context.getString(if (today.month == 2 && today.day == 29) R.string.study_catch_up else R.string.study_widget_stale), style = body,
             )
             else -> {
+                val needs = when {
+                    snapshot.needsBooks -> R.string.study_widget_no_books
+                    snapshot.needsBible -> R.string.study_widget_no_bible
+                    else -> null
+                }
                 if (tall) {
-                    for (passage in day.passages) Text(passage, style = body, maxLines = 1)
+                    // A Glance column holds ten children; a long day ends with how many more there are.
+                    val shown = if (day.passages.size > LINES) day.passages.take(LINES - 1) else day.passages
+                    for (passage in shown) Text(passage, style = body, maxLines = 1)
+                    if (shown.size < day.passages.size) {
+                        Text(context.resources.getQuantityString(R.plurals.study_widget_more, day.passages.size - shown.size, day.passages.size - shown.size), style = small, maxLines = 1)
+                    }
                     Spacer(GlanceModifier.defaultWeight())
-                    if (snapshot.needsBible) Text(context.getString(R.string.study_widget_no_bible), style = small, maxLines = 2)
+                    if (needs != null) Text(context.getString(needs), style = small, maxLines = 2)
                     else {
                         val count = if (snapshot.sequence) unitCount(snapshot.unit) else R.string.study_day
                         Text(context.getString(count, day.number, snapshot.total), style = small, maxLines = 1)
                     }
                 } else {
-                    val line = if (snapshot.needsBible) context.getString(R.string.study_widget_no_bible) else day.passages.joinToString(" · ")
+                    val line = needs?.let { context.getString(it) } ?: day.passages.joinToString(" · ")
                     Text(line, style = body, maxLines = 2)
                 }
             }

@@ -726,16 +726,20 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
     }
 
     /** What the Today card and the plan page do (GRA-209). */
+    suspend fun openPlace(place: app.granger.study.PassagePlace) {
+        val tabId = container.sessions.openTab(place.bookId, "", place.title)
+        val at = place.href?.let {
+            BookTarget(it, place.progression, place.highlight.takeIf(String::isNotBlank)?.let { words -> TextQuote(place.before, words, "") })
+        }
+        container.sessions.tab(tabId)?.let { nav.showTab(it, at) }
+    }
+
     fun studyActions(ui: app.granger.study.StudyUi?) = app.granger.study.StudyActions(
         onOpen = { reference ->
-            scope.launch {
-                val place = ui?.let { container.study.place(it.bible, reference) } ?: return@launch
-                val tabId = container.sessions.openTab(place.bookId, "", place.title)
-                val at = place.href?.let {
-                    BookTarget(it, place.progression, place.highlight.takeIf(String::isNotBlank)?.let { words -> TextQuote(place.before, words, "") })
-                }
-                container.sessions.tab(tabId)?.let { nav.showTab(it, at) }
-            }
+            scope.launch { ui?.let { container.study.place(it.bible, reference) }?.let { openPlace(it) } }
+        },
+        onRead = { passage ->
+            scope.launch { ui?.let { container.study.place(it.books, passage) }?.let { openPlace(it) } }
         },
         onDone = container.study::setDone,
         onGet = container.study::get,

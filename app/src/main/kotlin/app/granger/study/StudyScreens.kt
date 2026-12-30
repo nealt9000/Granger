@@ -55,6 +55,8 @@ class StudyActions(
     val onPlan: () -> Unit = {},
     /** The list of plans. */
     val onPlans: () -> Unit = {},
+    /** Opens a reading of a book's chapters. */
+    val onRead: (Passage) -> Unit = {},
 )
 
 internal fun bibleName(id: String?): Int = when (id) {
@@ -63,8 +65,9 @@ internal fun bibleName(id: String?): Int = when (id) {
     else -> R.string.study_bible_web
 }
 
-/** "Genesis 1", as the page, the card and the widget list it. */
-internal fun Passage.label(): String = bible?.let { BibleRef.parse(it)?.label() } ?: target.orEmpty()
+/** "Genesis 1" or "Book 1, chapter 8", as the page, the card and the widget list it. */
+internal fun Passage.label(): String =
+    bible?.let { BibleRef.parse(it)?.label() } ?: target?.let { ChapterRef.parse(it)?.label() ?: it }.orEmpty()
 
 /** Home's card: the reading that is next and Done; with no plan, the way to choose one. */
 @Composable
@@ -136,6 +139,7 @@ private fun UnitQuestions(unit: PlanUnit) {
 @Composable
 private fun TodayBody(ui: StudyUi, actions: StudyActions, localOnly: Boolean, questions: Boolean) {
     if (ui.bible.missing) GetBible(ui.bible, actions, localOnly)
+    GetBooks(ui.books.filter { it.missing }, actions, localOnly)
     val day = ui.day
     if (day == null) {
         Text(
@@ -146,7 +150,7 @@ private fun TodayBody(ui: StudyUi, actions: StudyActions, localOnly: Boolean, qu
         return
     }
     UnitNotes(day.unit)
-    Passages(day.unit.passages, enabled = !ui.bible.missing, onOpen = actions.onOpen)
+    Passages(ui, day.unit.passages, actions)
     if (questions) UnitQuestions(day.unit)
     if (ui.active) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -178,7 +182,7 @@ private fun LastDone(ui: StudyUi, actions: StudyActions) {
 }
 
 @Composable
-private fun Passages(passages: List<Passage>, enabled: Boolean, onOpen: (String) -> Unit) {
+private fun Passages(ui: StudyUi, passages: List<Passage>, actions: StudyActions) {
     var group = ""
     for (passage in passages) {
         if (passage.group != group) {
@@ -191,14 +195,23 @@ private fun Passages(passages: List<Passage>, enabled: Boolean, onOpen: (String)
             Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         }
         val reference = passage.bible
+        val enabled = ui.ready(passage)
         Row(
             Modifier.fillMaxWidth()
-                .clickable(enabled = enabled && reference != null) { reference?.let(onOpen) }
+                .clickable(enabled = enabled) { if (reference != null) actions.onOpen(reference) else actions.onRead(passage) }
                 .heightIn(min = 44.dp).padding(start = 16.dp, end = 12.dp)
-                .testTag("passage-${reference.orEmpty()}"),
+                .testTag("passage-${reference ?: "${passage.book}:${passage.target}"}"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(passage.label(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(passage.label(), style = MaterialTheme.typography.bodyLarge)
+                if (passage.until.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.study_stop_before, passage.until),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             if (enabled) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -226,6 +239,40 @@ private fun GetBible(bible: BibleNeed, actions: StudyActions, localOnly: Boolean
             ) { Text(stringResource(R.string.study_get, stringResource(bibleName(id)))) }
         }
         if (failed) Text(stringResource(R.string.study_get_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+}
+
+/** The plan's books that aren't on the phone, all got with one tap. */
+@Composable
+private fun GetBooks(missing: List<BookNeed>, actions: StudyActions, localOnly: Boolean) {
+    if (missing.isEmpty()) return
+    var asked by rememberSaveable { mutableStateOf(false) }
+    var failed by rememberSaveable { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("study-get-books")) {
+        val titles = missing.joinToString("; ") { it.title }
+        val sizes = missing.mapNotNull { it.getBytes }
+        Text(
+            if (sizes.size == missing.size) stringResource(R.string.study_get_books_line_sized, titles, bytesText(sizes.sum()))
+            else stringResource(R.string.study_get_books_line, titles),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (asked) {
+            Text(stringResource(R.string.study_getting), style = MaterialTheme.typography.bodySmall)
+            if (localOnly) Text(stringResource(R.string.study_local_only), style = MaterialTheme.typography.bodySmall)
+        } else {
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        // Every one is asked for, even after one fails.
+                        asked = missing.mapNotNull { it.getId }.map { actions.onGet(it) }.all { it }
+                        failed = !asked
+                    }
+                },
+                modifier = Modifier.padding(top = 4.dp).testTag("study-get-books-button"),
+            ) { Text(pluralStringResource(R.plurals.study_get_books, missing.size)) }
+        }
+        if (failed) Text(stringResource(R.string.study_get_books_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
 }
 
@@ -286,7 +333,7 @@ private fun AllUnits(ui: StudyUi, actions: StudyActions) {
         }
         if (open == unit.id) {
             UnitNotes(unit)
-            Passages(unit.passages, enabled = !ui.bible.missing, onOpen = actions.onOpen)
+            Passages(ui, unit.passages, actions)
             UnitQuestions(unit)
             if (ui.active) {
                 val marked = unit.id in done
@@ -319,7 +366,10 @@ fun PlanScreen(ui: StudyUi?, actions: StudyActions, onBack: () -> Unit, localOnl
             val credit = plan.credit.ifEmpty { stringResource(R.string.study_by, plan.author) }
             Text(credit + " · " + planLength(plan), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
             Text(plan.throughLine, style = MaterialTheme.typography.bodyLarge, modifier = side)
-            if (ui.bible.missing) {
+            val books = plan.requirements.filter { it.kind == Requirement.BOOK }
+            if (books.isNotEmpty() && (ui.bible.missing || ui.books.any { it.missing })) {
+                Text(stringResource(R.string.study_needs_books, books.joinToString("; ") { it.title }), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
+            } else if (ui.bible.missing) {
                 Text(stringResource(R.string.study_needs), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
             } else {
                 Text(stringResource(R.string.study_reading_from, ui.bible.useTitle), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)

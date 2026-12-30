@@ -36,6 +36,21 @@ data class BibleNeed(
     val missing: Boolean get() = useBookId == null
 }
 
+/** A book the plan reads by chapter, and whether it is on the phone. */
+data class BookNeed(
+    /** The plan's requirement id, which passages name. */
+    val id: String,
+    val title: String,
+    /** The installed edition: its catalog id and book row. */
+    val useId: String? = null,
+    val useBookId: String? = null,
+    /** With none installed: the one to get, and its size when the catalog is known. */
+    val getId: String? = null,
+    val getBytes: Long? = null,
+) {
+    val missing: Boolean get() = useBookId == null
+}
+
 /** Everything the Today card, the plan page and the widget draw. */
 data class StudyUi(
     val plan: StudyPlan,
@@ -45,7 +60,14 @@ data class StudyUi(
     val bible: BibleNeed,
     /** What is kept for this plan when it isn't the one being read. */
     val kept: PlanProgress? = null,
+    val books: List<BookNeed> = emptyList(),
 ) {
+    /** What [passage] is read in is on the phone. */
+    fun ready(passage: Passage): Boolean = when {
+        passage.bible != null -> !bible.missing
+        else -> books.any { it.id == passage.book && !it.missing }
+    }
+
     val active: Boolean get() = progress != null
 
     /**
@@ -78,6 +100,11 @@ class StudyRepository(
     private fun plan(id: String?): StudyPlan = plans.firstOrNull { it.id == id } ?: plans.first()
     private val tables = HashMap<String, BibleTable>()
 
+    private val chapterTables = HashMap<String, ChapterTable>()
+
+    private fun chapterTable(id: String): ChapterTable =
+        synchronized(chapterTables) { chapterTables.getOrPut(id) { ChapterTable.decode(asset("books/$id.json")) } }
+
     private fun asset(name: String): String = context.assets.open("studyplans/$name").bufferedReader().use { it.readText() }
 
     private fun table(id: String): BibleTable = synchronized(tables) { tables.getOrPut(id) { BibleTable.decode(asset("bibles/$id.json")) } }
@@ -93,7 +120,7 @@ class StudyRepository(
             val plan = plan(planId ?: p.active)
             val here = p.plans[plan.id]
             val active = p.active == plan.id
-            StudyUi(plan, date, here.takeIf { active }, need(plan, books), kept = here.takeIf { !active })
+            StudyUi(plan, date, here.takeIf { active }, need(plan, books), kept = here.takeIf { !active }, books = bookNeeds(plan, books))
         }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
     private fun installed(books: List<Book>, id: String): Book? {
@@ -111,6 +138,16 @@ class StudyRepository(
             getId = choice.get, getBytes = choice.get?.let { catalogBook(it)?.sizeBytes }, suggestId = choice.suggest,
         )
     }
+
+    private fun bookNeeds(plan: StudyPlan, books: List<Book>): List<BookNeed> =
+        plan.requirements.filter { it.kind == Requirement.BOOK }.map { requirement ->
+            val here = requirement.accepts.firstNotNullOfOrNull { id -> installed(books, id)?.let { id to it } }
+            val get = requirement.accepts.first().takeIf { here == null }
+            BookNeed(
+                requirement.id, requirement.title, useId = here?.first, useBookId = here?.second?.id,
+                getId = get, getBytes = get?.let { catalogBook(it)?.sizeBytes },
+            )
+        }
 
     /** The date may have changed: called when a screen comes back and at midnight. */
     fun refresh() {
@@ -154,7 +191,20 @@ class StudyRepository(
         val useId = need.useId ?: return@withContext null
         val book = bookshelf.book(bookId) ?: return@withContext null
         val ref = BibleRef.parse(reference) ?: return@withContext null
-        val spot = table(useId).spot(ref)?.let { spot ->
+        placeIn(book, table(useId).spot(ref))
+    }
+
+    /** Where a reading's first chapter is in its installed volume; null without the volume. */
+    suspend fun place(books: List<BookNeed>, passage: Passage): PassagePlace? = withContext(Dispatchers.IO) {
+        val need = books.firstOrNull { it.id == passage.book } ?: return@withContext null
+        val book = need.useBookId?.let { bookshelf.book(it) } ?: return@withContext null
+        val useId = need.useId ?: return@withContext null
+        val ref = passage.target?.let(ChapterRef::parse) ?: return@withContext null
+        placeIn(book, chapterTable(useId).spot(ref))
+    }
+
+    private fun placeIn(book: Book, expected: BibleSpot?): PassagePlace {
+        val spot = expected?.let { spot ->
             runCatching {
                 ZipFile(book.filePath).use { zip ->
                     val names = zip.entries().asSequence().map { it.name }.filter { it.endsWith(".xhtml") }.sorted().toList()
@@ -164,13 +214,13 @@ class StudyRepository(
                 }
             }.getOrNull()
         }
-        PassagePlace(bookId, book.title, spot?.href, spot?.progression ?: 0.0, spot?.before.orEmpty(), spot?.highlight.orEmpty())
+        return PassagePlace(book.id, book.title, spot?.href, spot?.progression ?: 0.0, spot?.before.orEmpty(), spot?.highlight.orEmpty())
     }
 
     companion object {
         const val PREFS = "study"
         private const val KEY = "progress"
         const val PLAN = "mcheyne-1842"
-        val PLANS = listOf(PLAN, "granger-marriage", "granger-women", "granger-parenting", "granger-men")
+        val PLANS = listOf(PLAN, "granger-marriage", "granger-women", "granger-parenting", "granger-men", "granger-city-of-god")
     }
 }

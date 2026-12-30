@@ -66,4 +66,20 @@
         <item quantity="many">%d sesiones</item>
         <item quantity="other">%d sesiones</item>
     </plurals>
+    <string name="study_stop_before">Detente antes de “%1$s…”</string>
+    <string name="study_needs_books">Necesita: %1$s; y una Biblia (World English, Berean o King James)</string>
+    <string name="study_get_books_line">Este plan lee %1$s.</string>
+    <string name="study_get_books_line_sized">Este plan lee %1$s (%2$s).</string>
+    <string name="study_get_books_failed">No se pudo iniciar la descarga. Busca el libro en Explorar.</string>
+    <string name="study_widget_no_books">Faltan sus libros. Toca para obtenerlos.</string>
+    <plurals name="study_widget_more">
+        <item quantity="one">%1$d más</item>
+        <item quantity="many">%1$d más</item>
+        <item quantity="other">%1$d más</item>
+    </plurals>
+    <plurals name="study_get_books">
+        <item quantity="one">Obtener el libro</item>
+        <item quantity="many">Obtener los libros</item>
+        <item quantity="other">Obtener los libros</item>
+    </plurals>
 </resources>

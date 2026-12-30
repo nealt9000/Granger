@@ -64,6 +64,7 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | Plan page: start today or from day 1, move missed days, stop, source | SwiftUI page | GRA-209 | [ ] |
 | Home-screen widget for today's passages, changing at midnight | WidgetKit timeline with one entry a day | GRA-209 | [ ] |
 | Granger's own plans (Marriage, Women, Parenting, Men): own-pace schedule, notes and questions, the list of plans, the widget showing the next unit | Shared plans and engine are ready; SwiftUI list, notes, Done and Undo, widget entry | GRA-217 | [ ] |
+| City of God plan: readings by chapter in two volumes (chapter tables in `studyplans/books/`), "stop before" lines, getting both books with one tap | Shared plan, `ChapterRef` and tables are ready; SwiftUI rows, the get button, opening a chapter, widget lines | GRA-219 | [ ] |
 
 ## Explore
 

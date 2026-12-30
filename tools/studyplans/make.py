@@ -8,6 +8,9 @@ The plans in `plans/` are the source for the tables. M'Cheyne's is rebuilt from 
 `mcheyne.imp.txt` is src/mcheyne.imp.txt of https://github.com/DavidHaslam/MCheyne-Daily-Bread-SWORD (public domain,
 commit 5409338). DIR holds the three Bible EPUBs as the catalog ships them, named `<catalog id>*.epub`.
 
+A plan may also read chapters of a book (GRA-219: Augustine's City of God, two volumes). DIR then holds those EPUBs too,
+and `books/<catalog id>.json` says where each of the volume's chapters starts.
+
 A table says, for one Bible edition, where each chapter starts (file, heading anchor, how far into the file, and the
 words there) and where each verse starts that a bundled plan's reading begins at. Run it again when a plan or a Bible
 edition changes; BundledPlanTest checks that every passage resolves.
@@ -41,6 +44,10 @@ NAMES = (
 BY_NAME = dict(zip(NAMES, OSIS), Song=OSIS[21])
 
 EDITIONS = ("gc-world-english-bible", "gc-berean-standard-bible", "gc-king-james-bible")
+
+# Books read by chapter: catalog id -> the number of its first book.
+VOLUMES = {"gc-city-of-god-volume-1": 1, "gc-city-of-god-volume-2": 14}
+VOLUME_BOOKS = {"gc-city-of-god-volume-1": 13, "gc-city-of-god-volume-2": 9}
 
 # Typing errors in the source, each checked against the readings either side of it.
 FIXES = {
@@ -246,6 +253,76 @@ def table(edition, epub, plans):
     return out
 
 
+def volume(edition, epub):
+    """City of God: an `<h2>Book …</h2>` per book, a `<p>` "8. <i>title</i>" per chapter, and Book 1's "PREFACE".
+
+    Returns "book.chapter" -> place (the preface is chapter 0) and "book.chapter" -> the chapter's text.
+    """
+    number = VOLUMES[edition] - 1
+    places, texts, current = {}, {}, None
+    for href, body in spine(epub):
+        content, elements = walk(body)
+        for element, offset in elements:
+            tag = local(element.tag)
+            text = "".join(element.itertext()).strip()
+            if tag == "h2":
+                current = None
+                if text.startswith("Book "):
+                    number += 1
+                continue
+            if tag != "p" or number < VOLUMES[edition]:
+                continue
+            heading = re.match(r"(\d+)\s*[.,]\s", text)
+            inner = [local(c.tag) for c in element if local(c.tag) not in ("a", "span")]
+            if number == 1 and text.startswith("PREFACE"):
+                chapter = 0
+            elif heading and (element.get("class") == "center" or inner[:1] == ["i"]):
+                chapter = int(heading[1])
+            else:
+                if current:
+                    texts[current].append(text)
+                continue
+            current = f"{number}.{chapter}"
+            if current in places:
+                sys.exit(f"{edition}: chapter {current} twice")
+            places[current] = place(href, content, offset + len(element.text or "") - len((element.text or "").lstrip()))
+            texts[current] = []
+    books = range(VOLUMES[edition], VOLUMES[edition] + VOLUME_BOOKS[edition])
+    for book in books:
+        chapters = sorted(int(k.split(".")[1]) for k in places if k.split(".")[0] == str(book) and not k.endswith(".0"))
+        if not chapters or chapters != list(range(1, len(chapters) + 1)):
+            sys.exit(f"{edition}: Book {book} has chapters {chapters}")
+    if number != books[-1]:
+        sys.exit(f"{edition}: found books up to {number}")
+    return places, {k: " ".join(" ".join(v).split()) for k, v in texts.items()}
+
+
+def chapters_of(target):
+    """"4.3-4.4" or "1.8" -> the chapters named, "4.3", "4.4"."""
+    m = re.fullmatch(r"(\d+)\.(\d+)(?:-\1\.(\d+))?", target)
+    if not m or int(m[3] or m[2]) < int(m[2]):
+        sys.exit(f"bad chapter reference: {target}")
+    return [f"{m[1]}.{c}" for c in range(int(m[2]), int(m[3] or m[2]) + 1)]
+
+
+def chapter_table(edition, epub, plans):
+    places, texts = volume(edition, epub)
+    for plan in plans:
+        accepts = {r["id"]: r["accepts"] for r in plan["requirements"] if r["kind"] == "book"}
+        for unit in plan["units"]:
+            for passage in unit["passages"]:
+                if edition not in accepts.get(passage.get("book"), []):
+                    continue
+                chapters = chapters_of(passage["target"])
+                for c in chapters:
+                    if c not in places:
+                        sys.exit(f"{edition}: no chapter {c} ({unit['id']})")
+                until = passage.get("until")
+                if until and until not in texts[chapters[-1]]:
+                    sys.exit(f"{edition}: {passage['target']} has no \"{until}\"")
+    return {"edition": edition, "chapters": places}
+
+
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -264,11 +341,16 @@ def main():
     plans = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((out / "plans").glob("*.json"))]
     if "mcheyne-1842" not in {p["id"] for p in plans}:
         sys.exit("no M'Cheyne plan: give --mcheyne")
-    for edition in EDITIONS:
+    def epub(edition):
         found = sorted(glob.glob(f"{glob.escape(a.bibles)}/{edition}*.epub"))
         if len(found) != 1:
             sys.exit(f"expected one {edition}*.epub in {a.bibles}, found {len(found)}")
-        write(out / f"bibles/{edition}.json", table(edition, found[0], plans))
+        return found[0]
+
+    for edition in EDITIONS:
+        write(out / f"bibles/{edition}.json", table(edition, epub(edition), plans))
+    for edition in VOLUMES:
+        write(out / f"books/{edition}.json", chapter_table(edition, epub(edition), plans))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,670 @@
+{
+ "id": "granger-city-of-god",
+ "version": 1,
+ "subject": "devotion",
+ "focus": "classics",
+ "title": "Two Loves, Two Cities",
+ "language": "en",
+ "credit": "Arranged by Granger, approved by Neal Thompson",
+ "throughLine": "Augustine’s City of God, translated by Marcus Dods: what do we love, and what does it make of us together?",
+ "schedule": "sequence",
+ "unit": "session",
+ "requirements": [
+  {
+   "id": "bible",
+   "kind": "bible",
+   "accepts": [
+    "gc-world-english-bible",
+    "gc-berean-standard-bible",
+    "gc-king-james-bible"
+   ],
+   "required": true,
+   "recommended": "gc-world-english-bible"
+  },
+  {
+   "id": "volume-1",
+   "kind": "book",
+   "title": "The City of God, volume 1",
+   "accepts": [
+    "gc-city-of-god-volume-1"
+   ],
+   "required": true
+  },
+  {
+   "id": "volume-2",
+   "kind": "book",
+   "title": "The City of God, volume 2",
+   "accepts": [
+    "gc-city-of-god-volume-2"
+   ],
+   "required": true
+  }
+ ],
+ "units": [
+  {
+   "id": "s1",
+   "title": "Two cities, mixed together",
+   "note": "Good and bad people get the same sun, the same rain and the same disasters. Nobody can sort the two cities by looking.",
+   "care": [
+    "The two cities are not the church and the world, or one nation and another. Augustine says that some who are enemies now may be future friends, and that the church holds people who don’t belong."
+   ],
+   "questions": [
+    "Where have you sorted people into two camps by what you can see?",
+    "What good have you been given lately that others were given too?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "1.0"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "1.8"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "1.35"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Jas.4.6"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.5.45"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Rom.2.4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "What can’t be taken",
+   "note": "Losing things shows what we were leaning on.",
+   "questions": [
+    "What loss have you felt most sharply, and what did it show you were leaning on?",
+    "What do you have that could not be taken from you?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "1.10",
+     "until": "But some good and Christian men have been put to the torture"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "1.29"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Rom.8.28"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Tim.6.6-1Tim.6.10"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Tim.6.17-1Tim.6.19"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Job.1.21"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.6.19-Matt.6.21"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.42.10"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Power without justice",
+   "note": "A kingdom without justice is a robber band that got big. A good ruler is measured by justice and mercy, not by winning.",
+   "care": [
+    "Augustine praises rulers who use their power to spread the worship of God. Worship can’t be forced, and his arguments were later used to defend coercion."
+   ],
+   "questions": [
+    "Where do you have some say over other people, and how would they describe your use of it?",
+    "Where have you counted winning as proof of being right?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "4.3-4.4"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "5.24"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "2Pet.2.19"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "The hunger for praise",
+   "note": "Wanting to be admired can produce real good, and still leave us serving ourselves.",
+   "questions": [
+    "Whose admiration are you working for?",
+    "What good would you still do if nobody ever knew?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "5.14"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "5.19"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "John.5.44"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "John.12.43"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.5.16"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.6.1"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Prov.8.15"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "title": "The gift God asks for",
+   "note": "Mercy is the sacrifice. The offering is us, together.",
+   "questions": [
+    "What have you offered God in place of mercy?",
+    "Who could you show mercy to this week?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "10.5-10.6"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.51.16-Ps.51.17"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.50.14-Ps.50.15"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Mic.6.6-Mic.6.8"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Hos.6.6"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Heb.13.16"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.22.37-Matt.22.40"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Rom.12.1-Rom.12.2"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "title": "A good world, a bent love",
+   "note": "Nothing God made is bad. Greed is not a fault in the gold; it is love out of order.",
+   "questions": [
+    "Which good thing do you love out of its order?",
+    "What would loving it rightly look like this week?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "11.1"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "12.7-12.8"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.87.3"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.46.4"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.19.12"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "title": "Two loves",
+   "note": "“Two cities have been formed by two loves.” Pride is living as if we were our own source.",
+   "questions": [
+    "Where do you live as if you were your own source?",
+    "What do your choices this week show that you love?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "14.4"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "14.13"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "14.28"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Cor.3.3"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gen.3.5"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Prov.18.12"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Rom.1.21-Rom.1.25"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.3.3"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.18.1"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Cor.15.28"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "title": "Two brothers, and how to mend",
+   "note": "Envy treats goodness as if sharing made it smaller. Augustine says it grows. Then he turns to forgiving each other.",
+   "care": [
+    "Chapter 1 says that one city is destined to reign with God and the other to be punished. Christians disagree about this, and it is never ours to say it about a person.",
+    "Genesis 4:8, where Cain kills his brother, is our addition so that you can read it."
+   ],
+   "questions": [
+    "Whose good do you find hard to be glad about?",
+    "Is there someone you need to go to, or forgive?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "15.1"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "15.4-15.6"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gen.4.8"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gen.4.17"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Cor.15.46"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gal.6.1-Gal.6.2"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Thess.5.14-1Thess.5.15"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Eph.4.26"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.18.15"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.18.35"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Heb.12.14"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "title": "A promise for all peoples",
+   "note": "The promise to Abraham is for all nations. Job, an outsider, belonged. The net holds every kind, and the sorting isn’t ours.",
+   "care": [
+    "The two cities are not the church and the world, or one nation and another. The church holds people who don’t belong, and the sorting is not ours."
+   ],
+   "questions": [
+    "Who have you assumed is outside God’s reach?",
+    "Where have you been doing the sorting yourself?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "16.16"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "18.47",
+     "until": "So that there is nothing of more weight"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "18.49"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gen.12.1-Gen.12.3"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Tim.2.5"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.13.47-Matt.13.50"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "title": "Life together hurts",
+   "note": "Homes, courts, wars, friends: every human bond can wound. Even a just war is something to grieve.",
+   "care": [
+    "Chapter 5 quotes a Roman comedy that calls marriage a misery. It is a joke from a play, not teaching.",
+    "Augustine grieves over war and over torture, and still thinks a judge must do his duty. His grief is no permission."
+   ],
+   "questions": [
+    "Which bond is hurting you now, or which have you wounded?",
+    "What have you stopped grieving that you should still grieve?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.5-19.8"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.10.36"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Job.7.1"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.18.7"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.24.12"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "title": "The peace we share",
+   "note": "A people is known by what it loves together. God’s people come from every nation and language, and work for the peace of the place they live in.",
+   "care": [
+    "One line in chapter 17 speaks of enemies being quelled. Read on: the heavenly city calls people out of every nation and keeps their own customs.",
+    "Chapters 14 to 16, on slavery and rule in the home, are left out of this study. If you want to read them, they are Book 19, chapters 14–16, in the second volume."
+   ],
+   "questions": [
+    "What do the people you belong to love together?",
+    "What can you do this week for the peace of the place you live in?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.11"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.17"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.24"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.26-19.27"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.147.12-Ps.147.14"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Jer.29.7"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Tim.2.2"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.144.15"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.6.12"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gal.5.6"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Jas.2.17"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "title": "The end without end",
+   "note": "“There we shall rest and see, see and love, love and praise.”",
+   "care": [
+    "Chapter 30 says that the saints will know of the sufferings of the lost. It is a hard line, and Christians read it differently."
+   ],
+   "questions": [
+    "What are you hoping for at the end?",
+    "Where could you stop and rest in God this week?"
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "20.17"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "22.30"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Rev.21.2-Rev.21.5"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Cor.15.55"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.84.4"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.46.10"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gen.2.2-Gen.2.3"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Cor.15.28"
+    }
+   ]
+  }
+ ]
+}

@@ -22,6 +22,7 @@ class StudyScreensTest {
     private val actions = StudyActions(
         onOpen = { calls += "open:$it" }, onDone = { id, done -> calls += "done:$id:$done" },
         onStart = { calls += "start:$it" }, onPlan = { calls += "plan" }, onPlans = { calls += "plans" },
+        onRead = { calls += "read:${it.target}" }, onGet = { calls += "get:$it"; true },
     )
     private val plan = StudyPlan(
         "p", 1, "devotion", title = "Plan", author = "A",
@@ -51,6 +52,38 @@ class StudyScreensTest {
         compose.onNodeWithTag("study-get-button").assertIsDisplayed()
         compose.onNodeWithTag("passage-Gen.1").performClick()
         assertThat(calls).isEmpty()
+    }
+
+    private val work = StudyPlan(
+        "w", 1, "devotion", title = "Work", credit = "By us", schedule = StudyPlan.SEQUENCE,
+        units = listOf(
+            PlanUnit(
+                "s1", title = "One",
+                passages = listOf(
+                    Passage("reading", "Augustine", book = "v1", target = "1.8", until = "But some"),
+                    Passage("scripture", "Scripture", bible = "Ps.121"),
+                ),
+            ),
+        ),
+    )
+
+    private fun work(vararg books: BookNeed) =
+        StudyUi(work, today, PlanEngine.start(work, today, false), have, books = books.toList())
+
+    @Test fun aReadingOpensInItsVolume() {
+        compose.setContent { TodayCard(work(BookNeed("v1", "Volume 1", useId = "a", useBookId = "book:a")), actions) }
+        compose.onNodeWithTag("passage-v1:1.8").performClick()
+        assertThat(calls).containsExactly("read:1.8")
+    }
+
+    @Test fun withNoVolumesOneTapGetsThemBothAndScriptureStillOpens() {
+        val missing = arrayOf(BookNeed("v1", "Volume 1", getId = "a"), BookNeed("v2", "Volume 2", getId = "b"))
+        compose.setContent { TodayCard(work(*missing), actions) }
+        compose.onNodeWithTag("passage-v1:1.8").performClick()
+        compose.onNodeWithTag("study-get-books-button").performClick()
+        compose.onNodeWithTag("passage-Ps.121").performClick()
+        compose.waitForIdle()
+        assertThat(calls).containsExactly("get:a", "get:b", "open:Ps.121").inOrder()
     }
 
     @Test fun thePlanPageStartsThePlan() {
