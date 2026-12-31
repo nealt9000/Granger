@@ -469,15 +469,18 @@
   {
    "id": "s11",
    "title": "Of the happiness of the eternal peace, which constitutes the end or true perfection of the saints",
-   "care": [
-    "Book 19, chapters 14–16, are left out of this plan. They are in The City of God, volume 2."
-   ],
    "passages": [
     {
      "role": "reading",
      "group": "Augustine",
      "book": "volume-2",
      "target": "19.11"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.14-19.16"
     },
     {
      "role": "reading",
@@ -501,6 +504,31 @@
      "role": "scripture",
      "group": "Scripture",
      "bible": "Ps.147.12-Ps.147.14"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Tim.5.8"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gen.1.26"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Dan.9.1-Dan.9.27"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "John.8.34"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "2Pet.2.19"
     },
     {
      "role": "scripture",

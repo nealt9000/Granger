@@ -27,7 +27,7 @@ class BundledPlanTest {
         assertThat(bibles).containsExactly("gc-world-english-bible", "gc-berean-standard-bible", "gc-king-james-bible")
     }
 
-    /** No commentary of ours: a plan we arranged holds the author's words, references and one plain pointer (GRA-219). */
+    /** No commentary of ours: a plan we arranged holds the author's words and references (GRA-219). */
     @Test fun cityOfGodCreditsItsAuthorAndAddsNoCommentary() {
         val p = plans.single { it.id == "granger-city-of-god" }
         assertThat(p.sequence).isTrue()
@@ -39,9 +39,7 @@ class BundledPlanTest {
         assertThat(p.throughLine).startsWith("“Accordingly, two cities have been formed by two loves")
         assertThat(p.units).hasSize(12)
         assertThat(p.units.all { it.title.isNotEmpty() && it.note.isEmpty() }).isTrue()
-        assertThat(p.units.flatMap { it.care }).containsExactly(
-            "Book 19, chapters 14–16, are left out of this plan. They are in The City of God, volume 2.",
-        )
+        assertThat(p.units.flatMap { it.care }).isEmpty()
         assertThat(p.requirement(Requirement.BIBLE)!!.accepts).isEqualTo(bibles)
         assertThat(p.requirement(Requirement.BIBLE)!!.recommended).isEqualTo("gc-world-english-bible")
     }
@@ -54,11 +52,11 @@ class BundledPlanTest {
     }
     private fun chapters(id: String) = ChapterTable.decode(File(root, "books/$id.json").readText())
 
-    @Test fun cityOfGodReadsItsTwoVolumesAndSkipsTheHouseholdChapters() {
+    @Test fun cityOfGodReadsItsTwoVolumesWithTheHardChapters() {
         val plan = plans.single { it.id == "granger-city-of-god" }
         assertThat(plan.requirements.filter { it.kind == Requirement.BOOK }.map { it.accepts.single() })
             .containsExactly("gc-city-of-god-volume-1", "gc-city-of-god-volume-2").inOrder()
-        assertThat(readings).hasSize(27)
+        assertThat(readings).hasSize(28)
         for ((volume, passage) in readings) {
             val ref = ChapterRef.parse(passage.target!!)!!
             val table = chapters(volume)
@@ -66,7 +64,7 @@ class BundledPlanTest {
             assertThat(table.holds(ref) to passage.target).isEqualTo(true to passage.target)
         }
         val read = readings.flatMap { ChapterRef.parse(it.second.target!!)!!.keys }.toSet()
-        assertThat(read).containsNoneOf("19.14", "19.15", "19.16")
+        assertThat(read).containsAtLeast("19.14", "19.15", "19.16")
         assertThat(ChapterRef.parse("4.3-4.4")!!.label()).isEqualTo("Book 4, chapters 3–4")
         assertThat(ChapterRef.parse("1.0")!!.label()).isEqualTo("Book 1, preface")
         assertThat(ChapterRef.parse("4.4-4.3")).isNull()
