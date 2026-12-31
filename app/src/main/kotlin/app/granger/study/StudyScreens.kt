@@ -66,7 +66,7 @@ internal fun bibleName(id: String?): Int = when (id) {
 }
 
 /** "Genesis 1" or "Book 1, chapter 8", as the page, the card and the widget list it. */
-internal fun Passage.label(): String =
+internal fun Passage.label(): String = label.ifEmpty { null } ?:
     bible?.let { BibleRef.parse(it)?.label() } ?: target?.let { ChapterRef.parse(it)?.label() ?: it }.orEmpty()
 
 /** Home's card: the reading that is next and Done; with no plan, the way to choose one. */
@@ -188,7 +188,13 @@ private fun Passages(ui: StudyUi, passages: List<Passage>, actions: StudyActions
                 .testTag("passage-${reference ?: "${passage.book}:${passage.target}"}"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(passage.label(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(passage.label(), style = MaterialTheme.typography.bodyLarge)
+                if (passage.until.isNotEmpty()) Text(
+                    stringResource(R.string.study_until, passage.until),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (enabled) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -346,10 +352,11 @@ fun PlanScreen(ui: StudyUi?, actions: StudyActions, onBack: () -> Unit, localOnl
             Text(plan.throughLine, style = MaterialTheme.typography.bodyLarge, modifier = side)
             val books = plan.requirements.filter { it.kind == Requirement.BOOK }
             if (books.isNotEmpty() && (ui.bible.missing || ui.books.any { it.missing })) {
-                Text(stringResource(R.string.study_needs_books, books.joinToString("; ") { it.title }), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
+                val needs = if (ui.bible.needed) R.string.study_needs_books else R.string.study_needs_only_books
+                Text(stringResource(needs, books.joinToString("; ") { it.title }), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
             } else if (ui.bible.missing) {
                 Text(stringResource(R.string.study_needs), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
-            } else {
+            } else if (ui.bible.needed) {
                 Text(stringResource(R.string.study_reading_from, ui.bible.useTitle), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
                 ui.bible.suggestId?.let { Text(stringResource(R.string.study_suggest, stringResource(bibleName(it))), style = MaterialTheme.typography.bodySmall, modifier = side) }
             }

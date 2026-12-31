@@ -1,0 +1,367 @@
+{
+  "id": "granger-friendship",
+  "version": 1,
+  "subject": "philosophy",
+  "focus": "classics",
+  "title": "Aristotle on Friendship",
+  "language": "en",
+  "author": "Aristotle",
+  "source": "The Nicomachean Ethics, books VIII and IX, translated by F. H. Peters (1881)",
+  "rights": "Public domain in the USA",
+  "credit": "Materials Arranged by Granger",
+  "context": "Aristotle (384–322 BC), born at Stagira, studied under Plato in Athens and later taught there at the Lyceum. The Nicomachean Ethics comes from his teaching in those years; books VIII and IX are on friendship. In them he takes up questions about friendship that earlier thinkers and common opinion had raised.",
+  "throughLine": "“For no one would care to live without friends, though he had all other good things.” Aristotle, Ethics, Book VIII, chapter 1",
+  "schedule": "sequence",
+  "unit": "session",
+  "requirements": [
+    {
+      "id": "nicomachean-ethics",
+      "kind": "book",
+      "accepts": [
+        "gc-nicomachean-ethics"
+      ],
+      "required": true,
+      "title": "The Nicomachean Ethics"
+    }
+  ],
+  "units": [
+    {
+      "id": "s1",
+      "title": "Book 8, chapter 1",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.1",
+          "label": "Book 8, chapter 1"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Book 8, chapter 2",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.2",
+          "label": "Book 8, chapter 2"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Book 8, chapter 3",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.3",
+          "label": "Book 8, chapter 3"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Book 8, chapter 4",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.4",
+          "label": "Book 8, chapter 4"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Book 8, chapter 5",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.5",
+          "label": "Book 8, chapter 5"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Book 8, chapter 6",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.6",
+          "label": "Book 8, chapter 6"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "Book 8, chapter 7",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.7",
+          "label": "Book 8, chapter 7"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "title": "Book 8, chapter 8",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.8",
+          "label": "Book 8, chapter 8"
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "title": "Book 8, chapter 9",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.9",
+          "label": "Book 8, chapter 9"
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "title": "Book 8, chapter 10",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.10",
+          "label": "Book 8, chapter 10"
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "title": "Book 8, chapter 11",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.11",
+          "label": "Book 8, chapter 11"
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "title": "Book 8, chapter 12",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.12",
+          "label": "Book 8, chapter 12"
+        }
+      ]
+    },
+    {
+      "id": "s13",
+      "title": "Book 8, chapter 13",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.13",
+          "label": "Book 8, chapter 13"
+        }
+      ]
+    },
+    {
+      "id": "s14",
+      "title": "Book 8, chapter 14",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "8.14",
+          "label": "Book 8, chapter 14"
+        }
+      ]
+    },
+    {
+      "id": "s15",
+      "title": "Book 9, chapter 1",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.1",
+          "label": "Book 9, chapter 1"
+        }
+      ]
+    },
+    {
+      "id": "s16",
+      "title": "Book 9, chapter 2",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.2",
+          "label": "Book 9, chapter 2"
+        }
+      ]
+    },
+    {
+      "id": "s17",
+      "title": "Book 9, chapter 3",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.3",
+          "label": "Book 9, chapter 3"
+        }
+      ]
+    },
+    {
+      "id": "s18",
+      "title": "Book 9, chapter 4",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.4",
+          "label": "Book 9, chapter 4"
+        }
+      ]
+    },
+    {
+      "id": "s19",
+      "title": "Book 9, chapter 5",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.5",
+          "label": "Book 9, chapter 5"
+        }
+      ]
+    },
+    {
+      "id": "s20",
+      "title": "Book 9, chapter 6",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.6",
+          "label": "Book 9, chapter 6"
+        }
+      ]
+    },
+    {
+      "id": "s21",
+      "title": "Book 9, chapter 7",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.7",
+          "label": "Book 9, chapter 7"
+        }
+      ]
+    },
+    {
+      "id": "s22",
+      "title": "Book 9, chapter 8",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.8",
+          "label": "Book 9, chapter 8"
+        }
+      ]
+    },
+    {
+      "id": "s23",
+      "title": "Book 9, chapter 9",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.9",
+          "label": "Book 9, chapter 9"
+        }
+      ]
+    },
+    {
+      "id": "s24",
+      "title": "Book 9, chapter 10",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.10",
+          "label": "Book 9, chapter 10"
+        }
+      ]
+    },
+    {
+      "id": "s25",
+      "title": "Book 9, chapter 11",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.11",
+          "label": "Book 9, chapter 11"
+        }
+      ]
+    },
+    {
+      "id": "s26",
+      "title": "Book 9, chapter 12",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Aristotle",
+          "book": "nicomachean-ethics",
+          "target": "9.12",
+          "label": "Book 9, chapter 12"
+        }
+      ]
+    }
+  ]
+}
