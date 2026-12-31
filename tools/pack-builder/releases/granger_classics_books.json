@@ -1940,6 +1940,23 @@
       "releaseDate": "2026-12-28"
     },
     {
+      "id": "gc-orthodoxy",
+      "title": "Orthodoxy",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1908,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 185074,
+      "sha256": "611f8b90e6edf9887e55ac141156db82c38d1d46ff09b46b89eb56b51e820d2e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-orthodoxy_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
       "id": "gc-iliad",
       "title": "The Iliad",
       "author": "Homer",

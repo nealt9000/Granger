@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-28T06:25:36Z",
+  "generatedAt": "2026-12-31T16:27:31Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -30850,6 +30850,36 @@
       ]
     },
     {
+      "id": "gc-orthodoxy",
+      "title": "Orthodoxy",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 185074,
+      "sha256": "611f8b90e6edf9887e55ac141156db82c38d1d46ff09b46b89eb56b51e820d2e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-orthodoxy_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1908,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-orthodoxy_2026-12-31.glink",
+          "sha256": "a3d133795c032406591fc1b2dee2e4a7038a406982be71be85a57f0208c7b9fc",
+          "sizeBytes": 57344,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
       "id": "gc-iliad",
       "title": "The Iliad",
       "author": "Homer",
@@ -51739,6 +51769,7 @@
         "gc-proslogium-and-monologium",
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
+        "gc-orthodoxy",
         "gc-iliad",
         "gc-odyssey",
         "gc-aeneid",
@@ -52211,6 +52242,7 @@
         "gc-proslogium-and-monologium",
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
+        "gc-orthodoxy",
         "gc-iliad",
         "gc-odyssey",
         "gc-aeneid",
@@ -52694,7 +52726,8 @@
         "gc-enneads-volume-4",
         "gc-proslogium-and-monologium",
         "gc-works-of-mencius",
-        "gc-moral-letters-to-lucilius"
+        "gc-moral-letters-to-lucilius",
+        "gc-orthodoxy"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -54113,7 +54146,8 @@
         "gc-enneads-volume-4",
         "gc-proslogium-and-monologium",
         "gc-works-of-mencius",
-        "gc-moral-letters-to-lucilius"
+        "gc-moral-letters-to-lucilius",
+        "gc-orthodoxy"
       ],
       "i18n": {
         "es": {
@@ -54657,6 +54691,7 @@
         "gc-proslogium-and-monologium",
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
+        "gc-orthodoxy",
         "internet-encyclopedia-philosophy_en_all",
         "wikipedia_en_history_maxi",
         "philosophy.stackexchange.com_en_all",
@@ -84107,6 +84142,7 @@
           "gc-proslogium-and-monologium",
           "gc-works-of-mencius",
           "gc-moral-letters-to-lucilius",
+          "gc-orthodoxy",
           "wikipedia_en_history_maxi",
           "philosophy.stackexchange.com_en_all",
           "christianity.stackexchange.com_en_all",
@@ -84203,5 +84239,7769 @@
         "Caribbean"
       ]
     }
+  },
+  "rooms": {
+    "also": {
+      "art.comics": [
+        "anime.stackexchange.com_en_all"
+      ],
+      "art.design": [
+        "photo.stackexchange.com_en_all",
+        "graphicdesign.stackexchange.com_en_all"
+      ],
+      "art.painting": [
+        "crafts.stackexchange.com_en_all"
+      ],
+      "business.industry": [
+        "economics.stackexchange.com_en_all"
+      ],
+      "business.money": [
+        "money.stackexchange.com_en_all",
+        "economics.stackexchange.com_en_all"
+      ],
+      "film.animation": [
+        "anime.stackexchange.com_en_all"
+      ],
+      "film.films": [
+        "movies.stackexchange.com_en_all"
+      ],
+      "film.tv": [
+        "movies.stackexchange.com_en_all"
+      ],
+      "food.dishes": [
+        "cooking.stackexchange.com_en_all"
+      ],
+      "food.drinks": [
+        "coffee.stackexchange.com_en_all",
+        "homebrew.stackexchange.com_en_all",
+        "alcohol.stackexchange.com_en_all"
+      ],
+      "food.farming": [
+        "gardening.stackexchange.com_en_all"
+      ],
+      "food.fruitveg": [
+        "gardening.stackexchange.com_en_all",
+        "cooking.stackexchange.com_en_all"
+      ],
+      "food.ingredients": [
+        "cooking.stackexchange.com_en_all"
+      ],
+      "food.sweet": [
+        "cooking.stackexchange.com_en_all"
+      ],
+      "games.table": [
+        "boardgames.stackexchange.com_en_all",
+        "chess.stackexchange.com_en_all",
+        "poker.stackexchange.com_en_all"
+      ],
+      "games.video": [
+        "gaming.stackexchange.com_en_all"
+      ],
+      "health.body": [
+        "medicalsciences.stackexchange.com_en_all",
+        "biology.stackexchange.com_en_all"
+      ],
+      "health.diseases": [
+        "medicalsciences.stackexchange.com_en_all"
+      ],
+      "health.medicines": [
+        "medicalsciences.stackexchange.com_en_all"
+      ],
+      "health.mind": [
+        "psychology.stackexchange.com_en_all"
+      ],
+      "history.ancient": [
+        "history.stackexchange.com_en_all"
+      ],
+      "history.empires": [
+        "history.stackexchange.com_en_all"
+      ],
+      "history.exploration": [
+        "history.stackexchange.com_en_all"
+      ],
+      "history.medieval": [
+        "history.stackexchange.com_en_all"
+      ],
+      "history.modern": [
+        "history.stackexchange.com_en_all"
+      ],
+      "history.revolutions": [
+        "history.stackexchange.com_en_all"
+      ],
+      "history.rulers": [
+        "history.stackexchange.com_en_all"
+      ],
+      "history.war": [
+        "history.stackexchange.com_en_all"
+      ],
+      "languages.langs": [
+        "linguistics.stackexchange.com_en_all",
+        "languagelearning.stackexchange.com_en_all"
+      ],
+      "languages.scripts": [
+        "linguistics.stackexchange.com_en_all"
+      ],
+      "languages.words": [
+        "linguistics.stackexchange.com_en_all",
+        "english.stackexchange.com_en_all"
+      ],
+      "literature.books": [
+        "literature.stackexchange.com_en_all"
+      ],
+      "literature.characters": [
+        "literature.stackexchange.com_en_all",
+        "scifi.stackexchange.com_en_all"
+      ],
+      "literature.kinds": [
+        "writing.stackexchange.com_en_all",
+        "literature.stackexchange.com_en_all"
+      ],
+      "literature.myths": [
+        "mythology.stackexchange.com_en_all"
+      ],
+      "literature.novelists": [
+        "literature.stackexchange.com_en_all"
+      ],
+      "literature.poets": [
+        "literature.stackexchange.com_en_all"
+      ],
+      "music.classical": [
+        "music.stackexchange.com_en_all"
+      ],
+      "music.genres": [
+        "music.stackexchange.com_en_all",
+        "musicfans.stackexchange.com_en_all"
+      ],
+      "music.instruments": [
+        "music.stackexchange.com_en_all"
+      ],
+      "music.pop": [
+        "musicfans.stackexchange.com_en_all"
+      ],
+      "music.songs": [
+        "musicfans.stackexchange.com_en_all"
+      ],
+      "nature.environment": [
+        "sustainability.stackexchange.com_en_all",
+        "earthscience.stackexchange.com_en_all"
+      ],
+      "nature.evolution": [
+        "biology.stackexchange.com_en_all"
+      ],
+      "nature.farm": [
+        "pets.stackexchange.com_en_all"
+      ],
+      "places.travel": [
+        "travel.stackexchange.com_en_all"
+      ],
+      "religion.faiths": [
+        "christianity.stackexchange.com_en_all",
+        "islam.stackexchange.com_en_all",
+        "judaism.stackexchange.com_en_all",
+        "hinduism.stackexchange.com_en_all",
+        "buddhism.stackexchange.com_en_all"
+      ],
+      "religion.figures": [
+        "christianity.stackexchange.com_en_all",
+        "islam.stackexchange.com_en_all",
+        "judaism.stackexchange.com_en_all"
+      ],
+      "religion.myths": [
+        "mythology.stackexchange.com_en_all"
+      ],
+      "religion.philosophy": [
+        "philosophy.stackexchange.com_en_all"
+      ],
+      "religion.scripture": [
+        "hermeneutics.stackexchange.com_en_all",
+        "christianity.stackexchange.com_en_all",
+        "islam.stackexchange.com_en_all",
+        "judaism.stackexchange.com_en_all",
+        "hinduism.stackexchange.com_en_all",
+        "buddhism.stackexchange.com_en_all"
+      ],
+      "science.chem": [
+        "chemistry.stackexchange.com_en_all"
+      ],
+      "science.discoveries": [
+        "hsm.stackexchange.com_en_all"
+      ],
+      "science.earth": [
+        "earthscience.stackexchange.com_en_all"
+      ],
+      "science.life": [
+        "biology.stackexchange.com_en_all"
+      ],
+      "science.maths": [
+        "math.stackexchange.com_en_all",
+        "puzzling.stackexchange.com_en_all"
+      ],
+      "science.mind": [
+        "psychology.stackexchange.com_en_all"
+      ],
+      "science.physics": [
+        "physics.stackexchange.com_en_all"
+      ],
+      "science.space": [
+        "astronomy.stackexchange.com_en_all",
+        "space.stackexchange.com_en_all"
+      ],
+      "society.government": [
+        "politics.stackexchange.com_en_all"
+      ],
+      "society.law": [
+        "law.stackexchange.com_en_all"
+      ],
+      "sports.sports": [
+        "sports.stackexchange.com_en_all"
+      ],
+      "technology.computers": [
+        "cs.stackexchange.com_en_all",
+        "softwareengineering.stackexchange.com_en_all"
+      ],
+      "technology.energy": [
+        "engineering.stackexchange.com_en_all",
+        "sustainability.stackexchange.com_en_all"
+      ],
+      "technology.internet": [
+        "webmasters.stackexchange.com_en_all",
+        "webapps.stackexchange.com_en_all"
+      ],
+      "technology.machines": [
+        "electronics.stackexchange.com_en_all",
+        "engineering.stackexchange.com_en_all"
+      ],
+      "technology.space": [
+        "space.stackexchange.com_en_all"
+      ],
+      "technology.vehicles": [
+        "aviation.stackexchange.com_en_all",
+        "mechanics.stackexchange.com_en_all",
+        "bicycles.stackexchange.com_en_all"
+      ]
+    },
+    "languages": {
+      "en": {
+        "general": [
+          "wikipedia_en_100",
+          "wikipedia_en_all",
+          "wikipedia_en_top",
+          "wikipedia_en_top1m"
+        ],
+        "packs": [
+          "wikipedia_en_100",
+          "wikipedia_en_all",
+          "wikipedia_en_astronomy",
+          "wikipedia_en_baseball",
+          "wikipedia_en_basketball",
+          "wikipedia_en_chemistry",
+          "wikipedia_en_climate-change",
+          "wikipedia_en_comics",
+          "wikipedia_en_computer",
+          "wikipedia_en_cricket",
+          "wikipedia_en_football",
+          "wikipedia_en_geography",
+          "wikipedia_en_golf",
+          "wikipedia_en_history",
+          "wikipedia_en_ice-hockey",
+          "wikipedia_en_indian-cinema",
+          "wikipedia_en_mathematics",
+          "wikipedia_en_medicine",
+          "wikipedia_en_molcell",
+          "wikipedia_en_movies",
+          "wikipedia_en_nollywood",
+          "wikipedia_en_physics",
+          "wikipedia_en_sociology",
+          "wikipedia_en_tennis",
+          "wikipedia_en_top",
+          "wikipedia_en_top1m"
+        ],
+        "rooms": {
+          "art.architecture": {
+            "held": [
+              [
+                2,
+                14035
+              ],
+              [
+                33554434,
+                1472
+              ]
+            ],
+            "total": 15507
+          },
+          "art.comics": {
+            "held": [
+              [
+                2,
+                11199
+              ],
+              [
+                130,
+                7567
+              ],
+              [
+                524290,
+                819
+              ],
+              [
+                524418,
+                106
+              ],
+              [
+                33554434,
+                2177
+              ],
+              [
+                33554562,
+                2768
+              ],
+              [
+                34078722,
+                600
+              ],
+              [
+                34078850,
+                186
+              ]
+            ],
+            "total": 25422
+          },
+          "art.design": {
+            "held": [
+              [
+                2,
+                20978
+              ],
+              [
+                524290,
+                5352
+              ],
+              [
+                33554434,
+                2792
+              ],
+              [
+                34078722,
+                1928
+              ]
+            ],
+            "total": 31050
+          },
+          "art.movements": {
+            "held": [
+              [
+                2,
+                1121
+              ],
+              [
+                8194,
+                7
+              ],
+              [
+                4194306,
+                6
+              ],
+              [
+                33554434,
+                827
+              ],
+              [
+                33562626,
+                64
+              ],
+              [
+                37748738,
+                15
+              ],
+              [
+                50331650,
+                82
+              ],
+              [
+                50339842,
+                13
+              ],
+              [
+                54525954,
+                4
+              ],
+              [
+                54534146,
+                1
+              ]
+            ],
+            "total": 2140
+          },
+          "art.painting": {
+            "held": [
+              [
+                2,
+                66614
+              ],
+              [
+                524290,
+                552
+              ],
+              [
+                33554434,
+                7273
+              ],
+              [
+                34078722,
+                213
+              ]
+            ],
+            "total": 74652
+          },
+          "art.works": {
+            "held": [
+              [
+                2,
+                16834
+              ],
+              [
+                33554434,
+                2366
+              ]
+            ],
+            "total": 19200
+          },
+          "business.companies": {
+            "held": [
+              [
+                2,
+                100411
+              ],
+              [
+                258,
+                2363
+              ],
+              [
+                524290,
+                2300
+              ],
+              [
+                524546,
+                7
+              ],
+              [
+                33554434,
+                21121
+              ],
+              [
+                33554690,
+                1420
+              ],
+              [
+                34078722,
+                557
+              ],
+              [
+                34078978,
+                14
+              ]
+            ],
+            "total": 128193
+          },
+          "business.founders": {
+            "held": [
+              [
+                2,
+                41802
+              ],
+              [
+                1026,
+                394
+              ],
+              [
+                524290,
+                626
+              ],
+              [
+                525314,
+                1
+              ],
+              [
+                33554434,
+                5189
+              ],
+              [
+                33555458,
+                147
+              ],
+              [
+                34078722,
+                200
+              ]
+            ],
+            "total": 48359
+          },
+          "business.industry": {
+            "held": [
+              [
+                2,
+                12057
+              ],
+              [
+                258,
+                101
+              ],
+              [
+                131074,
+                93
+              ],
+              [
+                4194306,
+                62
+              ],
+              [
+                4194562,
+                1
+              ],
+              [
+                4325378,
+                1
+              ],
+              [
+                33554434,
+                3809
+              ],
+              [
+                33554690,
+                164
+              ],
+              [
+                33685506,
+                136
+              ],
+              [
+                33685762,
+                1
+              ],
+              [
+                37748738,
+                112
+              ],
+              [
+                37748994,
+                3
+              ],
+              [
+                37879810,
+                3
+              ],
+              [
+                50331650,
+                774
+              ],
+              [
+                50331906,
+                63
+              ],
+              [
+                50462722,
+                32
+              ],
+              [
+                50462978,
+                1
+              ],
+              [
+                54525954,
+                50
+              ],
+              [
+                54526210,
+                4
+              ],
+              [
+                54657026,
+                3
+              ]
+            ],
+            "total": 17470
+          },
+          "business.money": {
+            "held": [
+              [
+                2,
+                2455
+              ],
+              [
+                2097154,
+                26
+              ],
+              [
+                33554434,
+                1244
+              ],
+              [
+                35651586,
+                34
+              ],
+              [
+                50331650,
+                309
+              ]
+            ],
+            "total": 4068
+          },
+          "film.actors": {
+            "held": [
+              [
+                2,
+                26964
+              ],
+              [
+                524290,
+                34983
+              ],
+              [
+                33554434,
+                3887
+              ],
+              [
+                34078722,
+                9413
+              ],
+              [
+                50331650,
+                149
+              ],
+              [
+                50855938,
+                1373
+              ]
+            ],
+            "total": 76769
+          },
+          "film.animation": {
+            "held": [
+              [
+                2,
+                4293
+              ],
+              [
+                130,
+                147
+              ],
+              [
+                524290,
+                3792
+              ],
+              [
+                524418,
+                93
+              ],
+              [
+                33554434,
+                3033
+              ],
+              [
+                33554562,
+                197
+              ],
+              [
+                34078722,
+                1612
+              ],
+              [
+                34078850,
+                157
+              ],
+              [
+                50331650,
+                143
+              ],
+              [
+                50331778,
+                18
+              ],
+              [
+                50855938,
+                185
+              ],
+              [
+                50856066,
+                20
+              ]
+            ],
+            "total": 13690
+          },
+          "film.characters": {
+            "held": [
+              [
+                2,
+                16346
+              ],
+              [
+                130,
+                4819
+              ],
+              [
+                524290,
+                409
+              ],
+              [
+                524418,
+                99
+              ],
+              [
+                33554434,
+                3827
+              ],
+              [
+                33554562,
+                2236
+              ],
+              [
+                34078722,
+                581
+              ],
+              [
+                34078850,
+                240
+              ],
+              [
+                50331650,
+                179
+              ],
+              [
+                50331778,
+                53
+              ],
+              [
+                50855938,
+                73
+              ],
+              [
+                50856066,
+                18
+              ]
+            ],
+            "total": 28880
+          },
+          "film.directors": {
+            "held": [
+              [
+                2,
+                3879
+              ],
+              [
+                524290,
+                8268
+              ],
+              [
+                1048578,
+                40
+              ],
+              [
+                1572866,
+                100
+              ],
+              [
+                33554434,
+                236
+              ],
+              [
+                34078722,
+                1009
+              ],
+              [
+                35127298,
+                8
+              ]
+            ],
+            "total": 13540
+          },
+          "film.films": {
+            "held": [
+              [
+                2,
+                7270
+              ],
+              [
+                32770,
+                9
+              ],
+              [
+                524290,
+                135016
+              ],
+              [
+                557058,
+                19946
+              ],
+              [
+                33554434,
+                852
+              ],
+              [
+                34078722,
+                18818
+              ],
+              [
+                34111490,
+                3714
+              ]
+            ],
+            "total": 185625
+          },
+          "film.tv": {
+            "held": [
+              [
+                2,
+                61127
+              ],
+              [
+                130,
+                440
+              ],
+              [
+                524290,
+                774
+              ],
+              [
+                524418,
+                14
+              ],
+              [
+                33554434,
+                15644
+              ],
+              [
+                33554562,
+                452
+              ],
+              [
+                34078722,
+                396
+              ],
+              [
+                34078850,
+                39
+              ]
+            ],
+            "total": 78886
+          },
+          "food.dishes": {
+            "held": [
+              [
+                2,
+                4896
+              ],
+              [
+                33554434,
+                2497
+              ],
+              [
+                50331650,
+                191
+              ]
+            ],
+            "total": 7584
+          },
+          "food.drinks": {
+            "held": [
+              [
+                2,
+                1580
+              ],
+              [
+                33554434,
+                773
+              ],
+              [
+                50331650,
+                105
+              ]
+            ],
+            "total": 2458
+          },
+          "food.farming": {
+            "held": [
+              [
+                2,
+                8511
+              ],
+              [
+                33554434,
+                1166
+              ],
+              [
+                50331650,
+                132
+              ]
+            ],
+            "total": 9809
+          },
+          "food.fruitveg": {
+            "held": [
+              [
+                2,
+                454
+              ],
+              [
+                33554434,
+                276
+              ],
+              [
+                50331650,
+                62
+              ]
+            ],
+            "total": 792
+          },
+          "food.ingredients": {
+            "held": [
+              [
+                2,
+                3912
+              ],
+              [
+                131074,
+                17
+              ],
+              [
+                33554434,
+                2101
+              ],
+              [
+                33685506,
+                49
+              ],
+              [
+                50331650,
+                278
+              ],
+              [
+                50462722,
+                38
+              ]
+            ],
+            "total": 6395
+          },
+          "food.sweet": {
+            "held": [
+              [
+                2,
+                1045
+              ],
+              [
+                33554434,
+                612
+              ],
+              [
+                50331650,
+                44
+              ]
+            ],
+            "total": 1701
+          },
+          "games.chars": {
+            "held": [
+              [
+                2,
+                2584
+              ],
+              [
+                33554434,
+                700
+              ],
+              [
+                50331650,
+                76
+              ]
+            ],
+            "total": 3360
+          },
+          "games.table": {
+            "held": [
+              [
+                2,
+                12731
+              ],
+              [
+                33554434,
+                1694
+              ]
+            ],
+            "total": 14425
+          },
+          "games.video": {
+            "held": [
+              [
+                2,
+                22442
+              ],
+              [
+                33554434,
+                9362
+              ],
+              [
+                50331650,
+                854
+              ]
+            ],
+            "total": 32658
+          },
+          "health.body": {
+            "held": [
+              [
+                2,
+                285
+              ],
+              [
+                131074,
+                488
+              ],
+              [
+                33554434,
+                71
+              ],
+              [
+                33685506,
+                1472
+              ],
+              [
+                33816578,
+                3
+              ],
+              [
+                33947650,
+                33
+              ],
+              [
+                50331650,
+                19
+              ],
+              [
+                50462722,
+                290
+              ],
+              [
+                50593794,
+                2
+              ],
+              [
+                50724866,
+                19
+              ]
+            ],
+            "total": 2682
+          },
+          "health.diseases": {
+            "held": [
+              [
+                2,
+                1428
+              ],
+              [
+                131074,
+                3385
+              ],
+              [
+                33554434,
+                455
+              ],
+              [
+                33685506,
+                4413
+              ],
+              [
+                50331650,
+                58
+              ],
+              [
+                50462722,
+                912
+              ]
+            ],
+            "total": 10651
+          },
+          "health.history": {
+            "held": [
+              [
+                2,
+                24621
+              ],
+              [
+                131074,
+                104
+              ],
+              [
+                33554434,
+                2608
+              ],
+              [
+                33685506,
+                256
+              ]
+            ],
+            "total": 27589
+          },
+          "health.infection": {
+            "held": [
+              [
+                2,
+                112
+              ],
+              [
+                8194,
+                1
+              ],
+              [
+                131074,
+                239
+              ],
+              [
+                139266,
+                11
+              ],
+              [
+                33554434,
+                49
+              ],
+              [
+                33562626,
+                5
+              ],
+              [
+                33685506,
+                395
+              ],
+              [
+                33693698,
+                5
+              ],
+              [
+                50331650,
+                4
+              ],
+              [
+                50339842,
+                1
+              ],
+              [
+                50462722,
+                141
+              ],
+              [
+                50470914,
+                2
+              ]
+            ],
+            "total": 965
+          },
+          "health.medicines": {
+            "held": [
+              [
+                2,
+                527
+              ],
+              [
+                131074,
+                1340
+              ],
+              [
+                262146,
+                18
+              ],
+              [
+                393218,
+                27
+              ],
+              [
+                33554434,
+                201
+              ],
+              [
+                33685506,
+                1068
+              ],
+              [
+                33816578,
+                13
+              ],
+              [
+                33947650,
+                35
+              ],
+              [
+                50331650,
+                13
+              ],
+              [
+                50462722,
+                303
+              ],
+              [
+                50593794,
+                2
+              ],
+              [
+                50724866,
+                37
+              ]
+            ],
+            "total": 3584
+          },
+          "health.mind": {
+            "held": [
+              [
+                2,
+                223
+              ],
+              [
+                131074,
+                126
+              ],
+              [
+                4194306,
+                1
+              ],
+              [
+                33554434,
+                113
+              ],
+              [
+                33685506,
+                335
+              ],
+              [
+                37748738,
+                5
+              ],
+              [
+                37879810,
+                6
+              ],
+              [
+                50331650,
+                10
+              ],
+              [
+                50462722,
+                96
+              ],
+              [
+                54657026,
+                3
+              ]
+            ],
+            "total": 918
+          },
+          "health.symptoms": {
+            "held": [
+              [
+                2,
+                132
+              ],
+              [
+                131074,
+                575
+              ],
+              [
+                33554434,
+                34
+              ],
+              [
+                33685506,
+                574
+              ],
+              [
+                50331650,
+                6
+              ],
+              [
+                50462722,
+                125
+              ]
+            ],
+            "total": 1446
+          },
+          "history.ancient": {
+            "held": [
+              [
+                2,
+                400
+              ],
+              [
+                8194,
+                16
+              ],
+              [
+                33554434,
+                408
+              ],
+              [
+                33562626,
+                25
+              ],
+              [
+                50331650,
+                65
+              ],
+              [
+                50339842,
+                8
+              ]
+            ],
+            "total": 922
+          },
+          "history.disasters": {
+            "held": [
+              [
+                2,
+                11839
+              ],
+              [
+                8194,
+                89
+              ],
+              [
+                131074,
+                86
+              ],
+              [
+                139266,
+                12
+              ],
+              [
+                16777218,
+                1
+              ],
+              [
+                33554434,
+                5210
+              ],
+              [
+                33562626,
+                67
+              ],
+              [
+                33685506,
+                99
+              ],
+              [
+                33693698,
+                3
+              ],
+              [
+                50331650,
+                376
+              ],
+              [
+                50339842,
+                17
+              ],
+              [
+                50462722,
+                16
+              ],
+              [
+                50470914,
+                1
+              ]
+            ],
+            "total": 17816
+          },
+          "history.empires": {
+            "held": [
+              [
+                2,
+                34435
+              ],
+              [
+                2050,
+                375
+              ],
+              [
+                8194,
+                381
+              ],
+              [
+                10242,
+                29
+              ],
+              [
+                33554434,
+                5159
+              ],
+              [
+                33556482,
+                137
+              ],
+              [
+                33562626,
+                635
+              ],
+              [
+                33564674,
+                41
+              ],
+              [
+                50331650,
+                341
+              ],
+              [
+                50333698,
+                10
+              ],
+              [
+                50339842,
+                113
+              ],
+              [
+                50341890,
+                5
+              ]
+            ],
+            "total": 41661
+          },
+          "history.exploration": {
+            "held": [
+              [
+                2,
+                34337
+              ],
+              [
+                8194,
+                2515
+              ],
+              [
+                33554434,
+                5126
+              ],
+              [
+                33562626,
+                659
+              ]
+            ],
+            "total": 42637
+          },
+          "history.medieval": {
+            "held": [
+              [
+                2,
+                7434
+              ],
+              [
+                8194,
+                877
+              ],
+              [
+                33554434,
+                2239
+              ],
+              [
+                33562626,
+                1470
+              ],
+              [
+                50331650,
+                130
+              ],
+              [
+                50339842,
+                212
+              ]
+            ],
+            "total": 12362
+          },
+          "history.modern": {
+            "held": [
+              [
+                2,
+                22973
+              ],
+              [
+                8194,
+                225
+              ],
+              [
+                16777218,
+                1
+              ],
+              [
+                33554434,
+                8198
+              ],
+              [
+                33562626,
+                117
+              ],
+              [
+                50331650,
+                836
+              ],
+              [
+                50339842,
+                49
+              ]
+            ],
+            "total": 32399
+          },
+          "history.revolutions": {
+            "held": [
+              [
+                2,
+                3061
+              ],
+              [
+                8194,
+                92
+              ],
+              [
+                4194306,
+                103
+              ],
+              [
+                4202498,
+                4
+              ],
+              [
+                33554434,
+                1505
+              ],
+              [
+                33562626,
+                93
+              ],
+              [
+                37748738,
+                161
+              ],
+              [
+                37756930,
+                17
+              ],
+              [
+                50331650,
+                126
+              ],
+              [
+                50339842,
+                13
+              ],
+              [
+                54525954,
+                31
+              ],
+              [
+                54534146,
+                2
+              ]
+            ],
+            "total": 5208
+          },
+          "history.rulers": {
+            "held": [
+              [
+                2,
+                10648
+              ],
+              [
+                8194,
+                1167
+              ],
+              [
+                33554434,
+                4211
+              ],
+              [
+                33562626,
+                1345
+              ],
+              [
+                50331650,
+                440
+              ],
+              [
+                50339842,
+                203
+              ]
+            ],
+            "total": 18014
+          },
+          "history.war": {
+            "held": [
+              [
+                2,
+                69915
+              ],
+              [
+                8194,
+                1352
+              ],
+              [
+                33554434,
+                16193
+              ],
+              [
+                33562626,
+                1125
+              ],
+              [
+                50331650,
+                901
+              ],
+              [
+                50339842,
+                101
+              ]
+            ],
+            "total": 89587
+          },
+          "languages.langs": {
+            "held": [
+              [
+                2,
+                8159
+              ],
+              [
+                33554434,
+                4509
+              ],
+              [
+                50331650,
+                449
+              ]
+            ],
+            "total": 13117
+          },
+          "languages.scripts": {
+            "held": [
+              [
+                2,
+                876
+              ],
+              [
+                258,
+                23
+              ],
+              [
+                8194,
+                1
+              ],
+              [
+                65538,
+                2
+              ],
+              [
+                65794,
+                1
+              ],
+              [
+                33554434,
+                829
+              ],
+              [
+                33554690,
+                39
+              ],
+              [
+                33562626,
+                14
+              ],
+              [
+                33562882,
+                1
+              ],
+              [
+                33619970,
+                16
+              ],
+              [
+                33628162,
+                1
+              ],
+              [
+                50331650,
+                250
+              ],
+              [
+                50331906,
+                5
+              ],
+              [
+                50339842,
+                10
+              ],
+              [
+                50397186,
+                17
+              ],
+              [
+                50397442,
+                1
+              ],
+              [
+                50405378,
+                1
+              ]
+            ],
+            "total": 2087
+          },
+          "languages.words": {
+            "held": [
+              [
+                2,
+                3290
+              ],
+              [
+                8194,
+                46
+              ],
+              [
+                33554434,
+                223
+              ],
+              [
+                33562626,
+                8
+              ]
+            ],
+            "total": 3567
+          },
+          "literature.books": {
+            "held": [
+              [
+                2,
+                70381
+              ],
+              [
+                130,
+                1112
+              ],
+              [
+                8194,
+                1211
+              ],
+              [
+                8322,
+                2
+              ],
+              [
+                33554434,
+                11945
+              ],
+              [
+                33554562,
+                266
+              ],
+              [
+                33562626,
+                558
+              ],
+              [
+                33562754,
+                2
+              ]
+            ],
+            "total": 85477
+          },
+          "literature.characters": {
+            "held": [
+              [
+                2,
+                16435
+              ],
+              [
+                130,
+                4820
+              ],
+              [
+                524290,
+                409
+              ],
+              [
+                524418,
+                99
+              ],
+              [
+                33554434,
+                3840
+              ],
+              [
+                33554562,
+                2238
+              ],
+              [
+                34078722,
+                581
+              ],
+              [
+                34078850,
+                240
+              ],
+              [
+                50331650,
+                203
+              ],
+              [
+                50331778,
+                54
+              ],
+              [
+                50855938,
+                76
+              ],
+              [
+                50856066,
+                19
+              ]
+            ],
+            "total": 29014
+          },
+          "literature.kinds": {
+            "held": [
+              [
+                2,
+                6535
+              ],
+              [
+                130,
+                194
+              ],
+              [
+                8194,
+                71
+              ],
+              [
+                131074,
+                58
+              ],
+              [
+                524290,
+                85
+              ],
+              [
+                33554434,
+                1745
+              ],
+              [
+                33554562,
+                108
+              ],
+              [
+                33562626,
+                50
+              ],
+              [
+                33685506,
+                35
+              ],
+              [
+                34078722,
+                44
+              ],
+              [
+                34078850,
+                2
+              ],
+              [
+                34086914,
+                2
+              ],
+              [
+                50331650,
+                186
+              ],
+              [
+                50331778,
+                16
+              ],
+              [
+                50339842,
+                5
+              ],
+              [
+                50462722,
+                1
+              ],
+              [
+                50855938,
+                7
+              ],
+              [
+                50856066,
+                1
+              ]
+            ],
+            "total": 9145
+          },
+          "literature.myths": {
+            "held": [
+              [
+                2,
+                968
+              ],
+              [
+                8194,
+                45
+              ],
+              [
+                33554434,
+                497
+              ],
+              [
+                33562626,
+                43
+              ],
+              [
+                50331650,
+                80
+              ],
+              [
+                50339842,
+                9
+              ]
+            ],
+            "total": 1642
+          },
+          "literature.novelists": {
+            "held": [
+              [
+                2,
+                74206
+              ],
+              [
+                524290,
+                3286
+              ],
+              [
+                33554434,
+                10901
+              ],
+              [
+                34078722,
+                1425
+              ]
+            ],
+            "total": 89818
+          },
+          "literature.poets": {
+            "held": [
+              [
+                2,
+                35687
+              ],
+              [
+                524290,
+                14516
+              ],
+              [
+                33554434,
+                6016
+              ],
+              [
+                34078722,
+                4082
+              ]
+            ],
+            "total": 60301
+          },
+          "music.anthems": {
+            "held": [
+              [
+                2,
+                228
+              ],
+              [
+                8194,
+                3
+              ],
+              [
+                33554434,
+                112
+              ],
+              [
+                33562626,
+                2
+              ],
+              [
+                50331650,
+                25
+              ]
+            ],
+            "total": 370
+          },
+          "music.classical": {
+            "held": [
+              [
+                2,
+                14540
+              ],
+              [
+                524290,
+                129
+              ],
+              [
+                33554434,
+                2507
+              ],
+              [
+                34078722,
+                66
+              ],
+              [
+                50331650,
+                163
+              ],
+              [
+                50855938,
+                15
+              ]
+            ],
+            "total": 17420
+          },
+          "music.genres": {
+            "held": [
+              [
+                2,
+                7049
+              ],
+              [
+                33554434,
+                2017
+              ],
+              [
+                50331650,
+                142
+              ]
+            ],
+            "total": 9208
+          },
+          "music.instruments": {
+            "held": [
+              [
+                2,
+                1436
+              ],
+              [
+                258,
+                20
+              ],
+              [
+                33554434,
+                555
+              ],
+              [
+                33554690,
+                25
+              ],
+              [
+                50331650,
+                121
+              ],
+              [
+                50331906,
+                5
+              ]
+            ],
+            "total": 2162
+          },
+          "music.pop": {
+            "held": [
+              [
+                2,
+                91778
+              ],
+              [
+                524290,
+                2526
+              ],
+              [
+                33554434,
+                20520
+              ],
+              [
+                34078722,
+                1839
+              ]
+            ],
+            "total": 116663
+          },
+          "music.songs": {
+            "held": [
+              [
+                2,
+                203747
+              ],
+              [
+                33554434,
+                21444
+              ]
+            ],
+            "total": 225191
+          },
+          "nature.animals": {
+            "held": [
+              [
+                2,
+                2121
+              ],
+              [
+                131074,
+                5
+              ],
+              [
+                33554434,
+                1723
+              ],
+              [
+                33685506,
+                32
+              ],
+              [
+                50331650,
+                1591
+              ],
+              [
+                50462722,
+                133
+              ]
+            ],
+            "total": 5605
+          },
+          "nature.environment": {
+            "held": [
+              [
+                2,
+                118
+              ],
+              [
+                34,
+                2
+              ],
+              [
+                66,
+                4
+              ],
+              [
+                2050,
+                1
+              ],
+              [
+                131074,
+                3
+              ],
+              [
+                131138,
+                1
+              ],
+              [
+                2097154,
+                3
+              ],
+              [
+                33554434,
+                96
+              ],
+              [
+                33554466,
+                3
+              ],
+              [
+                33554498,
+                44
+              ],
+              [
+                33554530,
+                1
+              ],
+              [
+                33556482,
+                1
+              ],
+              [
+                33556546,
+                1
+              ],
+              [
+                33685506,
+                6
+              ],
+              [
+                33685570,
+                2
+              ],
+              [
+                35651586,
+                7
+              ],
+              [
+                35651618,
+                1
+              ],
+              [
+                35651650,
+                3
+              ],
+              [
+                50331650,
+                28
+              ],
+              [
+                50331714,
+                12
+              ],
+              [
+                50333762,
+                2
+              ],
+              [
+                50333794,
+                1
+              ],
+              [
+                50462722,
+                6
+              ],
+              [
+                50462786,
+                3
+              ],
+              [
+                50464834,
+                2
+              ],
+              [
+                52428802,
+                1
+              ],
+              [
+                52428866,
+                3
+              ],
+              [
+                52559874,
+                1
+              ]
+            ],
+            "total": 356
+          },
+          "nature.evolution": {
+            "held": [
+              [
+                2,
+                14768
+              ],
+              [
+                33554434,
+                1818
+              ]
+            ],
+            "total": 16586
+          },
+          "nature.farm": {
+            "held": [
+              [
+                2,
+                8586
+              ],
+              [
+                33554434,
+                1426
+              ],
+              [
+                50331650,
+                163
+              ]
+            ],
+            "total": 10175
+          },
+          "nature.habitats": {
+            "held": [
+              [
+                2,
+                82216
+              ],
+              [
+                2050,
+                1066
+              ],
+              [
+                33554434,
+                10010
+              ],
+              [
+                33556482,
+                407
+              ]
+            ],
+            "total": 93699
+          },
+          "nature.plants": {
+            "held": [
+              [
+                2,
+                1539
+              ],
+              [
+                131074,
+                1
+              ],
+              [
+                33554434,
+                1661
+              ],
+              [
+                33685506,
+                50
+              ],
+              [
+                50331650,
+                482
+              ],
+              [
+                50462722,
+                50
+              ]
+            ],
+            "total": 3783
+          },
+          "nature.prehistoric": {
+            "held": [
+              [
+                2,
+                20947
+              ],
+              [
+                33554434,
+                3428
+              ]
+            ],
+            "total": 24375
+          },
+          "nature.sea": {
+            "held": [
+              [
+                2,
+                98
+              ],
+              [
+                33554434,
+                121
+              ],
+              [
+                50331650,
+                55
+              ]
+            ],
+            "total": 274
+          },
+          "places.cities": {
+            "held": [
+              [
+                2,
+                348710
+              ],
+              [
+                2050,
+                59288
+              ],
+              [
+                33554434,
+                68197
+              ],
+              [
+                33556482,
+                1488
+              ]
+            ],
+            "total": 477683
+          },
+          "places.countries": {
+            "held": [
+              [
+                2,
+                30
+              ],
+              [
+                33554434,
+                29
+              ],
+              [
+                33562626,
+                2
+              ],
+              [
+                37748738,
+                4
+              ],
+              [
+                50331650,
+                226
+              ],
+              [
+                50331651,
+                4
+              ],
+              [
+                50333698,
+                4
+              ],
+              [
+                50339842,
+                2
+              ],
+              [
+                54534146,
+                1
+              ]
+            ],
+            "total": 302
+          },
+          "places.landmarks": {
+            "held": [
+              [
+                2,
+                221375
+              ],
+              [
+                33554434,
+                34893
+              ]
+            ],
+            "total": 256268
+          },
+          "places.nature": {
+            "held": [
+              [
+                2,
+                108245
+              ],
+              [
+                2050,
+                3300
+              ],
+              [
+                33554434,
+                14125
+              ],
+              [
+                33556482,
+                1151
+              ]
+            ],
+            "total": 126821
+          },
+          "places.regions": {
+            "held": [
+              [
+                2,
+                186344
+              ],
+              [
+                2050,
+                11012
+              ],
+              [
+                33554434,
+                67842
+              ],
+              [
+                33556482,
+                2416
+              ]
+            ],
+            "total": 267614
+          },
+          "places.travel": {
+            "held": [
+              [
+                2,
+                100146
+              ],
+              [
+                33554434,
+                14530
+              ]
+            ],
+            "total": 114676
+          },
+          "places.wonders": {
+            "held": [
+              [
+                2,
+                17
+              ],
+              [
+                8194,
+                1
+              ],
+              [
+                33554434,
+                37
+              ],
+              [
+                33556482,
+                3
+              ],
+              [
+                33562626,
+                3
+              ],
+              [
+                50331650,
+                8
+              ],
+              [
+                50331651,
+                1
+              ],
+              [
+                50333698,
+                1
+              ],
+              [
+                50339842,
+                1
+              ]
+            ],
+            "total": 72
+          },
+          "religion.faiths": {
+            "held": [
+              [
+                2,
+                6722
+              ],
+              [
+                8194,
+                77
+              ],
+              [
+                16777218,
+                1
+              ],
+              [
+                33554434,
+                2939
+              ],
+              [
+                33562626,
+                108
+              ],
+              [
+                50331650,
+                376
+              ],
+              [
+                50339842,
+                36
+              ]
+            ],
+            "total": 10259
+          },
+          "religion.figures": {
+            "held": [
+              [
+                2,
+                26389
+              ],
+              [
+                8194,
+                1236
+              ],
+              [
+                33554434,
+                2695
+              ],
+              [
+                33562626,
+                432
+              ]
+            ],
+            "total": 30752
+          },
+          "religion.myths": {
+            "held": [
+              [
+                2,
+                4670
+              ],
+              [
+                8194,
+                39
+              ],
+              [
+                33554434,
+                2451
+              ],
+              [
+                33562626,
+                58
+              ],
+              [
+                50331650,
+                456
+              ],
+              [
+                50339842,
+                23
+              ]
+            ],
+            "total": 7697
+          },
+          "religion.philosophy": {
+            "held": [
+              [
+                2,
+                5507
+              ],
+              [
+                8194,
+                51
+              ],
+              [
+                4194306,
+                49
+              ],
+              [
+                4202498,
+                1
+              ],
+              [
+                33554434,
+                1670
+              ],
+              [
+                33562626,
+                50
+              ],
+              [
+                37748738,
+                106
+              ],
+              [
+                37756930,
+                8
+              ],
+              [
+                50331650,
+                492
+              ],
+              [
+                50339842,
+                48
+              ],
+              [
+                54525954,
+                57
+              ],
+              [
+                54534146,
+                3
+              ]
+            ],
+            "total": 8042
+          },
+          "religion.places": {
+            "held": [
+              [
+                2,
+                41336
+              ],
+              [
+                8194,
+                667
+              ],
+              [
+                33554434,
+                5613
+              ],
+              [
+                33562626,
+                399
+              ]
+            ],
+            "total": 48015
+          },
+          "religion.scripture": {
+            "held": [
+              [
+                2,
+                33480
+              ],
+              [
+                8194,
+                419
+              ],
+              [
+                33554434,
+                5018
+              ],
+              [
+                33562626,
+                176
+              ],
+              [
+                50331650,
+                559
+              ],
+              [
+                50339842,
+                35
+              ]
+            ],
+            "total": 39687
+          },
+          "science.chem": {
+            "held": [
+              [
+                2,
+                22312
+              ],
+              [
+                34,
+                739
+              ],
+              [
+                131074,
+                7051
+              ],
+              [
+                131106,
+                36
+              ],
+              [
+                262146,
+                6132
+              ],
+              [
+                262178,
+                49
+              ],
+              [
+                393218,
+                317
+              ],
+              [
+                393250,
+                4
+              ],
+              [
+                33554434,
+                5111
+              ],
+              [
+                33554466,
+                683
+              ],
+              [
+                33685506,
+                3002
+              ],
+              [
+                33685538,
+                43
+              ],
+              [
+                33816578,
+                1318
+              ],
+              [
+                33816610,
+                55
+              ],
+              [
+                33947650,
+                456
+              ],
+              [
+                33947682,
+                15
+              ],
+              [
+                50331650,
+                384
+              ],
+              [
+                50331682,
+                283
+              ],
+              [
+                50462722,
+                534
+              ],
+              [
+                50462754,
+                41
+              ],
+              [
+                50593794,
+                108
+              ],
+              [
+                50593826,
+                22
+              ],
+              [
+                50724866,
+                130
+              ],
+              [
+                50724898,
+                12
+              ]
+            ],
+            "total": 48837
+          },
+          "science.discoveries": {
+            "held": [
+              [
+                2,
+                47024
+              ],
+              [
+                6,
+                1797
+              ],
+              [
+                65538,
+                3328
+              ],
+              [
+                65542,
+                39
+              ],
+              [
+                2097154,
+                4725
+              ],
+              [
+                2097158,
+                194
+              ],
+              [
+                2162690,
+                102
+              ],
+              [
+                2162694,
+                1
+              ],
+              [
+                33554434,
+                5034
+              ],
+              [
+                33554438,
+                487
+              ],
+              [
+                33619970,
+                741
+              ],
+              [
+                33619974,
+                46
+              ],
+              [
+                35651586,
+                1307
+              ],
+              [
+                35651590,
+                160
+              ],
+              [
+                35717122,
+                95
+              ],
+              [
+                35717126,
+                22
+              ]
+            ],
+            "total": 65102
+          },
+          "science.earth": {
+            "held": [
+              [
+                2,
+                7599
+              ],
+              [
+                6,
+                741
+              ],
+              [
+                2050,
+                73
+              ],
+              [
+                2054,
+                1
+              ],
+              [
+                2097154,
+                45
+              ],
+              [
+                2097158,
+                11
+              ],
+              [
+                2099202,
+                1
+              ],
+              [
+                2099206,
+                1
+              ],
+              [
+                33554434,
+                2613
+              ],
+              [
+                33554438,
+                305
+              ],
+              [
+                33556482,
+                46
+              ],
+              [
+                33556486,
+                1
+              ],
+              [
+                35651586,
+                53
+              ],
+              [
+                35651590,
+                16
+              ],
+              [
+                35653634,
+                2
+              ],
+              [
+                50331650,
+                417
+              ],
+              [
+                50331654,
+                28
+              ],
+              [
+                50333698,
+                15
+              ],
+              [
+                52428802,
+                19
+              ],
+              [
+                52428806,
+                8
+              ]
+            ],
+            "total": 11995
+          },
+          "science.life": {
+            "held": [
+              [
+                2,
+                23663
+              ],
+              [
+                131074,
+                217
+              ],
+              [
+                262146,
+                266
+              ],
+              [
+                393218,
+                95
+              ],
+              [
+                33554434,
+                2645
+              ],
+              [
+                33685506,
+                451
+              ],
+              [
+                33816578,
+                365
+              ],
+              [
+                33947650,
+                262
+              ],
+              [
+                50331650,
+                367
+              ],
+              [
+                50462722,
+                93
+              ],
+              [
+                50593794,
+                84
+              ],
+              [
+                50724866,
+                99
+              ]
+            ],
+            "total": 28607
+          },
+          "science.maths": {
+            "held": [
+              [
+                2,
+                10699
+              ],
+              [
+                6,
+                188
+              ],
+              [
+                258,
+                355
+              ],
+              [
+                65538,
+                6793
+              ],
+              [
+                65542,
+                37
+              ],
+              [
+                65794,
+                52
+              ],
+              [
+                2097154,
+                673
+              ],
+              [
+                2097158,
+                14
+              ],
+              [
+                2097410,
+                7
+              ],
+              [
+                2162690,
+                150
+              ],
+              [
+                2162946,
+                2
+              ],
+              [
+                33554434,
+                2018
+              ],
+              [
+                33554438,
+                102
+              ],
+              [
+                33554690,
+                298
+              ],
+              [
+                33619970,
+                3080
+              ],
+              [
+                33619974,
+                41
+              ],
+              [
+                33620226,
+                68
+              ],
+              [
+                35651586,
+                452
+              ],
+              [
+                35651590,
+                40
+              ],
+              [
+                35651842,
+                7
+              ],
+              [
+                35717122,
+                154
+              ],
+              [
+                35717126,
+                5
+              ],
+              [
+                35717378,
+                2
+              ],
+              [
+                50331650,
+                283
+              ],
+              [
+                50331654,
+                11
+              ],
+              [
+                50331906,
+                68
+              ],
+              [
+                50397186,
+                599
+              ],
+              [
+                50397190,
+                5
+              ],
+              [
+                50397442,
+                31
+              ],
+              [
+                52428802,
+                36
+              ],
+              [
+                52428806,
+                8
+              ],
+              [
+                52429058,
+                2
+              ],
+              [
+                52494338,
+                66
+              ],
+              [
+                52494342,
+                11
+              ],
+              [
+                52494594,
+                2
+              ]
+            ],
+            "total": 26359
+          },
+          "science.mind": {
+            "held": [
+              [
+                2,
+                2702
+              ],
+              [
+                131074,
+                38
+              ],
+              [
+                33554434,
+                425
+              ],
+              [
+                33685506,
+                98
+              ],
+              [
+                50331650,
+                60
+              ],
+              [
+                50462722,
+                33
+              ]
+            ],
+            "total": 3356
+          },
+          "science.physics": {
+            "held": [
+              [
+                2,
+                10303
+              ],
+              [
+                6,
+                226
+              ],
+              [
+                34,
+                155
+              ],
+              [
+                66,
+                172
+              ],
+              [
+                70,
+                1
+              ],
+              [
+                8194,
+                913
+              ],
+              [
+                8258,
+                1
+              ],
+              [
+                65538,
+                131
+              ],
+              [
+                65542,
+                1
+              ],
+              [
+                65602,
+                1
+              ],
+              [
+                131074,
+                87
+              ],
+              [
+                2097154,
+                5015
+              ],
+              [
+                2097158,
+                143
+              ],
+              [
+                2097186,
+                19
+              ],
+              [
+                2097218,
+                22
+              ],
+              [
+                2097222,
+                2
+              ],
+              [
+                2105346,
+                1
+              ],
+              [
+                2162690,
+                77
+              ],
+              [
+                2162694,
+                1
+              ],
+              [
+                2228226,
+                3
+              ],
+              [
+                33554434,
+                2930
+              ],
+              [
+                33554438,
+                142
+              ],
+              [
+                33554466,
+                249
+              ],
+              [
+                33554470,
+                1
+              ],
+              [
+                33554498,
+                64
+              ],
+              [
+                33554502,
+                1
+              ],
+              [
+                33554530,
+                1
+              ],
+              [
+                33562626,
+                159
+              ],
+              [
+                33562630,
+                2
+              ],
+              [
+                33562662,
+                1
+              ],
+              [
+                33619970,
+                88
+              ],
+              [
+                33619974,
+                2
+              ],
+              [
+                33620002,
+                1
+              ],
+              [
+                33628162,
+                2
+              ],
+              [
+                33685506,
+                134
+              ],
+              [
+                33685538,
+                11
+              ],
+              [
+                33693698,
+                1
+              ],
+              [
+                35651586,
+                2006
+              ],
+              [
+                35651590,
+                166
+              ],
+              [
+                35651618,
+                91
+              ],
+              [
+                35651650,
+                22
+              ],
+              [
+                35659778,
+                3
+              ],
+              [
+                35659782,
+                1
+              ],
+              [
+                35717122,
+                66
+              ],
+              [
+                35717126,
+                2
+              ],
+              [
+                35717154,
+                1
+              ],
+              [
+                35782658,
+                18
+              ],
+              [
+                35782690,
+                1
+              ],
+              [
+                50331650,
+                332
+              ],
+              [
+                50331654,
+                38
+              ],
+              [
+                50331682,
+                38
+              ],
+              [
+                50331714,
+                33
+              ],
+              [
+                50339842,
+                11
+              ],
+              [
+                50397186,
+                27
+              ],
+              [
+                50397190,
+                1
+              ],
+              [
+                50405378,
+                1
+              ],
+              [
+                50405382,
+                1
+              ],
+              [
+                50462722,
+                23
+              ],
+              [
+                50462754,
+                5
+              ],
+              [
+                52428802,
+                377
+              ],
+              [
+                52428806,
+                73
+              ],
+              [
+                52428834,
+                61
+              ],
+              [
+                52428838,
+                1
+              ],
+              [
+                52428866,
+                6
+              ],
+              [
+                52428870,
+                2
+              ],
+              [
+                52494338,
+                46
+              ],
+              [
+                52494342,
+                21
+              ],
+              [
+                52494370,
+                2
+              ],
+              [
+                52559874,
+                5
+              ],
+              [
+                52625442,
+                1
+              ]
+            ],
+            "total": 24545
+          },
+          "science.space": {
+            "held": [
+              [
+                2,
+                34070
+              ],
+              [
+                6,
+                11720
+              ],
+              [
+                8194,
+                898
+              ],
+              [
+                8198,
+                16
+              ],
+              [
+                2097154,
+                308
+              ],
+              [
+                2097158,
+                224
+              ],
+              [
+                2105346,
+                1
+              ],
+              [
+                33554434,
+                950
+              ],
+              [
+                33554438,
+                2988
+              ],
+              [
+                33562626,
+                26
+              ],
+              [
+                33562630,
+                22
+              ],
+              [
+                35651586,
+                138
+              ],
+              [
+                35651590,
+                253
+              ],
+              [
+                35659782,
+                1
+              ]
+            ],
+            "total": 51615
+          },
+          "society.crime": {
+            "held": [
+              [
+                2,
+                3735
+              ],
+              [
+                33554434,
+                1608
+              ],
+              [
+                50331650,
+                147
+              ]
+            ],
+            "total": 5490
+          },
+          "society.government": {
+            "held": [
+              [
+                2,
+                341280
+              ],
+              [
+                33554434,
+                52398
+              ]
+            ],
+            "total": 393678
+          },
+          "society.law": {
+            "held": [
+              [
+                2,
+                56228
+              ],
+              [
+                8194,
+                444
+              ],
+              [
+                33554434,
+                10606
+              ],
+              [
+                33562626,
+                236
+              ],
+              [
+                50331650,
+                751
+              ],
+              [
+                50339842,
+                24
+              ]
+            ],
+            "total": 68289
+          },
+          "society.leaders": {
+            "held": [
+              [
+                2,
+                284996
+              ],
+              [
+                33554434,
+                41690
+              ]
+            ],
+            "total": 326686
+          },
+          "society.media": {
+            "held": [
+              [
+                2,
+                97083
+              ],
+              [
+                524290,
+                2199
+              ],
+              [
+                33554434,
+                17247
+              ],
+              [
+                34078722,
+                750
+              ]
+            ],
+            "total": 117279
+          },
+          "society.peoples": {
+            "held": [
+              [
+                2,
+                19280
+              ],
+              [
+                33554434,
+                6357
+              ],
+              [
+                50331650,
+                762
+              ]
+            ],
+            "total": 26399
+          },
+          "society.rights": {
+            "held": [
+              [
+                2,
+                25161
+              ],
+              [
+                8194,
+                151
+              ],
+              [
+                4194306,
+                203
+              ],
+              [
+                4202498,
+                12
+              ],
+              [
+                33554434,
+                6021
+              ],
+              [
+                33562626,
+                100
+              ],
+              [
+                37748738,
+                392
+              ],
+              [
+                37756930,
+                49
+              ],
+              [
+                50331650,
+                558
+              ],
+              [
+                50339842,
+                33
+              ],
+              [
+                54525954,
+                130
+              ],
+              [
+                54534146,
+                23
+              ]
+            ],
+            "total": 32833
+          },
+          "society.world": {
+            "held": [
+              [
+                2,
+                52696
+              ],
+              [
+                1026,
+                1189
+              ],
+              [
+                131074,
+                1132
+              ],
+              [
+                33554434,
+                9791
+              ],
+              [
+                33555458,
+                316
+              ],
+              [
+                33685506,
+                339
+              ]
+            ],
+            "total": 65463
+          },
+          "sports.cups": {
+            "held": [
+              [
+                2,
+                171781
+              ],
+              [
+                10,
+                6661
+              ],
+              [
+                18,
+                8541
+              ],
+              [
+                514,
+                4180
+              ],
+              [
+                1026,
+                51777
+              ],
+              [
+                1034,
+                1
+              ],
+              [
+                4098,
+                4735
+              ],
+              [
+                16386,
+                9704
+              ],
+              [
+                16394,
+                1
+              ],
+              [
+                8388610,
+                28187
+              ],
+              [
+                8388618,
+                1
+              ],
+              [
+                8392706,
+                1
+              ],
+              [
+                33554434,
+                17961
+              ],
+              [
+                33554442,
+                1698
+              ],
+              [
+                33554450,
+                562
+              ],
+              [
+                33554946,
+                867
+              ],
+              [
+                33555458,
+                10841
+              ],
+              [
+                33555474,
+                2
+              ],
+              [
+                33555970,
+                1
+              ],
+              [
+                33558530,
+                310
+              ],
+              [
+                33570818,
+                707
+              ],
+              [
+                33570826,
+                1
+              ],
+              [
+                33571842,
+                2
+              ],
+              [
+                33571866,
+                1
+              ],
+              [
+                41943042,
+                2800
+              ],
+              [
+                41960458,
+                1
+              ]
+            ],
+            "total": 321324
+          },
+          "sports.football": {
+            "held": [
+              [
+                2,
+                30779
+              ],
+              [
+                1026,
+                189822
+              ],
+              [
+                33554434,
+                265
+              ],
+              [
+                33555458,
+                30872
+              ]
+            ],
+            "total": 251738
+          },
+          "sports.motorsport": {
+            "held": [
+              [
+                2,
+                3500
+              ],
+              [
+                33554434,
+                1300
+              ],
+              [
+                50331650,
+                130
+              ]
+            ],
+            "total": 4930
+          },
+          "sports.olympics": {
+            "held": [
+              [
+                2,
+                3
+              ],
+              [
+                33554434,
+                31
+              ],
+              [
+                50331650,
+                34
+              ],
+              [
+                50462722,
+                1
+              ]
+            ],
+            "total": 69
+          },
+          "sports.sports": {
+            "held": [
+              [
+                2,
+                5681
+              ],
+              [
+                1026,
+                114
+              ],
+              [
+                33554434,
+                1383
+              ],
+              [
+                33555458,
+                102
+              ],
+              [
+                50331650,
+                172
+              ],
+              [
+                50332674,
+                11
+              ]
+            ],
+            "total": 7463
+          },
+          "sports.stars": {
+            "held": [
+              [
+                2,
+                346502
+              ],
+              [
+                10,
+                25966
+              ],
+              [
+                18,
+                15441
+              ],
+              [
+                26,
+                162
+              ],
+              [
+                514,
+                31819
+              ],
+              [
+                522,
+                17
+              ],
+              [
+                530,
+                1
+              ],
+              [
+                1026,
+                190201
+              ],
+              [
+                1034,
+                32
+              ],
+              [
+                1042,
+                53
+              ],
+              [
+                1050,
+                1
+              ],
+              [
+                1538,
+                442
+              ],
+              [
+                16386,
+                18751
+              ],
+              [
+                16394,
+                53
+              ],
+              [
+                16402,
+                3
+              ],
+              [
+                16410,
+                2
+              ],
+              [
+                17410,
+                103
+              ],
+              [
+                17418,
+                2
+              ],
+              [
+                17426,
+                3
+              ],
+              [
+                8388610,
+                7850
+              ],
+              [
+                8388618,
+                15
+              ],
+              [
+                8388626,
+                12
+              ],
+              [
+                8389122,
+                20
+              ],
+              [
+                8389130,
+                1
+              ],
+              [
+                8389634,
+                12
+              ],
+              [
+                8389642,
+                2
+              ],
+              [
+                8390146,
+                1
+              ],
+              [
+                8404994,
+                8
+              ],
+              [
+                33554434,
+                21283
+              ],
+              [
+                33554442,
+                4232
+              ],
+              [
+                33554450,
+                3013
+              ],
+              [
+                33554458,
+                57
+              ],
+              [
+                33554946,
+                1289
+              ],
+              [
+                33554954,
+                11
+              ],
+              [
+                33554962,
+                2
+              ],
+              [
+                33555458,
+                30859
+              ],
+              [
+                33555466,
+                14
+              ],
+              [
+                33555474,
+                11
+              ],
+              [
+                33555970,
+                136
+              ],
+              [
+                33570818,
+                2441
+              ],
+              [
+                33570826,
+                16
+              ],
+              [
+                33570834,
+                1
+              ],
+              [
+                33571842,
+                22
+              ],
+              [
+                41943042,
+                2177
+              ],
+              [
+                41943050,
+                1
+              ],
+              [
+                41943058,
+                4
+              ],
+              [
+                41943554,
+                9
+              ],
+              [
+                41944066,
+                7
+              ],
+              [
+                41944578,
+                2
+              ],
+              [
+                41959426,
+                1
+              ],
+              [
+                41960450,
+                1
+              ]
+            ],
+            "total": 703064
+          },
+          "sports.venues": {
+            "held": [
+              [
+                2,
+                3181
+              ],
+              [
+                10,
+                375
+              ],
+              [
+                514,
+                54
+              ],
+              [
+                522,
+                1
+              ],
+              [
+                1026,
+                1282
+              ],
+              [
+                1034,
+                6
+              ],
+              [
+                1538,
+                24
+              ],
+              [
+                33554434,
+                380
+              ],
+              [
+                33554442,
+                127
+              ],
+              [
+                33554946,
+                44
+              ],
+              [
+                33554954,
+                1
+              ],
+              [
+                33555458,
+                389
+              ],
+              [
+                33555466,
+                15
+              ],
+              [
+                33555970,
+                7
+              ],
+              [
+                33555978,
+                1
+              ],
+              [
+                50331650,
+                31
+              ],
+              [
+                50331658,
+                27
+              ],
+              [
+                50332162,
+                3
+              ],
+              [
+                50332674,
+                31
+              ],
+              [
+                50332682,
+                4
+              ],
+              [
+                50333186,
+                1
+              ]
+            ],
+            "total": 5984
+          },
+          "technology.computers": {
+            "held": [
+              [
+                2,
+                10623
+              ],
+              [
+                258,
+                8785
+              ],
+              [
+                33554434,
+                1351
+              ],
+              [
+                33554690,
+                4779
+              ],
+              [
+                50331650,
+                121
+              ],
+              [
+                50331906,
+                778
+              ]
+            ],
+            "total": 26437
+          },
+          "technology.energy": {
+            "held": [
+              [
+                2,
+                538
+              ],
+              [
+                34,
+                14
+              ],
+              [
+                66,
+                2
+              ],
+              [
+                2097154,
+                35
+              ],
+              [
+                2097186,
+                1
+              ],
+              [
+                33554434,
+                256
+              ],
+              [
+                33554466,
+                28
+              ],
+              [
+                33554498,
+                18
+              ],
+              [
+                33554530,
+                2
+              ],
+              [
+                35651586,
+                75
+              ],
+              [
+                35651618,
+                8
+              ],
+              [
+                35651650,
+                4
+              ],
+              [
+                50331650,
+                57
+              ],
+              [
+                50331682,
+                7
+              ],
+              [
+                50331714,
+                14
+              ],
+              [
+                50331746,
+                4
+              ],
+              [
+                52428802,
+                32
+              ],
+              [
+                52428834,
+                5
+              ],
+              [
+                52428866,
+                5
+              ]
+            ],
+            "total": 1105
+          },
+          "technology.internet": {
+            "held": [
+              [
+                2,
+                5991
+              ],
+              [
+                130,
+                165
+              ],
+              [
+                258,
+                1700
+              ],
+              [
+                386,
+                4
+              ],
+              [
+                524290,
+                60
+              ],
+              [
+                524418,
+                2
+              ],
+              [
+                524546,
+                29
+              ],
+              [
+                524674,
+                1
+              ],
+              [
+                33554434,
+                1385
+              ],
+              [
+                33554562,
+                52
+              ],
+              [
+                33554690,
+                1226
+              ],
+              [
+                33554818,
+                9
+              ],
+              [
+                34078722,
+                19
+              ],
+              [
+                34078850,
+                1
+              ],
+              [
+                34078978,
+                23
+              ],
+              [
+                50331650,
+                155
+              ],
+              [
+                50331906,
+                249
+              ],
+              [
+                50855938,
+                2
+              ],
+              [
+                50856194,
+                10
+              ]
+            ],
+            "total": 11083
+          },
+          "technology.inventions": {
+            "held": [
+              [
+                2,
+                21680
+              ],
+              [
+                258,
+                1040
+              ],
+              [
+                524290,
+                630
+              ],
+              [
+                524546,
+                2
+              ],
+              [
+                2097154,
+                178
+              ],
+              [
+                2097410,
+                1
+              ],
+              [
+                33554434,
+                2895
+              ],
+              [
+                33554690,
+                942
+              ],
+              [
+                34078722,
+                107
+              ],
+              [
+                34078978,
+                7
+              ],
+              [
+                35651586,
+                85
+              ],
+              [
+                35651842,
+                5
+              ],
+              [
+                50331650,
+                209
+              ],
+              [
+                50331906,
+                161
+              ],
+              [
+                50855938,
+                10
+              ],
+              [
+                50856194,
+                1
+              ],
+              [
+                52428802,
+                23
+              ],
+              [
+                52429058,
+                1
+              ]
+            ],
+            "total": 27977
+          },
+          "technology.machines": {
+            "held": [
+              [
+                2,
+                28964
+              ],
+              [
+                258,
+                1121
+              ],
+              [
+                131074,
+                315
+              ],
+              [
+                131330,
+                2
+              ],
+              [
+                2097154,
+                328
+              ],
+              [
+                2228226,
+                4
+              ],
+              [
+                33554434,
+                12509
+              ],
+              [
+                33554690,
+                962
+              ],
+              [
+                33685506,
+                341
+              ],
+              [
+                33685762,
+                4
+              ],
+              [
+                35651586,
+                404
+              ],
+              [
+                35651842,
+                4
+              ],
+              [
+                35782658,
+                8
+              ],
+              [
+                50331650,
+                734
+              ],
+              [
+                50331906,
+                154
+              ],
+              [
+                50462722,
+                46
+              ],
+              [
+                52428802,
+                59
+              ],
+              [
+                52429058,
+                2
+              ],
+              [
+                52559874,
+                3
+              ]
+            ],
+            "total": 45964
+          },
+          "technology.space": {
+            "held": [
+              [
+                2,
+                441
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                2097154,
+                9
+              ],
+              [
+                2097158,
+                1
+              ],
+              [
+                33554434,
+                639
+              ],
+              [
+                33554438,
+                10
+              ],
+              [
+                35651586,
+                16
+              ],
+              [
+                35651590,
+                3
+              ],
+              [
+                50331650,
+                78
+              ],
+              [
+                50331654,
+                31
+              ],
+              [
+                52428802,
+                3
+              ]
+            ],
+            "total": 1232
+          },
+          "technology.vehicles": {
+            "held": [
+              [
+                2,
+                57406
+              ],
+              [
+                33554434,
+                14621
+              ],
+              [
+                50331650,
+                879
+              ]
+            ],
+            "total": 72906
+          },
+          "technology.weapons": {
+            "held": [
+              [
+                2,
+                7562
+              ],
+              [
+                33554434,
+                5564
+              ],
+              [
+                50331650,
+                310
+              ]
+            ],
+            "total": 13436
+          }
+        }
+      },
+      "es": {
+        "general": [
+          "wikipedia_es_all",
+          "wikipedia_es_top"
+        ],
+        "packs": [
+          "wikipedia_es_all",
+          "wikipedia_es_basketball",
+          "wikipedia_es_chemistry",
+          "wikipedia_es_climate-change",
+          "wikipedia_es_comics",
+          "wikipedia_es_computer",
+          "wikipedia_es_football",
+          "wikipedia_es_geography",
+          "wikipedia_es_history",
+          "wikipedia_es_mathematics",
+          "wikipedia_es_medicine",
+          "wikipedia_es_molcell",
+          "wikipedia_es_movies",
+          "wikipedia_es_physics",
+          "wikipedia_es_top",
+          "wikipedia_es_venezuela"
+        ],
+        "rooms": {
+          "art.architecture": {
+            "held": [
+              [
+                1,
+                5442
+              ],
+              [
+                16385,
+                193
+              ]
+            ],
+            "total": 5635
+          },
+          "art.comics": {
+            "held": [
+              [
+                1,
+                6522
+              ],
+              [
+                17,
+                3178
+              ],
+              [
+                4097,
+                589
+              ],
+              [
+                4113,
+                108
+              ],
+              [
+                16385,
+                172
+              ],
+              [
+                16401,
+                132
+              ],
+              [
+                20481,
+                48
+              ],
+              [
+                20497,
+                16
+              ]
+            ],
+            "total": 10765
+          },
+          "art.design": {
+            "held": [
+              [
+                1,
+                8301
+              ],
+              [
+                4097,
+                2439
+              ]
+            ],
+            "total": 10740
+          },
+          "art.movements": {
+            "held": [
+              [
+                1,
+                965
+              ],
+              [
+                257,
+                39
+              ],
+              [
+                16385,
+                254
+              ],
+              [
+                16641,
+                33
+              ]
+            ],
+            "total": 1291
+          },
+          "art.painting": {
+            "held": [
+              [
+                1,
+                27113
+              ],
+              [
+                4097,
+                294
+              ],
+              [
+                16385,
+                493
+              ],
+              [
+                20481,
+                5
+              ]
+            ],
+            "total": 27905
+          },
+          "art.works": {
+            "held": [
+              [
+                1,
+                8643
+              ],
+              [
+                16385,
+                189
+              ]
+            ],
+            "total": 8832
+          },
+          "business.companies": {
+            "held": [
+              [
+                1,
+                16650
+              ],
+              [
+                33,
+                802
+              ],
+              [
+                4097,
+                418
+              ],
+              [
+                4129,
+                5
+              ],
+              [
+                16385,
+                745
+              ],
+              [
+                16417,
+                90
+              ],
+              [
+                20481,
+                30
+              ],
+              [
+                20513,
+                2
+              ]
+            ],
+            "total": 18742
+          },
+          "business.founders": {
+            "held": [
+              [
+                1,
+                7845
+              ],
+              [
+                33,
+                107
+              ],
+              [
+                65,
+                139
+              ],
+              [
+                4097,
+                206
+              ],
+              [
+                4129,
+                2
+              ],
+              [
+                4161,
+                1
+              ],
+              [
+                16385,
+                75
+              ],
+              [
+                16417,
+                8
+              ],
+              [
+                16449,
+                1
+              ],
+              [
+                16481,
+                1
+              ],
+              [
+                20481,
+                9
+              ]
+            ],
+            "total": 8394
+          },
+          "business.industry": {
+            "held": [
+              [
+                1,
+                4841
+              ],
+              [
+                9,
+                48
+              ],
+              [
+                33,
+                133
+              ],
+              [
+                1025,
+                69
+              ],
+              [
+                16385,
+                850
+              ],
+              [
+                16393,
+                22
+              ],
+              [
+                16417,
+                53
+              ],
+              [
+                17409,
+                31
+              ],
+              [
+                17417,
+                1
+              ]
+            ],
+            "total": 6048
+          },
+          "business.money": {
+            "held": [
+              [
+                1,
+                1528
+              ],
+              [
+                257,
+                22
+              ],
+              [
+                8193,
+                55
+              ],
+              [
+                16385,
+                156
+              ],
+              [
+                16641,
+                2
+              ]
+            ],
+            "total": 1763
+          },
+          "film.actors": {
+            "held": [
+              [
+                1,
+                15649
+              ],
+              [
+                4097,
+                14335
+              ],
+              [
+                16385,
+                235
+              ],
+              [
+                20481,
+                1537
+              ]
+            ],
+            "total": 31756
+          },
+          "film.animation": {
+            "held": [
+              [
+                1,
+                3920
+              ],
+              [
+                17,
+                162
+              ],
+              [
+                4097,
+                1829
+              ],
+              [
+                4113,
+                149
+              ],
+              [
+                16385,
+                88
+              ],
+              [
+                16401,
+                37
+              ],
+              [
+                20481,
+                177
+              ],
+              [
+                20497,
+                15
+              ]
+            ],
+            "total": 6377
+          },
+          "film.characters": {
+            "held": [
+              [
+                1,
+                7823
+              ],
+              [
+                17,
+                2485
+              ],
+              [
+                4097,
+                582
+              ],
+              [
+                4113,
+                153
+              ],
+              [
+                16385,
+                207
+              ],
+              [
+                16401,
+                190
+              ],
+              [
+                20481,
+                67
+              ],
+              [
+                20497,
+                33
+              ]
+            ],
+            "total": 11540
+          },
+          "film.directors": {
+            "held": [
+              [
+                1,
+                1604
+              ],
+              [
+                4097,
+                1220
+              ],
+              [
+                16385,
+                11
+              ],
+              [
+                20481,
+                229
+              ]
+            ],
+            "total": 3064
+          },
+          "film.films": {
+            "held": [
+              [
+                1,
+                9908
+              ],
+              [
+                17,
+                27
+              ],
+              [
+                4097,
+                31480
+              ],
+              [
+                4113,
+                415
+              ],
+              [
+                16385,
+                57
+              ],
+              [
+                16401,
+                6
+              ],
+              [
+                20481,
+                1243
+              ],
+              [
+                20497,
+                117
+              ]
+            ],
+            "total": 43253
+          },
+          "film.tv": {
+            "held": [
+              [
+                1,
+                21554
+              ],
+              [
+                17,
+                395
+              ],
+              [
+                16385,
+                555
+              ],
+              [
+                16401,
+                69
+              ]
+            ],
+            "total": 22573
+          },
+          "food.dishes": {
+            "held": [
+              [
+                1,
+                3872
+              ],
+              [
+                16385,
+                189
+              ]
+            ],
+            "total": 4061
+          },
+          "food.drinks": {
+            "held": [
+              [
+                1,
+                978
+              ],
+              [
+                16385,
+                77
+              ]
+            ],
+            "total": 1055
+          },
+          "food.farming": {
+            "held": [
+              [
+                1,
+                2437
+              ],
+              [
+                16385,
+                145
+              ]
+            ],
+            "total": 2582
+          },
+          "food.fruitveg": {
+            "held": [
+              [
+                1,
+                827
+              ],
+              [
+                16385,
+                71
+              ]
+            ],
+            "total": 898
+          },
+          "food.ingredients": {
+            "held": [
+              [
+                1,
+                3114
+              ],
+              [
+                1025,
+                40
+              ],
+              [
+                16385,
+                311
+              ],
+              [
+                17409,
+                23
+              ]
+            ],
+            "total": 3488
+          },
+          "food.sweet": {
+            "held": [
+              [
+                1,
+                1029
+              ],
+              [
+                16385,
+                35
+              ],
+              [
+                32769,
+                10
+              ],
+              [
+                49153,
+                2
+              ]
+            ],
+            "total": 1076
+          },
+          "games.chars": {
+            "held": [
+              [
+                1,
+                1032
+              ],
+              [
+                16385,
+                36
+              ]
+            ],
+            "total": 1068
+          },
+          "games.table": {
+            "held": [
+              [
+                1,
+                2322
+              ],
+              [
+                513,
+                30
+              ],
+              [
+                16385,
+                143
+              ],
+              [
+                16897,
+                7
+              ]
+            ],
+            "total": 2502
+          },
+          "games.video": {
+            "held": [
+              [
+                1,
+                11377
+              ],
+              [
+                17,
+                237
+              ],
+              [
+                16385,
+                232
+              ],
+              [
+                16401,
+                6
+              ]
+            ],
+            "total": 11852
+          },
+          "health.body": {
+            "held": [
+              [
+                1,
+                100
+              ],
+              [
+                1025,
+                1112
+              ],
+              [
+                2049,
+                3
+              ],
+              [
+                3073,
+                14
+              ],
+              [
+                16385,
+                52
+              ],
+              [
+                17409,
+                457
+              ],
+              [
+                18433,
+                3
+              ],
+              [
+                19457,
+                18
+              ]
+            ],
+            "total": 1759
+          },
+          "health.diseases": {
+            "held": [
+              [
+                1,
+                894
+              ],
+              [
+                1025,
+                3249
+              ],
+              [
+                2049,
+                2
+              ],
+              [
+                3073,
+                24
+              ],
+              [
+                16385,
+                55
+              ],
+              [
+                17409,
+                631
+              ],
+              [
+                18433,
+                1
+              ],
+              [
+                19457,
+                26
+              ]
+            ],
+            "total": 4882
+          },
+          "health.history": {
+            "held": [
+              [
+                1,
+                7445
+              ],
+              [
+                1025,
+                111
+              ],
+              [
+                16385,
+                102
+              ],
+              [
+                17409,
+                53
+              ]
+            ],
+            "total": 7711
+          },
+          "health.infection": {
+            "held": [
+              [
+                1,
+                109
+              ],
+              [
+                257,
+                5
+              ],
+              [
+                1025,
+                333
+              ],
+              [
+                1281,
+                4
+              ],
+              [
+                16385,
+                2
+              ],
+              [
+                16641,
+                1
+              ],
+              [
+                17409,
+                103
+              ],
+              [
+                17665,
+                2
+              ]
+            ],
+            "total": 559
+          },
+          "health.medicines": {
+            "held": [
+              [
+                1,
+                254
+              ],
+              [
+                1025,
+                927
+              ],
+              [
+                2049,
+                14
+              ],
+              [
+                3073,
+                28
+              ],
+              [
+                16385,
+                29
+              ],
+              [
+                17409,
+                147
+              ],
+              [
+                18433,
+                4
+              ],
+              [
+                19457,
+                29
+              ]
+            ],
+            "total": 1432
+          },
+          "health.mind": {
+            "held": [
+              [
+                1,
+                173
+              ],
+              [
+                1025,
+                259
+              ],
+              [
+                16385,
+                15
+              ],
+              [
+                17409,
+                85
+              ]
+            ],
+            "total": 532
+          },
+          "health.symptoms": {
+            "held": [
+              [
+                1,
+                66
+              ],
+              [
+                1025,
+                431
+              ],
+              [
+                16385,
+                8
+              ],
+              [
+                17409,
+                125
+              ]
+            ],
+            "total": 630
+          },
+          "history.ancient": {
+            "held": [
+              [
+                1,
+                619
+              ],
+              [
+                257,
+                22
+              ],
+              [
+                16385,
+                80
+              ],
+              [
+                16641,
+                9
+              ]
+            ],
+            "total": 730
+          },
+          "history.disasters": {
+            "held": [
+              [
+                1,
+                6347
+              ],
+              [
+                257,
+                68
+              ],
+              [
+                1025,
+                92
+              ],
+              [
+                1281,
+                3
+              ],
+              [
+                16385,
+                128
+              ],
+              [
+                16641,
+                10
+              ],
+              [
+                17409,
+                6
+              ],
+              [
+                17665,
+                1
+              ]
+            ],
+            "total": 6655
+          },
+          "history.empires": {
+            "held": [
+              [
+                1,
+                18093
+              ],
+              [
+                129,
+                151
+              ],
+              [
+                257,
+                619
+              ],
+              [
+                385,
+                29
+              ],
+              [
+                16385,
+                549
+              ],
+              [
+                16513,
+                16
+              ],
+              [
+                16641,
+                178
+              ],
+              [
+                16769,
+                14
+              ]
+            ],
+            "total": 19649
+          },
+          "history.exploration": {
+            "held": [
+              [
+                1,
+                13363
+              ],
+              [
+                257,
+                778
+              ]
+            ],
+            "total": 14141
+          },
+          "history.medieval": {
+            "held": [
+              [
+                1,
+                3654
+              ],
+              [
+                257,
+                1346
+              ],
+              [
+                16385,
+                183
+              ],
+              [
+                16641,
+                262
+              ]
+            ],
+            "total": 5445
+          },
+          "history.modern": {
+            "held": [
+              [
+                1,
+                10571
+              ],
+              [
+                257,
+                119
+              ],
+              [
+                16385,
+                491
+              ],
+              [
+                16641,
+                42
+              ]
+            ],
+            "total": 11223
+          },
+          "history.revolutions": {
+            "held": [
+              [
+                1,
+                1745
+              ],
+              [
+                257,
+                80
+              ],
+              [
+                16385,
+                148
+              ],
+              [
+                16641,
+                15
+              ],
+              [
+                32769,
+                22
+              ],
+              [
+                49153,
+                4
+              ]
+            ],
+            "total": 2014
+          },
+          "history.rulers": {
+            "held": [
+              [
+                1,
+                8275
+              ],
+              [
+                257,
+                1810
+              ],
+              [
+                16385,
+                560
+              ],
+              [
+                16641,
+                242
+              ]
+            ],
+            "total": 10887
+          },
+          "history.war": {
+            "held": [
+              [
+                1,
+                28646
+              ],
+              [
+                257,
+                1277
+              ],
+              [
+                16385,
+                725
+              ],
+              [
+                16641,
+                88
+              ],
+              [
+                32769,
+                335
+              ],
+              [
+                49153,
+                19
+              ]
+            ],
+            "total": 31090
+          },
+          "languages.langs": {
+            "held": [
+              [
+                1,
+                3918
+              ],
+              [
+                257,
+                42
+              ],
+              [
+                16385,
+                465
+              ],
+              [
+                16641,
+                19
+              ],
+              [
+                32769,
+                60
+              ],
+              [
+                49153,
+                6
+              ]
+            ],
+            "total": 4510
+          },
+          "languages.scripts": {
+            "held": [
+              [
+                1,
+                1005
+              ],
+              [
+                33,
+                38
+              ],
+              [
+                257,
+                18
+              ],
+              [
+                289,
+                1
+              ],
+              [
+                513,
+                7
+              ],
+              [
+                16385,
+                178
+              ],
+              [
+                16417,
+                6
+              ],
+              [
+                16641,
+                3
+              ],
+              [
+                16897,
+                20
+              ],
+              [
+                16929,
+                1
+              ],
+              [
+                17153,
+                2
+              ]
+            ],
+            "total": 1279
+          },
+          "languages.words": {
+            "held": [
+              [
+                1,
+                778
+              ],
+              [
+                257,
+                9
+              ],
+              [
+                16385,
+                24
+              ]
+            ],
+            "total": 811
+          },
+          "literature.books": {
+            "held": [
+              [
+                1,
+                18525
+              ],
+              [
+                17,
+                224
+              ],
+              [
+                257,
+                537
+              ],
+              [
+                16385,
+                721
+              ],
+              [
+                16401,
+                18
+              ],
+              [
+                16641,
+                57
+              ],
+              [
+                16657,
+                2
+              ],
+              [
+                32769,
+                224
+              ],
+              [
+                33025,
+                1
+              ],
+              [
+                49153,
+                3
+              ]
+            ],
+            "total": 20312
+          },
+          "literature.characters": {
+            "held": [
+              [
+                1,
+                7861
+              ],
+              [
+                17,
+                2487
+              ],
+              [
+                4097,
+                585
+              ],
+              [
+                4113,
+                153
+              ],
+              [
+                16385,
+                219
+              ],
+              [
+                16401,
+                191
+              ],
+              [
+                20481,
+                67
+              ],
+              [
+                20497,
+                34
+              ]
+            ],
+            "total": 11597
+          },
+          "literature.kinds": {
+            "held": [
+              [
+                1,
+                2693
+              ],
+              [
+                17,
+                93
+              ],
+              [
+                257,
+                35
+              ],
+              [
+                4097,
+                33
+              ],
+              [
+                4113,
+                1
+              ],
+              [
+                4353,
+                2
+              ],
+              [
+                16385,
+                270
+              ],
+              [
+                16401,
+                22
+              ],
+              [
+                16641,
+                11
+              ],
+              [
+                20481,
+                22
+              ],
+              [
+                20497,
+                1
+              ]
+            ],
+            "total": 3183
+          },
+          "literature.myths": {
+            "held": [
+              [
+                1,
+                412
+              ],
+              [
+                257,
+                45
+              ],
+              [
+                16385,
+                83
+              ],
+              [
+                16641,
+                11
+              ]
+            ],
+            "total": 551
+          },
+          "literature.novelists": {
+            "held": [
+              [
+                1,
+                24785
+              ],
+              [
+                257,
+                388
+              ],
+              [
+                4097,
+                1658
+              ],
+              [
+                16385,
+                641
+              ],
+              [
+                16641,
+                29
+              ],
+              [
+                20481,
+                32
+              ]
+            ],
+            "total": 27533
+          },
+          "literature.poets": {
+            "held": [
+              [
+                1,
+                14743
+              ],
+              [
+                257,
+                218
+              ],
+              [
+                4097,
+                5949
+              ],
+              [
+                16385,
+                459
+              ],
+              [
+                16641,
+                24
+              ],
+              [
+                20481,
+                35
+              ]
+            ],
+            "total": 21428
+          },
+          "music.anthems": {
+            "held": [
+              [
+                1,
+                131
+              ],
+              [
+                65,
+                2
+              ],
+              [
+                257,
+                3
+              ],
+              [
+                16385,
+                28
+              ]
+            ],
+            "total": 164
+          },
+          "music.classical": {
+            "held": [
+              [
+                1,
+                6833
+              ],
+              [
+                4097,
+                71
+              ],
+              [
+                16385,
+                272
+              ],
+              [
+                20481,
+                17
+              ]
+            ],
+            "total": 7193
+          },
+          "music.genres": {
+            "held": [
+              [
+                1,
+                2782
+              ],
+              [
+                16385,
+                475
+              ]
+            ],
+            "total": 3257
+          },
+          "music.instruments": {
+            "held": [
+              [
+                1,
+                722
+              ],
+              [
+                33,
+                27
+              ],
+              [
+                16385,
+                134
+              ],
+              [
+                16417,
+                5
+              ]
+            ],
+            "total": 888
+          },
+          "music.pop": {
+            "held": [
+              [
+                1,
+                33215
+              ],
+              [
+                4097,
+                2027
+              ],
+              [
+                16385,
+                1391
+              ],
+              [
+                20481,
+                141
+              ],
+              [
+                32769,
+                424
+              ],
+              [
+                36865,
+                8
+              ],
+              [
+                49153,
+                59
+              ],
+              [
+                53249,
+                4
+              ]
+            ],
+            "total": 37269
+          },
+          "music.songs": {
+            "held": [
+              [
+                1,
+                49599
+              ]
+            ],
+            "total": 49599
+          },
+          "nature.animals": {
+            "held": [
+              [
+                1,
+                1966
+              ],
+              [
+                1025,
+                55
+              ],
+              [
+                2049,
+                4
+              ],
+              [
+                3073,
+                1
+              ],
+              [
+                16385,
+                1209
+              ],
+              [
+                17409,
+                80
+              ],
+              [
+                18433,
+                15
+              ],
+              [
+                19457,
+                15
+              ]
+            ],
+            "total": 3345
+          },
+          "nature.environment": {
+            "held": [
+              [
+                1,
+                94
+              ],
+              [
+                9,
+                29
+              ],
+              [
+                13,
+                1
+              ],
+              [
+                129,
+                1
+              ],
+              [
+                137,
+                1
+              ],
+              [
+                1025,
+                4
+              ],
+              [
+                1033,
+                2
+              ],
+              [
+                8193,
+                3
+              ],
+              [
+                8197,
+                1
+              ],
+              [
+                16385,
+                18
+              ],
+              [
+                16393,
+                4
+              ],
+              [
+                16521,
+                1
+              ],
+              [
+                16525,
+                1
+              ],
+              [
+                17409,
+                6
+              ],
+              [
+                17417,
+                2
+              ],
+              [
+                17545,
+                2
+              ],
+              [
+                24577,
+                2
+              ],
+              [
+                24585,
+                5
+              ],
+              [
+                25601,
+                1
+              ]
+            ],
+            "total": 178
+          },
+          "nature.evolution": {
+            "held": [
+              [
+                1,
+                9435
+              ],
+              [
+                16385,
+                153
+              ]
+            ],
+            "total": 9588
+          },
+          "nature.farm": {
+            "held": [
+              [
+                1,
+                1238
+              ],
+              [
+                16385,
+                84
+              ]
+            ],
+            "total": 1322
+          },
+          "nature.habitats": {
+            "held": [
+              [
+                1,
+                19376
+              ],
+              [
+                129,
+                349
+              ],
+              [
+                16385,
+                396
+              ],
+              [
+                16513,
+                90
+              ]
+            ],
+            "total": 20211
+          },
+          "nature.plants": {
+            "held": [
+              [
+                1,
+                1598
+              ],
+              [
+                1025,
+                20
+              ],
+              [
+                16385,
+                969
+              ],
+              [
+                17409,
+                69
+              ],
+              [
+                32769,
+                8
+              ],
+              [
+                49153,
+                20
+              ]
+            ],
+            "total": 2684
+          },
+          "nature.prehistoric": {
+            "held": [
+              [
+                1,
+                11414
+              ]
+            ],
+            "total": 11414
+          },
+          "nature.sea": {
+            "held": [
+              [
+                1,
+                134
+              ],
+              [
+                16385,
+                41
+              ]
+            ],
+            "total": 175
+          },
+          "places.cities": {
+            "held": [
+              [
+                1,
+                160260
+              ],
+              [
+                16385,
+                2026
+              ]
+            ],
+            "total": 162286
+          },
+          "places.countries": {
+            "held": [
+              [
+                1,
+                39
+              ],
+              [
+                129,
+                1
+              ],
+              [
+                257,
+                2
+              ],
+              [
+                16385,
+                225
+              ],
+              [
+                16513,
+                3
+              ],
+              [
+                16641,
+                3
+              ]
+            ],
+            "total": 273
+          },
+          "places.landmarks": {
+            "held": [
+              [
+                1,
+                67565
+              ],
+              [
+                257,
+                707
+              ],
+              [
+                16385,
+                872
+              ],
+              [
+                16641,
+                56
+              ]
+            ],
+            "total": 69200
+          },
+          "places.nature": {
+            "held": [
+              [
+                1,
+                27951
+              ],
+              [
+                129,
+                948
+              ],
+              [
+                16385,
+                649
+              ],
+              [
+                16513,
+                210
+              ]
+            ],
+            "total": 29758
+          },
+          "places.regions": {
+            "held": [
+              [
+                1,
+                131811
+              ],
+              [
+                129,
+                2567
+              ],
+              [
+                16385,
+                2533
+              ],
+              [
+                16513,
+                567
+              ]
+            ],
+            "total": 137478
+          },
+          "places.travel": {
+            "held": [
+              [
+                1,
+                23056
+              ]
+            ],
+            "total": 23056
+          },
+          "places.wonders": {
+            "held": [
+              [
+                1,
+                50
+              ],
+              [
+                129,
+                3
+              ],
+              [
+                257,
+                3
+              ],
+              [
+                16385,
+                5
+              ],
+              [
+                16513,
+                1
+              ],
+              [
+                16641,
+                1
+              ]
+            ],
+            "total": 63
+          },
+          "religion.faiths": {
+            "held": [
+              [
+                1,
+                3167
+              ],
+              [
+                257,
+                118
+              ],
+              [
+                16385,
+                291
+              ],
+              [
+                16641,
+                48
+              ]
+            ],
+            "total": 3624
+          },
+          "religion.figures": {
+            "held": [
+              [
+                1,
+                7915
+              ],
+              [
+                257,
+                390
+              ],
+              [
+                16385,
+                159
+              ],
+              [
+                16641,
+                75
+              ]
+            ],
+            "total": 8539
+          },
+          "religion.myths": {
+            "held": [
+              [
+                1,
+                3862
+              ],
+              [
+                257,
+                60
+              ],
+              [
+                16385,
+                528
+              ],
+              [
+                16641,
+                27
+              ]
+            ],
+            "total": 4477
+          },
+          "religion.philosophy": {
+            "held": [
+              [
+                1,
+                2570
+              ],
+              [
+                257,
+                60
+              ],
+              [
+                513,
+                15
+              ],
+              [
+                769,
+                2
+              ],
+              [
+                16385,
+                560
+              ],
+              [
+                16641,
+                49
+              ],
+              [
+                16897,
+                15
+              ],
+              [
+                17153,
+                2
+              ]
+            ],
+            "total": 3273
+          },
+          "religion.places": {
+            "held": [
+              [
+                1,
+                15632
+              ],
+              [
+                257,
+                369
+              ]
+            ],
+            "total": 16001
+          },
+          "religion.scripture": {
+            "held": [
+              [
+                1,
+                12211
+              ],
+              [
+                257,
+                159
+              ],
+              [
+                16385,
+                438
+              ],
+              [
+                16641,
+                39
+              ]
+            ],
+            "total": 12847
+          },
+          "science.chem": {
+            "held": [
+              [
+                1,
+                7279
+              ],
+              [
+                5,
+                555
+              ],
+              [
+                1025,
+                2379
+              ],
+              [
+                1029,
+                31
+              ],
+              [
+                2049,
+                1303
+              ],
+              [
+                2053,
+                31
+              ],
+              [
+                3073,
+                333
+              ],
+              [
+                3077,
+                8
+              ],
+              [
+                8193,
+                172
+              ],
+              [
+                8197,
+                15
+              ],
+              [
+                16385,
+                397
+              ],
+              [
+                16389,
+                277
+              ],
+              [
+                17409,
+                240
+              ],
+              [
+                17413,
+                26
+              ],
+              [
+                18433,
+                163
+              ],
+              [
+                18437,
+                26
+              ],
+              [
+                19457,
+                138
+              ],
+              [
+                19461,
+                5
+              ],
+              [
+                24577,
+                47
+              ],
+              [
+                24581,
+                22
+              ],
+              [
+                25601,
+                1
+              ]
+            ],
+            "total": 13448
+          },
+          "science.discoveries": {
+            "held": [
+              [
+                1,
+                19691
+              ],
+              [
+                513,
+                1042
+              ],
+              [
+                8193,
+                1828
+              ],
+              [
+                8705,
+                76
+              ],
+              [
+                16385,
+                285
+              ],
+              [
+                16897,
+                78
+              ],
+              [
+                24577,
+                161
+              ],
+              [
+                25089,
+                50
+              ]
+            ],
+            "total": 23211
+          },
+          "science.earth": {
+            "held": [
+              [
+                1,
+                4390
+              ],
+              [
+                9,
+                45
+              ],
+              [
+                129,
+                54
+              ],
+              [
+                137,
+                3
+              ],
+              [
+                8193,
+                72
+              ],
+              [
+                8201,
+                1
+              ],
+              [
+                16385,
+                277
+              ],
+              [
+                16393,
+                11
+              ],
+              [
+                16513,
+                6
+              ],
+              [
+                24577,
+                26
+              ],
+              [
+                24585,
+                2
+              ],
+              [
+                24705,
+                1
+              ]
+            ],
+            "total": 4888
+          },
+          "science.life": {
+            "held": [
+              [
+                1,
+                10976
+              ],
+              [
+                1025,
+                312
+              ],
+              [
+                2049,
+                255
+              ],
+              [
+                3073,
+                188
+              ],
+              [
+                16385,
+                413
+              ],
+              [
+                17409,
+                94
+              ],
+              [
+                18433,
+                134
+              ],
+              [
+                19457,
+                112
+              ]
+            ],
+            "total": 12484
+          },
+          "science.maths": {
+            "held": [
+              [
+                1,
+                3777
+              ],
+              [
+                33,
+                272
+              ],
+              [
+                513,
+                3305
+              ],
+              [
+                545,
+                69
+              ],
+              [
+                8193,
+                517
+              ],
+              [
+                8225,
+                9
+              ],
+              [
+                8705,
+                165
+              ],
+              [
+                16385,
+                202
+              ],
+              [
+                16417,
+                36
+              ],
+              [
+                16897,
+                529
+              ],
+              [
+                16929,
+                15
+              ],
+              [
+                24577,
+                46
+              ],
+              [
+                24609,
+                1
+              ],
+              [
+                25089,
+                60
+              ],
+              [
+                25121,
+                2
+              ]
+            ],
+            "total": 9005
+          },
+          "science.mind": {
+            "held": [
+              [
+                1,
+                680
+              ],
+              [
+                1025,
+                70
+              ],
+              [
+                8193,
+                7
+              ],
+              [
+                16385,
+                89
+              ],
+              [
+                17409,
+                31
+              ],
+              [
+                24577,
+                2
+              ]
+            ],
+            "total": 879
+          },
+          "science.physics": {
+            "held": [
+              [
+                1,
+                4352
+              ],
+              [
+                5,
+                181
+              ],
+              [
+                9,
+                94
+              ],
+              [
+                257,
+                971
+              ],
+              [
+                513,
+                95
+              ],
+              [
+                517,
+                1
+              ],
+              [
+                769,
+                2
+              ],
+              [
+                1025,
+                107
+              ],
+              [
+                1029,
+                5
+              ],
+              [
+                8193,
+                2430
+              ],
+              [
+                8197,
+                55
+              ],
+              [
+                8201,
+                21
+              ],
+              [
+                8449,
+                4
+              ],
+              [
+                8705,
+                68
+              ],
+              [
+                8709,
+                1
+              ],
+              [
+                9217,
+                12
+              ],
+              [
+                16385,
+                1275
+              ],
+              [
+                16389,
+                103
+              ],
+              [
+                16393,
+                16
+              ],
+              [
+                16397,
+                1
+              ],
+              [
+                16641,
+                90
+              ],
+              [
+                16897,
+                36
+              ],
+              [
+                17153,
+                3
+              ],
+              [
+                17409,
+                22
+              ],
+              [
+                17413,
+                6
+              ],
+              [
+                24577,
+                584
+              ],
+              [
+                24581,
+                71
+              ],
+              [
+                24585,
+                9
+              ],
+              [
+                25089,
+                72
+              ],
+              [
+                25093,
+                2
+              ],
+              [
+                25601,
+                5
+              ],
+              [
+                25605,
+                1
+              ]
+            ],
+            "total": 10695
+          },
+          "science.space": {
+            "held": [
+              [
+                1,
+                23688
+              ],
+              [
+                8193,
+                407
+              ],
+              [
+                16385,
+                259
+              ],
+              [
+                24577,
+                66
+              ]
+            ],
+            "total": 24420
+          },
+          "society.crime": {
+            "held": [
+              [
+                1,
+                1934
+              ],
+              [
+                16385,
+                88
+              ]
+            ],
+            "total": 2022
+          },
+          "society.government": {
+            "held": [
+              [
+                1,
+                83490
+              ],
+              [
+                16385,
+                2072
+              ]
+            ],
+            "total": 85562
+          },
+          "society.law": {
+            "held": [
+              [
+                1,
+                12796
+              ],
+              [
+                257,
+                239
+              ],
+              [
+                16385,
+                544
+              ],
+              [
+                16641,
+                22
+              ]
+            ],
+            "total": 13601
+          },
+          "society.leaders": {
+            "held": [
+              [
+                1,
+                66926
+              ],
+              [
+                257,
+                1278
+              ],
+              [
+                16385,
+                1556
+              ],
+              [
+                16641,
+                152
+              ]
+            ],
+            "total": 69912
+          },
+          "society.media": {
+            "held": [
+              [
+                1,
+                31248
+              ],
+              [
+                4097,
+                952
+              ],
+              [
+                16385,
+                482
+              ],
+              [
+                20481,
+                8
+              ],
+              [
+                32769,
+                440
+              ],
+              [
+                36865,
+                4
+              ],
+              [
+                49153,
+                27
+              ]
+            ],
+            "total": 33161
+          },
+          "society.peoples": {
+            "held": [
+              [
+                1,
+                6925
+              ],
+              [
+                257,
+                62
+              ],
+              [
+                16385,
+                558
+              ],
+              [
+                16641,
+                43
+              ]
+            ],
+            "total": 7588
+          },
+          "society.rights": {
+            "held": [
+              [
+                1,
+                11199
+              ],
+              [
+                257,
+                129
+              ],
+              [
+                4097,
+                125
+              ],
+              [
+                16385,
+                522
+              ],
+              [
+                16641,
+                50
+              ],
+              [
+                20481,
+                1
+              ]
+            ],
+            "total": 12026
+          },
+          "society.world": {
+            "held": [
+              [
+                1,
+                16559
+              ],
+              [
+                65,
+                525
+              ],
+              [
+                16385,
+                450
+              ],
+              [
+                16449,
+                39
+              ]
+            ],
+            "total": 17573
+          },
+          "sports.cups": {
+            "held": [
+              [
+                1,
+                61957
+              ],
+              [
+                3,
+                2221
+              ],
+              [
+                65,
+                12095
+              ],
+              [
+                16385,
+                588
+              ],
+              [
+                16387,
+                49
+              ],
+              [
+                16449,
+                578
+              ],
+              [
+                16451,
+                1
+              ]
+            ],
+            "total": 77489
+          },
+          "sports.football": {
+            "held": [
+              [
+                1,
+                21009
+              ],
+              [
+                65,
+                60010
+              ],
+              [
+                16385,
+                69
+              ],
+              [
+                16449,
+                1657
+              ]
+            ],
+            "total": 82745
+          },
+          "sports.motorsport": {
+            "held": [
+              [
+                1,
+                2073
+              ],
+              [
+                16385,
+                76
+              ]
+            ],
+            "total": 2149
+          },
+          "sports.olympics": {
+            "held": [
+              [
+                1,
+                19
+              ],
+              [
+                16385,
+                49
+              ]
+            ],
+            "total": 68
+          },
+          "sports.sports": {
+            "held": [
+              [
+                1,
+                2175
+              ],
+              [
+                65,
+                86
+              ],
+              [
+                16385,
+                232
+              ],
+              [
+                16449,
+                24
+              ]
+            ],
+            "total": 2517
+          },
+          "sports.stars": {
+            "held": [
+              [
+                1,
+                129592
+              ],
+              [
+                3,
+                7975
+              ],
+              [
+                65,
+                60118
+              ],
+              [
+                67,
+                15
+              ],
+              [
+                16385,
+                550
+              ],
+              [
+                16387,
+                78
+              ],
+              [
+                16449,
+                1659
+              ],
+              [
+                16451,
+                2
+              ]
+            ],
+            "total": 199989
+          },
+          "sports.venues": {
+            "held": [
+              [
+                1,
+                1781
+              ],
+              [
+                65,
+                647
+              ],
+              [
+                16385,
+                19
+              ],
+              [
+                16449,
+                18
+              ]
+            ],
+            "total": 2465
+          },
+          "technology.computers": {
+            "held": [
+              [
+                1,
+                3548
+              ],
+              [
+                33,
+                4996
+              ],
+              [
+                16385,
+                86
+              ],
+              [
+                16417,
+                561
+              ]
+            ],
+            "total": 9191
+          },
+          "technology.energy": {
+            "held": [
+              [
+                1,
+                295
+              ],
+              [
+                5,
+                24
+              ],
+              [
+                9,
+                18
+              ],
+              [
+                13,
+                3
+              ],
+              [
+                33,
+                3
+              ],
+              [
+                37,
+                1
+              ],
+              [
+                1025,
+                1
+              ],
+              [
+                1029,
+                1
+              ],
+              [
+                1033,
+                1
+              ],
+              [
+                8193,
+                60
+              ],
+              [
+                8197,
+                3
+              ],
+              [
+                9217,
+                1
+              ],
+              [
+                16385,
+                64
+              ],
+              [
+                16389,
+                8
+              ],
+              [
+                16393,
+                10
+              ],
+              [
+                16397,
+                3
+              ],
+              [
+                16417,
+                1
+              ],
+              [
+                16421,
+                1
+              ],
+              [
+                17409,
+                2
+              ],
+              [
+                24577,
+                35
+              ],
+              [
+                24581,
+                8
+              ],
+              [
+                24585,
+                8
+              ]
+            ],
+            "total": 551
+          },
+          "technology.internet": {
+            "held": [
+              [
+                1,
+                1971
+              ],
+              [
+                17,
+                58
+              ],
+              [
+                33,
+                991
+              ],
+              [
+                49,
+                4
+              ],
+              [
+                4097,
+                13
+              ],
+              [
+                4129,
+                22
+              ],
+              [
+                4145,
+                1
+              ],
+              [
+                16385,
+                123
+              ],
+              [
+                16417,
+                155
+              ],
+              [
+                20481,
+                2
+              ],
+              [
+                20513,
+                6
+              ],
+              [
+                32769,
+                36
+              ],
+              [
+                32801,
+                1
+              ],
+              [
+                49153,
+                3
+              ]
+            ],
+            "total": 3386
+          },
+          "technology.inventions": {
+            "held": [
+              [
+                1,
+                5706
+              ],
+              [
+                33,
+                803
+              ],
+              [
+                4097,
+                139
+              ],
+              [
+                4129,
+                6
+              ],
+              [
+                8193,
+                83
+              ],
+              [
+                8225,
+                5
+              ],
+              [
+                16385,
+                185
+              ],
+              [
+                16417,
+                123
+              ],
+              [
+                20481,
+                18
+              ],
+              [
+                20513,
+                1
+              ],
+              [
+                24577,
+                20
+              ]
+            ],
+            "total": 7089
+          },
+          "technology.machines": {
+            "held": [
+              [
+                1,
+                13786
+              ],
+              [
+                33,
+                863
+              ],
+              [
+                1025,
+                253
+              ],
+              [
+                1057,
+                2
+              ],
+              [
+                8193,
+                301
+              ],
+              [
+                8225,
+                2
+              ],
+              [
+                9217,
+                8
+              ],
+              [
+                16385,
+                1104
+              ],
+              [
+                16417,
+                150
+              ],
+              [
+                17409,
+                39
+              ],
+              [
+                24577,
+                80
+              ],
+              [
+                24609,
+                1
+              ],
+              [
+                25601,
+                2
+              ]
+            ],
+            "total": 16591
+          },
+          "technology.space": {
+            "held": [
+              [
+                1,
+                675
+              ],
+              [
+                8193,
+                15
+              ],
+              [
+                16385,
+                29
+              ],
+              [
+                24577,
+                2
+              ]
+            ],
+            "total": 721
+          },
+          "technology.vehicles": {
+            "held": [
+              [
+                1,
+                15323
+              ],
+              [
+                16385,
+                706
+              ]
+            ],
+            "total": 16029
+          },
+          "technology.weapons": {
+            "held": [
+              [
+                1,
+                5433
+              ],
+              [
+                16385,
+                349
+              ]
+            ],
+            "total": 5782
+          }
+        }
+      }
+    },
+    "version": 1
   }
 }

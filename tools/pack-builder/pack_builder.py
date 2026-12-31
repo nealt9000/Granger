@@ -87,7 +87,12 @@ def _cleaned(spec: WorkSpec, source: GutenbergSource, se: StandardEbooksSource |
         return wikisource.read(ws or WikisourceSource(), spec.wikisource, spec.ws_skip, spec.ws_deep).cleaned
     if spec.source == "compiled":
         return _compiled(spec, source, ws)
-    return gutenberg.clean(source.html(spec.gutenberg), spec.cut_after, spec.cut_before)
+    cleaned = gutenberg.clean(source.html(spec.gutenberg), spec.cut_after, spec.cut_before)
+    if spec.preface:
+        other = gutenberg.clean(source.html(spec.preface["gutenberg"]))
+        compiled.insert_preface(cleaned.body, compiled.select(other.body, spec.preface["select"]),
+                                spec.preface["before"])
+    return cleaned
 
 
 def _compiled(spec: WorkSpec, source: GutenbergSource, ws: WikisourceSource | None) -> gutenberg.Cleaned:
@@ -248,7 +253,10 @@ def _source_line(spec: WorkSpec, language: str = "en") -> str:
             elif line:
                 lines.append(f"{part.title}: {line}")
         return "\n".join(lines)
-    return words["from_gutenberg"].format(id=spec.gutenberg)
+    line = words["from_gutenberg"].format(id=spec.gutenberg)
+    if spec.preface:
+        line += "\nPreface: " + words["from_gutenberg"].format(id=spec.preface["gutenberg"])
+    return line
 
 
 def build_epubs(m: Manifest, source: GutenbergSource, out: Path, date: str,

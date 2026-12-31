@@ -418,3 +418,14 @@ def test_a_volume_without_a_volumes_list_is_an_error(tmp_path):
     from manifest import volume_errors
     m = volumed(tmp_path, None, ("alice", "novels", "children"))
     assert volume_errors(m) == ["alice: volume 'children' but the manifest lists no volumes"]
+
+
+def test_a_preface_from_another_transcription_passes_the_same_rights_check(tmp_path):
+    preface = {"gutenberg": 130, "select": "#p1", "before": "CONTENTS"}
+    assert validate(manifest(tmp_path, preface=preface), rdf_ok) == []
+
+    def rdf(book):
+        return parse_rdf(fixture("pg-copyrighted.rdf")) if book == 130 else rdf_ok(book)
+
+    assert any("preface rights" in e for e in validate(manifest(tmp_path, preface=preface), rdf))
+    assert any("preface must be" in e for e in validate(manifest(tmp_path, preface={"gutenberg": 130}), rdf_ok))
