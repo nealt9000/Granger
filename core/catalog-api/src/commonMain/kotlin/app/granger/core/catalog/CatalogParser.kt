@@ -68,7 +68,13 @@ object CatalogParser {
         val readiness = (root["readiness"] as? JsonObject)?.let { readiness(it, packs, books) }
         val onboarding = (root["onboarding"] as? JsonObject)?.let { onboarding(it, packs, books) }
         val bookSets = bookSets(root["bookSets"] as? JsonArray, ids)
-        return ParseResult.Ok(Catalog(version, generatedAt, packs, models, books, presets, voices, readiness, onboarding, bookSets))
+        val bookCards = (root["bookCards"] as? JsonObject)
+            ?.let { runCatching { json.decodeFromJsonElement<BookCardsEntry>(it) }.getOrNull() }
+            ?.takeIf(::valid)
+        // A rooms table that doesn't read leaves rooms without pack offers, never without a catalog (GRA-223).
+        val rooms = (root["rooms"] as? JsonObject)
+            ?.let { runCatching { json.decodeFromJsonElement<RoomCoverage>(it) }.getOrNull() }
+        return ParseResult.Ok(Catalog(version, generatedAt, packs, models, books, presets, voices, readiness, onboarding, bookSets, bookCards, rooms))
     }
 
     /** Books that validate, once each: the top level's and each set's. */
@@ -209,6 +215,11 @@ object CatalogParser {
             }
         }
 
+    /** The book cards' layout this app reads; a newer one is left for a newer app. */
+    const val BOOK_CARDS_FORMAT = 1
+    /** Both card files are read whole; today they are a few hundred KB each. */
+    private const val BOOK_CARDS_MAX_BYTES = 16L * 1024 * 1024
+
     private const val VECTORS = "vectors"
     private const val TIME_INDEX = "timeIndex"
     private const val SIDECARS = "sidecars"
@@ -230,6 +241,11 @@ object CatalogParser {
         if (adds.size != p.adds.size) p = p.copy(adds = adds)
         return if (p.articles < 0) p.copy(articles = 0) else p
     }
+
+    private fun valid(c: BookCardsEntry): Boolean =
+        c.format == BOOK_CARDS_FORMAT && c.count > 0 && SHA256.matches(c.embedder) &&
+            c.url.startsWith("https://") && SHA256.matches(c.sha256) && c.sizeBytes in 1..BOOK_CARDS_MAX_BYTES &&
+            c.textUrl.startsWith("https://") && SHA256.matches(c.textSha256) && c.textSizeBytes in 1..BOOK_CARDS_MAX_BYTES
 
     /** A vectors object that names a file we can fetch and check, built by a chunker and at dims the phone can scan. */
     private fun valid(v: VectorsEntry): Boolean =

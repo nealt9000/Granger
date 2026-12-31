@@ -9,7 +9,7 @@ P=~/.venvs/granger-vectors/bin/python        # tools/vectors' environment
 $P tools/cards/build.py review WORK --items en=items-enwiki.jsonl es=items-eswiki.jsonl \
     --zim en=wikipedia_en_all_mini.zim es=wikipedia_es_all_mini.zim
 # read all of WORK/review.tsv, fix matches in overrides.json, run review again
-vault lock gpu GRA-226 -- $P tools/cards/build.py pack WORK --sentences N     # add --title-cards if the eval chose them
+vault lock gpu GRA-226 -- $P tools/cards/build.py pack WORK --sentences 4     # add --title-cards if the eval chose them
 # upload WORK/out/book-cards.gvec and book-cards.json to a release, then:
 python3 tools/catalog-gen/catalog_gen.py cards --descriptor WORK/out/book-cards.release.json --release-url URL catalog/catalog.json
 ```
