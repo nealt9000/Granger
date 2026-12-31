@@ -9,6 +9,7 @@
  "source": "The City of God, translated by Marcus Dods, George Wilson and J. J. Smith (Edinburgh: T. & T. Clark, 1871)",
  "rights": "Public domain in the USA",
  "credit": "Materials Arranged by Granger",
+ "context": "Augustine, bishop of Hippo in Roman North Africa, wrote The City of God from 413 to 426. Rome had been sacked by the Goths under Alaric in 410, and worshippers of the old Roman gods blamed the Christian religion. Augustine wrote to answer them.",
  "throughLine": "“Accordingly, two cities have been formed by two loves: the earthly by the love of self, even to the contempt of God; the heavenly by the love of God, even to the contempt of self.” Augustine, Book 14, chapter 28",
  "schedule": "sequence",
  "unit": "session",
@@ -91,8 +92,7 @@
      "role": "reading",
      "group": "Augustine",
      "book": "volume-1",
-     "target": "1.10",
-     "until": "But some good and Christian men have been put to the torture"
+     "target": "1.10"
     },
     {
      "role": "reading",
@@ -409,8 +409,7 @@
      "role": "reading",
      "group": "Augustine",
      "book": "volume-2",
-     "target": "18.47",
-     "until": "So that there is nothing of more weight"
+     "target": "18.47"
     },
     {
      "role": "reading",

@@ -57,7 +57,6 @@
         <item quantity="one">%d session</item>
         <item quantity="other">%d sessions</item>
     </plurals>
-    <string name="study_stop_before">Stop before “%1$s…”</string>
     <string name="study_needs_books">Needs: %1$s; and a Bible (World English, Berean or King James)</string>
     <string name="study_get_books_line">This plan reads from %1$s.</string>
     <string name="study_get_books_line_sized">This plan reads from %1$s (%2$s).</string>

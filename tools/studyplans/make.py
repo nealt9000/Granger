@@ -306,7 +306,7 @@ def chapters_of(target):
 
 
 def chapter_table(edition, epub, plans):
-    places, texts = volume(edition, epub)
+    places, _ = volume(edition, epub)
     for plan in plans:
         accepts = {r["id"]: r["accepts"] for r in plan["requirements"] if r["kind"] == "book"}
         for unit in plan["units"]:
@@ -317,9 +317,6 @@ def chapter_table(edition, epub, plans):
                 for c in chapters:
                     if c not in places:
                         sys.exit(f"{edition}: no chapter {c} ({unit['id']})")
-                until = passage.get("until")
-                if until and until not in texts[chapters[-1]]:
-                    sys.exit(f"{edition}: {passage['target']} has no \"{until}\"")
     return {"edition": edition, "chapters": places}
 
 

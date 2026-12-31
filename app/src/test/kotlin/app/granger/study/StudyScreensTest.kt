@@ -60,7 +60,7 @@ class StudyScreensTest {
             PlanUnit(
                 "s1", title = "One",
                 passages = listOf(
-                    Passage("reading", "Augustine", book = "v1", target = "1.8", until = "But some"),
+                    Passage("reading", "Augustine", book = "v1", target = "1.8"),
                     Passage("scripture", "Scripture", bible = "Ps.121"),
                 ),
             ),

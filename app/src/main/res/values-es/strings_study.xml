@@ -58,7 +58,6 @@
         <item quantity="many">%d sesiones</item>
         <item quantity="other">%d sesiones</item>
     </plurals>
-    <string name="study_stop_before">Detente antes de “%1$s…”</string>
     <string name="study_needs_books">Necesita: %1$s; y una Biblia (World English, Berean o King James)</string>
     <string name="study_get_books_line">Este plan lee %1$s.</string>
     <string name="study_get_books_line_sized">Este plan lee %1$s (%2$s).</string>

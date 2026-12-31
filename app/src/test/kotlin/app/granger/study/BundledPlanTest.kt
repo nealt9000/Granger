@@ -35,6 +35,7 @@ class BundledPlanTest {
         assertThat(p.author).isEqualTo("Augustine")
         assertThat(p.source).contains("Marcus Dods, George Wilson and J. J. Smith")
         assertThat(p.credit).isEqualTo("Materials Arranged by Granger")
+        assertThat(p.context).contains("from 413 to 426")
         assertThat(p.throughLine).startsWith("“Accordingly, two cities have been formed by two loves")
         assertThat(p.units).hasSize(12)
         assertThat(p.units.all { it.title.isNotEmpty() && it.note.isEmpty() }).isTrue()
@@ -98,11 +99,6 @@ class BundledPlanTest {
                 for (passage in list) {
                     val spot = chapters(id).spot(ChapterRef.parse(passage.target!!)!!)!!
                     assertThat(BibleLocator.locate(spot, names, read)?.file to passage.target).isEqualTo(spot.file to passage.target)
-                    if (passage.until.isEmpty()) continue
-                    // The words to stop at come after the chapter's heading, in the same file.
-                    val text = read(spot.file)!!.replace(Regex("<[^>]*>"), "").replace(Regex("\\s+"), " ")
-                    val heading = text.indexOf(spot.highlight.replace(Regex("\\s+"), " "))
-                    assertThat(text.indexOf(passage.until, heading)).isGreaterThan(heading)
                 }
             }
         }

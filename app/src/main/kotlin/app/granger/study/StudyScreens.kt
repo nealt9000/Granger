@@ -188,15 +188,7 @@ private fun Passages(ui: StudyUi, passages: List<Passage>, actions: StudyActions
                 .testTag("passage-${reference ?: "${passage.book}:${passage.target}"}"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(passage.label(), style = MaterialTheme.typography.bodyLarge)
-                if (passage.until.isNotEmpty()) {
-                    Text(
-                        stringResource(R.string.study_stop_before, passage.until),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            Text(passage.label(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             if (enabled) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -350,6 +342,7 @@ fun PlanScreen(ui: StudyUi?, actions: StudyActions, onBack: () -> Unit, localOnl
             val by = if (plan.author.isEmpty()) "" else stringResource(R.string.study_by, plan.author)
             if (by.isNotEmpty() && plan.credit.isNotEmpty()) Text(by, style = MaterialTheme.typography.bodyMedium, modifier = side)
             Text(plan.credit.ifEmpty { by } + " · " + planLength(plan), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
+            if (plan.context.isNotEmpty()) Text(plan.context, style = MaterialTheme.typography.bodyMedium, modifier = side.testTag("plan-context"))
             Text(plan.throughLine, style = MaterialTheme.typography.bodyLarge, modifier = side)
             val books = plan.requirements.filter { it.kind == Requirement.BOOK }
             if (books.isNotEmpty() && (ui.bible.missing || ui.books.any { it.missing })) {

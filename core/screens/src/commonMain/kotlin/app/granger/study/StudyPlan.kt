@@ -20,6 +20,8 @@ data class StudyPlan(
     val source: String = "",
     val rights: String = "",
     val throughLine: String = "",
+    /** Who wrote it, when, where and what they were answering: facts only, no judgement. */
+    val context: String = "",
     /** Who is credited, as shown; blank shows [author]. */
     val credit: String = "",
     /**
@@ -86,6 +88,4 @@ data class Passage(
     val target: String? = null,
     /** The [Requirement] a reading is in. */
     val book: String = "",
-    /** Stop before the sentence that starts with these words. */
-    val until: String = "",
 )
