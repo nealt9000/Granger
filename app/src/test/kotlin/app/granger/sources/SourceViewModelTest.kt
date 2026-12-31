@@ -1317,7 +1317,7 @@ class SourceViewModelTest {
         // Granger Classics' set leads Literature (the screen puts the presets there); Clásicos waits for All languages.
         assertThat(ui.presets.map { BookShelves.presetName(it) }).containsExactly("Granger Classics")
         // Its volumes are on Granger's screen, so the row says how many there are (volumes spec 5.3).
-        assertThat(BookShelves.presetMeta(ui.presets.single()).en()).startsWith("467 books · 10 volumes · ")
+        assertThat(BookShelves.presetMeta(ui.presets.single()).en()).startsWith("514 books · 10 volumes · ")
         assertThat(PresetText.summary(viewModel(CatalogScope.GRANGER).ui.value.presets.first()).en()).doesNotContain("volume")
         val literature = ui.sections.first().rows
         val gutenberg = literature.first()

@@ -1,0 +1,13 @@
+{
+ "id": "gc-short-history-of-england",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-short-history-of-england_2026-12-31.glink",
+ "sizeBytes": 73728,
+ "sha256": "6cb976404a477c8fc21a15415ae50dc1a3f29f6252e245f284cbf80c07faa376",
+ "schemaVersion": 1,
+ "sourceSha256": "f663878d17d73d34430f93dba7ad4e40fdbdcf357bab6c8517bf96df8437889c",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-short-history-of-england_2026-12-31.glink"
+}

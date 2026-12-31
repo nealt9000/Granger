@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-31T16:27:31Z",
+  "generatedAt": "2026-12-31T17:29:29Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -30880,6 +30880,876 @@
       ]
     },
     {
+      "id": "gc-heretics",
+      "title": "Heretics",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 193459,
+      "sha256": "ef68894478c543eae7227e9fee76c478a797d9f25ec2bb5864b0aa82f2fafe26",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-heretics_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1905,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-heretics_2026-12-31.glink",
+          "sha256": "28544679ef92d7bfd71954efe10128c3c920920541afe0f8a89a55fc13164d1a",
+          "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-whats-wrong-with-the-world",
+      "title": "What's Wrong with the World",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 226618,
+      "sha256": "a72db46871883aed7e35ec2b8247740bcb916ff4f4e5e0c027517f7defc546f6",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-whats-wrong-with-the-world_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1910,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-whats-wrong-with-the-world_2026-12-31.glink",
+          "sha256": "2d380483f7cb99814f29146d628fc4f3d25cfd2109705ba57e4246b9dd4d4a34",
+          "sizeBytes": 49152,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-eugenics-and-other-evils",
+      "title": "Eugenics and Other Evils",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 168191,
+      "sha256": "6cb11f210308fb455c02e5c43761cc22972931b67cbde151259d893aaf95aef7",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-eugenics-and-other-evils_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1922,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-eugenics-and-other-evils_2026-12-31.glink",
+          "sha256": "0624afd977e09270c04675926df28c3c40d3c4d6d3bf86726983b0991cf30f65",
+          "sizeBytes": 45056,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-st-francis-of-assisi",
+      "title": "St. Francis of Assisi",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 149372,
+      "sha256": "72826b56b18b390dcae8d7057ebd6097bc2320a85bf5b06184d932f7ba48816b",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-st-francis-of-assisi_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1923,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-st-francis-of-assisi_2026-12-31.glink",
+          "sha256": "73ecc9f25daf461ead039f3fb549b9875724f7d433271f7655aa5a067833e6b1",
+          "sizeBytes": 45056,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-everlasting-man",
+      "title": "The Everlasting Man",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 291875,
+      "sha256": "99f3a8055b6243c4d50c478011a1d8cc6dfebc04c1a10a4d2c7130a3b959f1f8",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-everlasting-man_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1925,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-everlasting-man_2026-12-31.glink",
+          "sha256": "4e06847cad625049fdd3f9ebf373696e8f749fd75c97e6feaf91f0b3ad75835f",
+          "sizeBytes": 77824,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-catholic-church-and-conversion",
+      "title": "The Catholic Church and Conversion",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 111752,
+      "sha256": "a20deb1e17a480a3ca65a8a1cd1b4ed6e81bdd343865f3f1bfe612d2c931927b",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-catholic-church-and-conversion_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1926,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-catholic-church-and-conversion_2026-12-31.glink",
+          "sha256": "cfad7b0b535c3b625758b6eaf6a7850d379a939f706bc06599578eb75c90654b",
+          "sizeBytes": 36864,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-superstition-of-divorce",
+      "title": "The Superstition of Divorce",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 106780,
+      "sha256": "9302a5af2a6f0a87524208738e6b7112f8fef910bee6bfb9c792ba07ce47061d",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-superstition-of-divorce_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1920,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-superstition-of-divorce_2026-12-31.glink",
+          "sha256": "44de2eace075478885dc2ee747577716df94cb567c72623c7aeac8c3ebf6f8ff",
+          "sizeBytes": 36864,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-defendant",
+      "title": "The Defendant",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 119200,
+      "sha256": "5ee120f3f9b4598c5793bc4aa5551d85c930cffc2d7228efaa9e356b6a742dfe",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-defendant_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1901,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-defendant_2026-12-31.glink",
+          "sha256": "16ea82740003549eab468c9ceb5f7f038df404c39913f8741ef7c26ad4397663",
+          "sizeBytes": 40960,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-varied-types",
+      "title": "Varied Types",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 150429,
+      "sha256": "e7f65b46b340c73bae40982217d0776cbf41e193da1d9aa472e17e2606ec7c94",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-varied-types_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1903,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-varied-types_2026-12-31.glink",
+          "sha256": "70e5e7354c816722452575f879c5f2135bfb0a52a3643e36bf04c72b56080f0c",
+          "sizeBytes": 49152,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-all-things-considered",
+      "title": "All Things Considered",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 204358,
+      "sha256": "66031430e1e5ddd90f6a4bdb08e43e5e6860c506e9b7c8f4e7d2580306a5958e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-all-things-considered_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1908,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-all-things-considered_2026-12-31.glink",
+          "sha256": "57efa13f2a6fff40d60754417d0812dc20fdcdbf77c57c741f8e88e3558db524",
+          "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-tremendous-trifles",
+      "title": "Tremendous Trifles",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 205170,
+      "sha256": "e3d167abda45cdce4310eb9c36281b889603179ea5170e6df4b71b7d132b74b9",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-tremendous-trifles_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1909,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-tremendous-trifles_2026-12-31.glink",
+          "sha256": "8a4d7ddc7c58333a9a3d11312aaa6320d0e07e8ba3d953af0df077be90d924cb",
+          "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-alarms-and-discursions",
+      "title": "Alarms and Discursions",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 194872,
+      "sha256": "ba83426238a793989d8af75f33b574dcdb3775f620f32d1cc49265892d0a55c3",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-alarms-and-discursions_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1910,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-alarms-and-discursions_2026-12-31.glink",
+          "sha256": "b65cf5f125fc222e3ca2212114cfca2d43d4be8f80d77553a1c94b6585d78c1f",
+          "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-miscellany-of-men",
+      "title": "A Miscellany of Men",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 197481,
+      "sha256": "23f6e83ba8137b47af8fb23e4f01abd7e5f2ed37b5d7dd3d7d6ce5352387b56f",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-miscellany-of-men_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1912,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-miscellany-of-men_2026-12-31.glink",
+          "sha256": "611cf792e15db0ea9263937989d8bd8e9cb1dd32d9f6126c47aec1f89aa7d391",
+          "sizeBytes": 57344,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-utopia-of-usurers",
+      "title": "Utopia of Usurers and Other Essays",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 141753,
+      "sha256": "c2507a904259358ff93224d3ec6243164c358b3e7445d34b5925f259c84bfb3f",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-utopia-of-usurers_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1917,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-utopia-of-usurers_2026-12-31.glink",
+          "sha256": "d908dd3c71c5c458af194cec1fef4e07435d181ec1bd98aec22275d28b6f75e3",
+          "sizeBytes": 45056,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-uses-of-diversity",
+      "title": "The Uses of Diversity",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 190661,
+      "sha256": "1e8d51b52cfbe951b1206ebf87d010e62cf7c1aeb5c18b7263c965803d3396f3",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-uses-of-diversity_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1920,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-uses-of-diversity_2026-12-31.glink",
+          "sha256": "a0ae06526567edd0128e76a5c112da3c0d30e2e8884f0bdf207896a5b6d7bd3b",
+          "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-fancies-versus-fads",
+      "title": "Fancies Versus Fads",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 221092,
+      "sha256": "c2166f6c6bd86769ac2704fd45f3f02112434c544f79c2dc983755a6a9e465da",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-fancies-versus-fads_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1923,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-fancies-versus-fads_2026-12-31.glink",
+          "sha256": "ff7e0d41c40f94dbaf287cb67a53e7566714f83b347282d389ef1e8c075dcdc0",
+          "sizeBytes": 57344,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-appetite-of-tyranny",
+      "title": "The Appetite of Tyranny",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 92360,
+      "sha256": "eba48d6741714a4305c067cabfccc0f93fa9f875e920d3d1e6d998c9b177b726",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-appetite-of-tyranny_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1915,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-appetite-of-tyranny_2026-12-31.glink",
+          "sha256": "49a77698d67bbc5e5d91cb29b37c6d9dce77db944eb4484f9c75157f4f518af4",
+          "sizeBytes": 45056,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-crimes-of-england",
+      "title": "The Crimes of England",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 128292,
+      "sha256": "9e7873dcd33578225f1bd0a38920c6b2c95dad6a27d881f274d089bcd0452976",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-crimes-of-england_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1915,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-crimes-of-england_2026-12-31.glink",
+          "sha256": "de7e42b9a61cdb1d50614d9fcb3cabdf0e04e1c332563b0f3010e0cb4847d8a9",
+          "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-short-history-of-england",
+      "title": "A Short History of England",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 203208,
+      "sha256": "f663878d17d73d34430f93dba7ad4e40fdbdcf357bab6c8517bf96df8437889c",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-short-history-of-england_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1917,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-short-history-of-england_2026-12-31.glink",
+          "sha256": "6cb976404a477c8fc21a15415ae50dc1a3f29f6252e245f284cbf80c07faa376",
+          "sizeBytes": 73728,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-irish-impressions",
+      "title": "Irish Impressions",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 145256,
+      "sha256": "8eae0ecefc6dc5fdcf904cf54b409eb485f28e2a5a74b669b21e8d8c9ad73483",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-irish-impressions_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1919,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-irish-impressions_2026-12-31.glink",
+          "sha256": "a3cd0bf26ee2680a6377d0558ac677ef355a4805e7927cc31e60a40ea89c8533",
+          "sizeBytes": 49152,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-new-jerusalem",
+      "title": "The New Jerusalem",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 260346,
+      "sha256": "90bd05baf46d1fd7346ce6f8891b5342972c9884a2b64b047e443a4ed2e9fe40",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-new-jerusalem_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1920,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-new-jerusalem_2026-12-31.glink",
+          "sha256": "0221809150ef0f1033c243f760096e22a9eca708498e61b3dc52d3673e168519",
+          "sizeBytes": 94208,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-what-i-saw-in-america",
+      "title": "What I Saw in America",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 263298,
+      "sha256": "dfcdd45e45aebffbc456d4a326068d5821590c345b0ce5e65923f3b618e1df96",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-what-i-saw-in-america_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1922,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-what-i-saw-in-america_2026-12-31.glink",
+          "sha256": "14baf2103c87cf89e28c44b8960af1e6387bbddc04705bd925901475b4f12b48",
+          "sizeBytes": 81920,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-robert-browning",
+      "title": "Robert Browning",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 188567,
+      "sha256": "c5c6745e076ba50e9ec0cc7ac10897e2ee9cd1a38d021024783979df3e284049",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-robert-browning_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1903,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-robert-browning_2026-12-31.glink",
+          "sha256": "64eae1ff880b4cc35485c0268a86db3ee18debe5006f9590c86c7f237ecb47c0",
+          "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-g-f-watts",
+      "title": "G. F. Watts",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 89976,
+      "sha256": "b01437d60f881bdec16578751ac7f2ef44f8665bcfbe1fd0929722cff3018587",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-g-f-watts_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1904,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-g-f-watts_2026-12-31.glink",
+          "sha256": "b6c4c1fb3843724c986e00ec9b998a521422ed42dad9ea80523afbe231538c8c",
+          "sizeBytes": 36864,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-charles-dickens",
+      "title": "Charles Dickens: A Critical Study",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 216238,
+      "sha256": "51542eb487ba0736df5368f3600af5d524bbc327d2635356e1038c194885ea2d",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-charles-dickens_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1906,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-charles-dickens_2026-12-31.glink",
+          "sha256": "b7338d6667dc4737e373cdbb3ee323c314843f17bcb1566bbd949a8b2a0c708e",
+          "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-george-bernard-shaw",
+      "title": "George Bernard Shaw",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 165153,
+      "sha256": "81d17671f5a0663b0c737436c0eba82142f732b5bfd8f6bf066d167708ea9972",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-george-bernard-shaw_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1909,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-george-bernard-shaw_2026-12-31.glink",
+          "sha256": "af51252db71fc81bc4807f64bb65210ec995aa74d980ab08da7f28bca3eae481",
+          "sizeBytes": 45056,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-william-blake",
+      "title": "William Blake",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 111603,
+      "sha256": "5bf9071a31e7627bd6983a7ae8096ec1cab38611295bcc4356f9baeed941567b",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-william-blake_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1910,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-william-blake_2026-12-31.glink",
+          "sha256": "e01f3c85da4abde3f8c06c950ef7f54b0396bf031005c65efc5639ed5ff4d84a",
+          "sizeBytes": 40960,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-appreciations-of-dickens",
+      "title": "Appreciations and Criticisms of the Works of Charles Dickens",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 253855,
+      "sha256": "13fb8f8b2d0d568a503a5606d058b27161f28ec84db72fd6fb622bfd9dc4489a",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-appreciations-of-dickens_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1911,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-appreciations-of-dickens_2026-12-31.glink",
+          "sha256": "fa71b3c9335303b9148ef4ab51c8cc0d45798cfe220bd24c1640bbf485667d2d",
+          "sizeBytes": 65536,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-victorian-age-in-literature",
+      "title": "The Victorian Age in Literature",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 153884,
+      "sha256": "639288bfd219bc46e16265b9cd203b817a482ee15b7959a9c4fcecc9593763a1",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-victorian-age-in-literature_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1913,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-victorian-age-in-literature_2026-12-31.glink",
+          "sha256": "f4455bb7e182ab07ccdfae06c53b869497ac7dfdec038eadb2a5a2ea62d98d75",
+          "sizeBytes": 65536,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
       "id": "gc-iliad",
       "title": "The Iliad",
       "author": "Homer",
@@ -32513,6 +33383,186 @@
           "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-28/gc-mesnevi-book-1_2026-12-28.glink",
           "sha256": "4b123fba71a83026ac2a6be2bad8fb62d88d5c530be38e88980895e85a1797c5",
           "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-greybeards-at-play",
+      "title": "Greybeards at Play",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 50396,
+      "sha256": "a836f076bbac1b4fdcd3233165b00c0387f12cb8b9f2221299f1f1c72287b575",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-greybeards-at-play_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1900,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-greybeards-at-play_2026-12-31.glink",
+          "sha256": "b15708155788a9558ee6e4885979cf0c9d91ba94641626450be12fb55997218a",
+          "sizeBytes": 28672,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-wild-knight",
+      "title": "The Wild Knight and Other Poems",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 113932,
+      "sha256": "02f3d0736f6d662fa188d989bceb5280d09778346b1fd76cc77e1bbb286c73aa",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-wild-knight_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1900,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-wild-knight_2026-12-31.glink",
+          "sha256": "5d838005946d16abe91a5b298b3941351159eabf9b1396f7a96ef0475768811a",
+          "sizeBytes": 28672,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-ballad-of-the-white-horse",
+      "title": "The Ballad of the White Horse",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 95691,
+      "sha256": "6a2b5a6a65450cc46c984accf1030a2c8cdd60b9053d49daf2c2f19ddd5a2b41",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-ballad-of-the-white-horse_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1911,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-ballad-of-the-white-horse_2026-12-31.glink",
+          "sha256": "a9e3e57f24bc4c36d9227ce95fad2b454c3a3e08bc87a92b036fc3f40ebe0bfa",
+          "sizeBytes": 28672,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-chesterton-poems",
+      "title": "Poems",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 112871,
+      "sha256": "d6fdf1c7bb665579d0433f296e91ff48799e297f9fdb46f1bf33874eac8af17d",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-chesterton-poems_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1915,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-chesterton-poems_2026-12-31.glink",
+          "sha256": "6da06ba0eb4715739bf645a31dbd4d5c5d12f088af2546c0eb716c6dbe001b86",
+          "sizeBytes": 36864,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-wine-water-and-song",
+      "title": "Wine, Water and Song",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 62439,
+      "sha256": "d27617a18fb1d8097a8c925fcff2bb6eb001bac69122a7da47698ea9fc080bdc",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-wine-water-and-song_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1915,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-wine-water-and-song_2026-12-31.glink",
+          "sha256": "f29943fa13e07c0388771ca3bdf3164cd3fd5ed4eca9946a376888b44762bfc4",
+          "sizeBytes": 28672,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-ballad-of-st-barbara",
+      "title": "The Ballad of St. Barbara and Other Verses",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 99131,
+      "sha256": "49dca24926d1e0f9cb1593347594e9bbbf711f32bffa2e6f052fd668e3b4f3be",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-ballad-of-st-barbara_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1922,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-ballad-of-st-barbara_2026-12-31.glink",
+          "sha256": "623c2b60aafe4bbd678c05b56f205014cf624bc2aad5d8ae0a611a4227fc26c7",
+          "sizeBytes": 28672,
           "schemaVersion": 1
         }
       ]
@@ -35911,6 +36961,36 @@
       ]
     },
     {
+      "id": "gc-magic",
+      "title": "Magic: A Fantastic Comedy",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Drama",
+      "language": "en",
+      "sizeBytes": 81448,
+      "sha256": "b9190fe16473576e30fd58a3ecef4953208f2850f20b17ef05f534b499bf9a39",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-magic_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1913,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-magic_2026-12-31.glink",
+          "sha256": "a301392ed7807685f7de21a18a9fbe88747868eacae03aea2f9fb7c6f18ca4c5",
+          "sizeBytes": 28672,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
       "id": "gc-complete-plays-of-gilbert-and-sullivan",
       "title": "The Complete Plays of Gilbert and Sullivan",
       "author": "W. S. Gilbert and Arthur Sullivan",
@@ -39278,6 +40358,186 @@
       ]
     },
     {
+      "id": "gc-club-of-queer-trades",
+      "title": "The Club of Queer Trades",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Mystery, adventure & the fantastic",
+      "language": "en",
+      "sizeBytes": 153959,
+      "sha256": "69d2144756f3bce788a712c4cc13cad8725059bafc73d2b12a2446935dbb8327",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-club-of-queer-trades_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1905,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-club-of-queer-trades_2026-12-31.glink",
+          "sha256": "2987210798b66d39f2dc7b5dde0e81cce413bca5cf40e08c7aabbf2183b5d387",
+          "sizeBytes": 36864,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-innocence-of-father-brown",
+      "title": "The Innocence of Father Brown",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Mystery, adventure & the fantastic",
+      "language": "en",
+      "sizeBytes": 243598,
+      "sha256": "78e6858c31c24f0f05a63530daa716ff73eeeae24cd1e631e0ff6054dbc6eb1b",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-innocence-of-father-brown_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1911,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-innocence-of-father-brown_2026-12-31.glink",
+          "sha256": "202ae514974345d3e28a1f406a3807d7d8a9ec1e0c1cf9c1a34eac516af2a981",
+          "sizeBytes": 45056,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-wisdom-of-father-brown",
+      "title": "The Wisdom of Father Brown",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Mystery, adventure & the fantastic",
+      "language": "en",
+      "sizeBytes": 228580,
+      "sha256": "143c5846f9d9bf3edb2c4de62ebb62c047616edcad40acebd67741b3054bad00",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-wisdom-of-father-brown_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1914,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-wisdom-of-father-brown_2026-12-31.glink",
+          "sha256": "b09eb1903af7b8ec6185d2eb937f438947dde923b34add274a9b6b1214361935",
+          "sizeBytes": 40960,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-man-who-knew-too-much",
+      "title": "The Man Who Knew Too Much",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Mystery, adventure & the fantastic",
+      "language": "en",
+      "sizeBytes": 191661,
+      "sha256": "099c02286ec640d0d3367a644634f98e56225df595abd33e5b91e54f2531a817",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-man-who-knew-too-much_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1922,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-man-who-knew-too-much_2026-12-31.glink",
+          "sha256": "bba4fe00d65f965a1ef597cfcef2887ff3a3a4cdbf119213842588aef296f97e",
+          "sizeBytes": 40960,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-trees-of-pride",
+      "title": "The Trees of Pride",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Mystery, adventure & the fantastic",
+      "language": "en",
+      "sizeBytes": 102594,
+      "sha256": "1c03432892db38c95bb9cc63d2c20ec3b590fc0500faf6f66368a7edd6a00011",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-trees-of-pride_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1922,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-trees-of-pride_2026-12-31.glink",
+          "sha256": "fe7f9477ab61875d22f6125fa710ec1063d0f57c824f8a9bc2783cee11048d1c",
+          "sizeBytes": 28672,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-secret-of-father-brown",
+      "title": "The Secret of Father Brown",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Mystery, adventure & the fantastic",
+      "language": "en",
+      "sizeBytes": 195896,
+      "sha256": "7fca41a24c9107e14cc8d322a35854bd327b6c3c9a8a239d5c8589b8d6b2131e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-secret-of-father-brown_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1927,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-secret-of-father-brown_2026-12-31.glink",
+          "sha256": "1ae5c2698fcb79ed78a16be3d294d994c44ad828f26f18e0ac9f9590a6781fa3",
+          "sizeBytes": 36864,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
       "id": "gc-pride-and-prejudice",
       "title": "Pride and Prejudice",
       "author": "Jane Austen",
@@ -41730,6 +42990,156 @@
           "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-11-15/gc-le-morte-d-arthur-volume-2_2026-11-09.glink",
           "sha256": "1db0f57d6ba525538033e848a4a6ea3d565088f2f55ae7571c244c81267fe4c3",
           "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-napoleon-of-notting-hill",
+      "title": "The Napoleon of Notting Hill",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Novels: Britain & Ireland",
+      "language": "en",
+      "sizeBytes": 196975,
+      "sha256": "d19d903ff3db9129cd24a710a49a67f3f16e3ba5e0c97dcee42d27d008a261e3",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-napoleon-of-notting-hill_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1904,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-napoleon-of-notting-hill_2026-12-31.glink",
+          "sha256": "267e3acf872a7841123b332c356a54fd263c996a31bac08d0c1046dcd74b22b3",
+          "sizeBytes": 57344,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-ball-and-the-cross",
+      "title": "The Ball and the Cross",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Novels: Britain & Ireland",
+      "language": "en",
+      "sizeBytes": 249902,
+      "sha256": "4dcc61bbe3ace42f9d2189b3065bc6a8a220f20f6fb386d72daec3819e5c6cc5",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-ball-and-the-cross_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1909,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-ball-and-the-cross_2026-12-31.glink",
+          "sha256": "2bbbe9b836c18ea092e8a13f9386522a591e8b7ffa7a7e7bbf6e2f68fea1a3ab",
+          "sizeBytes": 45056,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-manalive",
+      "title": "Manalive",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Novels: Britain & Ireland",
+      "language": "en",
+      "sizeBytes": 177700,
+      "sha256": "27e539759cbfe47ef6616c0a28dab6ff5326c4fa82f02419488cbc9faa6b9e31",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-manalive_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1912,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-manalive_2026-12-31.glink",
+          "sha256": "493fded85196de4e7a571a3bdb8f641f7738314dcf46a6e818083f0201e56e4f",
+          "sizeBytes": 36864,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-flying-inn",
+      "title": "The Flying Inn",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Novels: Britain & Ireland",
+      "language": "en",
+      "sizeBytes": 280912,
+      "sha256": "9f10c06dbd234fcb4b3b29471e65ddef74abecdb24dec42b21d5c9af27a83722",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-flying-inn_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1914,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-flying-inn_2026-12-31.glink",
+          "sha256": "45dbe0c8da563e459abcb12e911981222b8d01eefef35b57bd9314adf8ae5f33",
+          "sizeBytes": 49152,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-tales-of-the-long-bow",
+      "title": "Tales of the Long Bow",
+      "author": "G. K. Chesterton",
+      "description": "",
+      "category": "Novels: Britain & Ireland",
+      "language": "en",
+      "sizeBytes": 196631,
+      "sha256": "5d65bdc0d3e41ea1931d52321d067efaabd962e298d0e9124c576107622629c5",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-tales-of-the-long-bow_2026-12-31.epub"
+      ],
+      "releaseDate": "2026-12-31",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1925,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-tales-of-the-long-bow_2026-12-31.glink",
+          "sha256": "c8a2ed7a2a7377b4a293282dc6736b3df3285668eff9192b3e6181591e5e380a",
+          "sizeBytes": 40960,
           "schemaVersion": 1
         }
       ]
@@ -51770,6 +53180,35 @@
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
         "gc-orthodoxy",
+        "gc-heretics",
+        "gc-whats-wrong-with-the-world",
+        "gc-eugenics-and-other-evils",
+        "gc-st-francis-of-assisi",
+        "gc-everlasting-man",
+        "gc-catholic-church-and-conversion",
+        "gc-superstition-of-divorce",
+        "gc-defendant",
+        "gc-varied-types",
+        "gc-all-things-considered",
+        "gc-tremendous-trifles",
+        "gc-alarms-and-discursions",
+        "gc-miscellany-of-men",
+        "gc-utopia-of-usurers",
+        "gc-uses-of-diversity",
+        "gc-fancies-versus-fads",
+        "gc-appetite-of-tyranny",
+        "gc-crimes-of-england",
+        "gc-short-history-of-england",
+        "gc-irish-impressions",
+        "gc-new-jerusalem",
+        "gc-what-i-saw-in-america",
+        "gc-robert-browning",
+        "gc-g-f-watts",
+        "gc-charles-dickens",
+        "gc-george-bernard-shaw",
+        "gc-william-blake",
+        "gc-appreciations-of-dickens",
+        "gc-victorian-age-in-literature",
         "gc-iliad",
         "gc-odyssey",
         "gc-aeneid",
@@ -51812,6 +53251,12 @@
         "gc-song-of-hiawatha",
         "gc-odes",
         "gc-mesnevi-book-1",
+        "gc-greybeards-at-play",
+        "gc-wild-knight",
+        "gc-ballad-of-the-white-horse",
+        "gc-chesterton-poems",
+        "gc-wine-water-and-song",
+        "gc-ballad-of-st-barbara",
         "gc-all-s-well-that-ends-well",
         "gc-antony-and-cleopatra",
         "gc-as-you-like-it",
@@ -51899,6 +53344,7 @@
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
         "gc-r-u-r",
+        "gc-magic",
         "gc-complete-plays-of-gilbert-and-sullivan",
         "gc-beggar-s-opera",
         "gc-duenna",
@@ -51985,6 +53431,12 @@
         "gc-three-musketeers",
         "gc-twenty-thousand-leagues-under-the-sea",
         "gc-around-the-world-in-eighty-days",
+        "gc-club-of-queer-trades",
+        "gc-innocence-of-father-brown",
+        "gc-wisdom-of-father-brown",
+        "gc-man-who-knew-too-much",
+        "gc-trees-of-pride",
+        "gc-secret-of-father-brown",
         "gc-pride-and-prejudice",
         "gc-sense-and-sensibility",
         "gc-emma",
@@ -52048,6 +53500,11 @@
         "gc-way-of-all-flesh",
         "gc-le-morte-d-arthur-volume-1",
         "gc-le-morte-d-arthur-volume-2",
+        "gc-napoleon-of-notting-hill",
+        "gc-ball-and-the-cross",
+        "gc-manalive",
+        "gc-flying-inn",
+        "gc-tales-of-the-long-bow",
         "gc-adventures-of-huckleberry-finn",
         "gc-connecticut-yankee-in-king-arthur-s-court",
         "gc-moby-dick",
@@ -52243,6 +53700,35 @@
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
         "gc-orthodoxy",
+        "gc-heretics",
+        "gc-whats-wrong-with-the-world",
+        "gc-eugenics-and-other-evils",
+        "gc-st-francis-of-assisi",
+        "gc-everlasting-man",
+        "gc-catholic-church-and-conversion",
+        "gc-superstition-of-divorce",
+        "gc-defendant",
+        "gc-varied-types",
+        "gc-all-things-considered",
+        "gc-tremendous-trifles",
+        "gc-alarms-and-discursions",
+        "gc-miscellany-of-men",
+        "gc-utopia-of-usurers",
+        "gc-uses-of-diversity",
+        "gc-fancies-versus-fads",
+        "gc-appetite-of-tyranny",
+        "gc-crimes-of-england",
+        "gc-short-history-of-england",
+        "gc-irish-impressions",
+        "gc-new-jerusalem",
+        "gc-what-i-saw-in-america",
+        "gc-robert-browning",
+        "gc-g-f-watts",
+        "gc-charles-dickens",
+        "gc-george-bernard-shaw",
+        "gc-william-blake",
+        "gc-appreciations-of-dickens",
+        "gc-victorian-age-in-literature",
         "gc-iliad",
         "gc-odyssey",
         "gc-aeneid",
@@ -52285,6 +53771,12 @@
         "gc-song-of-hiawatha",
         "gc-odes",
         "gc-mesnevi-book-1",
+        "gc-greybeards-at-play",
+        "gc-wild-knight",
+        "gc-ballad-of-the-white-horse",
+        "gc-chesterton-poems",
+        "gc-wine-water-and-song",
+        "gc-ballad-of-st-barbara",
         "gc-all-s-well-that-ends-well",
         "gc-antony-and-cleopatra",
         "gc-as-you-like-it",
@@ -52372,6 +53864,7 @@
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
         "gc-r-u-r",
+        "gc-magic",
         "gc-complete-plays-of-gilbert-and-sullivan",
         "gc-beggar-s-opera",
         "gc-duenna",
@@ -52458,6 +53951,12 @@
         "gc-three-musketeers",
         "gc-twenty-thousand-leagues-under-the-sea",
         "gc-around-the-world-in-eighty-days",
+        "gc-club-of-queer-trades",
+        "gc-innocence-of-father-brown",
+        "gc-wisdom-of-father-brown",
+        "gc-man-who-knew-too-much",
+        "gc-trees-of-pride",
+        "gc-secret-of-father-brown",
         "gc-pride-and-prejudice",
         "gc-sense-and-sensibility",
         "gc-emma",
@@ -52521,6 +54020,11 @@
         "gc-way-of-all-flesh",
         "gc-le-morte-d-arthur-volume-1",
         "gc-le-morte-d-arthur-volume-2",
+        "gc-napoleon-of-notting-hill",
+        "gc-ball-and-the-cross",
+        "gc-manalive",
+        "gc-flying-inn",
+        "gc-tales-of-the-long-bow",
         "gc-adventures-of-huckleberry-finn",
         "gc-connecticut-yankee-in-king-arthur-s-court",
         "gc-moby-dick",
@@ -52727,7 +54231,36 @@
         "gc-proslogium-and-monologium",
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
-        "gc-orthodoxy"
+        "gc-orthodoxy",
+        "gc-heretics",
+        "gc-whats-wrong-with-the-world",
+        "gc-eugenics-and-other-evils",
+        "gc-st-francis-of-assisi",
+        "gc-everlasting-man",
+        "gc-catholic-church-and-conversion",
+        "gc-superstition-of-divorce",
+        "gc-defendant",
+        "gc-varied-types",
+        "gc-all-things-considered",
+        "gc-tremendous-trifles",
+        "gc-alarms-and-discursions",
+        "gc-miscellany-of-men",
+        "gc-utopia-of-usurers",
+        "gc-uses-of-diversity",
+        "gc-fancies-versus-fads",
+        "gc-appetite-of-tyranny",
+        "gc-crimes-of-england",
+        "gc-short-history-of-england",
+        "gc-irish-impressions",
+        "gc-new-jerusalem",
+        "gc-what-i-saw-in-america",
+        "gc-robert-browning",
+        "gc-g-f-watts",
+        "gc-charles-dickens",
+        "gc-george-bernard-shaw",
+        "gc-william-blake",
+        "gc-appreciations-of-dickens",
+        "gc-victorian-age-in-literature"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -52781,7 +54314,13 @@
         "gc-faerie-queene",
         "gc-song-of-hiawatha",
         "gc-odes",
-        "gc-mesnevi-book-1"
+        "gc-mesnevi-book-1",
+        "gc-greybeards-at-play",
+        "gc-wild-knight",
+        "gc-ballad-of-the-white-horse",
+        "gc-chesterton-poems",
+        "gc-wine-water-and-song",
+        "gc-ballad-of-st-barbara"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -52880,7 +54419,8 @@
         "gc-blue-bird",
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
-        "gc-r-u-r"
+        "gc-r-u-r",
+        "gc-magic"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -53002,7 +54542,13 @@
         "gc-count-of-monte-cristo",
         "gc-three-musketeers",
         "gc-twenty-thousand-leagues-under-the-sea",
-        "gc-around-the-world-in-eighty-days"
+        "gc-around-the-world-in-eighty-days",
+        "gc-club-of-queer-trades",
+        "gc-innocence-of-father-brown",
+        "gc-wisdom-of-father-brown",
+        "gc-man-who-knew-too-much",
+        "gc-trees-of-pride",
+        "gc-secret-of-father-brown"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -53077,7 +54623,12 @@
         "gc-erewhon",
         "gc-way-of-all-flesh",
         "gc-le-morte-d-arthur-volume-1",
-        "gc-le-morte-d-arthur-volume-2"
+        "gc-le-morte-d-arthur-volume-2",
+        "gc-napoleon-of-notting-hill",
+        "gc-ball-and-the-cross",
+        "gc-manalive",
+        "gc-flying-inn",
+        "gc-tales-of-the-long-bow"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -53723,6 +55274,12 @@
         "gc-song-of-hiawatha",
         "gc-odes",
         "gc-mesnevi-book-1",
+        "gc-greybeards-at-play",
+        "gc-wild-knight",
+        "gc-ballad-of-the-white-horse",
+        "gc-chesterton-poems",
+        "gc-wine-water-and-song",
+        "gc-ballad-of-st-barbara",
         "gc-all-s-well-that-ends-well",
         "gc-antony-and-cleopatra",
         "gc-as-you-like-it",
@@ -53810,6 +55367,7 @@
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
         "gc-r-u-r",
+        "gc-magic",
         "gc-complete-plays-of-gilbert-and-sullivan",
         "gc-beggar-s-opera",
         "gc-duenna",
@@ -53896,6 +55454,12 @@
         "gc-three-musketeers",
         "gc-twenty-thousand-leagues-under-the-sea",
         "gc-around-the-world-in-eighty-days",
+        "gc-club-of-queer-trades",
+        "gc-innocence-of-father-brown",
+        "gc-wisdom-of-father-brown",
+        "gc-man-who-knew-too-much",
+        "gc-trees-of-pride",
+        "gc-secret-of-father-brown",
         "gc-pride-and-prejudice",
         "gc-sense-and-sensibility",
         "gc-emma",
@@ -53959,6 +55523,11 @@
         "gc-way-of-all-flesh",
         "gc-le-morte-d-arthur-volume-1",
         "gc-le-morte-d-arthur-volume-2",
+        "gc-napoleon-of-notting-hill",
+        "gc-ball-and-the-cross",
+        "gc-manalive",
+        "gc-flying-inn",
+        "gc-tales-of-the-long-bow",
         "gc-adventures-of-huckleberry-finn",
         "gc-connecticut-yankee-in-king-arthur-s-court",
         "gc-moby-dick",
@@ -54147,7 +55716,36 @@
         "gc-proslogium-and-monologium",
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
-        "gc-orthodoxy"
+        "gc-orthodoxy",
+        "gc-heretics",
+        "gc-whats-wrong-with-the-world",
+        "gc-eugenics-and-other-evils",
+        "gc-st-francis-of-assisi",
+        "gc-everlasting-man",
+        "gc-catholic-church-and-conversion",
+        "gc-superstition-of-divorce",
+        "gc-defendant",
+        "gc-varied-types",
+        "gc-all-things-considered",
+        "gc-tremendous-trifles",
+        "gc-alarms-and-discursions",
+        "gc-miscellany-of-men",
+        "gc-utopia-of-usurers",
+        "gc-uses-of-diversity",
+        "gc-fancies-versus-fads",
+        "gc-appetite-of-tyranny",
+        "gc-crimes-of-england",
+        "gc-short-history-of-england",
+        "gc-irish-impressions",
+        "gc-new-jerusalem",
+        "gc-what-i-saw-in-america",
+        "gc-robert-browning",
+        "gc-g-f-watts",
+        "gc-charles-dickens",
+        "gc-george-bernard-shaw",
+        "gc-william-blake",
+        "gc-appreciations-of-dickens",
+        "gc-victorian-age-in-literature"
       ],
       "i18n": {
         "es": {
@@ -54263,6 +55861,12 @@
         "gc-song-of-hiawatha",
         "gc-odes",
         "gc-mesnevi-book-1",
+        "gc-greybeards-at-play",
+        "gc-wild-knight",
+        "gc-ballad-of-the-white-horse",
+        "gc-chesterton-poems",
+        "gc-wine-water-and-song",
+        "gc-ballad-of-st-barbara",
         "gc-all-s-well-that-ends-well",
         "gc-antony-and-cleopatra",
         "gc-as-you-like-it",
@@ -54350,6 +55954,7 @@
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
         "gc-r-u-r",
+        "gc-magic",
         "gc-complete-plays-of-gilbert-and-sullivan",
         "gc-beggar-s-opera",
         "gc-duenna",
@@ -54436,6 +56041,12 @@
         "gc-three-musketeers",
         "gc-twenty-thousand-leagues-under-the-sea",
         "gc-around-the-world-in-eighty-days",
+        "gc-club-of-queer-trades",
+        "gc-innocence-of-father-brown",
+        "gc-wisdom-of-father-brown",
+        "gc-man-who-knew-too-much",
+        "gc-trees-of-pride",
+        "gc-secret-of-father-brown",
         "gc-pride-and-prejudice",
         "gc-sense-and-sensibility",
         "gc-emma",
@@ -54499,6 +56110,11 @@
         "gc-way-of-all-flesh",
         "gc-le-morte-d-arthur-volume-1",
         "gc-le-morte-d-arthur-volume-2",
+        "gc-napoleon-of-notting-hill",
+        "gc-ball-and-the-cross",
+        "gc-manalive",
+        "gc-flying-inn",
+        "gc-tales-of-the-long-bow",
         "gc-adventures-of-huckleberry-finn",
         "gc-connecticut-yankee-in-king-arthur-s-court",
         "gc-moby-dick",
@@ -54692,6 +56308,35 @@
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
         "gc-orthodoxy",
+        "gc-heretics",
+        "gc-whats-wrong-with-the-world",
+        "gc-eugenics-and-other-evils",
+        "gc-st-francis-of-assisi",
+        "gc-everlasting-man",
+        "gc-catholic-church-and-conversion",
+        "gc-superstition-of-divorce",
+        "gc-defendant",
+        "gc-varied-types",
+        "gc-all-things-considered",
+        "gc-tremendous-trifles",
+        "gc-alarms-and-discursions",
+        "gc-miscellany-of-men",
+        "gc-utopia-of-usurers",
+        "gc-uses-of-diversity",
+        "gc-fancies-versus-fads",
+        "gc-appetite-of-tyranny",
+        "gc-crimes-of-england",
+        "gc-short-history-of-england",
+        "gc-irish-impressions",
+        "gc-new-jerusalem",
+        "gc-what-i-saw-in-america",
+        "gc-robert-browning",
+        "gc-g-f-watts",
+        "gc-charles-dickens",
+        "gc-george-bernard-shaw",
+        "gc-william-blake",
+        "gc-appreciations-of-dickens",
+        "gc-victorian-age-in-literature",
         "internet-encyclopedia-philosophy_en_all",
         "wikipedia_en_history_maxi",
         "philosophy.stackexchange.com_en_all",
@@ -84143,6 +85788,35 @@
           "gc-works-of-mencius",
           "gc-moral-letters-to-lucilius",
           "gc-orthodoxy",
+          "gc-heretics",
+          "gc-whats-wrong-with-the-world",
+          "gc-eugenics-and-other-evils",
+          "gc-st-francis-of-assisi",
+          "gc-everlasting-man",
+          "gc-catholic-church-and-conversion",
+          "gc-superstition-of-divorce",
+          "gc-defendant",
+          "gc-varied-types",
+          "gc-all-things-considered",
+          "gc-tremendous-trifles",
+          "gc-alarms-and-discursions",
+          "gc-miscellany-of-men",
+          "gc-utopia-of-usurers",
+          "gc-uses-of-diversity",
+          "gc-fancies-versus-fads",
+          "gc-appetite-of-tyranny",
+          "gc-crimes-of-england",
+          "gc-short-history-of-england",
+          "gc-irish-impressions",
+          "gc-new-jerusalem",
+          "gc-what-i-saw-in-america",
+          "gc-robert-browning",
+          "gc-g-f-watts",
+          "gc-charles-dickens",
+          "gc-george-bernard-shaw",
+          "gc-william-blake",
+          "gc-appreciations-of-dickens",
+          "gc-victorian-age-in-literature",
           "wikipedia_en_history_maxi",
           "philosophy.stackexchange.com_en_all",
           "christianity.stackexchange.com_en_all",

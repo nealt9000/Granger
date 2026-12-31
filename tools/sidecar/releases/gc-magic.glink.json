@@ -1,0 +1,13 @@
+{
+ "id": "gc-magic",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-magic_2026-12-31.glink",
+ "sizeBytes": 28672,
+ "sha256": "a301392ed7807685f7de21a18a9fbe88747868eacae03aea2f9fb7c6f18ca4c5",
+ "schemaVersion": 1,
+ "sourceSha256": "b9190fe16473576e30fd58a3ecef4953208f2850f20b17ef05f534b499bf9a39",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-magic_2026-12-31.glink"
+}

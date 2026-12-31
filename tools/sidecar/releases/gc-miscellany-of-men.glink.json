@@ -1,0 +1,13 @@
+{
+ "id": "gc-miscellany-of-men",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-miscellany-of-men_2026-12-31.glink",
+ "sizeBytes": 57344,
+ "sha256": "611cf792e15db0ea9263937989d8bd8e9cb1dd32d9f6126c47aec1f89aa7d391",
+ "schemaVersion": 1,
+ "sourceSha256": "23f6e83ba8137b47af8fb23e4f01abd7e5f2ed37b5d7dd3d7d6ce5352387b56f",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-miscellany-of-men_2026-12-31.glink"
+}

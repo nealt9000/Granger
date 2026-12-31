@@ -1,0 +1,13 @@
+{
+ "id": "gc-whats-wrong-with-the-world",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-whats-wrong-with-the-world_2026-12-31.glink",
+ "sizeBytes": 49152,
+ "sha256": "2d380483f7cb99814f29146d628fc4f3d25cfd2109705ba57e4246b9dd4d4a34",
+ "schemaVersion": 1,
+ "sourceSha256": "a72db46871883aed7e35ec2b8247740bcb916ff4f4e5e0c027517f7defc546f6",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-whats-wrong-with-the-world_2026-12-31.glink"
+}

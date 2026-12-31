@@ -2,7 +2,7 @@
 
 Your door to knowledge. Always open.
 
-An offline library for Android. Granger keeps Wikipedia, 652 typeset classics, first aid, maps and repair guides on your phone, and waits, with no signal, for whenever you need it: on a plane, off the grid, or wherever the network doesn't reach or isn't allowed to.
+An offline library for Android. Granger keeps Wikipedia, 699 typeset classics, first aid, maps and repair guides on your phone, and waits, with no signal, for whenever you need it: on a plane, off the grid, or wherever the network doesn't reach or isn't allowed to.
 
 - **One search across everything:** every pack, every page of every book, and your own ebooks, from one box.
 - **Books set as books:** the Classics, in English and Spanish, typeset with covers; your EPUBs and PDFs beside them.

@@ -1,0 +1,13 @@
+{
+ "id": "gc-ballad-of-the-white-horse",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-ballad-of-the-white-horse_2026-12-31.glink",
+ "sizeBytes": 28672,
+ "sha256": "a9e3e57f24bc4c36d9227ce95fad2b454c3a3e08bc87a92b036fc3f40ebe0bfa",
+ "schemaVersion": 1,
+ "sourceSha256": "6a2b5a6a65450cc46c984accf1030a2c8cdd60b9053d49daf2c2f19ddd5a2b41",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-ballad-of-the-white-horse_2026-12-31.glink"
+}

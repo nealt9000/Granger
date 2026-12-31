@@ -1,0 +1,13 @@
+{
+ "id": "gc-greybeards-at-play",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-greybeards-at-play_2026-12-31.glink",
+ "sizeBytes": 28672,
+ "sha256": "b15708155788a9558ee6e4885979cf0c9d91ba94641626450be12fb55997218a",
+ "schemaVersion": 1,
+ "sourceSha256": "a836f076bbac1b4fdcd3233165b00c0387f12cb8b9f2221299f1f1c72287b575",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-greybeards-at-play_2026-12-31.glink"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "gc-ballad-of-st-barbara",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-ballad-of-st-barbara_2026-12-31.glink",
+ "sizeBytes": 28672,
+ "sha256": "623c2b60aafe4bbd678c05b56f205014cf624bc2aad5d8ae0a611a4227fc26c7",
+ "schemaVersion": 1,
+ "sourceSha256": "49dca24926d1e0f9cb1593347594e9bbbf711f32bffa2e6f052fd668e3b4f3be",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-ballad-of-st-barbara_2026-12-31.glink"
+}

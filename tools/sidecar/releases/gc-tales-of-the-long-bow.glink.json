@@ -1,0 +1,13 @@
+{
+ "id": "gc-tales-of-the-long-bow",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-tales-of-the-long-bow_2026-12-31.glink",
+ "sizeBytes": 40960,
+ "sha256": "c8a2ed7a2a7377b4a293282dc6736b3df3285668eff9192b3e6181591e5e380a",
+ "schemaVersion": 1,
+ "sourceSha256": "5d65bdc0d3e41ea1931d52321d067efaabd962e298d0e9124c576107622629c5",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-tales-of-the-long-bow_2026-12-31.glink"
+}

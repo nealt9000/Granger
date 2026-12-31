@@ -1,0 +1,13 @@
+{
+ "id": "gc-st-francis-of-assisi",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-st-francis-of-assisi_2026-12-31.glink",
+ "sizeBytes": 45056,
+ "sha256": "73ecc9f25daf461ead039f3fb549b9875724f7d433271f7655aa5a067833e6b1",
+ "schemaVersion": 1,
+ "sourceSha256": "72826b56b18b390dcae8d7057ebd6097bc2320a85bf5b06184d932f7ba48816b",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-st-francis-of-assisi_2026-12-31.glink"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "gc-club-of-queer-trades",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-club-of-queer-trades_2026-12-31.glink",
+ "sizeBytes": 36864,
+ "sha256": "2987210798b66d39f2dc7b5dde0e81cce413bca5cf40e08c7aabbf2183b5d387",
+ "schemaVersion": 1,
+ "sourceSha256": "69d2144756f3bce788a712c4cc13cad8725059bafc73d2b12a2446935dbb8327",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-club-of-queer-trades_2026-12-31.glink"
+}

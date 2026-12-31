@@ -1,0 +1,13 @@
+{
+ "id": "gc-eugenics-and-other-evils",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-eugenics-and-other-evils_2026-12-31.glink",
+ "sizeBytes": 45056,
+ "sha256": "0624afd977e09270c04675926df28c3c40d3c4d6d3bf86726983b0991cf30f65",
+ "schemaVersion": 1,
+ "sourceSha256": "6cb11f210308fb455c02e5c43761cc22972931b67cbde151259d893aaf95aef7",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-eugenics-and-other-evils_2026-12-31.glink"
+}

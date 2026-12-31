@@ -1,0 +1,13 @@
+{
+ "id": "gc-william-blake",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-william-blake_2026-12-31.glink",
+ "sizeBytes": 40960,
+ "sha256": "e01f3c85da4abde3f8c06c950ef7f54b0396bf031005c65efc5639ed5ff4d84a",
+ "schemaVersion": 1,
+ "sourceSha256": "5bf9071a31e7627bd6983a7ae8096ec1cab38611295bcc4356f9baeed941567b",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-william-blake_2026-12-31.glink"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "gc-napoleon-of-notting-hill",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-napoleon-of-notting-hill_2026-12-31.glink",
+ "sizeBytes": 57344,
+ "sha256": "267e3acf872a7841123b332c356a54fd263c996a31bac08d0c1046dcd74b22b3",
+ "schemaVersion": 1,
+ "sourceSha256": "d19d903ff3db9129cd24a710a49a67f3f16e3ba5e0c97dcee42d27d008a261e3",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-napoleon-of-notting-hill_2026-12-31.glink"
+}

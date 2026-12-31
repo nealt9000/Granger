@@ -1,0 +1,13 @@
+{
+ "id": "gc-defendant",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-defendant_2026-12-31.glink",
+ "sizeBytes": 40960,
+ "sha256": "16ea82740003549eab468c9ceb5f7f038df404c39913f8741ef7c26ad4397663",
+ "schemaVersion": 1,
+ "sourceSha256": "5ee120f3f9b4598c5793bc4aa5551d85c930cffc2d7228efaa9e356b6a742dfe",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-defendant_2026-12-31.glink"
+}
