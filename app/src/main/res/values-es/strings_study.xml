@@ -2,8 +2,8 @@
 <!-- Study plans (GRA-209): Home's Today card, the plan page and the widget. -->
 <resources>
     <string name="study_home">Lectura de hoy</string>
-    <string name="study_choose_title">Lee la Biblia en un año</string>
-    <string name="study_choose_body">Un plan de lectura diaria, solo en este teléfono.</string>
+    <string name="study_choose_title">Planes de lectura</string>
+    <string name="study_choose_body">La Biblia en un año, o un plan corto a tu ritmo. Solo en este teléfono.</string>
     <string name="study_choose">Elegir un plan</string>
     <string name="study_day">Día %1$d de %2$d</string>
     <string name="study_catch_up">29 de febrero: hoy no hay lectura. Un día para ponerte al día.</string>
@@ -41,4 +41,37 @@
     <string name="study_widget_no_bible">Falta una Biblia. Toca para obtenerla.</string>
     <string name="study_widget_stale">Abre Granger para ver la lectura de hoy.</string>
     <string name="study_widget_preview">Genesis 1\nMatthew 1\nEzra 1\nActs 1</string>
+    <string name="study_home_pace">Tu plan de lectura</string>
+    <string name="study_session">Sesión %1$d de %2$d</string>
+    <string name="study_finished">Has terminado este plan.</string>
+    <string name="study_done_unit">Hecho: %1$s</string>
+    <string name="study_care">Antes de leer</string>
+    <string name="study_start_pace">Empezar este plan</string>
+    <string name="study_resume">Seguir donde lo dejaste</string>
+    <string name="study_restart">Empezar de nuevo desde el principio</string>
+    <string name="study_all_sessions">Todas las sesiones</string>
+    <string name="study_all_plans">Todos los planes</string>
+    <string name="study_plans_title">Planes de lectura</string>
+    <string name="study_reading_now">Leyendo ahora</string>
+    <plurals name="study_sessions">
+        <item quantity="one">%d sesión</item>
+        <item quantity="many">%d sesiones</item>
+        <item quantity="other">%d sesiones</item>
+    </plurals>
+    <string name="study_stop_before">Detente antes de “%1$s…”</string>
+    <string name="study_needs_books">Necesita: %1$s; y una Biblia (World English, Berean o King James)</string>
+    <string name="study_get_books_line">Este plan lee %1$s.</string>
+    <string name="study_get_books_line_sized">Este plan lee %1$s (%2$s).</string>
+    <string name="study_get_books_failed">No se pudo iniciar la descarga. Busca el libro en Explorar.</string>
+    <string name="study_widget_no_books">Faltan sus libros. Toca para obtenerlos.</string>
+    <plurals name="study_widget_more">
+        <item quantity="one">%1$d más</item>
+        <item quantity="many">%1$d más</item>
+        <item quantity="other">%1$d más</item>
+    </plurals>
+    <plurals name="study_get_books">
+        <item quantity="one">Obtener el libro</item>
+        <item quantity="many">Obtener los libros</item>
+        <item quantity="other">Obtener los libros</item>
+    </plurals>
 </resources>

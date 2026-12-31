@@ -1,0 +1,587 @@
+{
+ "id": "granger-city-of-god",
+ "version": 1,
+ "subject": "devotion",
+ "focus": "classics",
+ "title": "The City of God",
+ "language": "en",
+ "author": "Augustine",
+ "source": "The City of God, translated by Marcus Dods, George Wilson and J. J. Smith (Edinburgh: T. & T. Clark, 1871)",
+ "rights": "Public domain in the USA",
+ "credit": "Materials Arranged by Granger",
+ "throughLine": "“Accordingly, two cities have been formed by two loves: the earthly by the love of self, even to the contempt of God; the heavenly by the love of God, even to the contempt of self.” Augustine, Book 14, chapter 28",
+ "schedule": "sequence",
+ "unit": "session",
+ "requirements": [
+  {
+   "id": "bible",
+   "kind": "bible",
+   "accepts": [
+    "gc-world-english-bible",
+    "gc-berean-standard-bible",
+    "gc-king-james-bible"
+   ],
+   "required": true,
+   "recommended": "gc-world-english-bible"
+  },
+  {
+   "id": "volume-1",
+   "kind": "book",
+   "title": "The City of God, volume 1",
+   "accepts": [
+    "gc-city-of-god-volume-1"
+   ],
+   "required": true
+  },
+  {
+   "id": "volume-2",
+   "kind": "book",
+   "title": "The City of God, volume 2",
+   "accepts": [
+    "gc-city-of-god-volume-2"
+   ],
+   "required": true
+  }
+ ],
+ "units": [
+  {
+   "id": "s1",
+   "title": "Of the advantages and disadvantages which often indiscriminately accrue to good and wicked men",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "1.0"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "1.8"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "1.35"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Jas.4.6"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.5.45"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Rom.2.4"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "That the saints lose nothing in losing temporal goods",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "1.10",
+     "until": "But some good and Christian men have been put to the torture"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "1.29"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Rom.8.28"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Tim.6.6-1Tim.6.10"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Tim.6.17-1Tim.6.19"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Job.1.21"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.6.19-Matt.6.21"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.42.10"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "How like kingdoms without justice are to robberies",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "4.3-4.4"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "5.24"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "2Pet.2.19"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "Concerning the difference between true glory and the desire of domination",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "5.14"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "5.19"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "John.5.44"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "John.12.43"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.5.16"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.6.1"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Prov.8.15"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "title": "Of the true and perfect sacrifice",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "10.5-10.6"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.51.16-Ps.51.17"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.50.14-Ps.50.15"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Mic.6.6-Mic.6.8"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Hos.6.6"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Heb.13.16"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.22.37-Matt.22.40"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Rom.12.1-Rom.12.2"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "title": "Of the misdirected love whereby the will fell away from the immutable to the mutable good",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "11.1"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-1",
+     "target": "12.7-12.8"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.87.3"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.46.4"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.19.12"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "title": "Of the nature of the two cities, the earthly and the heavenly",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "14.4"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "14.13"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "14.28"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Cor.3.3"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gen.3.5"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Prov.18.12"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Rom.1.21-Rom.1.25"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.3.3"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.18.1"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Cor.15.28"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "title": "Of the two lines of the human race which from first to last divide it",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "15.1"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "15.4-15.6"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gen.4.17"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Cor.15.46"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gal.6.1-Gal.6.2"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Thess.5.14-1Thess.5.15"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Eph.4.26"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.18.15"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.18.35"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Heb.12.14"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "title": "Of the order and nature of the promises of God which were made to Abraham",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "16.16"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "18.47",
+     "until": "So that there is nothing of more weight"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "18.49"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gen.12.1-Gen.12.3"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Tim.2.5"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.13.47-Matt.13.50"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "title": "Of the social life, which, though most desirable, is frequently disturbed by many distresses",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.5-19.8"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.10.36"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Job.7.1"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.18.7"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.24.12"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "title": "Of the happiness of the eternal peace, which constitutes the end or true perfection of the saints",
+   "care": [
+    "Book 19, chapters 14–16, are left out of this plan. They are in The City of God, volume 2."
+   ],
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.11"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.17"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.24"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "19.26-19.27"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.147.12-Ps.147.14"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Jer.29.7"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Tim.2.2"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.144.15"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Matt.6.12"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gal.5.6"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Jas.2.17"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "title": "Of the eternal felicity of the city of God, and of the perpetual Sabbath",
+   "passages": [
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "20.17"
+    },
+    {
+     "role": "reading",
+     "group": "Augustine",
+     "book": "volume-2",
+     "target": "22.30"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Rev.21.2-Rev.21.5"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Cor.15.55"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.84.4"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Ps.46.10"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "Gen.2.2-Gen.2.3"
+    },
+    {
+     "role": "scripture",
+     "group": "Scripture",
+     "bible": "1Cor.15.28"
+    }
+   ]
+  }
+ ]
+}

@@ -21,7 +21,8 @@ class StudyScreensTest {
     private val calls = mutableListOf<String>()
     private val actions = StudyActions(
         onOpen = { calls += "open:$it" }, onDone = { id, done -> calls += "done:$id:$done" },
-        onStart = { calls += "start:$it" }, onPlan = { calls += "plan" },
+        onStart = { calls += "start:$it" }, onPlan = { calls += "plan" }, onPlans = { calls += "plans" },
+        onRead = { calls += "read:${it.target}" }, onGet = { calls += "get:$it"; true },
     )
     private val plan = StudyPlan(
         "p", 1, "devotion", title = "Plan", author = "A",
@@ -36,7 +37,7 @@ class StudyScreensTest {
     @Test fun withNoPlanTheCardOffersOne() {
         compose.setContent { TodayCard(ui(started = false), actions) }
         compose.onNodeWithTag("today-choose").performClick()
-        assertThat(calls).containsExactly("plan")
+        assertThat(calls).containsExactly("plans")
     }
 
     @Test fun theCardOpensAPassageAndMarksTheDay() {
@@ -53,11 +54,92 @@ class StudyScreensTest {
         assertThat(calls).isEmpty()
     }
 
+    private val work = StudyPlan(
+        "w", 1, "devotion", title = "Work", credit = "By us", schedule = StudyPlan.SEQUENCE,
+        units = listOf(
+            PlanUnit(
+                "s1", title = "One",
+                passages = listOf(
+                    Passage("reading", "Augustine", book = "v1", target = "1.8", until = "But some"),
+                    Passage("scripture", "Scripture", bible = "Ps.121"),
+                ),
+            ),
+        ),
+    )
+
+    private fun work(vararg books: BookNeed) =
+        StudyUi(work, today, PlanEngine.start(work, today, false), have, books = books.toList())
+
+    @Test fun aReadingOpensInItsVolume() {
+        compose.setContent { TodayCard(work(BookNeed("v1", "Volume 1", useId = "a", useBookId = "book:a")), actions) }
+        compose.onNodeWithTag("passage-v1:1.8").performClick()
+        assertThat(calls).containsExactly("read:1.8")
+    }
+
+    @Test fun withNoVolumesOneTapGetsThemBothAndScriptureStillOpens() {
+        val missing = arrayOf(BookNeed("v1", "Volume 1", getId = "a"), BookNeed("v2", "Volume 2", getId = "b"))
+        compose.setContent { TodayCard(work(*missing), actions) }
+        compose.onNodeWithTag("passage-v1:1.8").performClick()
+        compose.onNodeWithTag("study-get-books-button").performClick()
+        compose.onNodeWithTag("passage-Ps.121").performClick()
+        compose.waitForIdle()
+        assertThat(calls).containsExactly("get:a", "get:b", "open:Ps.121").inOrder()
+    }
+
     @Test fun thePlanPageStartsThePlan() {
         compose.setContent { PlanScreen(ui(started = false), actions, onBack = {}) }
         compose.onNodeWithTag("plan-start").performScrollTo().performClick()
         compose.onNodeWithTag("plan-start-one").performScrollTo().performClick()
         assertThat(calls).containsExactly("start:false", "start:true").inOrder()
+    }
+
+    private val own = StudyPlan(
+        "s", 1, "devotion", title = "Own", credit = "By us", schedule = StudyPlan.SEQUENCE,
+        units = listOf(
+            PlanUnit("w1", title = "One", passages = listOf(Passage("scripture", bible = "Ps.121")), care = listOf("Care.")),
+            PlanUnit("w2", title = "Two", passages = listOf(Passage("scripture", bible = "Ps.131"))),
+        ),
+    )
+
+    private fun own(vararg done: String, started: Boolean = true): StudyUi {
+        var progress = PlanEngine.start(own, today, false)
+        for (id in done) progress = PlanEngine.mark(progress, id, today, true)
+        return StudyUi(own, today, progress.takeIf { started }, have, kept = progress.takeIf { !started })
+    }
+
+    @Test fun aSequenceShowsTheNextUnitAndUndoesTheLast() {
+        compose.setContent { TodayCard(own("w1"), actions) }
+        compose.onNodeWithTag("passage-Ps.131").assertIsDisplayed()
+        compose.onNodeWithTag("today-undo").performClick()
+        compose.onNodeWithTag("today-done").performClick()
+        assertThat(calls).containsExactly("done:w1:false", "done:w2:true").inOrder()
+    }
+
+    @Test fun theSafetyLineIsOnTheCard() {
+        compose.setContent { TodayCard(own(), actions) }
+        compose.onNodeWithTag("unit-care").assertIsDisplayed()
+    }
+
+    @Test fun aSequencePageTakesUpKeptProgressOrStartsAgain() {
+        compose.setContent { PlanScreen(own("w1", started = false), actions, onBack = {}) }
+        compose.onNodeWithTag("plan-start").performScrollTo().performClick()
+        compose.onNodeWithTag("plan-start-one").performScrollTo().performClick()
+        compose.onNodeWithTag("unit-w1").performScrollTo().performClick()
+        compose.onNodeWithTag("unit-care").performScrollTo().assertIsDisplayed()
+        assertThat(calls).containsExactly("start:false", "start:true").inOrder()
+    }
+
+    @Test fun theListOpensAPlan() {
+        compose.setContent { PlansScreen(listOf(plan, own), activeId = "p", onPick = { calls += it }, onBack = {}) }
+        compose.onNodeWithTag("plan-row-s").performClick()
+        assertThat(calls).containsExactly("s")
+    }
+
+    @Test fun theWidgetsCopyOfASequenceHasNoDates() {
+        val snapshot = StudySnapshot.of(own("w1"))
+        assertThat(snapshot.days.single().number).isEqualTo(2)
+        assertThat(snapshot.finished).isFalse()
+        assertThat(StudySnapshot.of(own("w1", "w2")).finished).isTrue()
     }
 
     @Test fun theWidgetsCopyCoversTheComingWeeks() {

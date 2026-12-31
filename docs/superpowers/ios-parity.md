@@ -63,6 +63,8 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | Home's Today card: today's passages, mark done, missed days, getting a Bible | SwiftUI card, `today` added to the arranged sections | GRA-209 | [ ] |
 | Plan page: start today or from day 1, move missed days, stop, source | SwiftUI page | GRA-209 | [ ] |
 | Home-screen widget for today's passages, changing at midnight | WidgetKit timeline with one entry a day | GRA-209 | [ ] |
+| Own-pace plans: the list of plans, Done and Undo, the widget showing the next unit, author and credit lines | Shared plan and engine are ready; SwiftUI list, lines, buttons, widget entry | GRA-219 | [ ] |
+| City of God plan: readings by chapter in two volumes (chapter tables in `studyplans/books/`), "stop before" lines, getting both books with one tap | Shared plan, `ChapterRef` and tables are ready; SwiftUI rows, the get button, opening a chapter, widget lines | GRA-219 | [ ] |
 
 ## Explore
 

@@ -63,8 +63,13 @@ data class StudySnapshot(
     val title: String = "",
     val total: Int = 0,
     val needsBible: Boolean = false,
-    /** Empty: no plan started. */
+    /** Empty: no plan started, or a sequence finished. */
     val days: List<SnapshotDay> = emptyList(),
+    /** A plan at your own pace: [days] holds only the unit that is next, on whatever date it is read. */
+    val sequence: Boolean = false,
+    val finished: Boolean = false,
+    /** A book the plan reads by chapter isn't on the phone. */
+    val needsBooks: Boolean = false,
 ) {
     fun save(context: Context) {
         latest.value = this
@@ -80,9 +85,14 @@ data class StudySnapshot(
 
         fun of(ui: StudyUi): StudySnapshot {
             val progress = ui.progress ?: return StudySnapshot()
-            val days = (0 until DAYS).mapNotNull { PlanEngine.day(ui.plan, progress, ui.today.plusDays(it.toLong())) }
+            val count = if (ui.plan.sequence) 1 else DAYS
+            val days = (0 until count).mapNotNull { PlanEngine.day(ui.plan, progress, ui.today.plusDays(it.toLong())) }
                 .map { day -> SnapshotDay(day.date.epochDay, day.index + 1, day.done, day.unit.passages.map { it.label() }) }
-            return StudySnapshot(ui.plan.title, ui.plan.units.size, ui.bible.missing, days)
+            return StudySnapshot(
+                ui.plan.title, ui.plan.units.size, ui.bible.missing, days,
+                sequence = ui.plan.sequence, finished = ui.plan.sequence && days.isEmpty(),
+                needsBooks = ui.books.any { it.missing },
+            )
         }
 
         fun load(context: Context): StudySnapshot =
@@ -91,7 +101,7 @@ data class StudySnapshot(
     }
 }
 
-/** "Today's reading": the day's passages; a tap opens the plan page. */
+/** "Today's reading": the day's passages, or the next unit's; a tap opens the plan page. */
 class StudyWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM))
 
@@ -109,6 +119,8 @@ class StudyWidget : GlanceAppWidget() {
     }
 }
 
+private const val LINES = 6
+
 private val Background = ColorProvider(day = FieldColors.surfaceContainer, night = NightColors.surfaceContainer)
 private val OnSurface = ColorProvider(day = FieldColors.onSurface, night = NightColors.onSurface)
 private val Quiet = ColorProvider(day = FieldColors.onSurfaceVariant, night = NightColors.onSurfaceVariant)
@@ -123,29 +135,43 @@ fun StudyWidgetContent(snapshot: StudySnapshot, today: CivilDate) {
             .clickable(actionStartActivity(MainActivity.openStudyIntent(context)))
             .semantics { testTag = "study_widget" },
     ) {
-        val day = snapshot.days.firstOrNull { it.epochDay == today.epochDay }
+        val day = if (snapshot.sequence) snapshot.days.firstOrNull() else snapshot.days.firstOrNull { it.epochDay == today.epochDay }
         val heading = TextStyle(color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         val body = TextStyle(color = OnSurface, fontSize = 15.sp)
         val small = TextStyle(color = Quiet, fontSize = 12.sp)
         Row(GlanceModifier.fillMaxWidth()) {
-            Text(context.getString(R.string.study_home), style = heading, maxLines = 1, modifier = GlanceModifier.defaultWeight())
-            if (day != null) Text(if (day.done) "✓ " + context.getString(R.string.study_done) else today.medium(), style = small, maxLines = 1)
+            Text(context.getString(homeHeading(snapshot.sequence)), style = heading, maxLines = 1, modifier = GlanceModifier.defaultWeight())
+            if (day != null && !snapshot.sequence) Text(if (day.done) "✓ " + context.getString(R.string.study_done) else today.medium(), style = small, maxLines = 1)
         }
         Spacer(GlanceModifier.height(4.dp))
         when {
             snapshot.days.isEmpty() && snapshot.title.isEmpty() -> Text(context.getString(R.string.study_widget_choose), style = body)
+            snapshot.finished -> Text(context.getString(R.string.study_finished), style = body)
             // 29 February has no entry and neither does a copy too old to cover today.
             day == null -> Text(
                 context.getString(if (today.month == 2 && today.day == 29) R.string.study_catch_up else R.string.study_widget_stale), style = body,
             )
             else -> {
+                val needs = when {
+                    snapshot.needsBooks -> R.string.study_widget_no_books
+                    snapshot.needsBible -> R.string.study_widget_no_bible
+                    else -> null
+                }
                 if (tall) {
-                    for (passage in day.passages) Text(passage, style = body, maxLines = 1)
+                    // A Glance column holds ten children; a long day ends with how many more there are.
+                    val shown = if (day.passages.size > LINES) day.passages.take(LINES - 1) else day.passages
+                    for (passage in shown) Text(passage, style = body, maxLines = 1)
+                    if (shown.size < day.passages.size) {
+                        Text(context.resources.getQuantityString(R.plurals.study_widget_more, day.passages.size - shown.size, day.passages.size - shown.size), style = small, maxLines = 1)
+                    }
                     Spacer(GlanceModifier.defaultWeight())
-                    if (snapshot.needsBible) Text(context.getString(R.string.study_widget_no_bible), style = small, maxLines = 2)
-                    else Text(context.getString(R.string.study_day, day.number, snapshot.total), style = small, maxLines = 1)
+                    if (needs != null) Text(context.getString(needs), style = small, maxLines = 2)
+                    else {
+                        val count = if (snapshot.sequence) R.string.study_session else R.string.study_day
+                        Text(context.getString(count, day.number, snapshot.total), style = small, maxLines = 1)
+                    }
                 } else {
-                    val line = if (snapshot.needsBible) context.getString(R.string.study_widget_no_bible) else day.passages.joinToString(" · ")
+                    val line = needs?.let { context.getString(it) } ?: day.passages.joinToString(" · ")
                     Text(line, style = body, maxLines = 2)
                 }
             }
