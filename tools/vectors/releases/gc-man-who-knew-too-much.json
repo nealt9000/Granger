@@ -1,0 +1,14 @@
+{
+ "id": "gc-man-who-knew-too-much",
+ "kind": "book",
+ "fileName": "gc-man-who-knew-too-much_2026-12-31.gvec",
+ "sizeBytes": 131260,
+ "sha256": "661ea9bd2937ba99721ca41ffbe090bb97e2cb741058168bdc895461bcc657c1",
+ "count": 446,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "099c02286ec640d0d3367a644634f98e56225df595abd33e5b91e54f2531a817",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-man-who-knew-too-much_2026-12-31.gvec"
+}

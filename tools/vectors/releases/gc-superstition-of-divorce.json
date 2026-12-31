@@ -1,0 +1,14 @@
+{
+ "id": "gc-superstition-of-divorce",
+ "kind": "book",
+ "fileName": "gc-superstition-of-divorce_2026-12-31.gvec",
+ "sizeBytes": 28654,
+ "sha256": "9000663cf46baa1fb09b9032f1ec4762171001bef6bc436ebb5940aec0af9798",
+ "count": 97,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "9302a5af2a6f0a87524208738e6b7112f8fef910bee6bfb9c792ba07ce47061d",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-superstition-of-divorce_2026-12-31.gvec"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "gc-victorian-age-in-literature",
+ "kind": "book",
+ "fileName": "gc-victorian-age-in-literature_2026-12-31.gvec",
+ "sizeBytes": 53350,
+ "sha256": "2929f31323f60c2a5b9a2754af48c6612d84acb9da5cbd113c71da6bfd0764fd",
+ "count": 181,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "639288bfd219bc46e16265b9cd203b817a482ee15b7959a9c4fcecc9593763a1",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-victorian-age-in-literature_2026-12-31.gvec"
+}

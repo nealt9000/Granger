@@ -1,0 +1,14 @@
+{
+ "id": "gc-uses-of-diversity",
+ "kind": "book",
+ "fileName": "gc-uses-of-diversity_2026-12-31.gvec",
+ "sizeBytes": 68344,
+ "sha256": "d5e0d5e9efa3edea9491e146a13e6cc3802d1167c7e04c8a7bead4d5cc1e6554",
+ "count": 232,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "1e8d51b52cfbe951b1206ebf87d010e62cf7c1aeb5c18b7263c965803d3396f3",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-uses-of-diversity_2026-12-31.gvec"
+}

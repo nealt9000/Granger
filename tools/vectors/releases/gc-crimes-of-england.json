@@ -1,0 +1,14 @@
+{
+ "id": "gc-crimes-of-england",
+ "kind": "book",
+ "fileName": "gc-crimes-of-england_2026-12-31.gvec",
+ "sizeBytes": 39238,
+ "sha256": "075d185b4e2696122d3a1c4edb539249ff9d25341297bc4ac27aa13e26fabf99",
+ "count": 133,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "9e7873dcd33578225f1bd0a38920c6b2c95dad6a27d881f274d089bcd0452976",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-crimes-of-england_2026-12-31.gvec"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "gc-ballad-of-the-white-horse",
+ "kind": "book",
+ "fileName": "gc-ballad-of-the-white-horse_2026-12-31.gvec",
+ "sizeBytes": 16306,
+ "sha256": "5585bd281eb048aa6ac007797cd05e9e230ac4a87710421b348910eafd0ada47",
+ "count": 55,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "6a2b5a6a65450cc46c984accf1030a2c8cdd60b9053d49daf2c2f19ddd5a2b41",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-ballad-of-the-white-horse_2026-12-31.gvec"
+}

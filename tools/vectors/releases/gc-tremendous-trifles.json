@@ -1,0 +1,14 @@
+{
+ "id": "gc-tremendous-trifles",
+ "kind": "book",
+ "fileName": "gc-tremendous-trifles_2026-12-31.gvec",
+ "sizeBytes": 97156,
+ "sha256": "657e77c5b65a883d34210d45c2a083ae869eef6498cf67b768b59ec29f9c742d",
+ "count": 330,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "e3d167abda45cdce4310eb9c36281b889603179ea5170e6df4b71b7d132b74b9",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-tremendous-trifles_2026-12-31.gvec"
+}

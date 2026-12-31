@@ -1,0 +1,14 @@
+{
+ "id": "gc-trees-of-pride",
+ "kind": "book",
+ "fileName": "gc-trees-of-pride_2026-12-31.gvec",
+ "sizeBytes": 53644,
+ "sha256": "fdbf585d2166f0f5635e01b552c6d40ddd687f77e4830ada6b92251ae36618ff",
+ "count": 182,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "1c03432892db38c95bb9cc63d2c20ec3b590fc0500faf6f66368a7edd6a00011",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-trees-of-pride_2026-12-31.gvec"
+}

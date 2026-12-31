@@ -1,0 +1,14 @@
+{
+ "id": "gc-magic",
+ "kind": "book",
+ "fileName": "gc-magic_2026-12-31.gvec",
+ "sizeBytes": 43648,
+ "sha256": "9469fb3ff5e7100cf22236b79d4be2e0c64102daeeb95661745f1369a9c23f17",
+ "count": 148,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "b9190fe16473576e30fd58a3ecef4953208f2850f20b17ef05f534b499bf9a39",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-magic_2026-12-31.gvec"
+}

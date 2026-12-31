@@ -1,0 +1,14 @@
+{
+ "id": "gc-appreciations-of-dickens",
+ "kind": "book",
+ "fileName": "gc-appreciations-of-dickens_2026-12-31.gvec",
+ "sizeBytes": 89512,
+ "sha256": "c4cdbea9769f23810995995d2914e0dfdb3626806d98f7170c317843aae06c5f",
+ "count": 304,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "13fb8f8b2d0d568a503a5606d058b27161f28ec84db72fd6fb622bfd9dc4489a",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-appreciations-of-dickens_2026-12-31.gvec"
+}

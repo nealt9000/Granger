@@ -1,0 +1,14 @@
+{
+ "id": "gc-whats-wrong-with-the-world",
+ "kind": "book",
+ "fileName": "gc-whats-wrong-with-the-world_2026-12-31.gvec",
+ "sizeBytes": 76576,
+ "sha256": "42b23c34c367b69ac32bca7e2e0e995c60f65ff18fd3afc7c10682f2cee3f821",
+ "count": 260,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "a72db46871883aed7e35ec2b8247740bcb916ff4f4e5e0c027517f7defc546f6",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-whats-wrong-with-the-world_2026-12-31.gvec"
+}

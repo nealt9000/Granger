@@ -1,0 +1,14 @@
+{
+ "id": "gc-irish-impressions",
+ "kind": "book",
+ "fileName": "gc-irish-impressions_2026-12-31.gvec",
+ "sizeBytes": 47176,
+ "sha256": "3d6434d685da5bafe6878b660bfc481af3cb4d2cc141d1bfaecc66b6f52ddb9e",
+ "count": 160,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "8eae0ecefc6dc5fdcf904cf54b409eb485f28e2a5a74b669b21e8d8c9ad73483",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-irish-impressions_2026-12-31.gvec"
+}

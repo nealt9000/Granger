@@ -1,0 +1,14 @@
+{
+ "id": "gc-defendant",
+ "kind": "book",
+ "fileName": "gc-defendant_2026-12-31.gvec",
+ "sizeBytes": 41002,
+ "sha256": "bc100d768429cfcfe19b4ebe9e944b1fcaa54817071b755f17b3e9a4c6e9dde1",
+ "count": 139,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "5ee120f3f9b4598c5793bc4aa5551d85c930cffc2d7228efaa9e356b6a742dfe",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-defendant_2026-12-31.gvec"
+}

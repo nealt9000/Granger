@@ -1,0 +1,14 @@
+{
+ "id": "gc-appetite-of-tyranny",
+ "kind": "book",
+ "fileName": "gc-appetite-of-tyranny_2026-12-31.gvec",
+ "sizeBytes": 23950,
+ "sha256": "fa557fb64870d5dc498bcd4a8377ea4525827b59483345d358734f1ed5a24613",
+ "count": 81,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "eba48d6741714a4305c067cabfccc0f93fa9f875e920d3d1e6d998c9b177b726",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-appetite-of-tyranny_2026-12-31.gvec"
+}

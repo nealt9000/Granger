@@ -1,0 +1,14 @@
+{
+ "id": "gc-george-bernard-shaw",
+ "kind": "book",
+ "fileName": "gc-george-bernard-shaw_2026-12-31.gvec",
+ "sizeBytes": 61288,
+ "sha256": "73a4d395e7b36127240977edf1cba27135e90c2c83171ec07cc8e10d50e0f567",
+ "count": 208,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "81d17671f5a0663b0c737436c0eba82142f732b5bfd8f6bf066d167708ea9972",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-george-bernard-shaw_2026-12-31.gvec"
+}

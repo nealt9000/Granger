@@ -1,0 +1,14 @@
+{
+ "id": "gc-manalive",
+ "kind": "book",
+ "fileName": "gc-manalive_2026-12-31.gvec",
+ "sizeBytes": 125968,
+ "sha256": "b4a123c4acdb98d34d18ed5d715fc4b7df7a6adbbb3d9f99b92a5be001aeab5e",
+ "count": 428,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "27e539759cbfe47ef6616c0a28dab6ff5326c4fa82f02419488cbc9faa6b9e31",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-manalive_2026-12-31.gvec"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "gc-utopia-of-usurers",
+ "kind": "book",
+ "fileName": "gc-utopia-of-usurers_2026-12-31.gvec",
+ "sizeBytes": 47764,
+ "sha256": "4e2039e6f7a87faecda818ba49c3b4a7a9af12fd375aecb1ab9ab027524963e9",
+ "count": 162,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "c2507a904259358ff93224d3ec6243164c358b3e7445d34b5925f259c84bfb3f",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-utopia-of-usurers_2026-12-31.gvec"
+}

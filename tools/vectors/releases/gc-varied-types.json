@@ -1,0 +1,14 @@
+{
+ "id": "gc-varied-types",
+ "kind": "book",
+ "fileName": "gc-varied-types_2026-12-31.gvec",
+ "sizeBytes": 57760,
+ "sha256": "a9e36d1bf8906e5d7dbdd4dacb2a92ac2e1e8e4a71056a1ec97058bf4c415db5",
+ "count": 196,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "e7f65b46b340c73bae40982217d0776cbf41e193da1d9aa472e17e2606ec7c94",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-varied-types_2026-12-31.gvec"
+}
