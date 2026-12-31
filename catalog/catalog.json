@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-31T16:27:31Z",
+  "generatedAt": "2026-12-31T19:36:24Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -30869,6 +30869,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-orthodoxy_2026-12-31.gvec",
+        "sha256": "2977d617fd4678fc529c3043e582843a4fb58632af48a76f0b2ad89c6cbbf864",
+        "sizeBytes": 78046,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
