@@ -1,0 +1,14 @@
+{
+ "id": "gc-orthodoxy",
+ "kind": "book",
+ "fileName": "gc-orthodoxy_2026-12-31.gvec",
+ "sizeBytes": 78046,
+ "sha256": "2977d617fd4678fc529c3043e582843a4fb58632af48a76f0b2ad89c6cbbf864",
+ "count": 265,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "611f8b90e6edf9887e55ac141156db82c38d1d46ff09b46b89eb56b51e820d2e",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-orthodoxy_2026-12-31.gvec"
+}
