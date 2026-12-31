@@ -56,18 +56,37 @@ class BundledPlanTest {
         val plan = plans.single { it.id == "granger-city-of-god" }
         assertThat(plan.requirements.filter { it.kind == Requirement.BOOK }.map { it.accepts.single() })
             .containsExactly("gc-city-of-god-volume-1", "gc-city-of-god-volume-2").inOrder()
-        assertThat(readings).hasSize(28)
-        for ((volume, passage) in readings) {
+        val read28 = readings.filter { it.first.startsWith("gc-city-of-god") }
+        assertThat(read28).hasSize(28)
+        for ((volume, passage) in read28) {
             val ref = ChapterRef.parse(passage.target!!)!!
             val table = chapters(volume)
             assertThat(table.edition).isEqualTo(volume)
             assertThat(table.holds(ref) to passage.target).isEqualTo(true to passage.target)
         }
-        val read = readings.flatMap { ChapterRef.parse(it.second.target!!)!!.keys }.toSet()
+        val read = read28.flatMap { ChapterRef.parse(it.second.target!!)!!.keys }.toSet()
         assertThat(read).containsAtLeast("19.14", "19.15", "19.16")
         assertThat(ChapterRef.parse("4.3-4.4")!!.label()).isEqualTo("Book 4, chapters 3–4")
         assertThat(ChapterRef.parse("1.0")!!.label()).isEqualTo("Book 1, preface")
         assertThat(ChapterRef.parse("4.4-4.3")).isNull()
+    }
+
+    @Test fun philosophyPlansReadWholeWorksWithNoBible() {
+        val ids = listOf("granger-socrates", "granger-friendship", "granger-meditations")
+        val three = ids.map { id -> plans.single { it.id == id } }
+        assertThat(three.map { it.units.size }).containsExactly(8, 26, 12).inOrder()
+        for (p in three) {
+            assertThat(p.requirement(Requirement.BIBLE)).isNull()
+            assertThat(p.credit).isEqualTo("Materials Arranged by Granger")
+            assertThat(p.units.all { it.note.isEmpty() && it.care.isEmpty() }).isTrue()
+            for (passage in p.units.flatMap { it.passages }) {
+                val id = p.requirements.single { it.id == passage.book }.accepts.single()
+                val table = chapters(id)
+                assertThat(table.edition).isEqualTo(id)
+                assertThat(table.spot(ChapterRef.parse(passage.target!!)!!)).isNotNull()
+                assertThat(passage.label).isNotEmpty()
+            }
+        }
     }
 
     @Test fun everyPassageResolvesInEveryBible() {

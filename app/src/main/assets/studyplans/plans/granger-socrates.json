@@ -1,0 +1,189 @@
+{
+  "id": "granger-socrates",
+  "version": 1,
+  "subject": "philosophy",
+  "focus": "classics",
+  "title": "The Trial and Death of Socrates",
+  "language": "en",
+  "author": "Plato",
+  "source": "Euthyphro, Apology, Crito and Phaedo, translated by Benjamin Jowett (1871); the Iliad of Homer, translated by Samuel Butler (1898)",
+  "rights": "Public domain in the USA",
+  "credit": "Materials Arranged by Granger",
+  "context": "Plato (c. 428–348 BC) was an Athenian and a follower of Socrates. In 399 BC Socrates, then about seventy, was tried in Athens on charges of impiety and of corrupting the young, was condemned, and was put to death. In the years after, Plato wrote these dialogues, which show Socrates before the trial (Euthyphro), at the trial (Apology), in prison (Crito) and on the day of his death (Phaedo). The two passages of Homer's Iliad are the ones Socrates quotes.",
+  "throughLine": "“…the unexamined life is not worth living…” Socrates, in Plato's Apology",
+  "schedule": "sequence",
+  "unit": "session",
+  "requirements": [
+    {
+      "id": "euthyphro",
+      "kind": "book",
+      "accepts": [
+        "gc-euthyphro"
+      ],
+      "required": true,
+      "title": "Euthyphro"
+    },
+    {
+      "id": "apology",
+      "kind": "book",
+      "accepts": [
+        "gc-apology"
+      ],
+      "required": true,
+      "title": "Apology"
+    },
+    {
+      "id": "crito",
+      "kind": "book",
+      "accepts": [
+        "gc-crito"
+      ],
+      "required": true,
+      "title": "Crito"
+    },
+    {
+      "id": "phaedo",
+      "kind": "book",
+      "accepts": [
+        "gc-phaedo"
+      ],
+      "required": true,
+      "title": "Phaedo"
+    },
+    {
+      "id": "iliad",
+      "kind": "book",
+      "accepts": [
+        "gc-iliad"
+      ],
+      "required": true,
+      "title": "The Iliad"
+    }
+  ],
+  "units": [
+    {
+      "id": "s1",
+      "title": "Euthyphro",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Plato",
+          "book": "euthyphro",
+          "target": "1.1",
+          "label": "Euthyphro"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Apology, 1 of 2",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Plato",
+          "book": "apology",
+          "target": "1.1",
+          "label": "Apology, 1 of 2",
+          "until": "to be determined by you as is best for you and me."
+        },
+        {
+          "role": "reading",
+          "group": "Homer",
+          "book": "iliad",
+          "target": "18.1",
+          "label": "Iliad, Book 18",
+          "until": "you shall not move me."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Apology, 2 of 2",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Plato",
+          "book": "apology",
+          "target": "1.2",
+          "label": "Apology, 2 of 2"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Crito",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Plato",
+          "book": "crito",
+          "target": "1.1",
+          "label": "Crito"
+        },
+        {
+          "role": "reading",
+          "group": "Homer",
+          "book": "iliad",
+          "target": "9.1",
+          "label": "Iliad, Book 9",
+          "until": "I will not take him by force."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Phaedo, 1 of 4",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Plato",
+          "book": "phaedo",
+          "target": "1.1",
+          "label": "Phaedo, 1 of 4",
+          "until": "the good souls have a better portion than the evil."
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Phaedo, 2 of 4",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Plato",
+          "book": "phaedo",
+          "target": "1.2",
+          "label": "Phaedo, 2 of 4",
+          "until": "the soul also may utterly perish."
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "Phaedo, 3 of 4",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Plato",
+          "book": "phaedo",
+          "target": "1.3",
+          "label": "Phaedo, 3 of 4",
+          "until": "such was the feeling of the whole company at the time."
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "title": "Phaedo, 4 of 4",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Plato",
+          "book": "phaedo",
+          "target": "1.4",
+          "label": "Phaedo, 4 of 4"
+        }
+      ]
+    }
+  ]
+}

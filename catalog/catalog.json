@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-31T17:29:29Z",
+  "generatedAt": "2026-12-31T19:37:53Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -30869,6 +30869,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-orthodoxy_2026-12-31.gvec",
+        "sha256": "2977d617fd4678fc529c3043e582843a4fb58632af48a76f0b2ad89c6cbbf864",
+        "sizeBytes": 78046,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -30899,6 +30908,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-heretics_2026-12-31.gvec",
+        "sha256": "bf166708ba80882b98110b31e7a2b270c2e66fb424ba93d63f71e9e20497738a",
+        "sizeBytes": 78634,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -30929,6 +30947,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-whats-wrong-with-the-world_2026-12-31.gvec",
+        "sha256": "42b23c34c367b69ac32bca7e2e0e995c60f65ff18fd3afc7c10682f2cee3f821",
+        "sizeBytes": 76576,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -30959,6 +30986,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-eugenics-and-other-evils_2026-12-31.gvec",
+        "sha256": "96a00c03d52d61dfb2facd71a78342deb4056a03d1a9cfe16a9c30b452fd4dd5",
+        "sizeBytes": 65698,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -30989,6 +31025,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-st-francis-of-assisi_2026-12-31.gvec",
+        "sha256": "8b797e7c3e9142baf2525714194d3c63fe1d9953a6701980df8c0a70115a05ef",
+        "sizeBytes": 49234,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31019,6 +31064,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-everlasting-man_2026-12-31.gvec",
+        "sha256": "c787d7eef47fd5c4bfd1a96576eebb4301bdd8ca17119e5c1f8d12d8503e8078",
+        "sizeBytes": 118030,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31049,6 +31103,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-catholic-church-and-conversion_2026-12-31.gvec",
+        "sha256": "85ba6f8e35611327b81d404ed9fdfb5b8fd12c501b7727147f068a172ed07907",
+        "sizeBytes": 29242,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31079,6 +31142,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-superstition-of-divorce_2026-12-31.gvec",
+        "sha256": "9000663cf46baa1fb09b9032f1ec4762171001bef6bc436ebb5940aec0af9798",
+        "sizeBytes": 28654,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31109,6 +31181,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-defendant_2026-12-31.gvec",
+        "sha256": "bc100d768429cfcfe19b4ebe9e944b1fcaa54817071b755f17b3e9a4c6e9dde1",
+        "sizeBytes": 41002,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31139,6 +31220,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-varied-types_2026-12-31.gvec",
+        "sha256": "a9e36d1bf8906e5d7dbdd4dacb2a92ac2e1e8e4a71056a1ec97058bf4c415db5",
+        "sizeBytes": 57760,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31169,6 +31259,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-all-things-considered_2026-12-31.gvec",
+        "sha256": "4cdbc8c05d11484762dd62d5c6144cb7d4c6f6e2d9e9fd03606b6c120b8316b8",
+        "sizeBytes": 78046,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31199,6 +31298,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-tremendous-trifles_2026-12-31.gvec",
+        "sha256": "657e77c5b65a883d34210d45c2a083ae869eef6498cf67b768b59ec29f9c742d",
+        "sizeBytes": 97156,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31229,6 +31337,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-alarms-and-discursions_2026-12-31.gvec",
+        "sha256": "3a493f851c5ee00ea87d3cadf4765ea8b5381d1047ec2d36d87ed65bb6f91767",
+        "sizeBytes": 85690,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31259,6 +31376,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-miscellany-of-men_2026-12-31.gvec",
+        "sha256": "9d92c35d196d0660bf422bb0ea9484a710fbc4215ad3e0402f6ff8f0eaf656fc",
+        "sizeBytes": 88042,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31289,6 +31415,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-utopia-of-usurers_2026-12-31.gvec",
+        "sha256": "4e2039e6f7a87faecda818ba49c3b4a7a9af12fd375aecb1ab9ab027524963e9",
+        "sizeBytes": 47764,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31319,6 +31454,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-uses-of-diversity_2026-12-31.gvec",
+        "sha256": "d5e0d5e9efa3edea9491e146a13e6cc3802d1167c7e04c8a7bead4d5cc1e6554",
+        "sizeBytes": 68344,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31349,6 +31493,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-fancies-versus-fads_2026-12-31.gvec",
+        "sha256": "c75d779efc7b4e13d3e94fbdac91ea2891ef286d262a63e85b4411054cc2f0bb",
+        "sizeBytes": 76576,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31379,6 +31532,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-appetite-of-tyranny_2026-12-31.gvec",
+        "sha256": "fa557fb64870d5dc498bcd4a8377ea4525827b59483345d358734f1ed5a24613",
+        "sizeBytes": 23950,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31409,6 +31571,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-crimes-of-england_2026-12-31.gvec",
+        "sha256": "075d185b4e2696122d3a1c4edb539249ff9d25341297bc4ac27aa13e26fabf99",
+        "sizeBytes": 39238,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31439,6 +31610,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-short-history-of-england_2026-12-31.gvec",
+        "sha256": "a807004bed65d7719cbc9f6562517f2043657bbdf7484fa33b7c33b5fd9f60af",
+        "sizeBytes": 67462,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31469,6 +31649,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-irish-impressions_2026-12-31.gvec",
+        "sha256": "3d6434d685da5bafe6878b660bfc481af3cb4d2cc141d1bfaecc66b6f52ddb9e",
+        "sizeBytes": 47176,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31499,6 +31688,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-new-jerusalem_2026-12-31.gvec",
+        "sha256": "cfe008bad3c6b634f07cd09274589316dac11c52d06a50b7242291024d167d05",
+        "sizeBytes": 103918,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31529,6 +31727,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-what-i-saw-in-america_2026-12-31.gvec",
+        "sha256": "e7f63fe81f2059ebabad61369257396ba4458154f896d1462abea2e53b0e4d66",
+        "sizeBytes": 108328,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31559,6 +31766,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-robert-browning_2026-12-31.gvec",
+        "sha256": "7bfdd2e6c44f1e966447a1ce0353a1bcc2461eff4ed7fd189cb7187906514a43",
+        "sizeBytes": 83338,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31589,6 +31805,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-g-f-watts_2026-12-31.gvec",
+        "sha256": "e22d063d9bac704954ddafee9aa3eeefc0a707baa0d63c6554461d3836445d46",
+        "sizeBytes": 29242,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31619,6 +31844,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-charles-dickens_2026-12-31.gvec",
+        "sha256": "43195d844b8f2e6ce6ff6d3adbf6f0530536685a8967ef6f91ad6e53d151fa74",
+        "sizeBytes": 79810,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31649,6 +31883,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-george-bernard-shaw_2026-12-31.gvec",
+        "sha256": "73a4d395e7b36127240977edf1cba27135e90c2c83171ec07cc8e10d50e0f567",
+        "sizeBytes": 61288,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31679,6 +31922,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-william-blake_2026-12-31.gvec",
+        "sha256": "d05906ad136142bbaf76a46fdcd8acf552ca3c20e43a5be27dfcd36459040441",
+        "sizeBytes": 40414,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31709,6 +31961,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-appreciations-of-dickens_2026-12-31.gvec",
+        "sha256": "c4cdbea9769f23810995995d2914e0dfdb3626806d98f7170c317843aae06c5f",
+        "sizeBytes": 89512,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -31739,6 +32000,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-victorian-age-in-literature_2026-12-31.gvec",
+        "sha256": "2929f31323f60c2a5b9a2754af48c6612d84acb9da5cbd113c71da6bfd0764fd",
+        "sizeBytes": 53350,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -33407,6 +33677,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-greybeards-at-play_2026-12-31.gvec",
+        "sha256": "e4b9612720d4d742f45b0fbd9ffcce8646401a764a234671e7c74038f7b98e91",
+        "sizeBytes": 7780,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -33437,6 +33716,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-wild-knight_2026-12-31.gvec",
+        "sha256": "1e05c18e67c1d28aef32801d836e59b5d7aba774cded61de1dd85881377d837a",
+        "sizeBytes": 21598,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -33467,6 +33755,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-ballad-of-the-white-horse_2026-12-31.gvec",
+        "sha256": "5585bd281eb048aa6ac007797cd05e9e230ac4a87710421b348910eafd0ada47",
+        "sizeBytes": 16306,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -33497,6 +33794,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-chesterton-poems_2026-12-31.gvec",
+        "sha256": "fadffc43e3ec925f9160dfa1f4933a5036afc025d2a93dd77e43f46c8ec1f33a",
+        "sizeBytes": 21892,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -33527,6 +33833,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-wine-water-and-song_2026-12-31.gvec",
+        "sha256": "7790e5cb16cc55f6e011f3ddccd4d9abf00e819bce2fd704b4fd17025817c184",
+        "sizeBytes": 16306,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -33557,6 +33872,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-ballad-of-st-barbara_2026-12-31.gvec",
+        "sha256": "960d645e44d5e8900d529245f566c607f537d78663133c5b1800b0e05d08c65b",
+        "sizeBytes": 31006,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -36980,6 +37304,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-magic_2026-12-31.gvec",
+        "sha256": "9469fb3ff5e7100cf22236b79d4be2e0c64102daeeb95661745f1369a9c23f17",
+        "sizeBytes": 43648,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -40377,6 +40710,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-club-of-queer-trades_2026-12-31.gvec",
+        "sha256": "a6473dc934a132a4ea3fb0613eca359dcf664b83a337c02a58ebfb7b2b92f2dc",
+        "sizeBytes": 110974,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -40407,6 +40749,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-innocence-of-father-brown_2026-12-31.gvec",
+        "sha256": "a7ae200f4c4bb462cbd4e7fae0b94cf9f0a811e2529504fde0eeb9ef45133de0",
+        "sizeBytes": 180946,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -40437,6 +40788,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-wisdom-of-father-brown_2026-12-31.gvec",
+        "sha256": "7bced637b605fc2a8f162ba74b345141d58a52dc452041e931b631c3ca384986",
+        "sizeBytes": 158014,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -40467,6 +40827,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-man-who-knew-too-much_2026-12-31.gvec",
+        "sha256": "661ea9bd2937ba99721ca41ffbe090bb97e2cb741058168bdc895461bcc657c1",
+        "sizeBytes": 131260,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -40497,6 +40866,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-trees-of-pride_2026-12-31.gvec",
+        "sha256": "fdbf585d2166f0f5635e01b552c6d40ddd687f77e4830ada6b92251ae36618ff",
+        "sizeBytes": 53644,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -40527,6 +40905,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-secret-of-father-brown_2026-12-31.gvec",
+        "sha256": "b66a62aabf4557697bbc129cc1b1a62ff2bfc06f393860d15b36ba1282b18b59",
+        "sizeBytes": 146548,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -43014,6 +43401,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-napoleon-of-notting-hill_2026-12-31.gvec",
+        "sha256": "be66cf972b2cd8673a58638bee6ad21a654f087dc1aaf6a86df3011bf212646d",
+        "sizeBytes": 128026,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -43044,6 +43440,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-ball-and-the-cross_2026-12-31.gvec",
+        "sha256": "a7b3fe5bc0061731a1e14ad6361c9fd0d4b8ce3a1a131ccedf06079fb17e77fc",
+        "sizeBytes": 184180,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -43074,6 +43479,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-manalive_2026-12-31.gvec",
+        "sha256": "b4a123c4acdb98d34d18ed5d715fc4b7df7a6adbbb3d9f99b92a5be001aeab5e",
+        "sizeBytes": 125968,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -43104,6 +43518,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-flying-inn_2026-12-31.gvec",
+        "sha256": "7fe9fcb746384480ad5f404ab86f585b83eaf378535fcd9ab53fd5ce852904ac",
+        "sizeBytes": 206230,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -43134,6 +43557,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-tales-of-the-long-bow_2026-12-31.gvec",
+        "sha256": "fb85c596c2641ffe987d48ac4fc7b3d7b8b940b713ab94e5157808bc23e127d9",
+        "sizeBytes": 130966,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",

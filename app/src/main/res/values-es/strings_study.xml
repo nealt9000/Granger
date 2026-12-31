@@ -59,6 +59,8 @@
         <item quantity="other">%d sesiones</item>
     </plurals>
     <string name="study_needs_books">Necesita: %1$s; y una Biblia (World English, Berean o King James)</string>
+    <string name="study_needs_only_books">Necesita: %1$s</string>
+    <string name="study_until">Termina en «%1$s»</string>
     <string name="study_get_books_line">Este plan lee %1$s.</string>
     <string name="study_get_books_line_sized">Este plan lee %1$s (%2$s).</string>
     <string name="study_get_books_failed">No se pudo iniciar la descarga. Busca el libro en Explorar.</string>
