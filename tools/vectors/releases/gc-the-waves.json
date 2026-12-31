@@ -1,0 +1,14 @@
+{
+ "id": "gc-the-waves",
+ "kind": "book",
+ "fileName": "gc-the-waves_2027-01-01.gvec",
+ "sizeBytes": 126262,
+ "sha256": "2ff9206353937c5166116b6989ce1fe577f25eaf11fd54fb351a1836c62b0d04",
+ "count": 429,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "dea8844eb341af1ad7f6bcca02c60154d4dd60fea6ef85b1b953af8484bb9782",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-waves_2027-01-01.gvec"
+}

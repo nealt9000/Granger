@@ -1,0 +1,14 @@
+{
+ "id": "gc-time-regained",
+ "kind": "book",
+ "fileName": "gc-time-regained_2027-01-01.gvec",
+ "sizeBytes": 139786,
+ "sha256": "174686f79a114c3d03699272d8449a96d42d36aa1b26e401af0ff4e37023549b",
+ "count": 475,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "340497a71929f351b261b02b14b3511ec9623ab2e7cd10eac00da85da64cffa8",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-time-regained_2027-01-01.gvec"
+}

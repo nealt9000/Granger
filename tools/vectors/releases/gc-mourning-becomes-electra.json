@@ -1,0 +1,14 @@
+{
+ "id": "gc-mourning-becomes-electra",
+ "kind": "book",
+ "fileName": "gc-mourning-becomes-electra_2027-01-01.gvec",
+ "sizeBytes": 155368,
+ "sha256": "88078b5320caf5f3fdc5a0cf96fdb77b3bfb14d954264d72ee8233ae30b6cf33",
+ "count": 528,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "8fbd97ae344e7340bccccb88a2c22282ecb84b39946e7adf28ac1c4e5001c78e",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-mourning-becomes-electra_2027-01-01.gvec"
+}

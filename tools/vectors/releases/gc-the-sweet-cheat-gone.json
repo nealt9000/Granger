@@ -1,0 +1,14 @@
+{
+ "id": "gc-the-sweet-cheat-gone",
+ "kind": "book",
+ "fileName": "gc-the-sweet-cheat-gone_2027-01-01.gvec",
+ "sizeBytes": 125380,
+ "sha256": "95645e730248875346680e5e06aeb0fc778953f6250e9ef4a8833144668f2ec6",
+ "count": 426,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "c2629ede45509e0e7c841fe3582712b3653f90883cf12f06ed3674429c14962f",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-sweet-cheat-gone_2027-01-01.gvec"
+}

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-31T17:04:48Z",
+  "generatedAt": "2026-12-31T19:40:26Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -30899,6 +30899,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-only-yesterday_2027-01-01.gvec",
+        "sha256": "8d52cad57462c457dca4deb7dc5179896f110979cab31165ee07b505dccbc01c",
+        "sizeBytes": 188884,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -30929,6 +30938,15 @@
       "subjects": [
         "religion"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-epic-of-america_2027-01-01.gvec",
+        "sha256": "a5302663a1e76c7d967e284fd0c458ed0074852dd2a0ccc69d0c6cfd0c95248c",
+        "sizeBytes": 256210,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -35990,6 +36008,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-mourning-becomes-electra_2027-01-01.gvec",
+        "sha256": "88078b5320caf5f3fdc5a0cf96fdb77b3bfb14d954264d72ee8233ae30b6cf33",
+        "sizeBytes": 155368,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -41844,6 +41871,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-waves_2027-01-01.gvec",
+        "sha256": "2ff9206353937c5166116b6989ce1fe577f25eaf11fd54fb351a1836c62b0d04",
+        "sizeBytes": 126262,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -43239,6 +43275,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-shadows-on-the-rock_2027-01-01.gvec",
+        "sha256": "62630880f8e5a807fe98c334ba0965ec4cfd1af599030d9b7336edfde9b43c0c",
+        "sizeBytes": 156250,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -43269,6 +43314,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-sanctuary_2027-01-01.gvec",
+        "sha256": "eb822d1abdbc507dfde87bada9f77e2b4988973b76916eb13170472816da88c8",
+        "sizeBytes": 205348,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -44625,6 +44679,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-cities-of-the-plain_2027-01-01.gvec",
+        "sha256": "c02f16762f7a1ed0a9d06576dae5a0b58bd6b0c55bacb9d7b28870cb8e56f27d",
+        "sizeBytes": 230338,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -44655,6 +44718,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-captive_2027-01-01.gvec",
+        "sha256": "27c9cb5aa469450f51115126fc9415fce9627b598cc87cd7a38d7fa242d0fbe4",
+        "sizeBytes": 180358,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -44685,6 +44757,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-sweet-cheat-gone_2027-01-01.gvec",
+        "sha256": "95645e730248875346680e5e06aeb0fc778953f6250e9ef4a8833144668f2ec6",
+        "sizeBytes": 125380,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
@@ -44715,6 +44796,15 @@
       "subjects": [
         "literature"
       ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-time-regained_2027-01-01.gvec",
+        "sha256": "174686f79a114c3d03699272d8449a96d42d36aa1b26e401af0ff4e37023549b",
+        "sizeBytes": 139786,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
       "sidecars": [
         {
           "kind": "glink",
