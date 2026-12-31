@@ -44,6 +44,8 @@ data class Catalog(
     val bookSets: List<BookSet> = emptyList(),
     /** The book cards Search shows for a described book (GRA-226); null in older catalogs. */
     val bookCards: BookCardsEntry? = null,
+    /** How much of each room the Wikipedia packs hold (GRA-223); null in older catalogs. */
+    val rooms: RoomCoverage? = null,
 ) {
     /** Every set's books (Plan KB2): catalog items like [books], but not Granger's own collections. */
     val setBooks: List<BookEntry> get() = bookSets.flatMap { it.books }

@@ -1,6 +1,9 @@
 package app.granger.online
 
+import app.granger.core.catalog.LanguageRooms
 import app.granger.core.catalog.PackEntry
+import app.granger.core.catalog.RoomCoverage
+import app.granger.core.catalog.RoomHeld
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
@@ -62,6 +65,58 @@ class RoomOffersTest {
         assertThat(o.pack).isEqualTo(PackOffer("wikipedia_en_medicine_mini", "WikiMed (small)", 400_000_000L))
         assertThat(RoomOffers.build(emptyList(), { _, _ -> false }, true, packs, "food", listOf("en"))!!.pack!!.id).isEqualTo("cooking")
         assertThat(o.articles).isEmpty()
+    }
+
+    /** A room of 100 articles: history holds 3, the general pack 40 (2 of them history's), mythology is hand-picked. */
+    private val coverage = RoomCoverage(
+        version = 1,
+        languages = mapOf(
+            "en" to LanguageRooms(
+                packs = listOf("wikipedia_en_history", "wikipedia_en_top1m"),
+                general = listOf("wikipedia_en_top1m"),
+                rooms = mapOf("religion.myths" to RoomHeld(total = 100, held = listOf(listOf(1L, 1L), listOf(2L, 38L), listOf(3L, 2L)))),
+            ),
+        ),
+        also = mapOf("religion.myths" to listOf("mythology")),
+    )
+    private val roomPacks = listOf(
+        flavoured("wikipedia_en_history", "maxi", 1900L), flavoured("wikipedia_en_history", "nopic", 700L),
+        flavoured("wikipedia_en_top1m", "nopic", 22_000L), flavoured("wikipedia_en_top1m", "mini", 5_000L),
+        pack("mythology", "Mythology Q&A", 31L, "thought"),
+    )
+
+    private fun flavoured(zim: String, flavour: String, size: Long) =
+        pack("${zim}_$flavour", zim, size, "thought").copy(zimName = zim, flavour = flavour)
+
+    private fun room(installed: Set<String> = emptySet(), languages: List<String> = listOf("en"), coverage: RoomCoverage? = this.coverage) =
+        RoomOffers.build(emptyList(), { _, _ -> false }, true, roomPacks, "religion", languages, "myths", coverage, installed)
+
+    @Test fun aRoomsPacksSayHowMuchOfItTheyHold() {
+        val share = room()!!.share!!
+        // No pictures, not the bigger flavour, and never mini.
+        assertThat(share.subject.map { it.id to it.percent }).containsExactly("wikipedia_en_history_nopic" to 3)
+        assertThat(share.general.map { it.id to it.percent }).containsExactly("wikipedia_en_top1m_nopic" to 40)
+        assertThat(share.also.map { it.id to it.percent }).containsExactly("mythology" to null)
+        assertThat(share.generalFirst).isTrue()
+        assertThat(share.have).isEqualTo(0)
+        val both = setOf("wikipedia_en_history_nopic", "wikipedia_en_top1m_nopic", "mythology")
+        // What both hold counts once.
+        assertThat(share.together(both)).isEqualTo(41)
+        assertThat(share.sizeOf(both)).isEqualTo(22_731L)
+    }
+
+    @Test fun whatIsOnThePhoneCountsAndIsNotOffered() {
+        val share = room(installed = setOf("wikipedia_en_top1m"))!!.share!!
+        assertThat(share.have).isEqualTo(40)
+        assertThat(share.general).isEmpty()
+        assertThat(share.together(setOf("wikipedia_en_history_nopic"))).isEqualTo(41)
+    }
+
+    @Test fun aRoomWithoutTheCatalogsFiguresOffersNoPack() {
+        assertThat(room(coverage = null)).isNull()
+        assertThat(room(coverage = coverage.copy(version = 2))).isNull()
+        // Nothing counted in Spanish, and the Q&A pack is in English.
+        assertThat(room(languages = listOf("es"))).isNull()
     }
 
     @Test fun nothingToOfferIsNull() {

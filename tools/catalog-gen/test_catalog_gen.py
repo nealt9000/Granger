@@ -2169,3 +2169,13 @@ def test_book_cards_go_on_the_catalog_and_are_link_checked():
         cg.attach_cards(catalog, d, "http://x")
     with pytest.raises(SystemExit, match="lacks count"):
         cg.attach_cards(catalog, {k: v for k, v in d.items() if k != "count"}, "https://x")
+
+
+def test_rooms_go_in_as_they_are_and_only_name_packs_the_catalog_has(tmp_path):
+    rooms = {"version": 1, "languages": {}, "also": {"religion.myths": ["mythology"]}}
+    (tmp_path / "rooms.json").write_text(json.dumps(rooms))
+    catalog = {"packs": [{"id": "mythology"}]}
+    cg.attach_rooms(catalog, tmp_path / "rooms.json")
+    assert catalog["rooms"] == rooms
+    with pytest.raises(SystemExit, match="mythology"):
+        cg.attach_rooms({"packs": []}, tmp_path / "rooms.json")

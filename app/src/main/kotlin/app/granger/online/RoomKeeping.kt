@@ -8,6 +8,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.annotation.StringRes
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ModalBottomSheet
@@ -50,14 +61,17 @@ interface RoomKeepSource {
     fun keep(roomKey: String, name: String, articles: List<Pair<String, String>>)
     fun cancel(roomKey: String)
     fun getPack(id: String)
+    /** Free space where downloads go, or null when it isn't known. */
+    suspend fun freeBytes(): Long? = null
     fun progress(roomKey: String): Flow<KeepProgress?>
 }
 
 val LocalRoomKeep = staticCompositionLocalOf<RoomKeepSource?> { null }
 
 /**
- * A room's "Keep this room" (Plan O2 Task 6): opens a sheet offering a covering pack first, then the room's articles
- * with their count and estimated size; while they're kept it says how far it has got, with Cancel.
+ * A room's "Keep this room" (Plan O2 Task 6): opens a sheet of the packs that hold the room, each with about how much
+ * of it (GRA-223; nothing ticked), then the room's articles with their count and estimated size; while they're kept it
+ * says how far it has got, with Cancel. A whole subject's sheet offers one covering pack instead.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,11 +90,11 @@ fun KeepRoomRow(subjectId: String, facetId: String?, name: String, modifier: Mod
         return
     }
     val o = offer ?: return
-    if (o.articles.isEmpty() && o.pack == null) return
+    if (o.articles.isEmpty() && o.pack == null && o.share == null) return
     OutlinedButton(onClick = { open = true }, modifier = modifier.heightIn(min = 48.dp).testTag(RoomKeepTags.KEEP)) { Text(stringResource(R.string.keep_room)) }
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }) {
-            Column(Modifier.padding(bottom = 24.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
                 Text(stringResource(R.string.keep_room_title, name), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 o.pack?.let { pack ->
                     ListItem(
@@ -89,6 +103,7 @@ fun KeepRoomRow(subjectId: String, facetId: String?, name: String, modifier: Mod
                         modifier = Modifier.testTag(RoomKeepTags.PACK).clickable { source.getPack(pack.id); open = false },
                     )
                 }
+                o.share?.let { share -> RoomPacks(share, source) { open = false } }
                 if (o.articles.isNotEmpty()) ListItem(
                     headlineContent = { Text(stringResource(R.string.keep_room_articles, o.articles.size, formatBytes(o.estimateBytes))) },
                     supportingContent = { Text(stringResource(R.string.keep_room_articles_summary)) },
@@ -99,7 +114,60 @@ fun KeepRoomRow(subjectId: String, facetId: String?, name: String, modifier: Mod
     }
 }
 
+/** The room's packs, ticked to get together, and what they'd hold between them. */
+@Composable
+private fun RoomPacks(share: RoomShare, source: RoomKeepSource, onGot: () -> Unit) {
+    var chosen by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val free by produceState<Long?>(null) { value = withContext(Dispatchers.IO) { runCatching { source.freeBytes() }.getOrNull() } }
+    val toggle = { id: String -> chosen = if (id in chosen) chosen - id else chosen + id }
+    if (share.have > 0) Note(stringResource(R.string.keep_room_have, share.have))
+    val subject: @Composable () -> Unit = { PackGroup(R.string.keep_room_subject_packs, share.subject, chosen, toggle) }
+    val general: @Composable () -> Unit = { PackGroup(R.string.keep_room_general_packs, share.general, chosen, toggle) }
+    if (share.generalFirst) {
+        Note(stringResource(R.string.keep_room_no_subject_pack))
+        general()
+        subject()
+    } else {
+        subject()
+        general()
+    }
+    PackGroup(R.string.keep_room_also, share.also, chosen, toggle)
+    val ticked = chosen.toSet()
+    val size = share.sizeOf(ticked)
+    if (size <= 0) return
+    val together = share.together(ticked)
+    // The hand-picked packs have no share to add.
+    if ((share.subject + share.general).any { it.id in ticked }) Note(stringResource(R.string.keep_room_together, together, formatBytes(size)))
+    val fits = free?.let { size <= it } ?: true
+    if (!fits) Note(stringResource(R.string.keep_room_no_space, formatBytes(free ?: 0)))
+    Button(
+        onClick = { chosen.forEach(source::getPack); onGot() },
+        enabled = fits,
+        modifier = Modifier.padding(horizontal = 16.dp).heightIn(min = 48.dp).testTag(RoomKeepTags.GET),
+    ) { Text(stringResource(R.string.keep_room_get, formatBytes(size))) }
+}
+
+@Composable
+private fun PackGroup(@StringRes title: Int, packs: List<RoomPack>, chosen: List<String>, toggle: (String) -> Unit) {
+    if (packs.isEmpty()) return
+    Text(stringResource(title), Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+    packs.forEach { pack ->
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.keep_room_pack, pack.title, formatBytes(pack.sizeBytes))) },
+            supportingContent = pack.percent?.let { percent ->
+                { Text(if (percent >= 100) stringResource(R.string.keep_room_all) else stringResource(R.string.keep_room_share, percent)) }
+            },
+            leadingContent = { Checkbox(checked = pack.id in chosen, onCheckedChange = null) },
+            modifier = Modifier.testTag(RoomKeepTags.PACK).toggleable(value = pack.id in chosen, role = Role.Checkbox) { toggle(pack.id) },
+        )
+    }
+}
+
+@Composable
+private fun Note(text: String) = Text(text, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+
 object RoomKeepTags {
+    const val GET = "keep_room_get"
     const val KEEP = "keep_room"
     const val PACK = "keep_room_pack"
     const val ARTICLES = "keep_room_articles"

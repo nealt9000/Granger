@@ -1078,13 +1078,20 @@ class AppContainer(context: Context) {
         override suspend fun offer(subjectId: String, facetId: String?): app.granger.online.RoomOffer? {
             val qids = referenceLinks.qidIndexes()
             val ranked = if (facetId != null) qids.topInFacet("$subjectId.$facetId", ROOM_KEEP) else qids.topIn(subjectId, ROOM_KEEP, mainOnly = true)
-            val installed = library.packs.first().mapTo(HashSet()) { it.name }
+            val onPhone = library.packs.first()
+            val names = onPhone.mapTo(HashSet()) { it.name }
+            // A "mini" file has only the articles' openings: it doesn't count as holding a room (GRA-223).
+            val whole = onPhone.filter { "_mini_" !in it.filePath.substringAfterLast('/') }.mapTo(HashSet()) { it.name }
+            val packs = catalog.state.value.catalog?.packs.orEmpty()
             return app.granger.online.RoomOffers.build(
                 ranked.map { it.packId to it.path }, isKept = { l, t -> keptStore.get(l, t) != null },
                 keepsPictures = onlinePrefs.offlinePictures.value == app.granger.online.OnlinePrefs.OfflinePictures.SAVE,
-                packs = catalog.state.value.catalog?.packs.orEmpty().filter { it.zimName !in installed },
+                packs = if (facetId == null) packs.filter { it.zimName !in names } else packs,
                 subjectId = subjectId,
                 languages = knowledgeNow.value,
+                facetId = facetId,
+                coverage = catalog.state.value.catalog?.rooms,
+                installed = if (facetId == null) names else whole,
             )
         }
         override fun keep(roomKey: String, name: String, articles: List<Pair<String, String>>) = app.granger.online.KeepWorker.start(appContext, roomKey, articles)
@@ -1092,10 +1099,12 @@ class AppContainer(context: Context) {
         override fun getPack(id: String) {
             appScope.launch {
                 val item = catalog.state.value.catalog?.packs?.firstOrNull { it.id == id } ?: return@launch
-                val root = volumes.list().firstOrNull()?.root ?: return@launch
+                val all = volumes.list()
+                val root = (all.firstOrNull { it.root.path == downloadPrefs.volumePath } ?: all.firstOrNull())?.root ?: return@launch
                 downloads.enqueue(item, root, downloadPrefs.wifiOnly)
             }
         }
+        override suspend fun freeBytes(): Long? = volumes.list().let { all -> (all.firstOrNull { it.root.path == downloadPrefs.volumePath } ?: all.firstOrNull())?.freeBytes }
         override fun progress(roomKey: String) = app.granger.online.KeepWorker.progress(appContext, roomKey)
     }
 
