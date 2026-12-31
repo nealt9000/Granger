@@ -1163,7 +1163,22 @@ def build(curated, fetch=http_get, now=None, head=http_head, report=None, root=N
         catalog["readiness"] = readiness
     if onboarding is not None:
         catalog["onboarding"] = onboarding
+    if "rooms" in curated:  # GRA-223
+        attach_rooms(catalog, pathlib.Path(root or REPO_ROOT) / curated["rooms"])
     return catalog
+
+
+def attach_rooms(catalog, path):
+    """The catalog's `rooms` object (GRA-223): how much of each room the Wikipedia packs hold, from
+    tools/rooms/coverage.py, and the hand-picked packs listed beside them, which must be in the catalog. Apps that don't
+    know the key skip it."""
+    rooms = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    ids = {p["id"] for p in catalog["packs"]}
+    unknown = sorted({i for listed in rooms.get("also", {}).values() for i in listed if i not in ids})
+    if unknown:
+        raise SystemExit(f"{path}: rooms.also names packs the catalog hasn't: {unknown}")
+    catalog["rooms"] = rooms
+    return rooms
 
 
 VECTOR_KEYS = ("id", "kind", "fileName", "sizeBytes", "sha256", "dims", "dtype", "chunkerVersion", "embedderSha256",
@@ -1912,6 +1927,8 @@ def main(argv):
     p = sub.add_parser("sets"); p.add_argument("file")
     p.add_argument("--sets", default=str(REPO_ROOT / "tools/catalog-gen/pack_sets.json"))
     p.add_argument("--curated", default=str(REPO_ROOT / "tools/catalog-gen/curated.json"))
+    p = sub.add_parser("rooms"); p.add_argument("file")
+    p.add_argument("--rooms", default=str(REPO_ROOT / "tools/rooms/room_coverage.json"))
     args = parser.parse_args(argv)
 
     if args.command == "keygen":
@@ -2036,6 +2053,13 @@ def main(argv):
         path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{path}: {sum(1 for p in catalog['packs'] if 'set' in p)} slice entries, "
               f"{sum(1 for p in catalog['packs'] if 'subjectOf' in p)} subject entries")
+    elif args.command == "rooms":  # GRA-223: room coverage onto a built catalog, in place
+        path = pathlib.Path(args.file)
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+        rooms = attach_rooms(catalog, args.rooms)
+        catalog["generatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"{path}: rooms " + ", ".join(f"{k} {len(v['rooms'])}" for k, v in rooms["languages"].items()))
     elif args.command == "verify":
         public = base64.b64decode(pathlib.Path(args.public_key).read_text().strip())
         if not verify_file(public, args.file):

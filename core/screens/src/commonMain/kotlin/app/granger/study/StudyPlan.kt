@@ -20,15 +20,25 @@ data class StudyPlan(
     val source: String = "",
     val rights: String = "",
     val throughLine: String = "",
-    /** [DATED]: a unit per calendar date of a 365-day year, in order from 1 January. */
+    /** Who wrote it, when, where and what they were answering: facts only, no judgement. */
+    val context: String = "",
+    /** Who is credited, as shown; blank shows [author]. */
+    val credit: String = "",
+    /**
+     * [DATED]: a unit per calendar date of a 365-day year, in order from 1 January.
+     * [SEQUENCE]: at your own pace; the next unit waits until this one is marked done.
+     */
     val schedule: String = DATED,
     val requirements: List<Requirement> = emptyList(),
     val units: List<PlanUnit>,
 ) {
+    val sequence: Boolean get() = schedule == SEQUENCE
+
     fun requirement(kind: String): Requirement? = requirements.firstOrNull { it.kind == kind }
 
     companion object {
         const val DATED = "date"
+        const val SEQUENCE = "sequence"
         private val json = Json { ignoreUnknownKeys = true }
         fun decode(text: String): StudyPlan = json.decodeFromString(serializer(), text)
     }
@@ -43,14 +53,28 @@ data class Requirement(
     val required: Boolean = true,
     /** The one the plan was written for; suggested when another is in use. */
     val recommended: String? = null,
+    /** What a [BOOK] is called before it is on the phone. */
+    val title: String = "",
 ) {
     companion object {
         const val BIBLE = "bible"
+        /** A book read by chapter (GRA-219); passages name it by [id]. */
+        const val BOOK = "book"
     }
 }
 
 @Serializable
-data class PlanUnit(val id: String, val date: String = "", val section: String = "", val title: String = "", val passages: List<Passage>)
+data class PlanUnit(
+    val id: String,
+    val date: String = "",
+    val section: String = "",
+    val title: String = "",
+    val passages: List<Passage>,
+    /** What the unit is for, in a line or two. */
+    val note: String = "",
+    /** What to say plainly before reading: a hard verse, or a safety line. */
+    val care: List<String> = emptyList(),
+)
 
 @Serializable
 data class Passage(
@@ -60,5 +84,8 @@ data class Passage(
     val group: String = "",
     /** For Scripture: an OSIS reference, "Ps.119.97-Ps.119.120". */
     val bible: String? = null,
+    /** For a reading: chapters of [book], "1.8" or "4.3-4.4" ([ChapterRef]). */
     val target: String? = null,
+    /** The [Requirement] a reading is in. */
+    val book: String = "",
 )

@@ -48,6 +48,22 @@ class PlanEngineTest {
         assertThat(StudyProgress.decode("junk")).isEqualTo(StudyProgress())
     }
 
+    @Test fun aSequenceWaitsForDoneAndMissesNothing() {
+        val sequence = StudyPlan(
+            "s", 1, "devotion", title = "S", schedule = StudyPlan.SEQUENCE,
+            units = (1..3).map { PlanUnit("s$it", passages = listOf(Passage("scripture", bible = "Ps.121"))) },
+        )
+        var p = PlanEngine.start(sequence, dec28, fromDayOne = true)
+        val later = dec28.plusDays(400)
+        assertThat(PlanEngine.day(sequence, p, later)!!.index).isEqualTo(0)
+        assertThat(PlanEngine.missed(sequence, p, later)).isEmpty()
+        p = PlanEngine.mark(p, "s1", dec28, done = true)
+        assertThat(PlanEngine.day(sequence, p, later)!!.index).isEqualTo(1)
+        p = PlanEngine.mark(PlanEngine.mark(p, "s3", dec28, true), "s2", later, true)
+        assertThat(PlanEngine.day(sequence, p, later)).isNull()
+        assertThat(PlanEngine.lastDone(sequence, p)!!.id).isEqualTo("s2")
+    }
+
     @Test fun anyAcceptedBibleServesAndTheRecommendedOneIsSuggested() {
         val r = Requirement("bible", "bible", listOf("web", "bsb", "kjv"))
         assertThat(BibleChoice.of(r, emptySet())).isEqualTo(BibleChoice(null, "web", null))

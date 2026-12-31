@@ -26,3 +26,10 @@ It doesn't upload, sign, commit or delete. Then:
 3. Check the links, sign, merge.
 
 Old snapshots' files and embedding caches (`vectors-work/monthly/vectors/`) are kept; clearing them is Neal's call.
+
+## Room coverage
+
+"Keep this room" shows how much of a room each Wikipedia pack holds. When a batch moves any `.gqid` in the catalog,
+run `python3 tools/rooms/coverage.py` again (its docstring has the arguments; about 4 minutes and 10 GB of memory) with
+folders holding the candidate's indexes, then `catalog_gen.py rooms catalog/catalog.json` before signing. A new
+subject's Q&A packs go in `tools/rooms/also.json` by hand.

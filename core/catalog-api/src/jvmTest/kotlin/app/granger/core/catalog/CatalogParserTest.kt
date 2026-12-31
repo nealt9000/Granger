@@ -674,4 +674,17 @@ class CatalogParserTest {
             cards.replace("\"sizeBytes\":10", "\"sizeBytes\":0"), """{"format":1}""", "7",
         ).forEach { assertThat(parsed(it).bookCards).isNull() }
     }
+
+    @Test fun roomCoverageIsReadAndOneThatDoesNotReadIsLeftOut() {
+        fun parsed(entry: String): Catalog {
+            val json = """{"formatVersion":1,"generatedAt":"2026-12-31T00:00:00Z","packs":[],"models":[],"books":[],"rooms":$entry}"""
+            return ok(parse(json.encodeToByteArray()))
+        }
+        val rooms = """{"version":1,"languages":{"en":{"packs":["wikipedia_en_history"],"general":[],
+            "rooms":{"religion.myths":{"total":100,"held":[[1,3]]}}}},"also":{"religion.myths":["mythology"]}}"""
+        val read = parsed(rooms).rooms!!
+        assertThat(read.languages.getValue("en").rooms.getValue("religion.myths").share(1L)).isEqualTo(0.03)
+        assertThat(read.also["religion.myths"]).containsExactly("mythology")
+        listOf("7", """{"version":"one"}""").forEach { assertThat(parsed(it).rooms).isNull() }
+    }
 }

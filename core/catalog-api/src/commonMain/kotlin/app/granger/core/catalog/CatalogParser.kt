@@ -71,7 +71,10 @@ object CatalogParser {
         val bookCards = (root["bookCards"] as? JsonObject)
             ?.let { runCatching { json.decodeFromJsonElement<BookCardsEntry>(it) }.getOrNull() }
             ?.takeIf(::valid)
-        return ParseResult.Ok(Catalog(version, generatedAt, packs, models, books, presets, voices, readiness, onboarding, bookSets, bookCards))
+        // A rooms table that doesn't read leaves rooms without pack offers, never without a catalog (GRA-223).
+        val rooms = (root["rooms"] as? JsonObject)
+            ?.let { runCatching { json.decodeFromJsonElement<RoomCoverage>(it) }.getOrNull() }
+        return ParseResult.Ok(Catalog(version, generatedAt, packs, models, books, presets, voices, readiness, onboarding, bookSets, bookCards, rooms))
     }
 
     /** Books that validate, once each: the top level's and each set's. */

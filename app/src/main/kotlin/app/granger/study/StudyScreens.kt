@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.granger.R
@@ -52,6 +53,10 @@ class StudyActions(
     val onShift: () -> Unit = {},
     val onStop: () -> Unit = {},
     val onPlan: () -> Unit = {},
+    /** The list of plans. */
+    val onPlans: () -> Unit = {},
+    /** Opens a reading of a book's chapters. */
+    val onRead: (Passage) -> Unit = {},
 )
 
 internal fun bibleName(id: String?): Int = when (id) {
@@ -60,10 +65,11 @@ internal fun bibleName(id: String?): Int = when (id) {
     else -> R.string.study_bible_web
 }
 
-/** "Genesis 1", as the page, the card and the widget list it. */
-internal fun Passage.label(): String = bible?.let { BibleRef.parse(it)?.label() } ?: target.orEmpty()
+/** "Genesis 1" or "Book 1, chapter 8", as the page, the card and the widget list it. */
+internal fun Passage.label(): String =
+    bible?.let { BibleRef.parse(it)?.label() } ?: target?.let { ChapterRef.parse(it)?.label() ?: it }.orEmpty()
 
-/** Home's card: today's passages and Done; with no plan, the way to choose one. */
+/** Home's card: the reading that is next and Done; with no plan, the way to choose one. */
 @Composable
 fun TodayCard(ui: StudyUi, actions: StudyActions, localOnly: Boolean = false) {
     Column(Modifier.fillMaxWidth().testTag("today-card")) {
@@ -73,13 +79,13 @@ fun TodayCard(ui: StudyUi, actions: StudyActions, localOnly: Boolean = false) {
                 stringResource(R.string.study_choose_body), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
-            TextButton(onClick = actions.onPlan, modifier = Modifier.padding(horizontal = 4.dp).testTag("today-choose")) {
+            TextButton(onClick = actions.onPlans, modifier = Modifier.padding(horizontal = 4.dp).testTag("today-choose")) {
                 Text(stringResource(R.string.study_choose))
             }
             return@Column
         }
         Column(Modifier.fillMaxWidth().clickable(onClick = actions.onPlan).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp).testTag("today-header")) {
-            Text(stringResource(R.string.study_home), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(homeHeading(ui.plan.sequence)), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             Text(ui.plan.title, style = MaterialTheme.typography.titleMedium)
             ui.day?.let { DayLine(ui, it) }
         }
@@ -92,24 +98,45 @@ fun TodayCard(ui: StudyUi, actions: StudyActions, localOnly: Boolean = false) {
     }
 }
 
+internal fun homeHeading(sequence: Boolean): Int = if (sequence) R.string.study_home_pace else R.string.study_home
+
 @Composable
 private fun DayLine(ui: StudyUi, day: PlanDay) {
-    Text(
-        stringResource(R.string.study_day, day.index + 1, ui.plan.units.size) + " · " + day.date.medium(),
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    val text = if (ui.plan.sequence) {
+        stringResource(R.string.study_session, day.index + 1, ui.plan.units.size) + " · " + day.unit.title
+    } else {
+        stringResource(R.string.study_day, day.index + 1, ui.plan.units.size) + " · " + day.date.medium()
+    }
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** The day's passages, the Bible to get if there is none, and Done. */
+/** What to say plainly before reading a unit. */
+@Composable
+private fun UnitNotes(unit: PlanUnit) {
+    if (unit.care.isNotEmpty()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("unit-care")) {
+            Text(stringResource(R.string.study_care), style = MaterialTheme.typography.labelLarge)
+            unit.care.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp)) }
+        }
+    }
+}
+
+/** The unit's passages, the Bible to get if there is none, and Done. */
 @Composable
 private fun TodayBody(ui: StudyUi, actions: StudyActions, localOnly: Boolean) {
     if (ui.bible.missing) GetBible(ui.bible, actions, localOnly)
+    GetBooks(ui.books.filter { it.missing }, actions, localOnly)
     val day = ui.day
     if (day == null) {
-        Text(stringResource(R.string.study_catch_up), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        Text(
+            stringResource(if (ui.plan.sequence) R.string.study_finished else R.string.study_catch_up),
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        LastDone(ui, actions)
         return
     }
-    Passages(day.unit.passages, enabled = !ui.bible.missing, onOpen = actions.onOpen)
+    UnitNotes(day.unit)
+    Passages(ui, day.unit.passages, actions)
     if (ui.active) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (day.done) {
@@ -121,11 +148,26 @@ private fun TodayBody(ui: StudyUi, actions: StudyActions, localOnly: Boolean) {
                 Button(onClick = { actions.onDone(day.unit.id, true) }, modifier = Modifier.testTag("today-done")) { Text(stringResource(R.string.study_done)) }
             }
         }
+        LastDone(ui, actions)
+    }
+}
+
+/** A sequence moves on at once, so the unit just marked stays one tap from undone for the rest of the day. */
+@Composable
+private fun LastDone(ui: StudyUi, actions: StudyActions) {
+    val progress = ui.progress ?: return
+    if (!ui.plan.sequence) return
+    val last = PlanEngine.lastDone(ui.plan, progress)?.takeIf { progress.done[it.id] == ui.today.epochDay } ?: return
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.CheckCircle, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.study_done_unit, last.title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+        TextButton(onClick = { actions.onDone(last.id, false) }, modifier = Modifier.testTag("today-undo")) { Text(stringResource(R.string.study_undo)) }
     }
 }
 
 @Composable
-private fun Passages(passages: List<Passage>, enabled: Boolean, onOpen: (String) -> Unit) {
+private fun Passages(ui: StudyUi, passages: List<Passage>, actions: StudyActions) {
     var group = ""
     for (passage in passages) {
         if (passage.group != group) {
@@ -138,11 +180,12 @@ private fun Passages(passages: List<Passage>, enabled: Boolean, onOpen: (String)
             Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         }
         val reference = passage.bible
+        val enabled = ui.ready(passage)
         Row(
             Modifier.fillMaxWidth()
-                .clickable(enabled = enabled && reference != null) { reference?.let(onOpen) }
+                .clickable(enabled = enabled) { if (reference != null) actions.onOpen(reference) else actions.onRead(passage) }
                 .heightIn(min = 44.dp).padding(start = 16.dp, end = 12.dp)
-                .testTag("passage-${reference.orEmpty()}"),
+                .testTag("passage-${reference ?: "${passage.book}:${passage.target}"}"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(passage.label(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -176,14 +219,115 @@ private fun GetBible(bible: BibleNeed, actions: StudyActions, localOnly: Boolean
     }
 }
 
-/** The plan's page: what it is and needs, starting it, today, and the days behind. */
+/** The plan's books that aren't on the phone, all got with one tap. */
+@Composable
+private fun GetBooks(missing: List<BookNeed>, actions: StudyActions, localOnly: Boolean) {
+    if (missing.isEmpty()) return
+    var asked by rememberSaveable { mutableStateOf(false) }
+    var failed by rememberSaveable { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("study-get-books")) {
+        val titles = missing.joinToString("; ") { it.title }
+        val sizes = missing.mapNotNull { it.getBytes }
+        Text(
+            if (sizes.size == missing.size) stringResource(R.string.study_get_books_line_sized, titles, bytesText(sizes.sum()))
+            else stringResource(R.string.study_get_books_line, titles),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (asked) {
+            Text(stringResource(R.string.study_getting), style = MaterialTheme.typography.bodySmall)
+            if (localOnly) Text(stringResource(R.string.study_local_only), style = MaterialTheme.typography.bodySmall)
+        } else {
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        // Every one is asked for, even after one fails.
+                        asked = missing.mapNotNull { it.getId }.map { actions.onGet(it) }.all { it }
+                        failed = !asked
+                    }
+                },
+                modifier = Modifier.padding(top = 4.dp).testTag("study-get-books-button"),
+            ) { Text(pluralStringResource(R.plurals.study_get_books, missing.size)) }
+        }
+        if (failed) Text(stringResource(R.string.study_get_books_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+}
+
+/** "365 days", "12 sessions". */
+@Composable
+private fun planLength(plan: StudyPlan): String = when {
+    !plan.sequence -> stringResource(R.string.study_length)
+    else -> pluralStringResource(R.plurals.study_sessions, plan.units.size, plan.units.size)
+}
+
+/** Every bundled plan; a tap opens its page. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlansScreen(plans: List<StudyPlan>, activeId: String?, onPick: (String) -> Unit, onBack: () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.study_plans_title)) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) } },
+            )
+        },
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).testTag("plans-page")) {
+            for (plan in plans) {
+                Column(Modifier.fillMaxWidth().clickable { onPick(plan.id) }.padding(horizontal = 16.dp, vertical = 12.dp).testTag("plan-row-${plan.id}")) {
+                    Text(plan.title, style = MaterialTheme.typography.titleMedium)
+                    val length = planLength(plan)
+                    Text(
+                        if (plan.id == activeId) stringResource(R.string.study_reading_now) + " · " + length else length,
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(plan.throughLine, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                HorizontalDivider()
+            }
+        }
+    }
+}
+
+/** A sequence's units, each opening to its passages. */
+@Composable
+private fun AllUnits(ui: StudyUi, actions: StudyActions) {
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    val done = (ui.progress ?: ui.kept)?.done.orEmpty()
+    Text(
+        stringResource(R.string.study_all_sessions),
+        style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+    ui.plan.units.forEachIndexed { index, unit ->
+        Row(
+            Modifier.fillMaxWidth().clickable { open = unit.id.takeIf { it != open } }
+                .heightIn(min = 48.dp).padding(horizontal = 16.dp).testTag("unit-${unit.id}"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("${index + 1}. ${unit.title}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            if (unit.id in done) Icon(Icons.Filled.CheckCircle, stringResource(R.string.study_done), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+        }
+        if (open == unit.id) {
+            UnitNotes(unit)
+            Passages(ui, unit.passages, actions)
+            if (ui.active) {
+                val marked = unit.id in done
+                TextButton(onClick = { actions.onDone(unit.id, !marked) }, modifier = Modifier.padding(horizontal = 4.dp).testTag("unit-mark")) {
+                    Text(stringResource(if (marked) R.string.study_undo else R.string.study_done))
+                }
+            }
+        }
+    }
+}
+
+/** The plan's page: what it is and needs, starting it, the reading that is next, and the days behind. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlanScreen(ui: StudyUi?, actions: StudyActions, onBack: () -> Unit, localOnly: Boolean = false) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.study_home)) },
+                title = { Text(stringResource(homeHeading(ui?.plan?.sequence == true))) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) } },
             )
         },
@@ -194,9 +338,16 @@ fun PlanScreen(ui: StudyUi?, actions: StudyActions, onBack: () -> Unit, localOnl
             val side = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             val quiet = MaterialTheme.colorScheme.onSurfaceVariant
             Text(plan.title, style = MaterialTheme.typography.headlineSmall, modifier = side)
-            Text(stringResource(R.string.study_by, plan.author) + " · " + stringResource(R.string.study_length), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
+            // The author is always named; a plan someone arranged says so on the same line as its length.
+            val by = if (plan.author.isEmpty()) "" else stringResource(R.string.study_by, plan.author)
+            if (by.isNotEmpty() && plan.credit.isNotEmpty()) Text(by, style = MaterialTheme.typography.bodyMedium, modifier = side)
+            Text(plan.credit.ifEmpty { by } + " · " + planLength(plan), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
+            if (plan.context.isNotEmpty()) Text(plan.context, style = MaterialTheme.typography.bodyMedium, modifier = side.testTag("plan-context"))
             Text(plan.throughLine, style = MaterialTheme.typography.bodyLarge, modifier = side)
-            if (ui.bible.missing) {
+            val books = plan.requirements.filter { it.kind == Requirement.BOOK }
+            if (books.isNotEmpty() && (ui.bible.missing || ui.books.any { it.missing })) {
+                Text(stringResource(R.string.study_needs_books, books.joinToString("; ") { it.title }), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
+            } else if (ui.bible.missing) {
                 Text(stringResource(R.string.study_needs), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
             } else {
                 Text(stringResource(R.string.study_reading_from, ui.bible.useTitle), style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = side)
@@ -204,18 +355,34 @@ fun PlanScreen(ui: StudyUi?, actions: StudyActions, onBack: () -> Unit, localOnl
             }
             if (!ui.active) {
                 Column(side.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Button(onClick = { actions.onStart(false) }, modifier = Modifier.fillMaxWidth().testTag("plan-start")) { Text(stringResource(R.string.study_start)) }
-                    OutlinedButton(onClick = { actions.onStart(true) }, modifier = Modifier.fillMaxWidth().testTag("plan-start-one")) { Text(stringResource(R.string.study_start_one)) }
+                    val begun = plan.sequence && ui.kept?.done?.isNotEmpty() == true
+                    val first = when {
+                        !plan.sequence -> R.string.study_start
+                        begun -> R.string.study_resume
+                        else -> R.string.study_start_pace
+                    }
+                    Button(onClick = { actions.onStart(false) }, modifier = Modifier.fillMaxWidth().testTag("plan-start")) { Text(stringResource(first)) }
+                    if (!plan.sequence || begun) {
+                        OutlinedButton(onClick = { actions.onStart(true) }, modifier = Modifier.fillMaxWidth().testTag("plan-start-one")) {
+                            Text(stringResource(if (plan.sequence) R.string.study_restart else R.string.study_start_one))
+                        }
+                    }
                 }
+            } else if (plan.sequence && ui.day == null) {
+                OutlinedButton(onClick = { actions.onStart(true) }, modifier = side.testTag("plan-restart")) { Text(stringResource(R.string.study_restart)) }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             ui.day?.let { day ->
                 Column(side) {
-                    Text(stringResource(R.string.study_home), style = MaterialTheme.typography.titleMedium)
+                    if (!plan.sequence) Text(stringResource(R.string.study_home), style = MaterialTheme.typography.titleMedium)
                     DayLine(ui, day)
                 }
             }
             TodayBody(ui, actions, localOnly)
+            if (plan.sequence) {
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                AllUnits(ui, actions)
+            }
             if (ui.missed.isNotEmpty()) {
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 Text(stringResource(R.string.study_missed_heading), style = MaterialTheme.typography.titleMedium, modifier = side)
@@ -233,7 +400,10 @@ fun PlanScreen(ui: StudyUi?, actions: StudyActions, onBack: () -> Unit, localOnl
                 if (ui.missed.size > 7) Text(stringResource(R.string.study_missed_more, ui.missed.size - 7), style = MaterialTheme.typography.bodySmall, color = quiet, modifier = side)
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text(stringResource(R.string.study_source, plan.source, plan.rights), style = MaterialTheme.typography.bodySmall, color = quiet, modifier = side)
+            if (plan.source.isNotEmpty()) {
+                Text(stringResource(R.string.study_source, plan.source, plan.rights), style = MaterialTheme.typography.bodySmall, color = quiet, modifier = side)
+            }
+            TextButton(onClick = actions.onPlans, modifier = Modifier.padding(horizontal = 4.dp).testTag("plan-all")) { Text(stringResource(R.string.study_all_plans)) }
             if (ui.active) {
                 TextButton(onClick = actions.onStop, modifier = Modifier.padding(horizontal = 4.dp).testTag("plan-stop")) { Text(stringResource(R.string.study_stop)) }
                 Text(stringResource(R.string.study_stop_note), style = MaterialTheme.typography.bodySmall, color = quiet, modifier = side)

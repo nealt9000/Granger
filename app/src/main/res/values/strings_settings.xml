@@ -209,6 +209,16 @@
     <string name="keep_room_articles">Its %1$d best-known articles · about %2$s</string>
     <string name="keep_room_articles_summary">Kept one by one in the background, with their pictures unless Offline pictures is Text only.</string>
     <string name="keep_room_progress">Keeping · %1$d of %2$d</string>
+    <string name="keep_room_have">You have about %1$d%% of this room</string>
+    <string name="keep_room_subject_packs">Packs on this subject</string>
+    <string name="keep_room_general_packs">One big pack instead</string>
+    <string name="keep_room_no_subject_pack">No subject pack covers much of this room.</string>
+    <string name="keep_room_share">About %1$d%% of this room</string>
+    <string name="keep_room_all">Every article in this room</string>
+    <string name="keep_room_also">Also on this subject</string>
+    <string name="keep_room_together">Together: about %1$d%% of this room · %2$s</string>
+    <string name="keep_room_no_space">Not enough space: %1$s free.</string>
+    <string name="keep_room_get">Get · %1$s</string>
     <string name="local_only">Local only</string>
     <string name="local_only_on">On</string>
     <string name="local_only_off">Off</string>

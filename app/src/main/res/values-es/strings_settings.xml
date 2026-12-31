@@ -171,6 +171,16 @@
     <string name="keep_room_articles">Sus %1$d artículos más conocidos · unos %2$s</string>
     <string name="keep_room_articles_summary">Se guardan uno a uno en segundo plano, con sus imágenes salvo que Imágenes sin conexión sea Solo texto.</string>
     <string name="keep_room_progress">Guardando · %1$d de %2$d</string>
+    <string name="keep_room_have">Tienes cerca del %1$d%% de esta sala</string>
+    <string name="keep_room_subject_packs">Paquetes sobre este tema</string>
+    <string name="keep_room_general_packs">Mejor un solo paquete grande</string>
+    <string name="keep_room_no_subject_pack">Ningún paquete temático cubre gran parte de esta sala.</string>
+    <string name="keep_room_share">Cerca del %1$d%% de esta sala</string>
+    <string name="keep_room_all">Todos los artículos de esta sala</string>
+    <string name="keep_room_also">También sobre este tema</string>
+    <string name="keep_room_together">Juntos: cerca del %1$d%% de esta sala · %2$s</string>
+    <string name="keep_room_no_space">No hay espacio suficiente: %1$s libres.</string>
+    <string name="keep_room_get">Obtener · %1$s</string>
     <string name="local_only">Solo local</string>
     <string name="local_only_on">Activado</string>
     <string name="local_only_off">Desactivado</string>
