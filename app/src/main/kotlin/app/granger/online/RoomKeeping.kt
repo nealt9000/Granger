@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.annotation.StringRes
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -78,9 +80,10 @@ val LocalRoomKeep = staticCompositionLocalOf<RoomKeepSource?> { null }
 fun KeepRoomRow(subjectId: String, facetId: String?, name: String, modifier: Modifier = Modifier) {
     val source = LocalRoomKeep.current ?: return
     val key = "$subjectId.${facetId ?: "*"}"
-    val offer by produceState<RoomOffer?>(null, key) { value = withContext(Dispatchers.IO) { runCatching { source.offer(subjectId, facetId) }.getOrNull() } }
-    val progress by remember(key) { source.progress(key) }.collectAsState(null)
     var open by remember { mutableStateOf(false) }
+    // Asked again each time the sheet opens: a pack got from it since is on the phone now, and isn't offered again.
+    val offer by produceState<RoomOffer?>(null, key, open) { value = withContext(Dispatchers.IO) { runCatching { source.offer(subjectId, facetId) }.getOrNull() } }
+    val progress by remember(key) { source.progress(key) }.collectAsState(null)
     val p = progress
     if (p != null && p.running) {
         Row(modifier.testTag(RoomKeepTags.PROGRESS), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -98,6 +101,7 @@ fun KeepRoomRow(subjectId: String, facetId: String?, name: String, modifier: Mod
                 Text(stringResource(R.string.keep_room_title, name), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 o.pack?.let { pack ->
                     ListItem(
+                        colors = rowColors(),
                         headlineContent = { Text(stringResource(R.string.keep_room_pack, pack.title, formatBytes(pack.sizeBytes))) },
                         supportingContent = { Text(stringResource(R.string.keep_room_pack_summary)) },
                         modifier = Modifier.testTag(RoomKeepTags.PACK).clickable { source.getPack(pack.id); open = false },
@@ -105,6 +109,7 @@ fun KeepRoomRow(subjectId: String, facetId: String?, name: String, modifier: Mod
                 }
                 o.share?.let { share -> RoomPacks(share, source) { open = false } }
                 if (o.articles.isNotEmpty()) ListItem(
+                    colors = rowColors(),
                     headlineContent = { Text(stringResource(R.string.keep_room_articles, o.articles.size, formatBytes(o.estimateBytes))) },
                     supportingContent = { Text(stringResource(R.string.keep_room_articles_summary)) },
                     modifier = Modifier.testTag(RoomKeepTags.ARTICLES).clickable { source.keep(key, name, o.articles); open = false },
@@ -153,6 +158,7 @@ private fun PackGroup(@StringRes title: Int, packs: List<RoomPack>, chosen: List
     Text(stringResource(title), Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
     packs.forEach { pack ->
         ListItem(
+            colors = rowColors(),
             headlineContent = { Text(stringResource(R.string.keep_room_pack, pack.title, formatBytes(pack.sizeBytes))) },
             supportingContent = pack.percent?.let { percent ->
                 { Text(if (percent >= 100) stringResource(R.string.keep_room_all) else stringResource(R.string.keep_room_share, percent)) }
@@ -162,6 +168,10 @@ private fun PackGroup(@StringRes title: Int, packs: List<RoomPack>, chosen: List
         )
     }
 }
+
+/** The sheet's own colour, so rows don't show as paler bands across it. */
+@Composable
+private fun rowColors() = ListItemDefaults.colors(containerColor = Color.Transparent)
 
 @Composable
 private fun Note(text: String) = Text(text, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
