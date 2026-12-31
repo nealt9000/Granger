@@ -329,6 +329,12 @@
   "year": 1889,
   "how": "published"
  },
+ "gc-cities-of-the-plain": {
+  "qid": null,
+  "label": "",
+  "year": 1927,
+  "how": "published"
+ },
  "gc-city-of-god-volume-1": {
   "qid": null,
   "label": "",
@@ -2621,6 +2627,12 @@
   "year": 65,
   "how": "author-death"
  },
+ "gc-mourning-becomes-electra": {
+  "qid": 2520460,
+  "label": "Mourning Becomes Electra",
+  "year": 1931,
+  "how": "work"
+ },
  "gc-mrs-dalloway": {
   "qid": 752584,
   "label": "Mrs Dalloway",
@@ -2776,6 +2788,12 @@
   "label": "On the Origin of Species",
   "year": 1859,
   "how": "work"
+ },
+ "gc-only-yesterday": {
+  "qid": null,
+  "label": "",
+  "year": 1931,
+  "how": "published"
  },
  "gc-orlando": {
   "qid": 1629456,
@@ -3155,6 +3173,12 @@
   "year": 1891,
   "how": "work"
  },
+ "gc-sanctuary": {
+  "qid": 1212765,
+  "label": "Sanctuary",
+  "year": 1931,
+  "how": "work"
+ },
  "gc-scarlet-letter": {
   "qid": 907568,
   "label": "The Scarlet Letter",
@@ -3232,6 +3256,12 @@
   "label": "Seven Pillars of Wisdom",
   "year": 1922,
   "how": "work"
+ },
+ "gc-shadows-on-the-rock": {
+  "qid": null,
+  "label": "",
+  "year": 1931,
+  "how": "published"
  },
  "gc-she-stoops-to-conquer": {
   "qid": 2324782,
@@ -3491,6 +3521,30 @@
   "year": 1891,
   "how": "work"
  },
+ "gc-the-captive": {
+  "qid": null,
+  "label": "",
+  "year": 1929,
+  "how": "published"
+ },
+ "gc-the-epic-of-america": {
+  "qid": null,
+  "label": "",
+  "year": 1931,
+  "how": "published"
+ },
+ "gc-the-sweet-cheat-gone": {
+  "qid": 1618982,
+  "label": "The Fugitive",
+  "year": 1930,
+  "how": "work"
+ },
+ "gc-the-waves": {
+  "qid": 1217475,
+  "label": "The Waves",
+  "year": 1931,
+  "how": "work"
+ },
  "gc-theaetetus": {
   "qid": 846241,
   "label": "Theaetetus",
@@ -3550,6 +3604,12 @@
   "label": "The Time Machine",
   "year": 1895,
   "how": "work"
+ },
+ "gc-time-regained": {
+  "qid": null,
+  "label": "",
+  "year": 1931,
+  "how": "published"
  },
  "gc-timon-of-athens": {
   "qid": 284641,

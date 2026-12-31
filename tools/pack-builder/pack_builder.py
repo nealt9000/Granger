@@ -37,13 +37,14 @@ import gutenberg
 import manifest as manifests
 import standardebooks
 import textfix
+import transcribed
 import usfm
 import verse
 import wikisource
 import zimpack
 from manifest import Manifest, PartSpec, WorkSpec
-from sources import (EBibleSource, GutenbergSource, StandardEbooksSource, WikisourceSource, ebible_details_url,
-                     se_page_url, wikisource_url)
+from sources import (EBibleSource, GutenbergSource, StandardEbooksSource, TranscribedSource, WikisourceSource,
+                     ebible_details_url, faded_page_url, pga_url, se_page_url, wikisource_url)
 
 
 def _ebible_work(spec: WorkSpec, ebible: EBibleSource, language: str = "en") -> zimpack.Work:
@@ -78,7 +79,7 @@ def _edit(spec: WorkSpec, body) -> None:
 
 
 def _cleaned(spec: WorkSpec, source: GutenbergSource, se: StandardEbooksSource | None = None,
-             ws: WikisourceSource | None = None) -> gutenberg.Cleaned:
+             ws: WikisourceSource | None = None, ts: TranscribedSource | None = None) -> gutenberg.Cleaned:
     """The work's text as one cleaned body with its styles, whichever source it comes from (not eBible)."""
     if spec.source == "standardebooks":
         book = standardebooks.read((se or StandardEbooksSource()).epub(spec.se))
@@ -87,6 +88,10 @@ def _cleaned(spec: WorkSpec, source: GutenbergSource, se: StandardEbooksSource |
         return wikisource.read(ws or WikisourceSource(), spec.wikisource, spec.ws_skip, spec.ws_deep).cleaned
     if spec.source == "compiled":
         return _compiled(spec, source, ws)
+    if spec.source in transcribed.SITES:
+        html = (ts or TranscribedSource()).html(spec.source, spec.pga or spec.fadedpage)
+        return transcribed.clean(html, spec.source, spec.starts_at, spec.ends_with, spec.author, spec.heading,
+                                 spec.translator)
     cleaned = gutenberg.clean(source.html(spec.gutenberg), spec.cut_after, spec.cut_before)
     if spec.preface:
         other = gutenberg.clean(source.html(spec.preface["gutenberg"]))
@@ -186,13 +191,14 @@ def restructure(spec: WorkSpec, body, language: str = "en") -> None:
 
 
 def _label(spec: WorkSpec) -> str:
-    return {"standardebooks": "se", "wikisource": "ws", "compiled": "parts"}.get(spec.source, str(spec.gutenberg))
+    return {"standardebooks": "se", "wikisource": "ws", "compiled": "parts", "pga": "pga",
+            "fadedpage": "fp"}.get(spec.source, str(spec.gutenberg))
 
 
-def _work(spec, source, ebible, language: str = "en", se=None, ws=None) -> zimpack.Work:
+def _work(spec, source, ebible, language: str = "en", se=None, ws=None, ts=None) -> zimpack.Work:
     if spec.source == "ebible":
         return _ebible_work(spec, ebible, language)
-    cleaned = _cleaned(spec, source, se, ws)
+    cleaned = _cleaned(spec, source, se, ws, ts)
     _edit(spec, cleaned.body)
     for notice in gutenberg.later_edition_notices(cleaned.body):
         print(f"WARNING {spec.where}: later edition? {notice[:160]}")
@@ -214,6 +220,10 @@ def _source_url(spec: WorkSpec) -> str:
         return se_page_url(spec.se)
     if spec.source == "wikisource":
         return wikisource_url(spec.wikisource)
+    if spec.source == "pga":
+        return pga_url(spec.pga)
+    if spec.source == "fadedpage":
+        return faded_page_url(spec.fadedpage)
     if spec.source == "compiled":
         first = spec.parts[0]
         return (wikisource_url(first.wikisource) if first.source == "wikisource"
@@ -253,6 +263,8 @@ def _source_line(spec: WorkSpec, language: str = "en") -> str:
             elif line:
                 lines.append(f"{part.title}: {line}")
         return "\n".join(lines)
+    if spec.source in transcribed.SITES:
+        return words[f"from_{spec.source}"].format(url=_source_url(spec))
     line = words["from_gutenberg"].format(id=spec.gutenberg)
     if spec.preface:
         line += "\nPreface: " + words["from_gutenberg"].format(id=spec.preface["gutenberg"])
@@ -261,7 +273,8 @@ def _source_line(spec: WorkSpec, language: str = "en") -> str:
 
 def build_epubs(m: Manifest, source: GutenbergSource, out: Path, date: str,
                 ebible: EBibleSource | None = None, se: StandardEbooksSource | None = None,
-                ws: WikisourceSource | None = None, only: set[str] | None = None) -> list[Path]:
+                ws: WikisourceSource | None = None, only: set[str] | None = None,
+                ts: TranscribedSource | None = None) -> list[Path]:
     """One EPUB 3 per work: `<out>/<prefix><slug>_<date>.epub`. Any failure names the work. `only` limits the build
     to those slugs."""
     sections = dict(m.sections)
@@ -272,7 +285,7 @@ def build_epubs(m: Manifest, source: GutenbergSource, out: Path, date: str,
         if spec.source == "ebible":
             ebible = ebible or EBibleSource()
         try:
-            work = _work(spec, source, ebible, m.code, se, ws)
+            work = _work(spec, source, ebible, m.code, se, ws, ts)
             meta = epubpack.BookMeta(
                 id=epubpack.book_id(spec.slug, m.book_id_prefix), title=epubpack.display_title(work, m.code),
                 author=spec.author, translator=spec.translator, published=spec.published,

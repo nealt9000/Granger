@@ -35,6 +35,8 @@ LABELS = {
            "from_standardebooks": "From Standard Ebooks ({url}), whose edition is dedicated to the public domain "
                                   "under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
            "from_wikisource": "From Wikisource ({url})",
+           "from_pga": "From Project Gutenberg of Australia ({url})",
+           "from_fadedpage": "From Faded Page ({url}), proofread by Distributed Proofreaders Canada",
            "from_wikisource_pages": "from {count} Wikisource pages (US government works)",
            "tagline": "Your door to knowledge. Always open.", "title_page": "Title page"},
     "es": {"contents": "Índice", "landmarks": "Puntos de referencia", "cover": "Portada", "start": "Comienzo del texto",
@@ -47,6 +49,8 @@ LABELS = {
            "from_standardebooks": "De Standard Ebooks ({url}), cuya edición está dedicada al dominio público "
                                   "con CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
            "from_wikisource": "De Wikisource ({url})",
+           "from_pga": "De Project Gutenberg of Australia ({url})",
+           "from_fadedpage": "De Faded Page ({url}), corregido por Distributed Proofreaders Canada",
            "from_wikisource_pages": "de {count} páginas de Wikisource (obras del gobierno de los EE. UU.)",
            "tagline": "Tu puerta al conocimiento. Siempre abierta.", "title_page": "Portadilla"},
 }

@@ -21,6 +21,11 @@ A Wikisource work (`"source": "wikisource"`, `"wikisource": "<page title>"`, `ws
 out; `wsDeep` following pages two levels down) must carry a US public-domain licence template on its page, and meet the year line unless that template
 says it's a US government work.
 
+A Project Gutenberg Australia work (`"source": "pga"`, `"pga": "ebooks02/0201091"`) or a Faded Page one
+(`"source": "fadedpage"`, `"fadedpage": "<pid>"`) is a typed text cut by transcribed.py. Both sites go by their own
+country's copyright law, not the US one, so the year line is the check and `licence` says why the work, and its
+translation, are free in the US. `endsWith` gives the work's last words; PGA also needs `startsAt`.
+
 A compiled work (`"source": "compiled"`) is one book made of `parts`, each with its own `title` and a source of
 its own: a Gutenberg id (`"gutenberg"`, with an optional `select`, a CSS selector for the part of the page to
 keep), a Wikisource page (`"wikisource"`), the text itself (`"html"`, for a line no source has on its own, with a
@@ -63,7 +68,7 @@ from typing import Callable
 
 import editions
 
-PD_LINE = 1930
+PD_LINE = 1931
 PD_RIGHTS = "Public domain in the USA."
 VERSE_SECTIONS = {"poetry", "drama", "libretti", "scripture"}
 DRAMA_SECTIONS = {"drama", "libretti"}  # English only: Spanish teatro labels (JORNADA, ESCENA) are another round
@@ -76,6 +81,7 @@ EARLY_LINE = 1800  # before this, an unknown death year passes with a note
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 STOP_WORDS = {"the", "a", "an", "of", "and", "or",
               "el", "la", "los", "las", "lo", "un", "una", "de", "del", "y", "o", "e"}
+TRANSCRIBED_IDS = {"pga": r"ebooks\d\d/\d{7}", "fadedpage": r"\d{8}[a-z]?"}
 LANGUAGE_CODES = {"eng": "en", "spa": "es"}  # a manifest's ZIM language (ISO 639-3) as Gutenberg's 2-letter code
 NS = {
     "dcterms": "http://purl.org/dc/terms/",
@@ -145,6 +151,11 @@ class WorkSpec:
     note_markers: str | None = None
     volume: str | None = None
     preface: dict | None = None
+    pga: str | None = None
+    fadedpage: str | None = None
+    starts_at: str | None = None
+    ends_with: str | None = None
+    heading: str | None = None
 
     @property
     def volume_id(self) -> str:
@@ -172,6 +183,8 @@ class WorkSpec:
             return f"{self.slug} (wikisource {self.wikisource!r})"
         if self.source == "compiled":
             return f"{self.slug} (compiled)"
+        if self.source in ("pga", "fadedpage"):
+            return f"{self.slug} ({self.source} {self.pga or self.fadedpage})"
         return f"{self.slug} (#{self.gutenberg})"
 
 
@@ -237,6 +250,8 @@ def load(path: Path) -> Manifest:
                       learner=w.get("learner", False), people=_people(w.get("people")), note=w.get("note", ""),
                       drama=w.get("drama"), labels=w.get("labels"), textfix=w.get("textfix", True),
                       verse_refs=w.get("verseRefs"), note_markers=w.get("noteMarkers"),
+                      pga=w.get("pga"), fadedpage=w.get("fadedpage"), starts_at=w.get("startsAt"),
+                      ends_with=w.get("endsWith"), heading=w.get("heading"),
                       rename=w.get("rename"), editor_note=w.get("editorNote", ""), volume=w.get("volume"),
                       preface=w.get("preface"),
                       se=w.get("se"), wikisource=w.get("wikisource"), ws_skip=w.get("wsSkip", []), ws_deep=w.get("wsDeep", False),
@@ -312,6 +327,7 @@ def validate(m: Manifest, rdf_for: Callable[[int], Rdf],
     slugs = Counter(w.slug for w in m.works)
     ids = Counter(w.gutenberg for w in m.works if w.source == "gutenberg")
     ebibles = Counter(w.ebible for w in m.works if w.source == "ebible")
+    transcribed = Counter((w.source, w.pga or w.fadedpage) for w in m.works if w.source in TRANSCRIBED_IDS)
     others = {"standardebooks": Counter(w.se for w in m.works if w.source == "standardebooks"),
               "wikisource": Counter(w.wikisource for w in m.works if w.source == "wikisource")}
     for w in m.works:
@@ -341,9 +357,12 @@ def validate(m: Manifest, rdf_for: Callable[[int], Rdf],
         if w.source == "compiled":
             errors += [f"{where}: {e}" for e in _compiled_errors(w, m, rdf_for, ws_licence_for)]
             continue
+        if w.source in TRANSCRIBED_IDS:
+            errors += [f"{where}: {e}" for e in _transcribed_errors(w, transcribed)]
+            continue
         if w.source != "gutenberg" or w.gutenberg is None:
-            errors.append(f"{where}: source must be gutenberg (with an id), ebible, standardebooks, wikisource or "
-                          f"compiled, not {w.source!r}")
+            errors.append(f"{where}: source must be gutenberg (with an id), ebible, standardebooks, wikisource, pga, "
+                          f"fadedpage or compiled, not {w.source!r}")
             continue
         if ids[w.gutenberg] > 1:
             errors.append(f"{where}: Gutenberg id used more than once")
@@ -374,6 +393,25 @@ def _preface_errors(w: WorkSpec, m: Manifest, rdf_for: Callable[[int], Rdf]) -> 
         errors.append(f"preface rights are {rdf.rights!r}")
     if m.code not in rdf.languages:
         errors.append(f"preface language is {rdf.languages}, not {m.code!r}")
+    return errors
+
+
+def _transcribed_errors(w: WorkSpec, ids: Counter) -> list[str]:
+    ident = w.pga if w.source == "pga" else w.fadedpage
+    if not ident or not re.fullmatch(TRANSCRIBED_IDS[w.source], ident):
+        return [f"{w.source} id {ident!r} doesn't look right"]
+    errors = []
+    if ids[(w.source, ident)] > 1:
+        errors.append(f"{w.source} id used more than once")
+        ids[(w.source, ident)] = 1
+    if w.published > PD_LINE:
+        errors.append(f"published {w.published}, after the {PD_LINE} public-domain line")
+    if not w.licence or "public domain" not in w.licence.lower():
+        errors.append("licence must say why it is public domain in the US")
+    if not (w.ends_with or "").strip():
+        errors.append("endsWith must give the work's last words")
+    if w.source == "pga" and not (w.starts_at or "").strip():
+        errors.append("startsAt must give the first words to keep")
     return errors
 
 
