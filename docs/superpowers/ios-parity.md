@@ -65,6 +65,7 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | Home-screen widget for today's passages, changing at midnight | WidgetKit timeline with one entry a day | GRA-209 | [ ] |
 | Own-pace plans: the list of plans, Done and Undo, the widget showing the next unit, author and credit lines | Shared plan and engine are ready; SwiftUI list, lines, buttons, widget entry | GRA-219 | [ ] |
 | City of God plan: readings by chapter in two volumes (chapter tables in `studyplans/books/`), the opening note on who wrote it, when and why, getting both books with one tap | Shared plan, `ChapterRef` and tables are ready; SwiftUI rows, the get button, opening a chapter, widget lines | GRA-219 | [ ] |
+| Plato, Aristotle and Marcus Aurelius plans: no Bible asked for, a passage's own `label` and its closing words (`until`), readings from five or more books with one tap | Shared plans, `Passage.label`/`until` and chapter tables are ready; SwiftUI rows and needs/get wording without a Bible | GRA-232 | [ ] |
 
 ## Explore
 
