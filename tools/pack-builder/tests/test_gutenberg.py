@@ -278,3 +278,12 @@ def test_cut_before_drops_what_comes_ahead_of_the_named_heading():
     html = fixture("pg-modern.html").replace(b"<h2>Chapter 5</h2>", b"<h2><a id='own'></a>Chapter 5</h2>")
     text = gutenberg.clean(html, cut_before="own").body.get_text()
     assert "Chapter 5" in text and "Chapter 1" not in text
+
+
+def test_drop_removes_the_transcribers_block_and_fails_when_nothing_matches():
+    html = fixture("pg-modern.html").replace(b"<h2>Chapter 5</h2>", b"<div class='tr'><p>A note of my own.</p></div>"
+                                                                    b"<h2>Chapter 5</h2>")
+    text = gutenberg.clean(html, drop="div.tr").body.get_text()
+    assert "note of my own" not in text and "Chapter 5" in text
+    with pytest.raises(gutenberg.CleaningError, match="drop"):
+        gutenberg.clean(fixture("pg-modern.html"), drop="div.tr")

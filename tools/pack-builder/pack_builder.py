@@ -87,7 +87,7 @@ def _cleaned(spec: WorkSpec, source: GutenbergSource, se: StandardEbooksSource |
         return wikisource.read(ws or WikisourceSource(), spec.wikisource, spec.ws_skip, spec.ws_deep).cleaned
     if spec.source == "compiled":
         return _compiled(spec, source, ws)
-    cleaned = gutenberg.clean(source.html(spec.gutenberg), spec.cut_after, spec.cut_before)
+    cleaned = gutenberg.clean(source.html(spec.gutenberg), spec.cut_after, spec.cut_before, spec.drop)
     if spec.preface:
         other = gutenberg.clean(source.html(spec.preface["gutenberg"]))
         compiled.insert_preface(cleaned.body, compiled.select(other.body, spec.preface["select"]),
