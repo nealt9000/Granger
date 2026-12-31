@@ -2,8 +2,8 @@
 <!-- Study plans (GRA-209): Home's Today card, the plan page and the widget. -->
 <resources>
     <string name="study_home">Today’s reading</string>
-    <string name="study_choose_title">Read the Bible in a year</string>
-    <string name="study_choose_body">A daily reading plan, on this phone only.</string>
+    <string name="study_choose_title">Reading plans</string>
+    <string name="study_choose_body">The Bible in a year, or a short plan at your own pace. On this phone only.</string>
     <string name="study_choose">Choose a plan</string>
     <string name="study_day">Day %1$d of %2$d</string>
     <string name="study_catch_up">29 February: no reading today. A day to catch up.</string>
@@ -41,4 +41,33 @@
     <string name="study_widget_no_bible">Needs a Bible. Tap to get one.</string>
     <string name="study_widget_stale">Open Granger to see today’s reading.</string>
     <string name="study_widget_preview">Genesis 1\nMatthew 1\nEzra 1\nActs 1</string>
+    <string name="study_home_pace">Your reading plan</string>
+    <string name="study_session">Session %1$d of %2$d</string>
+    <string name="study_finished">You have finished this plan.</string>
+    <string name="study_done_unit">Done: %1$s</string>
+    <string name="study_care">Before you read</string>
+    <string name="study_start_pace">Start this plan</string>
+    <string name="study_resume">Continue where you left off</string>
+    <string name="study_restart">Start again from the beginning</string>
+    <string name="study_all_sessions">All sessions</string>
+    <string name="study_all_plans">All plans</string>
+    <string name="study_plans_title">Reading plans</string>
+    <string name="study_reading_now">Reading now</string>
+    <plurals name="study_sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <string name="study_needs_books">Needs: %1$s; and a Bible (World English, Berean or King James)</string>
+    <string name="study_get_books_line">This plan reads from %1$s.</string>
+    <string name="study_get_books_line_sized">This plan reads from %1$s (%2$s).</string>
+    <string name="study_get_books_failed">Couldn’t start the download. Look for the book in Browse.</string>
+    <string name="study_widget_no_books">Needs its books. Tap to get them.</string>
+    <plurals name="study_widget_more">
+        <item quantity="one">%1$d more</item>
+        <item quantity="other">%1$d more</item>
+    </plurals>
+    <plurals name="study_get_books">
+        <item quantity="one">Get the book</item>
+        <item quantity="other">Get both books</item>
+    </plurals>
 </resources>
