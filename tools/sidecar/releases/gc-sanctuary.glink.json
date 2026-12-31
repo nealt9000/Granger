@@ -1,0 +1,13 @@
+{
+ "id": "gc-sanctuary",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-sanctuary_2027-01-01.glink",
+ "sizeBytes": 36864,
+ "sha256": "93e46740c5c10264a7353e07371adee45b21d66d419ca47bb85fbf15538e6b56",
+ "schemaVersion": 1,
+ "sourceSha256": "653df986dabdede625f423298998118d6bf0d1af39db0cd3c6af9130ff0e3a5d",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-sanctuary_2027-01-01.glink"
+}

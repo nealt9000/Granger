@@ -1,0 +1,13 @@
+{
+ "id": "gc-time-regained",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-time-regained_2027-01-01.glink",
+ "sizeBytes": 61440,
+ "sha256": "78df6cc38395684d7453c967ad1ed36e667b24a52d5ff2fe88b07fd789256255",
+ "schemaVersion": 1,
+ "sourceSha256": "340497a71929f351b261b02b14b3511ec9623ab2e7cd10eac00da85da64cffa8",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-time-regained_2027-01-01.glink"
+}

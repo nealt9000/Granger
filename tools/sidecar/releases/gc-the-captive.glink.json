@@ -1,0 +1,13 @@
+{
+ "id": "gc-the-captive",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-the-captive_2027-01-01.glink",
+ "sizeBytes": 57344,
+ "sha256": "73c604bd66a686e15525f19c4acde42c1b57c0d0f0fac45a4e1597ecf24be740",
+ "schemaVersion": 1,
+ "sourceSha256": "84289e65376f4c7ac61372e468819b66ea0e9db210fc7866ee6175b9cedda2db",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-captive_2027-01-01.glink"
+}

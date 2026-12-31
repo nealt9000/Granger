@@ -1,0 +1,13 @@
+{
+ "id": "gc-the-epic-of-america",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-the-epic-of-america_2027-01-01.glink",
+ "sizeBytes": 176128,
+ "sha256": "38c9e57930811479d01a56f61615719c13f4fcf90bc2ba5f5cef1f0b574fb2df",
+ "schemaVersion": 1,
+ "sourceSha256": "4e004f78c27579363b5c48a98e37fe440f9942094d37283aeffc412959224537",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-epic-of-america_2027-01-01.glink"
+}

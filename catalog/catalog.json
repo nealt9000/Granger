@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-31T16:52:14Z",
+  "generatedAt": "2026-12-31T17:04:48Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -30898,6 +30898,15 @@
       "domain": "thought",
       "subjects": [
         "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-only-yesterday_2027-01-01.glink",
+          "sha256": "ab2923a04f217ef2b8e8968e087924fead5fcdf279db67c5a55ae1557942e5a3",
+          "sizeBytes": 167936,
+          "schemaVersion": 1
+        }
       ]
     },
     {
@@ -30919,6 +30928,15 @@
       "domain": "thought",
       "subjects": [
         "religion"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-epic-of-america_2027-01-01.glink",
+          "sha256": "38c9e57930811479d01a56f61615719c13f4fcf90bc2ba5f5cef1f0b574fb2df",
+          "sizeBytes": 176128,
+          "schemaVersion": 1
+        }
       ]
     },
     {
@@ -35971,6 +35989,15 @@
       "domain": "literature",
       "subjects": [
         "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-mourning-becomes-electra_2027-01-01.glink",
+          "sha256": "52d1bf39ee9a02a3e65bae78316c5fea5ef37f6639a4391abad2e07a73b29150",
+          "sizeBytes": 28672,
+          "schemaVersion": 1
+        }
       ]
     },
     {
@@ -41816,6 +41843,15 @@
       "domain": "literature",
       "subjects": [
         "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-waves_2027-01-01.glink",
+          "sha256": "9fc4e0c2a21973973ff037042b5b455a7b48e804d0bad294f612163a64092959",
+          "sizeBytes": 40960,
+          "schemaVersion": 1
+        }
       ]
     },
     {
@@ -43202,6 +43238,15 @@
       "domain": "literature",
       "subjects": [
         "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-shadows-on-the-rock_2027-01-01.glink",
+          "sha256": "53a0455e5ddbfa648d5f05ca15b0a3fd1146ef60c4659c0a3ad386d8d3d0a984",
+          "sizeBytes": 69632,
+          "schemaVersion": 1
+        }
       ]
     },
     {
@@ -43223,6 +43268,15 @@
       "domain": "literature",
       "subjects": [
         "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-sanctuary_2027-01-01.glink",
+          "sha256": "93e46740c5c10264a7353e07371adee45b21d66d419ca47bb85fbf15538e6b56",
+          "sizeBytes": 36864,
+          "schemaVersion": 1
+        }
       ]
     },
     {
@@ -44570,6 +44624,15 @@
       "domain": "literature",
       "subjects": [
         "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-cities-of-the-plain_2027-01-01.glink",
+          "sha256": "47bedd178c6e77fd3166c84c5505517e4b2e028dbdf2544e7838380c3d19428f",
+          "sizeBytes": 86016,
+          "schemaVersion": 1
+        }
       ]
     },
     {
@@ -44591,6 +44654,15 @@
       "domain": "literature",
       "subjects": [
         "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-captive_2027-01-01.glink",
+          "sha256": "73c604bd66a686e15525f19c4acde42c1b57c0d0f0fac45a4e1597ecf24be740",
+          "sizeBytes": 57344,
+          "schemaVersion": 1
+        }
       ]
     },
     {
@@ -44612,6 +44684,15 @@
       "domain": "literature",
       "subjects": [
         "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-sweet-cheat-gone_2027-01-01.glink",
+          "sha256": "ac95b2b8bc7174252bf2a3fe0e474fd47c2dfef319b7987706ef92b85cd988d1",
+          "sizeBytes": 45056,
+          "schemaVersion": 1
+        }
       ]
     },
     {
@@ -44633,6 +44714,15 @@
       "domain": "literature",
       "subjects": [
         "literature"
+      ],
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-time-regained_2027-01-01.glink",
+          "sha256": "78df6cc38395684d7453c967ad1ed36e667b24a52d5ff2fe88b07fd789256255",
+          "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
       ]
     },
     {

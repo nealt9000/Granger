@@ -1,0 +1,13 @@
+{
+ "id": "gc-cities-of-the-plain",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-cities-of-the-plain_2027-01-01.glink",
+ "sizeBytes": 86016,
+ "sha256": "47bedd178c6e77fd3166c84c5505517e4b2e028dbdf2544e7838380c3d19428f",
+ "schemaVersion": 1,
+ "sourceSha256": "8746547cffabfc1817a32184e36a25566d9450684c12f42ab5acc66981116303",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-cities-of-the-plain_2027-01-01.glink"
+}
