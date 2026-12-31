@@ -32,8 +32,10 @@ data class BibleNeed(
     val getBytes: Long? = null,
     /** The plan's own Bible, when another is in use. */
     val suggestId: String? = null,
+    /** false for a plan that reads no Scripture. */
+    val needed: Boolean = true,
 ) {
-    val missing: Boolean get() = useBookId == null
+    val missing: Boolean get() = needed && useBookId == null
 }
 
 /** A book the plan reads by chapter, and whether it is on the phone. */
@@ -129,7 +131,7 @@ class StudyRepository(
     }
 
     private fun need(plan: StudyPlan, books: List<Book>): BibleNeed {
-        val requirement = plan.requirement(Requirement.BIBLE) ?: return BibleNeed()
+        val requirement = plan.requirement(Requirement.BIBLE) ?: return BibleNeed(needed = false)
         val here = requirement.accepts.mapNotNull { id -> installed(books, id)?.let { id to it } }.toMap()
         val choice = BibleChoice.of(requirement, here.keys)
         val book = choice.use?.let { here[it] }
@@ -221,6 +223,6 @@ class StudyRepository(
         const val PREFS = "study"
         private const val KEY = "progress"
         const val PLAN = "mcheyne-1842"
-        val PLANS = listOf(PLAN, "granger-city-of-god")
+        val PLANS = listOf(PLAN, "granger-city-of-god", "granger-socrates", "granger-friendship", "granger-meditations")
     }
 }
