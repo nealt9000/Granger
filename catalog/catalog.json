@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-31T16:27:31Z",
+  "generatedAt": "2026-12-31T16:52:14Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -30880,6 +30880,48 @@
       ]
     },
     {
+      "id": "gc-only-yesterday",
+      "title": "Only Yesterday",
+      "author": "Frederick Lewis Allen",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 406680,
+      "sha256": "e29f239c395381e2d9486f653ba21db4c30d2bb3414b8fc83b372521a24526dc",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-only-yesterday_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ]
+    },
+    {
+      "id": "gc-the-epic-of-america",
+      "title": "The Epic of America",
+      "author": "James Truslow Adams",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 442154,
+      "sha256": "4e004f78c27579363b5c48a98e37fe440f9942094d37283aeffc412959224537",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-epic-of-america_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ]
+    },
+    {
       "id": "gc-iliad",
       "title": "The Iliad",
       "author": "Homer",
@@ -35908,6 +35950,27 @@
           "sizeBytes": 28672,
           "schemaVersion": 1
         }
+      ]
+    },
+    {
+      "id": "gc-mourning-becomes-electra",
+      "title": "Mourning Becomes Electra",
+      "author": "Eugene O'Neill",
+      "description": "",
+      "category": "Drama",
+      "language": "en",
+      "sizeBytes": 187663,
+      "sha256": "8fbd97ae344e7340bccccb88a2c22282ecb84b39946e7adf28ac1c4e5001c78e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-mourning-becomes-electra_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "literature",
+      "subjects": [
+        "literature"
       ]
     },
     {
@@ -41735,6 +41798,27 @@
       ]
     },
     {
+      "id": "gc-the-waves",
+      "title": "The Waves",
+      "author": "Virginia Woolf",
+      "description": "",
+      "category": "Novels: Britain & Ireland",
+      "language": "en",
+      "sizeBytes": 214695,
+      "sha256": "dea8844eb341af1ad7f6bcca02c60154d4dd60fea6ef85b1b953af8484bb9782",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-waves_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ]
+    },
+    {
       "id": "gc-adventures-of-huckleberry-finn",
       "title": "Adventures of Huckleberry Finn",
       "author": "Mark Twain",
@@ -43100,6 +43184,48 @@
       ]
     },
     {
+      "id": "gc-shadows-on-the-rock",
+      "title": "Shadows on the Rock",
+      "author": "Willa Cather",
+      "description": "",
+      "category": "Novels: America",
+      "language": "en",
+      "sizeBytes": 229046,
+      "sha256": "78800c4797b017242e2be29ff4132e6dcf8f0c1532ff8ea627adad720124f155",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-shadows-on-the-rock_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ]
+    },
+    {
+      "id": "gc-sanctuary",
+      "title": "Sanctuary",
+      "author": "William Faulkner",
+      "description": "",
+      "category": "Novels: America",
+      "language": "en",
+      "sizeBytes": 239816,
+      "sha256": "653df986dabdede625f423298998118d6bf0d1af39db0cd3c6af9130ff0e3a5d",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-sanctuary_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ]
+    },
+    {
       "id": "gc-war-and-peace",
       "title": "War and Peace",
       "author": "Leo Tolstoy",
@@ -44423,6 +44549,90 @@
           "sizeBytes": 139264,
           "schemaVersion": 1
         }
+      ]
+    },
+    {
+      "id": "gc-cities-of-the-plain",
+      "title": "Cities of the Plain",
+      "author": "Marcel Proust",
+      "description": "",
+      "category": "Novels: Europe & the world",
+      "language": "en",
+      "sizeBytes": 566029,
+      "sha256": "8746547cffabfc1817a32184e36a25566d9450684c12f42ab5acc66981116303",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-cities-of-the-plain_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1927,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ]
+    },
+    {
+      "id": "gc-the-captive",
+      "title": "The Captive",
+      "author": "Marcel Proust",
+      "description": "",
+      "category": "Novels: Europe & the world",
+      "language": "en",
+      "sizeBytes": 435633,
+      "sha256": "84289e65376f4c7ac61372e468819b66ea0e9db210fc7866ee6175b9cedda2db",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-captive_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1929,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ]
+    },
+    {
+      "id": "gc-the-sweet-cheat-gone",
+      "title": "The Sweet Cheat Gone",
+      "author": "Marcel Proust",
+      "description": "",
+      "category": "Novels: Europe & the world",
+      "language": "en",
+      "sizeBytes": 304207,
+      "sha256": "c2629ede45509e0e7c841fe3582712b3653f90883cf12f06ed3674429c14962f",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-sweet-cheat-gone_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1930,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ]
+    },
+    {
+      "id": "gc-time-regained",
+      "title": "Time Regained",
+      "author": "Marcel Proust",
+      "description": "",
+      "category": "Novels: Europe & the world",
+      "language": "en",
+      "sizeBytes": 355003,
+      "sha256": "340497a71929f351b261b02b14b3511ec9623ab2e7cd10eac00da85da64cffa8",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-time-regained_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "literature",
+      "subjects": [
+        "literature"
       ]
     },
     {
@@ -51770,6 +51980,8 @@
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
         "gc-orthodoxy",
+        "gc-only-yesterday",
+        "gc-the-epic-of-america",
         "gc-iliad",
         "gc-odyssey",
         "gc-aeneid",
@@ -51899,6 +52111,7 @@
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
         "gc-r-u-r",
+        "gc-mourning-becomes-electra",
         "gc-complete-plays-of-gilbert-and-sullivan",
         "gc-beggar-s-opera",
         "gc-duenna",
@@ -52048,6 +52261,7 @@
         "gc-way-of-all-flesh",
         "gc-le-morte-d-arthur-volume-1",
         "gc-le-morte-d-arthur-volume-2",
+        "gc-the-waves",
         "gc-adventures-of-huckleberry-finn",
         "gc-connecticut-yankee-in-king-arthur-s-court",
         "gc-moby-dick",
@@ -52083,6 +52297,8 @@
         "gc-babbitt",
         "gc-sister-carrie",
         "gc-yellow-wallpaper",
+        "gc-shadows-on-the-rock",
+        "gc-sanctuary",
         "gc-war-and-peace",
         "gc-anna-karenina",
         "gc-short-fiction-tolstoy",
@@ -52116,7 +52332,11 @@
         "gc-tale-of-genji-volume-3",
         "gc-tale-of-genji-volume-4",
         "gc-hunger",
-        "gc-quo-vadis"
+        "gc-quo-vadis",
+        "gc-cities-of-the-plain",
+        "gc-the-captive",
+        "gc-the-sweet-cheat-gone",
+        "gc-time-regained"
       ]
     },
     {
@@ -52243,6 +52463,8 @@
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
         "gc-orthodoxy",
+        "gc-only-yesterday",
+        "gc-the-epic-of-america",
         "gc-iliad",
         "gc-odyssey",
         "gc-aeneid",
@@ -52372,6 +52594,7 @@
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
         "gc-r-u-r",
+        "gc-mourning-becomes-electra",
         "gc-complete-plays-of-gilbert-and-sullivan",
         "gc-beggar-s-opera",
         "gc-duenna",
@@ -52521,6 +52744,7 @@
         "gc-way-of-all-flesh",
         "gc-le-morte-d-arthur-volume-1",
         "gc-le-morte-d-arthur-volume-2",
+        "gc-the-waves",
         "gc-adventures-of-huckleberry-finn",
         "gc-connecticut-yankee-in-king-arthur-s-court",
         "gc-moby-dick",
@@ -52556,6 +52780,8 @@
         "gc-babbitt",
         "gc-sister-carrie",
         "gc-yellow-wallpaper",
+        "gc-shadows-on-the-rock",
+        "gc-sanctuary",
         "gc-war-and-peace",
         "gc-anna-karenina",
         "gc-short-fiction-tolstoy",
@@ -52589,7 +52815,11 @@
         "gc-tale-of-genji-volume-3",
         "gc-tale-of-genji-volume-4",
         "gc-hunger",
-        "gc-quo-vadis"
+        "gc-quo-vadis",
+        "gc-cities-of-the-plain",
+        "gc-the-captive",
+        "gc-the-sweet-cheat-gone",
+        "gc-time-regained"
       ]
     },
     {
@@ -52727,7 +52957,9 @@
         "gc-proslogium-and-monologium",
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
-        "gc-orthodoxy"
+        "gc-orthodoxy",
+        "gc-only-yesterday",
+        "gc-the-epic-of-america"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -52880,7 +53112,8 @@
         "gc-blue-bird",
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
-        "gc-r-u-r"
+        "gc-r-u-r",
+        "gc-mourning-becomes-electra"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -53077,7 +53310,8 @@
         "gc-erewhon",
         "gc-way-of-all-flesh",
         "gc-le-morte-d-arthur-volume-1",
-        "gc-le-morte-d-arthur-volume-2"
+        "gc-le-morte-d-arthur-volume-2",
+        "gc-the-waves"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -53124,7 +53358,9 @@
         "gc-main-street",
         "gc-babbitt",
         "gc-sister-carrie",
-        "gc-yellow-wallpaper"
+        "gc-yellow-wallpaper",
+        "gc-shadows-on-the-rock",
+        "gc-sanctuary"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -53170,7 +53406,11 @@
         "gc-tale-of-genji-volume-3",
         "gc-tale-of-genji-volume-4",
         "gc-hunger",
-        "gc-quo-vadis"
+        "gc-quo-vadis",
+        "gc-cities-of-the-plain",
+        "gc-the-captive",
+        "gc-the-sweet-cheat-gone",
+        "gc-time-regained"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -53810,6 +54050,7 @@
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
         "gc-r-u-r",
+        "gc-mourning-becomes-electra",
         "gc-complete-plays-of-gilbert-and-sullivan",
         "gc-beggar-s-opera",
         "gc-duenna",
@@ -53959,6 +54200,7 @@
         "gc-way-of-all-flesh",
         "gc-le-morte-d-arthur-volume-1",
         "gc-le-morte-d-arthur-volume-2",
+        "gc-the-waves",
         "gc-adventures-of-huckleberry-finn",
         "gc-connecticut-yankee-in-king-arthur-s-court",
         "gc-moby-dick",
@@ -53994,6 +54236,8 @@
         "gc-babbitt",
         "gc-sister-carrie",
         "gc-yellow-wallpaper",
+        "gc-shadows-on-the-rock",
+        "gc-sanctuary",
         "gc-war-and-peace",
         "gc-anna-karenina",
         "gc-short-fiction-tolstoy",
@@ -54028,6 +54272,10 @@
         "gc-tale-of-genji-volume-4",
         "gc-hunger",
         "gc-quo-vadis",
+        "gc-cities-of-the-plain",
+        "gc-the-captive",
+        "gc-the-sweet-cheat-gone",
+        "gc-time-regained",
         "gc-king-james-bible",
         "gc-koran-rodwell",
         "gc-koran-sale",
@@ -54147,7 +54395,9 @@
         "gc-proslogium-and-monologium",
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
-        "gc-orthodoxy"
+        "gc-orthodoxy",
+        "gc-only-yesterday",
+        "gc-the-epic-of-america"
       ],
       "i18n": {
         "es": {
@@ -54350,6 +54600,7 @@
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
         "gc-r-u-r",
+        "gc-mourning-becomes-electra",
         "gc-complete-plays-of-gilbert-and-sullivan",
         "gc-beggar-s-opera",
         "gc-duenna",
@@ -54499,6 +54750,7 @@
         "gc-way-of-all-flesh",
         "gc-le-morte-d-arthur-volume-1",
         "gc-le-morte-d-arthur-volume-2",
+        "gc-the-waves",
         "gc-adventures-of-huckleberry-finn",
         "gc-connecticut-yankee-in-king-arthur-s-court",
         "gc-moby-dick",
@@ -54534,6 +54786,8 @@
         "gc-babbitt",
         "gc-sister-carrie",
         "gc-yellow-wallpaper",
+        "gc-shadows-on-the-rock",
+        "gc-sanctuary",
         "gc-war-and-peace",
         "gc-anna-karenina",
         "gc-short-fiction-tolstoy",
@@ -54568,6 +54822,10 @@
         "gc-tale-of-genji-volume-4",
         "gc-hunger",
         "gc-quo-vadis",
+        "gc-cities-of-the-plain",
+        "gc-the-captive",
+        "gc-the-sweet-cheat-gone",
+        "gc-time-regained",
         "wikiquote_en_all_maxi",
         "wikisource_en_all_maxi",
         "literature.stackexchange.com_en_all",
@@ -54692,6 +54950,8 @@
         "gc-works-of-mencius",
         "gc-moral-letters-to-lucilius",
         "gc-orthodoxy",
+        "gc-only-yesterday",
+        "gc-the-epic-of-america",
         "internet-encyclopedia-philosophy_en_all",
         "wikipedia_en_history_maxi",
         "philosophy.stackexchange.com_en_all",
@@ -84143,6 +84403,8 @@
           "gc-works-of-mencius",
           "gc-moral-letters-to-lucilius",
           "gc-orthodoxy",
+          "gc-only-yesterday",
+          "gc-the-epic-of-america",
           "wikipedia_en_history_maxi",
           "philosophy.stackexchange.com_en_all",
           "christianity.stackexchange.com_en_all",

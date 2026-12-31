@@ -4074,7 +4074,8 @@
         "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-mourning-becomes-electra_2027-01-01.epub"
       ],
       "volume": "Drama",
-      "volumeId": "drama"
+      "volumeId": "drama",
+      "releaseDate": "2027-01-01"
     },
     {
       "id": "gc-complete-plays-of-gilbert-and-sullivan",
@@ -6476,7 +6477,8 @@
         "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-waves_2027-01-01.epub"
       ],
       "volume": "Novels: Britain & Ireland",
-      "volumeId": "novels-britain"
+      "volumeId": "novels-britain",
+      "releaseDate": "2027-01-01"
     },
     {
       "id": "gc-adventures-of-huckleberry-finn",
@@ -7052,7 +7054,8 @@
         "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-shadows-on-the-rock_2027-01-01.epub"
       ],
       "volume": "Novels: America",
-      "volumeId": "novels-america"
+      "volumeId": "novels-america",
+      "releaseDate": "2027-01-01"
     },
     {
       "id": "gc-sanctuary",
@@ -7068,7 +7071,8 @@
         "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-sanctuary_2027-01-01.epub"
       ],
       "volume": "Novels: America",
-      "volumeId": "novels-america"
+      "volumeId": "novels-america",
+      "releaseDate": "2027-01-01"
     },
     {
       "id": "gc-war-and-peace",
@@ -7629,7 +7633,8 @@
         "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-cities-of-the-plain_2027-01-01.epub"
       ],
       "volume": "Novels: Europe & the world",
-      "volumeId": "novels-world"
+      "volumeId": "novels-world",
+      "releaseDate": "2027-01-01"
     },
     {
       "id": "gc-the-captive",
@@ -7645,7 +7650,8 @@
         "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-captive_2027-01-01.epub"
       ],
       "volume": "Novels: Europe & the world",
-      "volumeId": "novels-world"
+      "volumeId": "novels-world",
+      "releaseDate": "2027-01-01"
     },
     {
       "id": "gc-the-sweet-cheat-gone",
@@ -7661,7 +7667,8 @@
         "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-sweet-cheat-gone_2027-01-01.epub"
       ],
       "volume": "Novels: Europe & the world",
-      "volumeId": "novels-world"
+      "volumeId": "novels-world",
+      "releaseDate": "2027-01-01"
     },
     {
       "id": "gc-time-regained",
@@ -7677,7 +7684,8 @@
         "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-time-regained_2027-01-01.epub"
       ],
       "volume": "Novels: Europe & the world",
-      "volumeId": "novels-world"
+      "volumeId": "novels-world",
+      "releaseDate": "2027-01-01"
     }
   ],
   "title": "Granger Classics",
