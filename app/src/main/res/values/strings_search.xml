@@ -138,4 +138,9 @@
     <!-- Plan SQ Task 5.4: the small card with a single word's dictionary entry. %1$s is the dictionary (Wiktionary). -->
     <string name="search_define">Define</string>
     <string name="search_define_source">Dictionary entry from %1$s</string>
+    <string name="search_books_match">Books that match</string>
+    <string name="search_from_wikipedia">From Wikipedia</string>
+    <string name="search_from_wikipedia_about">Wikipedia article about %1$s</string>
+    <string name="search_book_open">Open</string>
+    <string name="search_book_download">Download · %1$s</string>
 </resources>

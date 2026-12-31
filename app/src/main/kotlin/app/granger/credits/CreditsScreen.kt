@@ -147,6 +147,16 @@ private fun Installed(
                 }
             }
         }
+        // GRA-226: Search's book descriptions are Wikipedia's words, under its licence.
+        item(key = "book-cards") {
+            val uri = LocalUriHandler.current
+            HorizontalDivider()
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.credits_book_cards)) },
+                supportingContent = { Text(stringResource(R.string.credits_book_cards_licence)) },
+                modifier = Modifier.clickable { uri.openUri("https://creativecommons.org/licenses/by-sa/4.0/") },
+            )
+        }
         item(key = "software") {
             HorizontalDivider()
             ListItem(

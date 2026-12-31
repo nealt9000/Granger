@@ -246,4 +246,6 @@
     <string name="credits_read_licence">Read the licence</string>
     <string name="credits_software">Third-party software</string>
     <string name="credits_software_summary">The open-source libraries and fonts in Granger</string>
+    <string name="credits_book_cards">Book descriptions</string>
+    <string name="credits_book_cards_licence">Wikipedia contributors, CC BY-SA 4.0, shortened</string>
 </resources>

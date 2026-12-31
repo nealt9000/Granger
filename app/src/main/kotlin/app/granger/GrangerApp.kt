@@ -167,6 +167,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import org.readium.r2.shared.publication.Publication
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -1495,6 +1496,13 @@ class AppContainer(context: Context) {
 
     /** Keeps the vectors downloads matching the installed items and the catalog, from the cached catalog on. */
     fun followVectors() {
+        // GRA-226: the book cards follow the catalog, again after each successful check, on their own so that a failed or
+        // slow fetch holds nothing else up.
+        appScope.launch {
+            catalog.load()
+            catalog.state.filter { it.catalog != null }.map { it.catalog?.bookCards to it.fetchedAt }.distinctUntilChanged()
+                .collect { (entry, _) -> bookCards.update(entry) }
+        }
         appScope.launch {
             catalog.load()
             combine(catalog.state.map { it.catalog }.distinctUntilChanged(), downloads.records) { c, r -> c to r }
@@ -1832,13 +1840,51 @@ class AppContainer(context: Context) {
     /** Debug evals only (EvalActivity's `search` set with `dense=off`, Plan I8 G9): Best matches by keywords alone. */
     @Volatile var evalMeaningOff: Boolean = false
 
+    /** The query's vector, computed once for Best matches and the book cards (GRA-226). */
+    private val queryVectors = app.granger.search.SharedEmbedding { q ->
+        app.granger.research.ModelsAdapter(modelManager).embedder()?.embed(listOf(q), isQuery = true)?.single()
+    }
+
+    /** GRA-226: the book cards, kept beside the cached catalog and fetched on the app's gated client (Local only holds). */
+    private val bookCards by lazy {
+        app.granger.search.BookCards(
+            dir = File(context.filesDir, "catalog/book-cards").path,
+            fetch = { url, max -> fetchBytes(url, max) },
+            io = Dispatchers.IO,
+        )
+    }
+
+    private suspend fun fetchBytes(url: String, maxBytes: Long): ByteArray? = withContext(Dispatchers.IO) {
+        try {
+            http.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { response ->
+                val source = response.body.source()
+                if (!response.isSuccessful || source.request(maxBytes + 1)) null else source.readByteArray()
+            }
+        } catch (e: java.io.IOException) {
+            null
+        }
+    }
+
+    /** GRA-226: Search's "Books that match". */
+    val bookCardFinder: app.granger.search.BookCardFinder by lazy {
+        app.granger.search.BookCardFinder(
+            cards = bookCards, catalog = catalog, shelf = bookshelf.books, downloads = downloads,
+            // As Best matches: none without search by meaning, or while the embedder is too slow here.
+            embed = { q ->
+                if (!meaningSearch || evalMeaningOff || !embedSpeed.useMeaning()) null
+                else queryVectors.of(q, app.granger.search.SharedEmbedding.Asker.CARDS)
+            },
+            embedder = { installedEmbedderSha() }, root = { offerRoot() }, wifiOnly = { downloadPrefs.wifiOnly },
+        )
+    }
+
     val bestMatches by lazy {
         app.granger.core.research.BestMatches(
             passageFinder, denseFinder,
             // Plan SQ Phase 6: no embedder on a phone without search by meaning, and none while it is too slow here.
             embed = { q ->
                 if (!meaningSearch || evalMeaningOff || !embedSpeed.useMeaning()) null
-                else app.granger.research.ModelsAdapter(modelManager).embedder()?.embed(listOf(q), isQuery = true)?.single()
+                else queryVectors.of(q, app.granger.search.SharedEmbedding.Asker.BEST)
             },
             config = rankingConfig, sourceWeight = fictionWeight,
             articleKey = {

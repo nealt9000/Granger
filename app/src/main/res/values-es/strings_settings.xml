@@ -208,4 +208,6 @@
     <string name="credits_read_licence">Leer la licencia</string>
     <string name="credits_software">Software de terceros</string>
     <string name="credits_software_summary">Las bibliotecas libres y tipografías que incluye Granger</string>
+    <string name="credits_book_cards">Descripciones de libros</string>
+    <string name="credits_book_cards_licence">Colaboradores de Wikipedia, CC BY-SA 4.0, abreviadas</string>
 </resources>

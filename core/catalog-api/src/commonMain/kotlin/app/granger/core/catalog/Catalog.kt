@@ -4,6 +4,24 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
+/**
+ * The book cards (GRA-226): one vector per book, built from the start of its Wikipedia introduction ([url], a `.gvec`
+ * file), and the excerpts Search shows with them ([textUrl], JSON). [embedder] is the sha256 of the embedding model's
+ * file: cards built with another model are not searched.
+ */
+@Serializable
+data class BookCardsEntry(
+    val format: Int,
+    val url: String,
+    val sha256: String,
+    val sizeBytes: Long,
+    val textUrl: String,
+    val textSha256: String,
+    val textSizeBytes: Long,
+    val count: Int,
+    val embedder: String,
+)
+
 /** The signed list of packs, models and books the app can download. */
 @Serializable
 data class Catalog(
@@ -24,6 +42,8 @@ data class Catalog(
      * own books and presets. A top-level array older apps skip: they file every [books] entry into Granger Classics.
      */
     val bookSets: List<BookSet> = emptyList(),
+    /** The book cards Search shows for a described book (GRA-226); null in older catalogs. */
+    val bookCards: BookCardsEntry? = null,
 ) {
     /** Every set's books (Plan KB2): catalog items like [books], but not Granger's own collections. */
     val setBooks: List<BookEntry> get() = bookSets.flatMap { it.books }
@@ -56,7 +76,7 @@ data class Catalog(
     fun forBuild(includeUnevaluatedModels: Boolean, includeVectors: Boolean = true): Catalog {
         val evaluated = if (includeUnevaluatedModels) this else copy(models = models.filter { it.evalPassed })
         return if (includeVectors) evaluated
-        else evaluated.copy(packs = packs.map { it.copy(vectors = null) }, books = books.map { it.copy(vectors = null) })
+        else evaluated.copy(bookCards = null, packs = packs.map { it.copy(vectors = null) }, books = books.map { it.copy(vectors = null) })
     }
 
     /**

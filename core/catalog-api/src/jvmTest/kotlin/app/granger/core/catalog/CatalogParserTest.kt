@@ -659,4 +659,19 @@ class CatalogParserTest {
         assertThat(localised(pack.i18n, "es", pack.setLabel, Copy::setLabel)).isEqualTo("Todo")
         assertThat(localised(pack.i18n, "en", pack.setDescription, Copy::setDescription)).isEqualTo("La enciclopedia libre.")
     }
+
+    @Test fun bookCardsAreReadAndABadOrNewerEntryIsLeftOut() {
+        val cards = """{"format":1,"url":"https://c/v","sha256":"${"1".repeat(64)}","sizeBytes":10,"textUrl":"https://c/t",
+            "textSha256":"${"2".repeat(64)}","textSizeBytes":20,"count":3,"embedder":"${"3".repeat(64)}"}"""
+        fun parsed(entry: String): Catalog {
+            val json = """{"formatVersion":1,"generatedAt":"2026-12-01T00:00:00Z","packs":[],"models":[],"books":[],"bookCards":$entry}"""
+            return ok(parse(json.encodeToByteArray()))
+        }
+        assertThat(parsed(cards).bookCards?.count).isEqualTo(3)
+        assertThat(parsed(cards).forBuild(true, includeVectors = false).bookCards).isNull()
+        listOf(
+            cards.replace("\"format\":1", "\"format\":2"), cards.replace("https://c/t", "http://c/t"),
+            cards.replace("\"sizeBytes\":10", "\"sizeBytes\":0"), """{"format":1}""", "7",
+        ).forEach { assertThat(parsed(it).bookCards).isNull() }
+    }
 }

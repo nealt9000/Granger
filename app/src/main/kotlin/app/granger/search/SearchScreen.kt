@@ -277,6 +277,8 @@ fun SearchScreen(
                         )
                     }
                 }
+                // GRA-226: books whose introduction matches a query that asks for a book.
+                bookCards(state.bookCardsShown, onOpen = { card -> scope.launch { onOpenTab(viewModel.openCard(card)) } }, onDownload = viewModel::keepBook)
                 val titles = state.titlesFiltered
                 if (titles.isNotEmpty()) item { SectionHeader(stringResource(R.string.search_titles)) }
                 results(state, SearchGroup.TITLES, titles, { _, hit -> "t:${hit.packId}/${hit.path}" }, ::toggle) { hit ->
@@ -495,7 +497,7 @@ private fun MediaRow(
 }
 
 @Composable
-private fun SectionHeader(text: String) {
+internal fun SectionHeader(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.labelLarge,

@@ -1686,6 +1686,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                             reachOnline = container.reach.state.map { it.online },
                             fieldText = app.granger.search.ComposeSearchFieldText(),
                             pointerSource = container.packPointers,
+                            cardSource = container.bookCardFinder,
                         )
                     },
                     onOpenMatch = { match ->
