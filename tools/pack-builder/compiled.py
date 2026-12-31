@@ -90,6 +90,20 @@ def _leading(wrapper: Tag):
         yield block
 
 
+def insert_preface(body: Tag, preface: Tag, before: str) -> None:
+    """Puts `preface` under a "Preface" heading in front of the heading that is, or holds, the id `before`, at
+    that heading's level."""
+    target = body.find(id=before)
+    heading = None if target is None else (target if HEADING.match(target.name) else
+                                           target.find_parent(HEADING) or target.find_next(HEADING))
+    if heading is None:
+        raise ValueError(f"preface: no heading at id {before!r}")
+    anchor = target.find_parent("div", class_="pg_body_wrapper") or heading
+    holder = BeautifulSoup("", "lxml")
+    anchor.insert_before(_heading(holder, int(heading.name[1]), "Preface", "preface"))
+    anchor.insert_before(preface)
+
+
 def text_part(html: str) -> Tag:
     """A part given as text in the manifest, as a body."""
     soup = BeautifulSoup(f"<div>{html}</div>", "lxml")

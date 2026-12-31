@@ -32,7 +32,9 @@ line numbers in the margin or drops them, and `titleOverrides` replaces contents
 `packSections` packs a too-big page's sections into even pages rather than one page each (a Bible's chapters).
 `cutAfter` gives a Gutenberg work's last words, so whatever follows them (a publisher's catalogue) is cut.
 `cutBefore` gives the id the work starts at, so what comes before it (a later introduction) is cut, and
-`replace` swaps the source's stand-ins for characters it couldn't type (`{"@n": "n̄"}`).
+`replace` swaps the source's stand-ins for characters it couldn't type (`{"@n": "n̄"}`). `preface` adds a preface
+that the work's own transcription lacks, from another Gutenberg one (`{"gutenberg": id, "select": CSS for its
+paragraphs, "before": the id of the heading it goes in front of}`), under a "Preface" heading.
 
 Structure repairs (formatting audit 2026-11-09): `drama` turns the play pass (drama.py) off with `false`, on
 outside the drama and libretti sections with `true`, or tunes it (`{"labels": "titlecase", "prose": true,
@@ -142,6 +144,7 @@ class WorkSpec:
     verse_refs: str | None = None
     note_markers: str | None = None
     volume: str | None = None
+    preface: dict | None = None
 
     @property
     def volume_id(self) -> str:
@@ -235,6 +238,7 @@ def load(path: Path) -> Manifest:
                       drama=w.get("drama"), labels=w.get("labels"), textfix=w.get("textfix", True),
                       verse_refs=w.get("verseRefs"), note_markers=w.get("noteMarkers"),
                       rename=w.get("rename"), editor_note=w.get("editorNote", ""), volume=w.get("volume"),
+                      preface=w.get("preface"),
                       se=w.get("se"), wikisource=w.get("wikisource"), ws_skip=w.get("wsSkip", []), ws_deep=w.get("wsDeep", False),
                       parts=[_part(p) for p in w["parts"]] if w.get("parts") is not None else None)
              for w in data["works"]]
@@ -322,6 +326,8 @@ def validate(m: Manifest, rdf_for: Callable[[int], Rdf],
         if w.split_at is not None and w.split_at not in ("h1", "h2", "h3", "h4"):
             errors.append(f"{where}: splitAt must be h1-h4 or null, not {w.split_at!r}")
         errors += [f"{where}: {e}" for e in _reading_errors(w)]
+        if w.preface is not None:
+            errors += [f"{where}: {e}" for e in _preface_errors(w, m, rdf_for)]
         if w.source == "ebible":
             errors += _validate_ebible(w, ebibles, ebible_page_for)
             continue
@@ -353,6 +359,21 @@ def validate(m: Manifest, rdf_for: Callable[[int], Rdf],
             errors += _death_errors(where, w)
         if w.title_check and not _words(w.title) <= _words(rdf.title):
             errors.append(f"{where}: title {w.title!r} doesn't match Gutenberg's {rdf.title!r}")
+    return errors
+
+
+def _preface_errors(w: WorkSpec, m: Manifest, rdf_for: Callable[[int], Rdf]) -> list[str]:
+    p = w.preface
+    if (w.source != "gutenberg" or not isinstance(p, dict) or set(p) != {"gutenberg", "select", "before"}
+            or not isinstance(p["gutenberg"], int)
+            or not all(isinstance(p[k], str) and p[k].strip() for k in ("select", "before"))):
+        return ["preface must be {gutenberg, select, before} on a Gutenberg work"]
+    rdf = rdf_for(p["gutenberg"])
+    errors = []
+    if " ".join(rdf.rights.split()) != PD_RIGHTS:
+        errors.append(f"preface rights are {rdf.rights!r}")
+    if m.code not in rdf.languages:
+        errors.append(f"preface language is {rdf.languages}, not {m.code!r}")
     return errors
 
 

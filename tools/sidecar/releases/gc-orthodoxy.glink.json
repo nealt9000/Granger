@@ -1,0 +1,13 @@
+{
+ "id": "gc-orthodoxy",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-orthodoxy_2026-12-31.glink",
+ "sizeBytes": 57344,
+ "sha256": "a3d133795c032406591fc1b2dee2e4a7038a406982be71be85a57f0208c7b9fc",
+ "schemaVersion": 1,
+ "sourceSha256": "611f8b90e6edf9887e55ac141156db82c38d1d46ff09b46b89eb56b51e820d2e",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": null
+}
