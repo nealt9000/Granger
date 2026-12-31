@@ -11,6 +11,8 @@ one snapshot by its sha256 from Kiwix's metalink file. Models are listed in cura
   catalog_gen.py verify --public-key catalog/public-key.txt catalog/catalog.json
   catalog_gen.py vectors --releases tools/vectors/releases --release-url URL catalog/catalog.json
                                          # puts the search vectors on an already-built catalog (Plan R1)
+  catalog_gen.py cards --descriptor WORK/out/book-cards.release.json --release-url URL catalog/catalog.json
+                                         # puts the book cards on an already-built catalog (GRA-226)
   catalog_gen.py sets catalog/catalog.json   # puts pack_sets.json's sets and subjects on a built catalog (Plan WF)
   catalog_gen.py domains catalog/catalog.json   # puts kiwix_families.json's domains on a built catalog's untagged packs (Plan LB)
 
@@ -1424,6 +1426,30 @@ def attach_records(catalog, descriptors, release_url=None):
     return used, lines
 
 
+CARD_KEYS = ("format", "fileName", "sha256", "sizeBytes", "textFileName", "textSha256", "textSizeBytes", "count", "embedderSha256")
+
+
+def attach_cards(catalog, descriptor, release_url):
+    """
+    GRA-226: puts the book cards (tools/cards) on the catalog as the top-level `bookCards: {format, url, sha256,
+    sizeBytes, textUrl, textSha256, textSizeBytes, count, embedder}`: one vector per book, and its Wikipedia excerpt.
+    Cards embedded by another model than the catalog's can't be searched, so they are refused.
+    """
+    missing = [key for key in CARD_KEYS if key not in descriptor]
+    if missing:
+        raise SystemExit(f"book cards descriptor lacks {', '.join(missing)}")
+    if not (release_url or "").startswith("https://"):
+        raise SystemExit(f"book cards need an https release URL, got {release_url!r}")
+    embedders = [m["sha256"] for m in catalog.get("models", []) if m.get("role") == "embedder"]
+    if descriptor["embedderSha256"] not in embedders:
+        raise SystemExit("book cards were embedded by another model than the catalog's embedder; rebuild them")
+    base = release_url.rstrip("/") + "/"
+    catalog["bookCards"] = {"format": descriptor["format"], "url": base + descriptor["fileName"], "sha256": descriptor["sha256"],
+                            "sizeBytes": descriptor["sizeBytes"], "textUrl": base + descriptor["textFileName"],
+                            "textSha256": descriptor["textSha256"], "textSizeBytes": descriptor["textSizeBytes"],
+                            "count": descriptor["count"], "embedder": descriptor["embedderSha256"]}
+
+
 def check_i18n(scope, i18n):
     """
     [i18n] checked (Plan L3): a map from a language code to a map of string fields, {"es": {"title": "…"}}. Anything
@@ -1727,6 +1753,8 @@ def catalog_urls(catalog):
             urls += [s["url"] for s in entry.get("sidecars", []) if s.get("url")]
             if entry.get("records"):
                 urls += [entry["records"]["url"], entry["records"]["dirUrl"]]
+    if catalog.get("bookCards"):
+        urls += [catalog["bookCards"]["url"], catalog["bookCards"]["textUrl"]]
     for book_set_ in catalog.get("bookSets", []):  # Plan KB2: a set's books are downloads too
         for entry in book_set_.get("books", []):
             urls += entry.get("urls", [])
@@ -1874,6 +1902,8 @@ def main(argv):
     p.add_argument("file")
     p = sub.add_parser("records"); p.add_argument("--releases", required=True); p.add_argument("--release-url", required=True)
     p.add_argument("file")
+    p = sub.add_parser("cards"); p.add_argument("--descriptor", required=True, help="tools/cards' book-cards.release.json")
+    p.add_argument("--release-url", required=True); p.add_argument("file")
     p = sub.add_parser("shelves"); p.add_argument("file")
     p = sub.add_parser("booksets"); p.add_argument("file")
     p.add_argument("--curated", default=str(REPO_ROOT / "tools/catalog-gen/curated.json"))
@@ -1916,6 +1946,13 @@ def main(argv):
         hex_seed = args.key_hex or key_file.read_text().strip()
         sign_file(bytes.fromhex(hex_seed), args.file)
         print(f"wrote {args.file}.sig")
+    elif args.command == "cards":
+        path = pathlib.Path(args.file)
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+        attach_cards(catalog, json.loads(pathlib.Path(args.descriptor).read_text(encoding="utf-8")), args.release_url)
+        catalog["generatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"{path}: {catalog['bookCards']['count']} book cards")
     elif args.command == "vectors":
         path = pathlib.Path(args.file)
         catalog = json.loads(path.read_text(encoding="utf-8"))

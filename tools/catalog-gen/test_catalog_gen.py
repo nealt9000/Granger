@@ -2150,3 +2150,22 @@ def test_papers2zim_makes_book_packs_of_gutenbergs_only():
     assert cg.content_of("gutenberg_en_lcc-v", contents) == "books"
     assert cg.content_of("gutenberg_en_lcc-k", contents) == "books"
     assert cg.content_of("arxiv_en_all", contents) == ""
+
+
+def test_book_cards_go_on_the_catalog_and_are_link_checked():
+    catalog = {"packs": [], "books": [], "models": [{"role": "embedder", "sha256": "e" * 64, "url": "https://m/e"}]}
+    d = {"format": 1, "fileName": "book-cards.gvec", "sha256": "a" * 64, "sizeBytes": 10, "textFileName": "book-cards.json",
+         "textSha256": "b" * 64, "textSizeBytes": 20, "count": 2, "embedderSha256": "e" * 64}
+    cg.attach_cards(catalog, d, "https://github.com/x/releases/download/cards-1/")
+    assert catalog["bookCards"] == {
+        "format": 1, "url": "https://github.com/x/releases/download/cards-1/book-cards.gvec", "sha256": "a" * 64,
+        "sizeBytes": 10, "textUrl": "https://github.com/x/releases/download/cards-1/book-cards.json", "textSha256": "b" * 64,
+        "textSizeBytes": 20, "count": 2, "embedder": "e" * 64}
+    urls = cg.catalog_urls(catalog)
+    assert catalog["bookCards"]["url"] in urls and catalog["bookCards"]["textUrl"] in urls
+    with pytest.raises(SystemExit, match="another model"):
+        cg.attach_cards(catalog, dict(d, embedderSha256="f" * 64), "https://x")
+    with pytest.raises(SystemExit, match="https"):
+        cg.attach_cards(catalog, d, "http://x")
+    with pytest.raises(SystemExit, match="lacks count"):
+        cg.attach_cards(catalog, {k: v for k, v in d.items() if k != "count"}, "https://x")
