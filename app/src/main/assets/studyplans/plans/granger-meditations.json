@@ -1,0 +1,185 @@
+{
+  "id": "granger-meditations",
+  "version": 1,
+  "subject": "philosophy",
+  "focus": "classics",
+  "title": "The Meditations of Marcus Aurelius",
+  "language": "en",
+  "author": "Marcus Aurelius",
+  "source": "The Meditations, translated by George Long (1862)",
+  "rights": "Public domain in the USA",
+  "credit": "Materials Arranged by Granger",
+  "context": "Marcus Aurelius (121–180) was Roman emperor from 161 until his death. He wrote these twelve books in Greek, as notes to himself, in the last years of his life, parts of them while on campaign on the Danube frontier. He wrote as a Stoic, drawing on his teachers and on Epictetus.",
+  "throughLine": "“Look within. Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.” Marcus Aurelius, Book 7, section 59",
+  "schedule": "sequence",
+  "unit": "session",
+  "requirements": [
+    {
+      "id": "meditations",
+      "kind": "book",
+      "accepts": [
+        "gc-meditations"
+      ],
+      "required": true,
+      "title": "The Meditations"
+    }
+  ],
+  "units": [
+    {
+      "id": "s1",
+      "title": "Book 1",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "1.1",
+          "label": "Book 1"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Book 2",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "2.1",
+          "label": "Book 2"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Book 3",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "3.1",
+          "label": "Book 3"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Book 4",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "4.1",
+          "label": "Book 4"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Book 5",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "5.1",
+          "label": "Book 5"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Book 6",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "6.1",
+          "label": "Book 6"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "Book 7",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "7.1",
+          "label": "Book 7"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "title": "Book 8",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "8.1",
+          "label": "Book 8"
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "title": "Book 9",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "9.1",
+          "label": "Book 9"
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "title": "Book 10",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "10.1",
+          "label": "Book 10"
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "title": "Book 11",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "11.1",
+          "label": "Book 11"
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "title": "Book 12",
+      "passages": [
+        {
+          "role": "reading",
+          "group": "Marcus Aurelius",
+          "book": "meditations",
+          "target": "12.1",
+          "label": "Book 12"
+        }
+      ]
+    }
+  ]
+}

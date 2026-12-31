@@ -88,4 +88,8 @@ data class Passage(
     val target: String? = null,
     /** The [Requirement] a reading is in. */
     val book: String = "",
+    /** What the row says, for a reading that is not named by its chapter ("Phaedo, 2 of 4"). */
+    val label: String = "",
+    /** For a reading that stops partway: its closing words. */
+    val until: String = "",
 )

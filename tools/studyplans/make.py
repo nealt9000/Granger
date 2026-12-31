@@ -9,7 +9,8 @@ The plans in `plans/` are the source for the tables. M'Cheyne's is rebuilt from 
 commit 5409338). DIR holds the three Bible EPUBs as the catalog ships them, named `<catalog id>*.epub`.
 
 A plan may also read chapters of a book (GRA-219: Augustine's City of God, two volumes). DIR then holds those EPUBs too,
-and `books/<catalog id>.json` says where each of the volume's chapters starts.
+and `books/<catalog id>.json` says where each of the volume's chapters starts. The philosophy plans (GRA-232) read
+Plato and Marcus Aurelius in parts, each found by its opening words, and Aristotle by chapter.
 
 A table says, for one Bible edition, where each chapter starts (file, heading anchor, how far into the file, and the
 words there) and where each verse starts that a bundled plan's reading begins at. Run it again when a plan or a Bible
@@ -48,6 +49,45 @@ EDITIONS = ("gc-world-english-bible", "gc-berean-standard-bible", "gc-king-james
 # Books read by chapter: catalog id -> the number of its first book.
 VOLUMES = {"gc-city-of-god-volume-1": 1, "gc-city-of-god-volume-2": 14}
 VOLUME_BOOKS = {"gc-city-of-god-volume-1": 13, "gc-city-of-god-volume-2": 9}
+
+# Books read in parts (GRA-232): catalog id -> passage target -> the first words of the paragraph it starts at.
+# The targets number the parts; each passage carries its own label.
+OPENINGS = {
+    "gc-euthyphro": {"1.1": "PERSONS OF THE DIALOGUE: Socrates, Euthyphro"},
+    "gc-apology": {
+        "1.1": "How you, O Athenians, have been affected by my accusers",
+        "1.2": "There are many reasons why I am not grieved",
+    },
+    "gc-crito": {"1.1": "PERSONS OF THE DIALOGUE:Socrates, Crito"},
+    "gc-phaedo": {
+        "1.1": "PERSONS OF THE DIALOGUE:",
+        "1.2": "Cebes added: Your favorite doctrine, Socrates",
+        "1.3": "All of us, as we afterwards remarked to one another",
+        "1.4": "ECHECRATES: Yes, and equally of ourselves",
+    },
+    "gc-iliad": {
+        "9.1": "Achilles answered, “Odysseus, noble son of Laertes, I should give you formal notice",
+        "18.1": "She left the cave as she spoke",
+    },
+    "gc-meditations": {
+        "1.1": "From my grandfather Verus",
+        "2.1": "Begin the morning by saying to thyself",
+        "3.1": "We ought to consider not only that our life is daily wasting away",
+        "4.1": "That which rules within, when it is according to nature",
+        "5.1": "In the morning when thou risest unwillingly",
+        "6.1": "The substance of the universe is obedient",
+        "7.1": "What is badness?",
+        "8.1": "This reflection also tends to the removal",
+        "9.1": "He who acts unjustly acts impiously",
+        "10.1": "Wilt thou, then, my soul, never be good",
+        "11.1": "These are the properties of the rational soul",
+        "12.1": "All those things at which thou wishest to arrive",
+    },
+}
+
+# Aristotle's Ethics is read by chapter: the books on friendship, and how many chapters each has.
+ETHICS = "gc-nicomachean-ethics"
+ETHICS_BOOKS = {"Book VIII": (8, 14), "Book IX": (9, 12)}
 
 # Typing errors in the source, each checked against the readings either side of it.
 FIXES = {
@@ -297,6 +337,46 @@ def volume(edition, epub):
     return places, {k: " ".join(" ".join(v).split()) for k, v in texts.items()}
 
 
+def words(element):
+    return " ".join("".join(element.itertext()).split())
+
+
+def openings(edition, epub):
+    """"part" -> place, for each paragraph in OPENINGS; each must open exactly one paragraph in the book."""
+    found = {key: [] for key in OPENINGS[edition]}
+    for href, body in spine(epub):
+        content, elements = walk(body)
+        for element, offset in elements:
+            if local(element.tag) != "p":
+                continue
+            for key, opening in OPENINGS[edition].items():
+                if words(element).startswith(opening):
+                    found[key].append(place(href, content, offset))
+    for key, places in found.items():
+        if len(places) != 1:
+            sys.exit(f"{edition}: {key} opens {len(places)} paragraphs")
+    return {key: places[0] for key, places in found.items()}
+
+
+def ethics(epub):
+    """Standard Ebooks: an `<h2>Book VIII</h2>` per file, an `<h4>` roman numeral per chapter."""
+    places = {}
+    for href, body in spine(epub):
+        content, elements = walk(body)
+        book, chapter = None, 0
+        for element, offset in elements:
+            tag = local(element.tag)
+            if tag == "h2":
+                book = ETHICS_BOOKS.get(words(element))
+            elif tag == "h4" and book:
+                chapter += 1
+                places[f"{book[0]}.{chapter}"] = place(href, content, offset)
+    expected = [f"{b}.{c}" for b, n in ETHICS_BOOKS.values() for c in range(1, n + 1)]
+    if list(places) != expected:
+        sys.exit(f"{ETHICS}: found chapters {list(places)}")
+    return places
+
+
 def chapters_of(target):
     """"4.3-4.4" or "1.8" -> the chapters named, "4.3", "4.4"."""
     m = re.fullmatch(r"(\d+)\.(\d+)(?:-\1\.(\d+))?", target)
@@ -306,7 +386,11 @@ def chapters_of(target):
 
 
 def chapter_table(edition, epub, plans):
-    places, _ = volume(edition, epub)
+    if edition in VOLUMES:
+        places, _ = volume(edition, epub)
+    else:
+        places = ethics(epub) if edition == ETHICS else openings(edition, epub)
+    text = " ".join(" ".join(words(body) for _, body in spine(epub)).split())
     for plan in plans:
         accepts = {r["id"]: r["accepts"] for r in plan["requirements"] if r["kind"] == "book"}
         for unit in plan["units"]:
@@ -317,6 +401,8 @@ def chapter_table(edition, epub, plans):
                 for c in chapters:
                     if c not in places:
                         sys.exit(f"{edition}: no chapter {c} ({unit['id']})")
+                if passage.get("until", "") not in text:
+                    sys.exit(f"{edition}: {unit['id']}: no words \"{passage['until']}\"")
     return {"edition": edition, "chapters": places}
 
 
@@ -346,7 +432,7 @@ def main():
 
     for edition in EDITIONS:
         write(out / f"bibles/{edition}.json", table(edition, epub(edition), plans))
-    for edition in VOLUMES:
+    for edition in (*VOLUMES, *OPENINGS, ETHICS):
         write(out / f"books/{edition}.json", chapter_table(edition, epub(edition), plans))
 
 

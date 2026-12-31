@@ -58,6 +58,8 @@
         <item quantity="other">%d sessions</item>
     </plurals>
     <string name="study_needs_books">Needs: %1$s; and a Bible (World English, Berean or King James)</string>
+    <string name="study_needs_only_books">Needs: %1$s</string>
+    <string name="study_until">Ends with “%1$s”</string>
     <string name="study_get_books_line">This plan reads from %1$s.</string>
     <string name="study_get_books_line_sized">This plan reads from %1$s (%2$s).</string>
     <string name="study_get_books_failed">Couldn’t start the download. Look for the book in Browse.</string>
@@ -68,6 +70,6 @@
     </plurals>
     <plurals name="study_get_books">
         <item quantity="one">Get the book</item>
-        <item quantity="other">Get both books</item>
+        <item quantity="other">Get the books</item>
     </plurals>
 </resources>
