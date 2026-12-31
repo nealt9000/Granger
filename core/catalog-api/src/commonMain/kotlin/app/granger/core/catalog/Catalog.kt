@@ -24,6 +24,8 @@ data class Catalog(
      * own books and presets. A top-level array older apps skip: they file every [books] entry into Granger Classics.
      */
     val bookSets: List<BookSet> = emptyList(),
+    /** How much of each room the Wikipedia packs hold (GRA-223); null in older catalogs. */
+    val rooms: RoomCoverage? = null,
 ) {
     /** Every set's books (Plan KB2): catalog items like [books], but not Granger's own collections. */
     val setBooks: List<BookEntry> get() = bookSets.flatMap { it.books }
