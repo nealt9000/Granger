@@ -33,6 +33,8 @@ data class UpdatesUi(
     val wifiOnly: Boolean = true,
     /** Waiting for a yes before this many bytes go over mobile data. */
     val confirm: List<PackUpdate>? = null,
+    /** Wi-Fi only is on and this network costs money, so what's queued is waiting, not moving. */
+    val waiting: Boolean = false,
     val loaded: Boolean = false,
 ) {
     /** What Update all would queue. */
@@ -59,6 +61,7 @@ class UpdatesViewModel(
             rows = updates.map { UpdateRow(it, short[it.item.id]) },
             updating = updating(records),
             wifiOnly = prefs.wifiOnly,
+            waiting = prefs.wifiOnly && metered(),
             confirm = asking,
             loaded = true,
         )

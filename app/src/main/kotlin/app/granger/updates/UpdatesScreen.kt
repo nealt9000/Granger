@@ -115,7 +115,7 @@ fun UpdatesScreen(viewModel: UpdatesViewModel, onBack: () -> Unit, onOpenDownloa
                     supportingContent = {
                         if (row.failed) Text(stringResource(R.string.updates_stopped), color = MaterialTheme.colorScheme.error)
                         else Column {
-                            Text(stringResource(R.string.updates_updating))
+                            Text(stringResource(if (ui.waiting) R.string.downloads_reason_wifi else R.string.updates_updating))
                             LinearProgressIndicator(progress = { row.fraction }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
                         }
                     },
