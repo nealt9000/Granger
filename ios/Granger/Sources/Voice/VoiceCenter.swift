@@ -32,6 +32,9 @@ final class VoiceCenter {
     var notice: String?
     /// How many full players (music's, the audiobook's) are on screen; while any is, the mini player is hidden.
     var fullPlayersShown = 0
+    /// Counts asks to see the spoken place (GRA-244): a reader already on the page goes back to following the voice.
+    private(set) var spotAsks = 0
+    func showSpokenPlace() { spotAsks += 1 }
     /// Plan LB F4b: the one offer on the first read aloud with the iPhone's own voice (the Owl, and search by meaning's
     /// model with it where that runs); nil once answered.
     private(set) var startOffer: StartOffer?

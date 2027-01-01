@@ -89,6 +89,48 @@ final class ReadAloudUITests: XCTestCase {
         again.buttons["listen-stop"].tap()
     }
 
+    /// GRA-244: from Listen, one tap on the mini player is the book again, at the spoken sentence (not where the pages
+    /// were turned to afterwards), and Back is Listen.
+    func testTheMiniPlayerOpensTheBookBeingReadAtTheSpokenPlace() throws {
+        let voice = try env("GRANGER_TEST_VOICE")
+        let epub = try env("GRANGER_TEST_EPUB")
+        let app = launch(["-debugVoice", voice, "-debugBook", epub])
+        let progress = app.staticTexts["book-progress"]
+        XCTAssertTrue(progress.waitForExistence(timeout: 30), "the book opens")
+        showBookBars(app)
+        app.buttons["book-listen"].tap()
+        let pause = app.buttons["mini-play-pause"]
+        waitFor(pause, label: "Pause", timeout: 30)
+        sleep(3)
+        pause.tap()
+        waitFor(pause, label: "Play")
+        sleep(2)
+        showBookBars(app)
+        let spoken = progress.label
+        shot(app, "gra244-book-spoken-place")
+        // Pages turned by hand while it's paused: the saved place moves on, the spoken one doesn't.
+        for _ in 0..<8 {
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            usleep(700_000)
+        }
+        showBookBars(app)
+        XCTAssertNotEqual(progress.label, spoken, "the pages were turned")
+        app.tabBars.buttons["Listen"].tap()
+        XCTAssertTrue(app.staticTexts["listen-sentence"].waitForExistence(timeout: 10))
+        let open = app.buttons["mini-open-page"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "the mini player's Open book")
+        shot(app, "gra244-listen-with-open-book")
+        open.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["book-page"].firstMatch.waitForExistence(timeout: 20), "the reader, on Listen's stack")
+        sleep(3)
+        showBookBars(app)
+        shot(app, "gra244-back-in-the-book")
+        XCTAssertEqual(progress.label, spoken, "at the spoken place")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["listen-sentence"].waitForExistence(timeout: 10), "Back is Listen")
+        app.buttons["listen-stop"].tap()
+    }
+
     /// GRA-033: at the largest text size Listen's controls stay where they are as the sentences change, on screen.
     func testListenControlsStayPutAtTheLargestText() throws {
         let voice = try env("GRANGER_TEST_VOICE")
@@ -185,6 +227,12 @@ final class ReadAloudUITests: XCTestCase {
         waitFor(pause, label: "Play")
         app.tabBars.buttons["Listen"].tap()
         XCTAssertTrue(app.staticTexts["listen-sentence"].waitForExistence(timeout: 10))
+        // GRA-244: one tap back to the article.
+        app.buttons["mini-open-page"].tap()
+        XCTAssertTrue(app.buttons["reader-listen"].waitForExistence(timeout: 20) && app.webViews.firstMatch.waitForExistence(timeout: 20), "the article again")
+        shot(app, "gra244-back-in-the-article")
+        app.tabBars.buttons["Listen"].tap()
+        if !app.buttons["listen-stop"].waitForExistence(timeout: 3) { app.tabBars.buttons["Listen"].tap() }
         app.buttons["listen-stop"].tap()
         // The voice goes from the mini player; since Plan I6 Task 7 the last song or book stays there, paused, when there
         // is one (Android's restore()), so the mini player either goes or shows that, not the voice.

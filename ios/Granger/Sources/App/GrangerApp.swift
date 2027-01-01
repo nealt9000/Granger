@@ -166,6 +166,20 @@ struct RootView: View {
             }
     }
 
+    /// The mini player's book or article button (GRA-244): the reader on the tab you're on, so Back returns where you
+    /// were, and the page goes to the spoken sentence.
+    private func openSpokenPage(_ page: Route) {
+        let path: Binding<[Route]> = switch tab {
+        case .home: $homePath
+        case .search: $searchPath
+        case .explore: $explorePath
+        case .library: $libraryPath
+        case .listen: $listenPath
+        }
+        path.wrappedValue = SpokenPage.path(path.wrappedValue, opening: page)
+        voice?.showSpokenPlace()
+    }
+
     private var tabs: some View {
         TabView(selection: tabTaps) {
             stack($homePath) { HomeScreen() }
@@ -185,7 +199,7 @@ struct RootView: View {
                 .tabItem { Label("Listen", systemImage: "headphones") }
                 .tag(Tab.listen)
         }
-        .modifier(MiniPlayerAccessory(voice: voice) { route in listenPath = route.map { [$0] } ?? []; tab = .listen })
+        .modifier(MiniPlayerAccessory(voice: voice, onOpen: { route in listenPath = route.map { [$0] } ?? []; tab = .listen }, onRead: openSpokenPage))
         .overlay(alignment: .bottom) {
             if let notice = voice?.notice {
                 Text(notice).font(.callout).padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8)).padding(.bottom, 120)
@@ -467,6 +481,7 @@ private struct MiniPlayerAccessory: ViewModifier {
     let voice: VoiceCenter?
     /// Opens Listen, at a player when given (music's or the audiobook's).
     let onOpen: (Route?) -> Void
+    let onRead: (Route) -> Void
 
     func body(content: Content) -> some View {
         if #available(iOS 26.1, *) {
@@ -479,7 +494,7 @@ private struct MiniPlayerAccessory: ViewModifier {
     }
 
     @ViewBuilder private var mini: some View {
-        if let voice { MiniPlayer(voice: voice, onOpen: onOpen) }
+        if let voice { MiniPlayer(voice: voice, onOpen: onOpen, onRead: onRead) }
     }
 }
 

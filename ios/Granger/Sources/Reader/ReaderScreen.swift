@@ -93,6 +93,7 @@ struct ReaderScreen: View {
         // The sentence being read, marked on the page and followed (Android's ReadAloudScript mark).
         .onChange(of: voice?.progress) { markSentence() }
         .onChange(of: readingThisPage) { markSentence() }
+        .onChange(of: voice?.spotAsks) { if readingThisPage { following = true; markSentence() } }
         .task(id: path) {
             guard let core else { return }
             let found = try? await core.library.articleFooter(packId: pack ?? core.pack(for: lang), path: path)
@@ -367,6 +368,8 @@ extension ReaderScreen {
         Task { @MainActor in
             guard let fraction = try? await core.library.packPosition(packId: pack, path: p)?.floatValue, fraction > 0.01 else { return }
             controller.evaluate("(function(){var h=document.documentElement.scrollHeight-window.innerHeight;window.scrollTo(0,Math.max(0,h)*\(fraction));return ''})()")
+            // The voice's sentence, where it's reading this page, over the saved place.
+            if readingThisPage { markSentence() }
         }
     }
 

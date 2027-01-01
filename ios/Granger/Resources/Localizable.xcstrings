@@ -8599,6 +8599,16 @@
         }
       }
     },
+    "Open book" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el libro"
+          }
+        }
+      }
+    },
     "Open in %@" : {
       "localizations" : {
         "es" : {
