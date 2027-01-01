@@ -153,6 +153,51 @@ final class SearchExtrasUITests: XCTestCase {
         shot(app, "media-card-icon")
     }
 
+    /// GRA-074: Best matches land above the rows already showing; a tap where a row was opens nothing, and the same tap
+    /// later opens what is there. The guard's 0.4 s is held to 30 s (`-debugMovedSettle`), which a UI test can tap inside.
+    func testATapOnARowThatJustMovedIsIgnored() throws {
+        let zim = try env("GRANGER_TEST_ZIM")
+        let app = launch(["-debugPack", zim, "-debugBestDelay", "10000", "-debugMovedSettle", "30"])
+        let looking = app.staticTexts["search-best-looking"]
+        search(app, "bread", until: looking)
+        let hits = app.buttons.matching(NSPredicate(format: "identifier == 'search-hit'"))
+        XCTAssertTrue(hits.firstMatch.waitForExistence(timeout: 8), "a title match shows while Best matches are looked for")
+        XCTAssertTrue(looking.exists, "still looking")
+        app.keyboards.buttons["search"].firstMatch.tapIfThere()
+        // Where the title rows stand before the slower section lands.
+        let before = hits.allElementsBoundByIndex.filter { $0.isHittable }.map { ($0.label, $0.frame) }
+        XCTAssertFalse(before.isEmpty, "title rows on screen")
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: looking)
+        wait(for: [gone], timeout: 30)
+        // A row that now stands where another one was.
+        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'based.cooking'")).allElementsBoundByIndex.filter { $0.isHittable }
+        let landed = rows.first { row in
+            let middle = CGPoint(x: row.frame.midX, y: row.frame.midY)
+            return before.contains { $0.1.contains(middle) && $0.0 != row.label }
+        }
+        let row = try XCTUnwrap(landed, "a row landed where another was")
+        let spot = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: row.frame.midX, dy: row.frame.midY))
+        shot(app, "moved-before-tap")
+        spot.tap()
+        // A best match opens the article's card first, with this button; a title opens the page itself.
+        let card = app.buttons["Read the full article"]
+        XCTAssertFalse(card.waitForExistence(timeout: 4), "the tap on a row that just moved is ignored")
+        XCTAssertFalse(app.webViews.firstMatch.exists, "no page either")
+        shot(app, "moved-after-tap")
+        Thread.sleep(forTimeInterval: 30)
+        spot.tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "later the same tap opens it")
+        shot(app, "moved-later")
+    }
+
+    /// GRA-204: above 99 the Downloads badge reads "99+", and the screen reader hears the count.
+    func testTheDownloadsBadgeStopsAt99Plus() {
+        let app = launch(["-debugDownloadCount", "140"])
+        app.tabBars.buttons["Library"].tap()
+        XCTAssertTrue(app.buttons["Downloads, 140"].waitForExistence(timeout: 20), "the count read out")
+        shot(app, "downloads-badge")
+    }
+
     /// A medical query's results carry Ask's banner (Android's, Plan SQ Decision 8); and while Best matches are looked for
     /// (held back by `-debugBestDelay`), "Looking through your library…" stands under their heading.
     func testMedicalBannerAndLookingLine() throws {
@@ -374,4 +419,8 @@ final class PointingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["gx-define-close"].waitForExistence(timeout: 30), "the sheet again")
         XCTAssertFalse(keep.waitForExistence(timeout: 5), "not offered again")
     }
+}
+
+private extension XCUIElement {
+    func tapIfThere() { if exists && isHittable { tap() } }
 }

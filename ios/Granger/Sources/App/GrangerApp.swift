@@ -315,6 +315,18 @@ struct RootView: View {
             }
             return
         }
+        // `-debugScanSample YES`: a scan's OCR text, made in the shared core, filed as archive.org's would be, then opened
+        // from the shelf: the e-book shows neither its running heads nor its broken words (GRA-128).
+        if homePath.isEmpty, UserDefaults.standard.bool(forKey: "debugScanSample"), let core, !debugImported {
+            debugImported = true
+            Task { @MainActor in
+                guard let id = try? await core.library.debugArchiveScan(),
+                      (try? await core.library.book(id: id)) != nil else { debugNotice = "scan: failed"; return }
+                debugNotice = "scan: filed"
+                homePath = [.book(id: id)]
+            }
+            return
+        }
         // `-debugBook <path on the Mac>`: that EPUB or PDF is imported into the shelf and opened (Plan I5 Task 5).
         if homePath.isEmpty, let path = UserDefaults.standard.string(forKey: "debugBook"), let core {
             Task { @MainActor in

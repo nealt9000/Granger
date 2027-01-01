@@ -149,6 +149,7 @@ struct RoomScreen: View {
         VStack(alignment: .leading, spacing: 10) {
             let eyebrow = ui.facet == nil ? L("The whole subject") : (ui.count < 50 ? L("A small room in \(subjectName)") : L("A room in \(subjectName)"))
             SpreadHead(eyebrow: eyebrow, title: title, standfirst: standfirst(ui), large: true)
+            KeepRoomRow(subjectId: subjectId, facetId: facetId, name: title)
         }
         .padding(.horizontal, 16)
         if let story = ui.room?.story, !story.isEmpty {
