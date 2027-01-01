@@ -40,6 +40,39 @@ class CatalogRepositoryTest {
         assertThat(File(cacheDir, "catalog.json.sig").exists()).isTrue()
     }
 
+    @Test fun anUnchangedCatalogIsNotFetchedAgain() = test {
+        serve(catalogJson())
+        http.etags[url] = "\"v1\""
+        repo().refresh()
+        http.requested.clear()
+
+        val later = CatalogRepository(http.client(), url, TestKeys.PUBLIC, cacheDir, true, dispatcher, now = { 99_000L })
+        later.refresh()
+        assertThat(http.notModified).containsExactly(url)
+        assertThat(http.requested).containsExactly(url)
+        assertThat(later.state.value.error).isNull()
+        assertThat(later.state.value.fetchedAt).isEqualTo(99_000L)
+        assertThat(later.state.value.catalog!!.packs.single().id).isEqualTo("med")
+
+        // A new catalog has a new ETag and is taken.
+        serve(catalogJson(packTitle = "WikiMed 2"))
+        http.etags[url] = "\"v2\""
+        later.refresh()
+        assertThat(later.state.value.catalog!!.packs.single().title).isEqualTo("WikiMed 2")
+    }
+
+    @Test fun anETagIsNotSentWithoutAVerifiedCache() = test {
+        serve(catalogJson())
+        http.etags[url] = "\"v1\""
+        repo().refresh()
+        File(cacheDir, "catalog.json.sig").writeText("broken")
+
+        val fresh = repo()
+        fresh.refresh()
+        assertThat(http.notModified).isEmpty()
+        assertThat(fresh.state.value.catalog).isNotNull()
+    }
+
     @Test fun loadUsesTheCacheWithoutTheNetwork() = test {
         serve(catalogJson())
         repo().refresh()

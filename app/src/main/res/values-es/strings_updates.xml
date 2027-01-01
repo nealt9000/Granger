@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="updates_packs">
+        <item quantity="one">%1$d paquete tiene una actualización</item>
+        <item quantity="many">%1$d de paquetes tienen actualizaciones</item>
+        <item quantity="other">%1$d paquetes tienen actualizaciones</item>
+    </plurals>
+    <plurals name="updates_items">
+        <item quantity="one">%1$d actualización disponible</item>
+        <item quantity="many">%1$d de actualizaciones disponibles</item>
+        <item quantity="other">%1$d actualizaciones disponibles</item>
+    </plurals>
+    <string name="updates_title">Actualizaciones</string>
+    <string name="updates_channel">Actualizaciones</string>
+    <string name="updates_notice_size">%1$s por descargar</string>
+    <string name="updates_notice_wifi">%1$s, se descarga con wifi</string>
+    <string name="updates_all">Actualizar todo</string>
+    <string name="updates_not_now">Ahora no</string>
+    <string name="updates_all_size">Actualizar todo (%1$s)</string>
+    <string name="updates_one">Actualizar</string>
+    <string name="updates_wifi_note">Las descargas esperan a tener wifi. La versión anterior se queda hasta que llegue la nueva.</string>
+    <string name="updates_keep_note">La versión anterior se queda hasta que llegue la nueva.</string>
+    <string name="updates_needs">%1$s, necesita %2$s más de espacio</string>
+    <string name="updates_updating">Actualizando</string>
+    <string name="updates_stopped">La actualización se detuvo. La versión anterior sigue funcionando.</string>
+    <string name="updates_none">Todo está al día.</string>
+    <string name="updates_mobile_title">¿Usar datos móviles?</string>
+    <string name="updates_mobile_text">Se descargarán %1$s con una conexión de uso medido.</string>
+    <string name="updates_mobile_yes">Descargar</string>
+    <string name="updates_card_sub">%1$s por descargar</string>
+    <string name="updates_offer">Avisarme de las actualizaciones</string>
+    <string name="updates_setting">Avisarme de las actualizaciones</string>
+    <string name="updates_setting_summary">Una notificación, como mucho una vez por semana</string>
+</resources>

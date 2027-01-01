@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import app.granger.core.downloads.DOWNLOADS_LINK
+import app.granger.updates.UPDATES_LINK
+import app.granger.updates.UPDATE_ALL_LINK
 import app.granger.core.library.BookIds
 import app.granger.core.library.Bookshelf
 import app.granger.ebook.ReadiumFragmentFactory
@@ -56,6 +58,7 @@ class MainActivity : FragmentActivity() {
 
     /** Counts requests to show Downloads (a download notification's tap); each new one opens it. */
     private val openDownloads = mutableIntStateOf(0)
+    private val openUpdates = mutableIntStateOf(0)
     private val openStudy = mutableIntStateOf(0)
     /**
      * Debug only (Plan O1): `--es online_title Moon` opens an article online; `--es local_only on|off|never` sets the
@@ -116,6 +119,7 @@ class MainActivity : FragmentActivity() {
         // Not on a re-creation: the intent that started this activity was already handled then.
         if (savedInstanceState == null && opensPlayer(intent)) openPlayer.intValue++
         if (savedInstanceState == null && opensDownloads(intent)) openDownloads.intValue++
+        if (savedInstanceState == null) takeUpdatesLink(intent)
         if (savedInstanceState == null && opensStudy(intent)) openStudy.intValue++
         if (BuildConfig.DEBUG) intent?.getStringExtra("local_only")?.let { debugNetwork(it) }
         if (BuildConfig.DEBUG) intent?.getStringExtra("online_title")?.let { openOnline.value = it }
@@ -156,7 +160,7 @@ class MainActivity : FragmentActivity() {
                 } else {
                     CompositionLocalProvider(LocalPackCovers provides container.gutenbergCovers::thumbnail, app.granger.online.LocalMarks provides container.marks, app.granger.online.LocalRoomKeep provides container.roomKeep, app.granger.online.LocalReach provides container.reachControl, app.granger.online.LocalHints provides container.hints) {
                         GrangerNavHost(
-                            container, decided, openPlayerRequests = openPlayer.intValue, openDownloadsRequests = openDownloads.intValue,
+                            container, decided, openPlayerRequests = openPlayer.intValue, openDownloadsRequests = openDownloads.intValue, openUpdatesRequests = openUpdates.intValue,
                             openStudyRequests = openStudy.intValue,
                             openOnlineTitle = openOnline.value,
                         )
@@ -190,11 +194,21 @@ class MainActivity : FragmentActivity() {
         setIntent(intent)
         if (opensPlayer(intent)) openPlayer.intValue++
         if (opensDownloads(intent)) openDownloads.intValue++
+        takeUpdatesLink(intent)
         if (opensStudy(intent)) openStudy.intValue++
         if (BuildConfig.DEBUG) intent.getStringExtra("local_only")?.let { debugNetwork(it) }
         if (BuildConfig.DEBUG) intent.getStringExtra("online_title")?.let { openOnline.value = it }
         if (BuildConfig.DEBUG && intent.getStringExtra("kept_clear") == "all") (application as GrangerApp).container.debugClearKept()
         if (BuildConfig.DEBUG) intent.getStringExtra("preview_no_wikipedia")?.let { (application as GrangerApp).container.networkPolicy.setPreviewNoWikipedia(it == "on") }
+    }
+
+    /** The update notice: the Updates screen, and for its Update all the screen is told to. Not from Recents. */
+    private fun takeUpdatesLink(intent: Intent?) {
+        if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val link = intent.data?.toString()
+        if (link != UPDATES_LINK && link != UPDATE_ALL_LINK) return
+        if (link == UPDATE_ALL_LINK) container.updateAllAsked.value = true
+        openUpdates.intValue++
     }
 
     private fun debugNetwork(value: String) {

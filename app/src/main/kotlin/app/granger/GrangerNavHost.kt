@@ -422,6 +422,8 @@ internal fun inLibraryRoute(kind: ArchiveKind, identifier: String): Any =
 @Serializable object ReadinessRoute
 /** What's downloading, what stopped and what landed today (Plan U3b Decision 1). */
 @Serializable object DownloadsRoute
+/** What's newer than what the phone has (GRA-243). */
+@Serializable object UpdatesRoute
 /** Settings → Voice (Plan V1). */
 @Serializable object VoiceRoute
 /** Settings → Appearance → Language (Plan L2 Task 3). */
@@ -455,7 +457,7 @@ internal fun railToolOf(
     destination.hasRoute<ListenRoute>() || destination.hasRoute<ListenPlayerRoute>() || destination.hasRoute<LibriVoxRoute>() ||
         destination.isMusic() || destination.isAudiobooks() -> RailTool.LISTEN
     destination.hasRoute<LibraryRoute>() || destination.hasRoute<CollectionRoute>() ||
-        destination.hasRoute<DownloadsRoute>() || destination.hasRoute<GetMoreRoute>() || destination.hasRoute<ReadinessRoute>() -> RailTool.LIBRARY
+        destination.hasRoute<DownloadsRoute>() || destination.hasRoute<UpdatesRoute>() || destination.hasRoute<GetMoreRoute>() || destination.hasRoute<ReadinessRoute>() -> RailTool.LIBRARY
     destination.hasRoute<SearchRoute>() -> RailTool.SEARCH
     destination.hasRoute<ResearchRoute>() -> RailTool.RESEARCH
     destination.hasRoute<SettingsRoute>() || destination.hasRoute<MediaSettingsRoute>() || destination.hasRoute<LanguageRoute>() ||
@@ -600,7 +602,7 @@ private fun StudyPlans(container: AppContainer, activeId: String?, nav: androidx
 }
 
 @Composable
-fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerRequests: Int = 0, openDownloadsRequests: Int = 0, openOnlineTitle: String? = null, openStudyRequests: Int = 0) {
+fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerRequests: Int = 0, openDownloadsRequests: Int = 0, openOnlineTitle: String? = null, openStudyRequests: Int = 0, openUpdatesRequests: Int = 0) {
     val nav = rememberNavController()
     val shell = rememberShellState()
     // True only for the first resume navigation; read when that navigation's transitions are chosen.
@@ -705,6 +707,8 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
     LaunchedEffect(openPlayerRequests) { if (openPlayerRequests > 0 && Features.PLAYER) { player?.resetTab(); nav.showPlayer() } }
     // A download notification's tap: Downloads, over whatever the launch opened.
     LaunchedEffect(openDownloadsRequests) { if (openDownloadsRequests > 0) nav.navigate(DownloadsRoute) { launchSingleTop = true } }
+    // The update notice's tap, or its Update all.
+    LaunchedEffect(openUpdatesRequests) { if (openUpdatesRequests > 0) nav.navigate(UpdatesRoute) { launchSingleTop = true } }
     // The reading widget's tap.
     LaunchedEffect(openStudyRequests) { if (openStudyRequests > 0) nav.navigate(PlanRoute()) { launchSingleTop = true } }
     // Debug only (Plan O1): open a live Wikipedia article (`--es online_title Moon`).
@@ -1850,6 +1854,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     },
                     seen = container.seen,
                     content = container.contentPrefs,
+                    updates = container.updatePrefs,
                     online = if (Features.ONLINE) app.granger.online.OnlineSettingsSource(container.onlinePrefs, container.savedStore, container.reachControl) else null,
                     onModels = { nav.navigate(SourceRoute(CatalogScope.MODELS)) },
                     onSetUpAgain = { nav.navigate(OnboardingRoute(outfit = true)) { launchSingleTop = true } },
@@ -1983,6 +1988,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                                 noPicture = container.contentFilter::noPicture,
                             ),
                             container.shelves, container.media, container.homePrefs, tidyDismissals = container.tidyDismissals,
+                            updates = container.availableUpdates.flow, updatePrefs = container.updatePrefs,
                             knowledge = container.knowledgeLanguages.languages, appLanguage = container.appLanguages.code,
                             wanderOf = { scope ->
                                 WanderModel(
@@ -2014,6 +2020,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     },
                     onReadiness = { nav.navigate(ReadinessRoute) { launchSingleTop = true } },
                     onOpenDownloads = { nav.navigate(DownloadsRoute) { launchSingleTop = true } },
+                    onOpenUpdates = { nav.navigate(UpdatesRoute) { launchSingleTop = true } },
                     crashNotice = if (crashNotice != null) CrashNotice(onSend = { feedbackOpen = true }, onDismiss = { crashLog?.acknowledge() }) else null,
                     onOpenTab = ::showTab,
                     onPlay = ::resumePlay,
@@ -2132,6 +2139,23 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     // Start reading now (Plan O5): onboarding ends on Explore.
                     onReadNow = { nav.popBackStack(); nav.navigate(ExploreRoute) { launchSingleTop = true } },
                     onSeeDomain = { domain -> nav.navigate(SourceRoute(CatalogScope.KIWIX, domain)) },
+                )
+            }
+            composable<UpdatesRoute> {
+                val context = LocalContext.current.applicationContext
+                app.granger.updates.UpdatesScreen(
+                    viewModel = viewModel {
+                        app.granger.updates.UpdatesViewModel(
+                            container.availableUpdates, container.downloads, container.downloadPrefs,
+                            // The same measure the download queue uses, so the plan and the queue agree.
+                            //noinspection UsableSpace
+                            freeBytes = { java.io.File(it).usableSpace },
+                            metered = { !app.granger.core.downloads.isUnmetered(context) },
+                            updateAllAsked = container.updateAllAsked,
+                        )
+                    },
+                    onBack = { nav.popBackStack() },
+                    onOpenDownloads = { nav.navigate(DownloadsRoute) { launchSingleTop = true } },
                 )
             }
             composable<DownloadsRoute> {

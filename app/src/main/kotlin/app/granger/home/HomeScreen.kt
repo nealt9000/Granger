@@ -87,6 +87,10 @@ class DownloadsCardActions(
     /** A tidy offer's Remove and Keep both (Plan WF Decision 5). */
     val onTidyRemove: (app.granger.sources.TidyOffer) -> Unit = {},
     val onTidyKeep: (app.granger.sources.TidyOffer) -> Unit = {},
+    /** The update card (GRA-243). */
+    val onOpenUpdates: () -> Unit = {},
+    val onDismissUpdates: (UpdatesCard) -> Unit = {},
+    val onUpdatesOffered: () -> Unit = {},
 )
 
 /** What the screen can do for a feed. */
@@ -107,6 +111,7 @@ fun HomeScreen(
     /** The downloads card opens Downloads, where the whole queue is (Plan DL Decision 7). */
     onOpenDownloads: () -> Unit = {},
     crashNotice: CrashNotice? = null,
+    onOpenUpdates: () -> Unit = {},
     onOpenTimeline: (app.granger.core.library.TimeMark?) -> Unit = {},
     onOpenGames: () -> Unit = {},
     /** Ready offline (Plan O3 Task 8); null shows the Readiness strip as before. */
@@ -122,10 +127,12 @@ fun HomeScreen(
     }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val actions = remember(viewModel) { FeedActions(viewModel::addFeed, viewModel::removeFeed, viewModel::moveFeed) }
+    val openUpdates by androidx.compose.runtime.rememberUpdatedState(onOpenUpdates)
     val cardActions = remember(viewModel) {
         DownloadsCardActions(
             viewModel::pauseDownloads, viewModel::resumeDownloads, viewModel::retryStopped, viewModel::dismissStopped,
             viewModel::removeSmaller, viewModel::keepBoth,
+            { openUpdates() }, viewModel::dismissUpdates, viewModel::updatesOffered,
         )
     }
     val wanderModel = viewModel.wander
@@ -224,7 +231,7 @@ fun HomeContent(
     LaunchedEffect(listState) {
         listState.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) touched = true }
     }
-    val keys = listOfNotNull(crashNotice?.let { "crash" }, ui.downloads?.let { "downloads" }) + ui.tidy.map { it.key } + parts.map { it.token }
+    val keys = listOfNotNull(crashNotice?.let { "crash" }, ui.downloads?.let { "downloads" }, ui.updates?.let { "updates" }) + ui.tidy.map { it.key } + parts.map { it.token }
     LaunchedEffect(keys, today != null) {
         if (!touched && (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)) listState.scrollToItem(0)
     }
@@ -278,6 +285,15 @@ fun HomeContent(
             crashNotice?.let { notice -> item(key = "crash") { HomeSection("crash-section", bottom = 0.dp) { CrashNoticeRow(notice) } } }
             ui.downloads?.let { card ->
                 item(key = "downloads") { HomeSection("downloads-section", bottom = 0.dp) { DownloadsCardView(card, onOpenDownloads, downloadsActions) } }
+            }
+            ui.updates?.let { card ->
+                item(key = "updates") {
+                    HomeSection("updates-section", bottom = 0.dp) {
+                        app.granger.updates.UpdatesCardView(
+                            card, downloadsActions.onOpenUpdates, { downloadsActions.onDismissUpdates(card) }, downloadsActions.onUpdatesOffered,
+                        )
+                    }
+                }
             }
             for (offer in ui.tidy) {
                 item(key = "tidy-${offer.key}") {

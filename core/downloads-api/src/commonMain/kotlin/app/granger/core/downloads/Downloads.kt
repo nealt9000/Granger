@@ -54,6 +54,23 @@ interface Downloads {
     /** Checks the cap and free space on [volumeRoot], then queues [spec], which needn't be in the catalog. */
     suspend fun enqueue(spec: DownloadSpec, volumeRoot: String, wifiOnly: Boolean): EnqueueResult
 
+    /**
+     * Queues the updates that fit, smallest first, each on the volume named ([planUpdates]); the rest come back as
+     * skipped. One already queued or installed is left alone.
+     */
+    suspend fun enqueueUpdates(updates: List<UpdateRequest>, wifiOnly: Boolean): UpdatePlan {
+        val fits = mutableListOf<UpdateRequest>()
+        val skipped = mutableListOf<SkippedUpdate>()
+        for (update in updates.sortedBy { it.newBytes }) {
+            when (val result = enqueue(update.spec, update.volumeRoot, wifiOnly)) {
+                EnqueueResult.Queued -> fits += update
+                is EnqueueResult.NoSpace -> skipped += SkippedUpdate(update, result.neededBytes)
+                else -> Unit
+            }
+        }
+        return UpdatePlan(fits, skipped)
+    }
+
     /** Queues a failed download again, with a fresh checksum retry. */
     suspend fun retry(itemId: String)
 
@@ -216,29 +233,36 @@ class DownloadManager(
                 .sumOf { it.sizeBytes - it.bytesDone },
         )
         if (verdict != EnqueueResult.Queued) return@withLock verdict
-        val t = now()
-        val record = DownloadRecord(
-            itemId = spec.itemId,
-            hash = spec.hash,
-            hashAlgorithm = spec.hashAlgorithm,
-            kind = spec.kind,
-            title = spec.title,
-            urls = spec.urls,
-            sizeBytes = spec.sizeBytes,
-            filePath = Files.join(root, spec.relativePath),
-            snapshotDate = spec.snapshotDate,
-            groupId = spec.groupId,
-            wifiOnly = wifiOnly,
-            state = DownloadState.QUEUED,
-            createdAt = t,
-            updatedAt = t,
-            // Something you start yourself goes next; a pack's vectors, queued as it installs, follow right after it.
-            queueOrder = nextOrder(),
-        )
+        // Something you start yourself goes next; a pack's vectors, queued as it installs, follow right after it.
+        val record = spec.toRecord(root, wifiOnly, now(), nextOrder())
         startRoundIfIdle()
         dao.upsert(record)
         wake()
         EnqueueResult.Queued
+    }
+
+    override suspend fun enqueueUpdates(updates: List<UpdateRequest>, wifiOnly: Boolean): UpdatePlan = mutex.withLock {
+        val all = dao.getAll()
+        val wanted = updates
+            .map { it.copy(volumeRoot = it.volumeRoot.trimEnd('/')) }
+            .filter { update ->
+                all.none { it.itemId == update.spec.itemId && (it.isActive || it.hash == update.spec.hash) }
+            }
+        val available = wanted.map { it.volumeRoot }.distinct().associateWith { root ->
+            val queued = all.filter { it.isActive && it.filePath.startsWith(root + Files.SEP) }.sumOf { it.sizeBytes - it.bytesDone }
+            withContext(io) { freeBytes(root) } - queued
+        }
+        val plan = planUpdates(wanted) { available.getValue(it) }
+        if (plan.fits.isEmpty()) return@withLock plan
+        val t = now()
+        val base = nextOrder(plan.fits.size)
+        val records = plan.fits.mapIndexed { i, update ->
+            update.spec.toRecord(update.volumeRoot, wifiOnly, t, base + i)
+        }
+        startRoundIfIdle()
+        dao.upsertAll(records)
+        wake()
+        plan
     }
 
     override suspend fun enqueueGroup(
@@ -273,25 +297,7 @@ class DownloadManager(
         if (verdict != EnqueueResult.Queued) return@withLock verdict
         val t = now()
         val base = if (next) nextOrder(toFetch.size) else backOrder()
-        val records = toFetch.mapIndexed { i, spec ->
-            DownloadRecord(
-                itemId = spec.itemId,
-                hash = spec.hash,
-                hashAlgorithm = spec.hashAlgorithm,
-                kind = spec.kind,
-                title = spec.title,
-                urls = spec.urls,
-                sizeBytes = spec.sizeBytes,
-                filePath = Files.join(root, spec.relativePath),
-                snapshotDate = spec.snapshotDate,
-                groupId = groupId,
-                wifiOnly = wifiOnly,
-                state = DownloadState.QUEUED,
-                createdAt = t,
-                updatedAt = t,
-                queueOrder = base + i,
-            )
-        }
+        val records = toFetch.mapIndexed { i, spec -> spec.toRecord(root, wifiOnly, t, base + i, groupId) }
         startRoundIfIdle()
         dao.upsertAll(records)
         wake()
@@ -315,6 +321,25 @@ class DownloadManager(
         dao.upsertAll(queued)
         wake()
     }
+
+    private fun DownloadSpec.toRecord(root: String, wifiOnly: Boolean, t: Long, order: Long, group: String? = groupId) =
+        DownloadRecord(
+            itemId = itemId,
+            hash = hash,
+            hashAlgorithm = hashAlgorithm,
+            kind = kind,
+            title = title,
+            urls = urls,
+            sizeBytes = sizeBytes,
+            filePath = Files.join(root, relativePath),
+            snapshotDate = snapshotDate,
+            groupId = group,
+            wifiOnly = wifiOnly,
+            state = DownloadState.QUEUED,
+            createdAt = t,
+            updatedAt = t,
+            queueOrder = order,
+        )
 
     /** Back to waiting with a fresh set of tries and checksum retries. */
     private fun DownloadRecord.requeued(t: Long) =
