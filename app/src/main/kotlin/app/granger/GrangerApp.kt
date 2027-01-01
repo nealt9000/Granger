@@ -243,6 +243,7 @@ open class GrangerApp : Application(), DownloadsHost {
         if (Features.PLAYER) startMedia()
         startVectorDownloads()
         startGutenbergSync()
+        startUpdateChecks()
         resumeDownloads()
     }
 
@@ -266,6 +267,9 @@ open class GrangerApp : Application(), DownloadsHost {
 
     /** Gutenberg packs' books follow their packs (Plan GB). JVM tests swap this out (`TestGrangerApp`). */
     protected open fun startGutenbergSync() = container.followGutenberg()
+
+    /** The daily look for updates (GRA-243). */
+    protected open fun startUpdateChecks() = app.granger.updates.UpdateCheckWorker.schedule(this)
 
     /** Search vectors follow their pack or book (Plan R1 Task 10). JVM tests swap this out (`TestGrangerApp`). */
     protected open fun startVectorDownloads() = container.followVectors()
@@ -1161,6 +1165,27 @@ class AppContainer(context: Context) {
 
     /** Whether something may be fetched now: online, Local only off, the privacy line seen. */
     fun canFetchOnline(): Boolean = reach.now.online && networkPolicy.privacySeen.value
+
+    /** Updates for what's on the phone (GRA-243): what Granger remembers telling, the list, and the daily check. */
+    val updatePrefs: app.granger.updates.UpdatePrefs by lazy { app.granger.updates.SharedUpdatePrefs(appContext) }
+    val availableUpdates by lazy {
+        app.granger.updates.AvailableUpdates(
+            catalog, downloads, library, bookshelf,
+            roots = { appContext.getExternalFilesDirs(null).filterNotNull().filter { android.os.Environment.getExternalStorageState(it) == android.os.Environment.MEDIA_MOUNTED }.map { it.path } },
+            preferredRoot = { downloadPrefs.volumePath },
+        )
+    }
+    val updateCheck by lazy {
+        val notices = app.granger.updates.UpdateNotifications(appContext)
+        app.granger.updates.UpdateCheck(
+            mayFetch = { networkGate.open && canFetchOnline() }, catalog = catalog, available = availableUpdates::now,
+            prefs = updatePrefs, mayNotify = notices::allowed, notify = { notices.show(it, downloadPrefs.wifiOnly) },
+            clear = notices::cancel,
+        )
+    }
+
+    /** Set by the update notice's Update all, for the Updates screen to take. */
+    val updateAllAsked = kotlinx.coroutines.flow.MutableStateFlow(false)
 
     /** Plan BK: the catalog pack [packEntryId]'s collection, read online (or from Saved for now); null without one. */
     suspend fun remoteCollection(packEntryId: String): app.granger.online.RemoteCollection? {

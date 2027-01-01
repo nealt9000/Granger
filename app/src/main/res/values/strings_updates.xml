@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- GRA-243: something on the phone has a newer version. Notification title and Home card, when all are knowledge packs. -->
+    <plurals name="updates_packs">
+        <item quantity="one">%1$d pack has an update</item>
+        <item quantity="other">%1$d packs have updates</item>
+    </plurals>
+    <!-- The same, when books, voices or models are among them. -->
+    <plurals name="updates_items">
+        <item quantity="one">%1$d update is ready</item>
+        <item quantity="other">%1$d updates are ready</item>
+    </plurals>
+    <!-- The screen's title. -->
+    <string name="updates_title">Updates</string>
+    <!-- The notification channel's name in the phone's settings. -->
+    <string name="updates_channel">Updates</string>
+    <!-- Notification text; the download size. -->
+    <string name="updates_notice_size">%1$s to download</string>
+    <string name="updates_notice_wifi">%1$s, downloads on Wi-Fi</string>
+    <string name="updates_all">Update all</string>
+    <string name="updates_not_now">Not now</string>
+    <string name="updates_all_size">Update all (%1$s)</string>
+    <!-- One item\'s button. -->
+    <string name="updates_one">Update</string>
+    <string name="updates_wifi_note">Downloads wait for Wi-Fi. The old version stays until the new one is in.</string>
+    <string name="updates_keep_note">The old version stays until the new one is in.</string>
+    <!-- Under an item that doesn\'t fit: its download size, then how much more space it needs. -->
+    <string name="updates_needs">%1$s, needs %2$s more space</string>
+    <string name="updates_updating">Updating</string>
+    <string name="updates_stopped">The update stopped. The old version still works.</string>
+    <string name="updates_none">Everything is up to date.</string>
+    <string name="updates_mobile_title">Use mobile data?</string>
+    <string name="updates_mobile_text">This downloads %1$s over a metered connection.</string>
+    <string name="updates_mobile_yes">Download</string>
+    <!-- Home card\'s second line. -->
+    <string name="updates_card_sub">%1$s to download</string>
+    <!-- Home card\'s button, shown once when notifications are off. -->
+    <string name="updates_offer">Notify me about updates</string>
+    <string name="updates_setting">Tell me about updates</string>
+    <string name="updates_setting_summary">A notification, at most once a week</string>
+</resources>

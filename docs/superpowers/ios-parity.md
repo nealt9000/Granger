@@ -109,6 +109,7 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | Book packs as collections (Gutenberg, nautilus, African Storybook), manifests | Same | I4 (packs), I5 (reading) | [x] (I5 Task 6: a book pack opens as its Library collection, with provenance, manifest sections and works in parts; its books open in the reader) |
 | Classics volumes (2026-11-21): Granger Classics in 10 volumes, Clásicos Granger in 8, each under its collection on Granger's screen with its own Get; Books lists only the collections; an onboarding line of one or two volumes named by them | Same | I7 (audit) | [x] (I7 Task 6: the shared SourceViewModel nests the volumes and OnboardingModel names the lines; the iPhone's preset row indents a volume as Android's `PresetItem`. `ClassicsUITests.testClassicsVolumesSitUnderTheirCollection` against the live catalog) |
 | Classics volumes: a tap on a volume goes to its books on Granger's screen; "10 volumes" on the collection's row under Books | Same (the shared `PresetRow.booksAt` and `volumes`) | GRA-077 | [x] (`ClassicsUITests`: the tap, and `testBooksRowSaysHowManyVolumes`) |
+| Updates for what's on the phone (GRA-243): Home card, Updates screen with Update all and a step-by-step space check, daily catalog check, a notification at most weekly, its switch in Settings | Same card and screen over the shared `PackUpdates` and `planUpdates`; ≈ a background refresh task and a local notification | not planned yet | [ ] |
 
 ## Books
 

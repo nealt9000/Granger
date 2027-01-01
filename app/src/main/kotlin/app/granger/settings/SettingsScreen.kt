@@ -92,6 +92,8 @@ fun SettingsScreen(
     online: app.granger.online.OnlineSettingsSource? = null,
     /** Settings → About → Sources and licences (GRA-206); null leaves the row out. */
     onCredits: (() -> Unit)? = null,
+    /** "Tell me about updates" (GRA-243); null leaves the row out. */
+    updates: app.granger.updates.UpdatePrefs? = null,
 ) {
     LifecycleResumeEffect(Unit) {
         viewModel.refreshVolumes()
@@ -136,6 +138,7 @@ fun SettingsScreen(
                     supportingContent = { Text(stringResource(R.string.settings_ask_large_summary)) },
                     trailingContent = { Switch(checked = ui.askBeforeLarge, onCheckedChange = viewModel::setAskBeforeLarge) },
                 )
+                if (updates != null) app.granger.updates.UpdatesSettingRow(updates)
                 if (Features.ARCHIVE_WAIVER) ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_archive_everything)) },
                     supportingContent = {

@@ -17,6 +17,7 @@ class TestGrangerApp : GrangerApp() {
     override fun startCrashLog() = Unit
     override fun startVectorDownloads() = Unit
     override fun startGutenbergSync() = Unit
+    override fun startUpdateChecks() = Unit
     override fun markInstall() = Unit
     override fun resumeDownloads() = Unit
 }

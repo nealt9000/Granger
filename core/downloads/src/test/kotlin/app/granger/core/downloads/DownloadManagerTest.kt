@@ -116,6 +116,36 @@ class DownloadManagerTest {
         assertThat(manager.enqueue(packEntry(id = "b"), sd, true)).isEqualTo(EnqueueResult.Queued)
     }
 
+    @Test fun updatesAreQueuedSmallestFirstEachCountingWhatTheOneBeforeFrees() = test {
+        val a = packEntry(id = "a", sha256 = SHA_2)
+        val b = packEntry(id = "b", sha256 = SHA_2)
+        installed(packEntry(id = "a", sha256 = SHA_1), File(internal, "packs/a_old.zim").path)
+        installed(packEntry(id = "b", sha256 = SHA_1), File(internal, "packs/b_old.zim").path)
+        fun request(entry: app.granger.core.catalog.CatalogItem, size: Long, old: Long) =
+            UpdateRequest(downloadSpecOf(entry).copy(sizeBytes = size), internal.path, size, old)
+        // Room for one 1,000 file now; the second only once the first old 900 are gone.
+        free[internal.path] = QueuePolicy.RESERVE_BYTES + 1_400
+        val plan = manager.enqueueUpdates(listOf(request(b, 1_200, 1_100), request(a, 1_000, 900)), wifiOnly = true)
+        assertThat(plan.fits.map { it.spec.itemId }).containsExactly("a", "b").inOrder()
+        assertThat(plan.skipped).isEmpty()
+        val queued = records().filter { it.state == DownloadState.QUEUED }.sortedBy { it.queueOrder }
+        assertThat(queued.map { it.itemId }).containsExactly("a", "b").inOrder()
+        assertThat(records().filter { it.state == DownloadState.INSTALLED }).hasSize(2)
+        // Asked again, nothing is queued twice.
+        assertThat(manager.enqueueUpdates(listOf(request(a, 1_000, 900)), wifiOnly = true).fits).isEmpty()
+    }
+
+    @Test fun anUpdateThatNeverFitsIsSkippedWithWhatItNeeds() = test {
+        installed(packEntry(id = "a", sha256 = SHA_1), File(internal, "packs/a_old.zim").path)
+        free[internal.path] = QueuePolicy.RESERVE_BYTES + 100
+        val spec = downloadSpecOf(packEntry(id = "a", sha256 = SHA_2)).copy(sizeBytes = 1_000)
+        val plan = manager.enqueueUpdates(listOf(UpdateRequest(spec, internal.path, 1_000, 900)), wifiOnly = true)
+        assertThat(plan.fits).isEmpty()
+        assertThat(plan.skipped.single().neededBytes).isEqualTo(900)
+        assertThat(records()).hasSize(1)
+        assertThat(scheduler.ensured).isEmpty()
+    }
+
     private fun spec(hash: String = "a".repeat(40), size: Long = 20) = DownloadSpec(
         itemId = "archive-org:x", kind = ItemKind.BOOK, title = "X", urls = listOf("https://archive.org/download/x/x.epub"),
         sizeBytes = size, hash = hash, hashAlgorithm = HashAlgorithm.SHA1, relativePath = "books/archive-org/x.epub",

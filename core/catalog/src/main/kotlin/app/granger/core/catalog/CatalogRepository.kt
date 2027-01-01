@@ -32,6 +32,8 @@ class CatalogRepository(
     private val mutex = Mutex()
     private val jsonFile = File(cacheDir, "catalog.json")
     private val sigFile = File(cacheDir, "catalog.json.sig")
+    /** The cached catalog.json's ETag, so a check that finds nothing new costs one small request (GRA-243). */
+    private val etagFile = File(cacheDir, "catalog.json.etag")
 
     /** The verified catalog before [Catalog.forBuild]; the reference for rejecting older ones. */
     private var current: Catalog? = null
@@ -60,15 +62,27 @@ class CatalogRepository(
 
     /** Null on success; otherwise why the shown catalog was kept. */
     private fun fetchAndCache(): CatalogError? {
-        var bytes = get(url) ?: return CatalogError.NETWORK
-        var signature = get("$url.sig") ?: return CatalogError.NETWORK
+        // Only with a verified cache to keep: otherwise a "not modified" would leave nothing to show.
+        val cached = current
+        val known = if (cached == null) null else runCatching { etagFile.readText() }.getOrNull()?.ifBlank { null }
+        var fetched = get(url, known) ?: return CatalogError.NETWORK
+        if (fetched.bytes == null) {
+            if (cached == null || known == null) return CatalogError.NETWORK
+            val t = now()
+            jsonFile.setLastModified(t)
+            show(cached, t)
+            return null
+        }
+        var bytes = fetched.bytes!!
+        var signature = get("$url.sig")?.bytes ?: return CatalogError.NETWORK
         var parsed = CatalogParser.parse(bytes, signature, publicKey)
         if (parsed is ParseResult.Invalid && parsed.error == CatalogError.BAD_SIGNATURE) {
             // Just after a catalog is published the host's cache can serve the new file with the old signature (or the
             // reverse) for a few minutes. Ask once more past the cache before calling it a failed check.
             val fresh = "fresh=${now()}"
-            bytes = get(withQuery(url, fresh)) ?: return CatalogError.BAD_SIGNATURE
-            signature = get(withQuery("$url.sig", fresh)) ?: return CatalogError.BAD_SIGNATURE
+            fetched = get(withQuery(url, fresh)) ?: return CatalogError.BAD_SIGNATURE
+            bytes = fetched.bytes ?: return CatalogError.BAD_SIGNATURE
+            signature = get(withQuery("$url.sig", fresh))?.bytes ?: return CatalogError.BAD_SIGNATURE
             parsed = CatalogParser.parse(bytes, signature, publicKey)
         }
         val catalog = when (parsed) {
@@ -80,7 +94,7 @@ class CatalogRepository(
         if (shown != null && Instant.parse(catalog.generatedAt) < Instant.parse(shown.generatedAt)) {
             return CatalogError.OLDER_THAN_CACHED
         }
-        writeCache(bytes, signature)
+        writeCache(bytes, signature, fetched.etag)
         show(catalog, now())
         return null
     }
@@ -92,27 +106,37 @@ class CatalogRepository(
         _state.update { it.copy(catalog = catalog.forBuild(includeUnevaluatedModels, includeVectors), fetchedAt = fetchedAt) }
     }
 
-    private fun get(target: String): ByteArray? = try {
-        client.newCall(Request.Builder().url(target).build()).execute().use { response ->
+    /** [bytes] is null when the server says the file is still the one [Fetched.etag] names. */
+    private class Fetched(val bytes: ByteArray?, val etag: String?)
+
+    private fun get(target: String, ifNoneMatch: String? = null): Fetched? = try {
+        val request = Request.Builder().url(target)
+        if (ifNoneMatch != null) request.header("If-None-Match", ifNoneMatch)
+        client.newCall(request.build()).execute().use { response ->
             val body = response.body
-            if (!response.isSuccessful || body.contentLength() > MAX_BYTES) null
-            else body.bytes().takeIf { it.size <= MAX_BYTES }
+            when {
+                response.code == 304 && ifNoneMatch != null -> Fetched(null, ifNoneMatch)
+                !response.isSuccessful || body.contentLength() > MAX_BYTES -> null
+                else -> body.bytes().takeIf { it.size <= MAX_BYTES }?.let { Fetched(it, response.header("ETag")) }
+            }
         }
     } catch (e: Exception) {
         null
     }
 
-    private fun writeCache(bytes: ByteArray, signature: ByteArray) {
+    private fun writeCache(bytes: ByteArray, signature: ByteArray, etag: String?) {
         val tmpJson = File(cacheDir, "catalog.json.tmp")
         val tmpSig = File(cacheDir, "catalog.json.sig.tmp")
         try {
             cacheDir.mkdirs()
+            // Gone first, so it never names a file other than the one cached.
+            etagFile.delete()
             tmpJson.writeBytes(bytes)
             tmpSig.writeBytes(signature)
             // A crash between the two renames leaves a mismatched pair, which fails verification and is
             // treated as no cache: safe, and fixed by the next refresh.
-            tmpJson.renameTo(jsonFile)
-            tmpSig.renameTo(sigFile)
+            val cached = tmpJson.renameTo(jsonFile) && tmpSig.renameTo(sigFile)
+            if (cached && etag != null) etagFile.writeText(etag)
         } catch (e: IOException) {
             // The catalog is verified, so it is still shown; only the cache is not updated.
             tmpJson.delete()

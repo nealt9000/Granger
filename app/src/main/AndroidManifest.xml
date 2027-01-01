@@ -75,6 +75,8 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/study_widget_info" />
         </receiver>
+        <!-- The update notice's Not now (GRA-243). -->
+        <receiver android:name=".updates.UpdateNoticeReceiver" android:exported="false" />
         <!-- "Show in other apps": downloaded media, read-only. Off until the Settings switch enables it. -->
         <provider
             android:name=".media.MediaDocumentsProvider"

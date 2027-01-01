@@ -55,7 +55,12 @@ data class HomeUi(
     val tidy: List<app.granger.sources.TidyOffer> = emptyList(),
     /** Home's order and what's hidden (Plan HY). */
     val layout: HomeLayout = HomeLayout(),
+    /** Something on the phone has a newer version (GRA-243); null with nothing, or once closed. */
+    val updates: UpdatesCard? = null,
 )
+
+/** Home's card for updates. [keys] are what closing it puts away; [offerNotices] until the card has offered once. */
+data class UpdatesCard(val count: Int, val bytes: Long, val allPacks: Boolean, val keys: Set<String>, val offerNotices: Boolean)
 
 /** Home's one card for downloads: the round while anything waits or runs, else what stopped. */
 sealed interface DownloadsCard {
@@ -127,6 +132,9 @@ class HomeViewModel(
     private val opens: (packId: String, path: String) -> Boolean = { _, _ -> true },
     /** Moves when the internet comes or goes, so Continue is worked out again. */
     private val reachChanges: Flow<Any?> = kotlinx.coroutines.flow.flowOf(Unit),
+    /** What can be updated (GRA-243). */
+    updates: Flow<List<app.granger.sources.PackUpdate>> = kotlinx.coroutines.flow.flowOf(emptyList()),
+    private val updatePrefs: app.granger.updates.UpdatePrefs = app.granger.updates.MemoryUpdatePrefs(),
 ) : ViewModel() {
     /** Wander (Plan H5a): its own state, started when Home first shows it. */
     val wander: WanderModel? = wanderOf?.invoke(viewModelScope)
@@ -216,10 +224,24 @@ class HomeViewModel(
 
     private val layout = MutableStateFlow(prefs.layout)
 
-    val ui: StateFlow<HomeUi> = combine(strip, continuing, feedRows, snapshot, combine(downloadsCard, tidyOffers, layout, ::Triple)) { report, cards, rows, snap, (card, tidy, order) ->
+    /** What the card was closed on, and whether it still offers notifications. */
+    private val updateMarks = MutableStateFlow(updatePrefs.dismissed to !updatePrefs.offered)
+
+    private val updatesCard = combine(updates, updateMarks) { list, (closed, offer) ->
+        if (!app.granger.sources.PackUpdates.showCard(list, closed)) null
+        else UpdatesCard(
+            list.size, list.sumOf { it.newBytes }, app.granger.sources.PackUpdates.allPacks(list),
+            list.mapTo(HashSet()) { it.key }, offer && updatePrefs.tell,
+        )
+    }
+
+    private val notices = combine(downloadsCard, updatesCard, ::Pair)
+
+    val ui: StateFlow<HomeUi> = combine(strip, continuing, feedRows, snapshot, combine(notices, tidyOffers, layout, ::Triple)) { report, cards, rows, snap, (shown, tidy, order) ->
+        val (card, newer) = shown
         HomeUi(
             strip = report, continueCards = cards, feeds = HomeFeedsModel.shown(rows),
-            scopeChoices = scopeChoices(snap), downloads = card, tidy = tidy, layout = order,
+            scopeChoices = scopeChoices(snap), downloads = card, tidy = tidy, layout = order, updates = newer,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUi())
 
@@ -227,6 +249,19 @@ class HomeViewModel(
         // The cached catalog, no network; MainActivity loads it too, and the repository loads once.
         viewModelScope.launch { catalog.load() }
         viewModelScope.launch { seedDefaults() }
+    }
+
+    /** Closes the update card until something newer arrives. */
+    fun dismissUpdates(card: UpdatesCard) {
+        updatePrefs.dismissed = card.keys
+        updatePrefs.offered = true
+        updateMarks.value = card.keys to false
+    }
+
+    /** The card offered notifications and was answered: not again. */
+    fun updatesOffered() {
+        updatePrefs.offered = true
+        updateMarks.value = updateMarks.value.first to false
     }
 
     fun pauseDownloads() {
