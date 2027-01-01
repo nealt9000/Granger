@@ -77,8 +77,11 @@ fun UpdatesScreen(viewModel: UpdatesViewModel, onBack: () -> Unit, onOpenDownloa
             if (ui.rows.isNotEmpty()) item(key = "all") {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                     val fitting = ui.fitting
-                    Button(onClick = viewModel::updateAll, enabled = fitting.isNotEmpty(), modifier = Modifier.testTag("updates-all")) {
-                        Text(stringResource(R.string.updates_all_size, formatBytes(fitting.sumOf { it.newBytes })))
+                    // Nothing fits: the rows say how much room each needs, so there's no button to offer.
+                    if (fitting.isNotEmpty()) {
+                        Button(onClick = viewModel::updateAll, modifier = Modifier.testTag("updates-all")) {
+                            Text(stringResource(R.string.updates_all_size, formatBytes(fitting.sumOf { it.newBytes })))
+                        }
                     }
                     Text(
                         stringResource(if (ui.wifiOnly) R.string.updates_wifi_note else R.string.updates_keep_note),
