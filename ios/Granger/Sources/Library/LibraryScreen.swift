@@ -305,6 +305,11 @@ final class DownloadsBadge {
 
     @MainActor func watch(_ core: Core) {
         guard watching == nil else { return }
+#if DEBUG
+        // UI tests (`-debugDownloadCount <n>`): the badge as with that many in the queue.
+        let held = UserDefaults.standard.integer(forKey: "debugDownloadCount")
+        if held > 0 { count = held; return }
+#endif
         let flow = core.library.queueSummary
         watching = Task { @MainActor [weak self] in
             for await s in flow { self?.count = (s.current == nil ? 0 : 1) + s.waiting.count + s.stopped.count }
