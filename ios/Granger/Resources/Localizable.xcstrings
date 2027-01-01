@@ -2507,6 +2507,16 @@
         }
       }
     },
+    "A whole pack on this subject, every article in it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un paquete entero sobre este tema, con todos sus artículos."
+          }
+        }
+      }
+    },
     "AI models for this phone" : {
       "localizations" : {
         "es" : {
@@ -2523,6 +2533,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acerca de"
+          }
+        }
+      }
+    },
+    "About %lld%% of this room" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca del %lld%% de esta sala"
           }
         }
       }
@@ -2953,6 +2973,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "También en %@"
+          }
+        }
+      }
+    },
+    "Also on this subject" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También sobre este tema"
           }
         }
       }
@@ -4860,6 +4890,16 @@
         }
       }
     },
+    "Every article in this room" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los artículos de esta sala"
+          }
+        }
+      }
+    },
     "Every collection" : {
       "localizations" : {
         "es" : {
@@ -5559,6 +5599,16 @@
         }
       }
     },
+    "Get · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener · %@"
+          }
+        }
+      }
+    },
     "Getting the list of packs…" : {
       "localizations" : {
         "es" : {
@@ -5942,6 +5992,16 @@
         }
       }
     },
+    "Its %lld best-known articles · about %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus %1$lld artículos más conocidos · unos %2$@"
+          }
+        }
+      }
+    },
     "Its audiobooks go back to their usual collections. Nothing is removed from the phone." : {
       "localizations" : {
         "es" : {
@@ -5998,6 +6058,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar"
+          }
+        }
+      }
+    },
+    "Keep %@ on this phone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar %@ en este teléfono"
           }
         }
       }
@@ -6298,6 +6368,16 @@
         }
       }
     },
+    "Keep this room" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar esta sala"
+          }
+        }
+      }
+    },
     "Keep · %@" : {
       "localizations" : {
         "es" : {
@@ -6324,6 +6404,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardándolos: cada uno se marca con ● cuando está en este teléfono."
+          }
+        }
+      }
+    },
+    "Keeping · %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando · %1$lld de %2$lld"
           }
         }
       }
@@ -6374,6 +6464,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardado en este teléfono"
+          }
+        }
+      }
+    },
+    "Kept one by one in the background, with their pictures unless Offline pictures is Text only." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guardan uno a uno en segundo plano, con sus imágenes salvo que Imágenes sin conexión sea Solo texto."
           }
         }
       }
@@ -7789,6 +7889,16 @@
         }
       }
     },
+    "No subject pack covers much of this room." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún paquete temático cubre gran parte de esta sala."
+          }
+        }
+      }
+    },
     "None" : {
       "localizations" : {
         "es" : {
@@ -7855,6 +7965,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay espacio suficiente"
+          }
+        }
+      }
+    },
+    "Not enough space: %@ free." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay espacio suficiente: %@ libres."
           }
         }
       }
@@ -8219,6 +8339,16 @@
         }
       }
     },
+    "One big pack instead" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejor un solo paquete grande"
+          }
+        }
+      }
+    },
     "One year earlier" : {
       "localizations" : {
         "es" : {
@@ -8545,6 +8675,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paquetes"
+          }
+        }
+      }
+    },
+    "Packs on this subject" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquetes sobre este tema"
           }
         }
       }
@@ -11692,6 +11832,16 @@
         }
       }
     },
+    "Together: about %lld%% of this room · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juntos: cerca del %1$lld%% de esta sala · %2$@"
+          }
+        }
+      }
+    },
     "Track" : {
       "localizations" : {
         "es" : {
@@ -12424,6 +12574,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tienes %@ libres en este iPhone. No hay espacio suficiente para descargarlo."
+          }
+        }
+      }
+    },
+    "You have about %lld%% of this room" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes cerca del %lld%% de esta sala"
           }
         }
       }

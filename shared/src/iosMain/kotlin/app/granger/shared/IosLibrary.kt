@@ -1266,6 +1266,27 @@ class IosLibrary(
         return book.id
     }
 
+    /**
+     * Debug builds and UI tests: a made-up scan's OCR text, a running head on every page and a word broken at a line's
+     * end, filed as archive.org's own would be, so the shelf cleans it (GRA-128). The book's id.
+     */
+    suspend fun debugArchiveScan(): String? {
+        val identifier = "riverroad00debu"
+        val text = (10..40).joinToString("\n\n\n") { page ->
+            val head = if (page % 2 == 0) "$page  THE   RIVER   ROAD." else "THE   RIVER   ROAD.  $page"
+            val body = "Leaf $page tells of the river with great deter-\nmination, and of the long road beside it."
+            head + "\n\n" + List(4) { body }.joinToString("\n")
+        }
+        val folder = "$archiveSidecarDir"
+        SystemFileSystem.createDirectories(kotlinx.io.files.Path(folder))
+        val to = "$folder/$identifier.txt"
+        SystemFileSystem.sink(kotlinx.io.files.Path(to)).buffered().use { it.write(text.encodeToByteArray()) }
+        val details = app.granger.core.library.BookDetails("The River Road", "A. Walker", "1900", emptyList(), "", "en", scanText = true)
+        val book = bookshelf.addDownloaded(to, app.granger.core.library.BookOrigin.ARCHIVE_ORG, identifier, details) ?: return null
+        scope.launch { runCatching { bookIndex.indexPending() } }
+        return book.id
+    }
+
     internal fun logLine(message: String) {
         platform.Foundation.NSLog("Granger: $message".replace("%", "%%"))
     }
@@ -1570,6 +1591,37 @@ class IosLibrary(
     suspend fun keep(lang: String, title: String): Boolean = keeper.keep(lang, title) != null
 
     suspend fun remove(lang: String, title: String) = keeper.remove(lang, title)
+
+    // ---- Keep this room (Plan O2 Task 6), as GrangerApp wires Android's RoomKeepSource.
+
+    private val roomKeeps = IosRoomKeep("$dir/keeproom", scope, gateOpen, { l, t -> kept.get(l, t) != null }, ::keep)
+        .also { it.resume() }
+
+    /** The offer for a room ([facetId]) or a whole subject (null); null when there's nothing to keep or get. */
+    suspend fun roomOffer(subjectId: String, facetId: String?): app.granger.online.RoomOffer? {
+        if (catalog == null) catalogSource.load()
+        val qids = referenceLinks.qidIndexes()
+        val ranked = if (facetId != null) qids.topInFacet("$subjectId.$facetId", ROOM_KEEP) else qids.topIn(subjectId, ROOM_KEEP, mainOnly = true)
+        val onPhone = packLibrary.packs.first()
+        val names = onPhone.mapTo(HashSet()) { it.name }
+        // A "mini" file has only the articles' openings: it doesn't count as holding a room (GRA-223).
+        val whole = onPhone.filter { "_mini_" !in it.filePath.substringAfterLast('/') }.mapTo(HashSet()) { it.name }
+        val packs = catalog?.packs.orEmpty()
+        return app.granger.online.RoomOffers.build(
+            ranked.map { it.packId to it.path }, isKept = { l, t -> kept.get(l, t) != null },
+            keepsPictures = savePictures(),
+            packs = if (facetId == null) packs.filter { it.zimName !in names } else packs,
+            subjectId = subjectId,
+            languages = languages(),
+            facetId = facetId,
+            coverage = catalog?.rooms,
+            installed = if (facetId == null) names else whole,
+        )
+    }
+
+    fun keepRoom(roomKey: String, offer: app.granger.online.RoomOffer) = roomKeeps.start(roomKey, offer.articles)
+    fun cancelRoom(roomKey: String) = roomKeeps.cancel(roomKey)
+    fun roomProgress(roomKey: String): app.granger.online.KeepProgress? = roomKeeps.progress(roomKey)
 
     // ---- Ready offline (Plan I4 Task 8), as Android's GrangerApp.readyOffline: the last month's reads, where each can be
     // read from, its subject, and what would fill the gaps.
@@ -2265,6 +2317,9 @@ private const val WANDER_POOL = 300
 
 /** The recent reads Ready offline counts at most (Android's READY_RECENT). */
 private const val READY_RECENT = 60
+
+/** How many of a room's best-known articles Keep this room takes (Android's ROOM_KEEP). */
+private const val ROOM_KEEP = 60
 
 /** A Wikipedia pack's language in its ZIM name (`wikipedia_en_top_maxi`), as Android's GrangerApp reads it. */
 private val WIKIPEDIA_LANGUAGE = Regex("^wikipedia_([a-z]{2,3})_")
