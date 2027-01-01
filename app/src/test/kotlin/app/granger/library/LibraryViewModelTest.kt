@@ -106,10 +106,23 @@ class LibraryViewModelTest {
             ShelfCollection("c:mine", "Field kit", "literature", userCreated = true, defaultKey = null), listOf(pack("w")),
             books = listOf(book("b")),
         )
-        val packsOnly = CollectionRow(ShelfCollection("c:ref", "My reference", "literature", userCreated = true, defaultKey = null), listOf(pack("m")))
+        val packsOnly = CollectionRow(ShelfCollection("c:ref", "Reference", "literature", userCreated = false, defaultKey = "ref"), listOf(pack("m")))
         val kinds = libraryKinds(listOf(shelf("Literature").copy(collections = listOf(both, packsOnly))))
         assertThat(kinds.single().collections.map { it.collection.name }).containsExactly("Field kit")
         assertThat(rowCountText(kinds.single().collections.single()).resolve(ApplicationProvider.getApplicationContext())).isEqualTo("1 pack · 1 book")
+    }
+
+    /** GRA-242: a collection the user made keeps its row when emptied or holding only packs, or it can't be deleted. */
+    @Test fun theUsersEmptiedCollectionsKeepTheirRows() {
+        fun own(type: String, name: String, packs: List<app.granger.core.library.Pack> = emptyList()) =
+            CollectionRow(ShelfCollection("c:$name", name, type, userCreated = true, defaultKey = null), packs)
+        fun of(type: String, row: CollectionRow) = Shelf(MediaType(type, type, builtIn = true, sortOrder = 0), listOf(row))
+        val books = libraryKinds(listOf(shelf("Literature").copy(collections = listOf(own("literature", "Emptied"), own("literature", "Packs", listOf(pack("m")))))))
+        assertThat(books.single().collections.map { it.collection.name }).containsExactly("Emptied", "Packs")
+        val listen = listenKinds(listOf(of("music", own("music", "Road trip")), of("audiobooks", own("audiobooks", "Bedtime"))))
+        assertThat(listen.map { it.collections.single().collection.name }).containsExactly("Road trip", "Bedtime").inOrder()
+        val phone = OnThisPhone.of(null, emptyList(), books.single().allCollections, emptyList())
+        assertThat(phone.yourFiles.collections.map { it.row.collection.name }).containsExactly("Emptied", "Packs")
     }
 
     @Test fun aGutenbergCollectionSitsBesideTheClassics() {

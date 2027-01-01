@@ -92,6 +92,8 @@
     <string name="library_collection_name">Collection name</string>
     <string name="library_delete_collection_title">Delete collection?</string>
     <string name="library_delete_collection_body">Its packs go back to their usual collections. Nothing is removed from the phone.</string>
+    <string name="library_delete_own_collection_body">What\'s in it goes back to its usual collection. Nothing is removed from the phone.</string>
+    <string name="library_collection_options">Options for %1$s</string>
     <!-- A pack's book that Search can't read in full (Plan KB2: only the exceptions are said). -->
     <string name="library_title_only_scan">A scan: title only</string>
     <string name="library_titles_only">Title only until opened</string>

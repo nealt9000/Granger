@@ -55,6 +55,23 @@ class MusicViewModelTest {
 
     private val music = MediaType("music", "Music", true, 1)
 
+    /** GRA-242: a Music collection the user made can be deleted from its screen; "All music" and the phone's can't. */
+    @Test fun onlyTheUsersOwnMusicCollectionCanBeDeleted() = runTest(main.dispatcher) {
+        val mine = CollectionRow(ShelfCollection("c-mine", "Road trip", "music", userCreated = true, defaultKey = null), emptyList())
+        shelves.shelfList.value = listOf(Shelf(music, listOf(row("c-phone", "Phone", emptyList()), mine)))
+        for ((id, expected) in listOf(null to false, "c-phone" to false, "c-mine" to true)) {
+            val vm = vm(id)
+            backgroundScope.launch { vm.canDeleteCollection.collect {} }
+            advanceUntilIdle()
+            assertThat(vm.canDeleteCollection.value).isEqualTo(expected)
+        }
+        var left = false
+        vm("c-mine").deleteCollection { left = true }
+        advanceUntilIdle()
+        assertThat(shelves.deleted).containsExactly("c-mine")
+        assertThat(left).isTrue()
+    }
+
     @Test fun allMusicIgnoresCollectionsButCollectionScopes() = runTest(main.dispatcher) {
         val jazz = listOf(song("j1", album = "Kind of Blue", albumArtists = "Miles", genres = "Jazz", folder = "Jazz/"))
         val rock = listOf(

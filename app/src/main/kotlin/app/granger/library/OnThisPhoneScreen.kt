@@ -229,14 +229,17 @@ private fun PhoneShelfTile(def: ShelfDef, line: String, sizeText: String, onClic
 
 /** A row on On this phone: a name, its line, a tap. */
 @Composable
-internal fun PhoneLine(title: String, line: String, tag: String, onClick: () -> Unit) {
+internal fun PhoneLine(title: String, line: String, tag: String, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     Column {
-        Column(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp).testTag(tag),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, fontSize = 14.5.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                Modifier.weight(1f).heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp).testTag(tag),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, fontSize = 14.5.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            trailing?.invoke()
         }
         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.surfaceVariant)
     }

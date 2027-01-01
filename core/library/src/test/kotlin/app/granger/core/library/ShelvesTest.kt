@@ -526,6 +526,16 @@ class ShelvesTest {
         assertThat(db.mediaDao().tracksOf(MediaOrigin.PHONE)).isEqualTo(tracks)
     }
 
+    /** GRA-242: with nothing else of its kind, an emptied collection the user made is still listed, so it can be deleted. */
+    @Test fun anEmptyCollectionOfTheUsersIsListedEvenAlone() = runTest {
+        val (s, _) = shelves(top)
+        val mine = s.createCollection("Road trip", "music")
+        val music = s.shelves.first().single { it.mediaType.id == "music" }
+        assertThat(music.collections.map { it.collection.id }).containsExactly(mine)
+        s.deleteCollection(mine)
+        assertThat(s.shelves.first().map { it.mediaType.id }).containsExactly("literature")
+    }
+
     @Test fun musicShelfHiddenWhenNoTracks() = runTest {
         val (s, _) = shelves(top)
         assertThat(s.shelves.first().map { it.mediaType.id }).containsExactly("literature")

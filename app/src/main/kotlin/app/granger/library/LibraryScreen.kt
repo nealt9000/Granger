@@ -134,6 +134,7 @@ fun LibraryScreen(
         downloadsBadge, onDownloads, onGetMore, onImport = { picker.launch(IMPORT_TYPES) }, onOpenSource = onOpenSource,
         onOpenBook = onOpenBook, onOpenShelf = onOpenShelf, onSide = viewModel::setSide,
         onOpenPhoneShelf = onOpenPhoneShelf, onOpenPage = onOpenPage, onOpenPack = onOpenPack, preparing = preparing,
+        onDeleteCollection = viewModel::deleteCollection,
     )
 }
 
@@ -163,6 +164,7 @@ fun LibraryContent(
     onOpenPage: (ContinueItem.Page) -> Unit = {},
     onOpenPack: (packId: String) -> Unit = {},
     preparing: app.granger.core.library.BookVectorsProgress = app.granger.core.library.BookVectorsProgress(),
+    onDeleteCollection: (collectionId: String) -> Unit = {},
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     // Kind row ids the user has collapsed; all start expanded.
@@ -221,7 +223,12 @@ fun LibraryContent(
                     Eyebrow(stringResource(R.string.lb2_your_files), Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp).semantics { heading() })
                 }
                 items(phone.yourFiles.collections, key = { "files:${it.id}" }) { c ->
-                    PhoneLine(loaded.nameOf(c.row, c.row.collection.shownName().resolve()), phoneCountText(c), tag = OtpTags.files(c.id)) { onOpenCollection(c.id) }
+                    val name = loaded.nameOf(c.row, c.row.collection.shownName().resolve())
+                    val line = if (c.books == 0 && c.row.packs.isNotEmpty()) rowCountText(c.row).resolve() else phoneCountText(c)
+                    PhoneLine(
+                        name, line, tag = OtpTags.files(c.id),
+                        trailing = if (c.row.collection.userCreated) ({ CollectionRowMenu(c.id, name) { onDeleteCollection(c.id) } }) else null,
+                    ) { onOpenCollection(c.id) }
                 }
                 items(phone.yourFiles.packs, key = { "files-pack:${it.pack.id}" }) { p ->
                     PhoneLine(p.pack.title, packLine(p), tag = OtpTags.files(p.pack.id)) { onOpenPack(p.pack.id) }
@@ -233,7 +240,8 @@ fun LibraryContent(
                 if (kind.id == BOOKS_KIND) continue
                 kindRows(kind, open = kind.id !in collapsed, onToggle = { open ->
                     collapsed = if (open) collapsed + kind.id else collapsed - kind.id
-                }, onOpenCollection = onOpenCollection, manifests = loaded.manifests, providers = loaded.providers)
+                }, onOpenCollection = onOpenCollection, manifests = loaded.manifests, providers = loaded.providers,
+                    onDeleteCollection = onDeleteCollection)
             }
             if (!phone.isEmpty || loaded.kinds.isNotEmpty()) item(key = "footer") { ShelfFooter(onReadiness) }
         }
@@ -259,6 +267,8 @@ internal fun LazyListScope.kindRows(
     manifests: Map<String, ManifestCollection> = emptyMap(),
     /** The catalog's provider of each Kiwix book pack collection, by default key, when its manifest names none (Plan KB2). */
     providers: Map<String, String> = emptyMap(),
+    /** Deletes a collection the user made, from its row's menu (GRA-242). */
+    onDeleteCollection: (collectionId: String) -> Unit = {},
 ) {
     val id = kind.id
     item(key = "kind:$id") {
@@ -301,6 +311,14 @@ internal fun LazyListScope.kindRows(
                     }
                     .padding(start = 16.dp),
                 headlineContent = { Text(row.collection.shownName().resolve()) },
+                trailingContent = if (row.collection.userCreated) {
+                    {
+                        val name = row.collection.shownName().resolve()
+                        CollectionRowMenu(row.collection.id, name) { onDeleteCollection(row.collection.id) }
+                    }
+                } else {
+                    null
+                },
                 supportingContent = {
                     Text(rowCountText(row, row.collection.defaultKey?.let(manifests::get), row.collection.defaultKey?.let(providers::get)).resolve())
                 },
