@@ -7,7 +7,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import app.granger.MainActivity
 import app.granger.R
 import app.granger.formatBytes
@@ -60,7 +60,7 @@ class UpdateNotifications(private val context: Context) {
     /** Opens the activity, not a service: a short screen can say what doesn't fit, which a button can't. */
     private fun open(link: String): PendingIntent = PendingIntent.getActivity(
         context, 0,
-        Intent(context, MainActivity::class.java).setData(Uri.parse(link))
+        Intent(context, MainActivity::class.java).setData(link.toUri())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
         PendingIntent.FLAG_IMMUTABLE,
     )

@@ -2147,6 +2147,8 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
                     viewModel = viewModel {
                         app.granger.updates.UpdatesViewModel(
                             container.availableUpdates, container.downloads, container.downloadPrefs,
+                            // The same measure the download queue uses, so the plan and the queue agree.
+                            //noinspection UsableSpace
                             freeBytes = { java.io.File(it).usableSpace },
                             metered = { !app.granger.core.downloads.isUnmetered(context) },
                             updateAllAsked = container.updateAllAsked,
