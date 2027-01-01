@@ -1344,10 +1344,62 @@ class IosLibrary(
 
     // ---- Pack pages (Plan LB2): recorded as Android's tabs record them, so they reopen, show in Home and Library Continue.
 
-    /** A pack page was read: it goes into History (the iPhone has no rail tabs). */
-    suspend fun packPageOpened(packId: String, path: String, title: String) {
-        if (langOf(packId) != null || path.isEmpty()) return
+    /** A page was read, a pack's or Wikipedia online's: it goes into History (the iPhone has no rail tabs). */
+    suspend fun pageOpened(packId: String, path: String, title: String) {
+        if (path.isEmpty()) return
         sessions.recordPage(packId, path, title)
+    }
+
+    // ---- History and Saved (GRA-239), Android's History screen.
+
+    fun history(): IosHistory = IosHistory(
+        sessions.history, packLibrary.bookmarks,
+        // Online sources are named too, so an online article says "Wikipedia", not a removed pack (Plan O1 Task 4).
+        packLibrary.packs.map { it + languages().map(OnlineSources::row) }, bookshelf.books, scope,
+    )
+
+    /** Whether the internet can be reached now, for greying what needs it (Android's Reach). */
+    val reachable: StateFlow<Boolean> get() = reach
+
+    /** Whether an article opens now (Android's rememberOpenable): on the phone or saved for now, or anything while online. */
+    suspend fun opensNow(packId: String, path: String): Boolean {
+        if (canFetchOnline()) return true
+        return when (availability.of(packId, path)) {
+            is Availability.OnPhone, Availability.Saved -> true
+            Availability.Online, Availability.Nowhere -> false
+        }
+    }
+
+    /** What it would take to have [path] when it can't open now (Android's `wouldTake`): its keep, and the pack that holds it. */
+    suspend fun wouldTake(packId: String, path: String, title: String): app.granger.online.WouldTake {
+        if (catalog == null) catalogSource.load()
+        val each = if (savePictures()) app.granger.online.RoomOffers.EACH_WITH_PICTURES else app.granger.online.RoomOffers.EACH_TEXT
+        val lang = langOf(packId)
+        val inTop = lang != null && kotlinx.coroutines.withContext(app.granger.screens.ioDispatcher) {
+            runCatching { indexes?.qidOf(packId, path) != null }.getOrDefault(false)
+        }
+        val installed = packLibrary.packs.first().mapTo(HashSet()) { it.name }
+        val pack = if (!inTop) null else catalog?.packs.orEmpty()
+            .filter { it.id.startsWith("wikipedia_${lang}_top_") && !it.id.startsWith("wikipedia_${lang}_top1m") && it.zimName !in installed }
+            .minByOrNull { it.sizeBytes }?.let { app.granger.online.PackOffer(it.id, it.title, it.sizeBytes) }
+        return app.granger.online.WouldTake(packId, path, title, each, pack)
+    }
+
+    /** Keeps an online article as soon as the internet is back (Android's `keepLater`); it goes on while the app runs. */
+    fun keepLater(packId: String, path: String) {
+        val lang = langOf(packId) ?: return
+        roomKeeps.start("article-" + sha1("$lang:$path".encodeToByteArray()).hex(), listOf(lang to path))
+    }
+
+    /** The reader's star (Android's Add bookmark): Saved lists these. */
+    fun isSaved(packId: String, path: String): kotlinx.coroutines.flow.Flow<Boolean> = packLibrary.isBookmarked(packId, path)
+
+    suspend fun setSaved(packId: String, path: String, title: String, saved: Boolean) = packLibrary.setBookmarked(packId, path, title, saved)
+
+    /** History's Clear history: History, every recent search and the recent plays go. Places, Saved and chats stay. */
+    suspend fun clearHistory() {
+        database.playbackDao().deleteRecentPlays()
+        sessions.clearHistory(emptySet())
     }
 
     /** How far down a pack page the reader was, 0..1; null when it was never read. */

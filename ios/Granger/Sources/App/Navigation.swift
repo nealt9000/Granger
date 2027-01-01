@@ -80,6 +80,8 @@ enum Route: Hashable {
     /// One reading plan's page (GRA-209); with nil, the plan being read, or the list of plans when none.
     case plan(id: String?)
     case plans
+    /// History and Saved (Android's HistoryRoute).
+    case history
 }
 
 /// What the user has read lately (Android's Continue / history): the last 50 articles, newest first.
@@ -165,15 +167,15 @@ final class RecentStore {
 
 import SwiftUI
 
-/// Recently open (Plan I3 builder's call 8; Android's open items on the rail): the last four articles and books, from
-/// each tab's toolbar; a book reopens at its place, which its row says (Plan I5 Task 6).
+/// Recently open (Plan I3 builder's call 8; Android's open items on the rail): the last four articles and books, and
+/// History and Saved, from each tab's toolbar; a book reopens at its place, which its row says (Plan I5 Task 6).
 struct RecentlyOpenMenu: View {
     @Environment(RecentStore.self) private var recent
     @Environment(\.openRoute) private var openRoute
 
     var body: some View {
-        if !recent.entries.isEmpty || !recent.books.isEmpty {
-            Menu {
+        Menu {
+            if !recent.entries.isEmpty || !recent.books.isEmpty {
                 Section("Recently open") {
                     ForEach(recent.recentlyOpen(4)) { item in
                         switch item {
@@ -189,12 +191,14 @@ struct RecentlyOpenMenu: View {
                         }
                     }
                 }
-            } label: {
-                Image(systemName: "clock.arrow.circlepath")
             }
-            .accessibilityLabel("Recently open")
-            .accessibilityIdentifier("recently-open")
+            Button(L("History"), systemImage: "list.bullet.rectangle") { openRoute(.history) }
+                .accessibilityIdentifier("open-history")
+        } label: {
+            Image(systemName: "clock.arrow.circlepath")
         }
+        .accessibilityLabel("Recently open")
+        .accessibilityIdentifier("recently-open")
     }
 }
 

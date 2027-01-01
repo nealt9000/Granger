@@ -150,6 +150,16 @@
         }
       }
     },
+    "%@ is online only" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ solo está en línea"
+          }
+        }
+      }
+    },
     "%@ is the smallest, with %@." : {
       "localizations" : {
         "es" : {
@@ -590,6 +600,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · en tu biblioteca"
+          }
+        }
+      }
+    },
+    "%@ · not available" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · no disponible"
           }
         }
       }
@@ -2517,6 +2537,16 @@
         }
       }
     },
+    "A whole pack that holds it, and much more." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un paquete entero que lo contiene, y mucho más."
+          }
+        }
+      }
+    },
     "AI models for this phone" : {
       "localizations" : {
         "es" : {
@@ -3822,6 +3852,26 @@
         }
       }
     },
+    "Clear history" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar el historial"
+          }
+        }
+      }
+    },
+    "Clear history?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar el historial?"
+          }
+        }
+      }
+    },
     "Clear recent searches" : {
       "localizations" : {
         "es" : {
@@ -5070,6 +5120,16 @@
         }
       }
     },
+    "Filter history" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrar el historial"
+          }
+        }
+      }
+    },
     "Find a file" : {
       "localizations" : {
         "es" : {
@@ -5662,6 +5722,16 @@
         }
       }
     },
+    "Granger keeps it as soon as the internet is back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granger lo guarda en cuanto vuelva internet."
+          }
+        }
+      }
+    },
     "Granger now reads online too" : {
       "localizations" : {
         "es" : {
@@ -6194,6 +6264,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar todo · %@"
+          }
+        }
+      }
+    },
+    "Keep it next time you're online · about %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardarlo la próxima vez que haya conexión · unos %@"
           }
         }
       }
@@ -7249,6 +7329,16 @@
         }
       }
     },
+    "More, kept" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más, guardado"
+          }
+        }
+      }
+    },
     "Move" : {
       "localizations" : {
         "es" : {
@@ -7869,6 +7959,16 @@
         }
       }
     },
+    "No saved articles yet. Tap the star while reading to save one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay artículos guardados. Toca la estrella mientras lees para guardar uno."
+          }
+        }
+      }
+    },
     "No songs" : {
       "localizations" : {
         "es" : {
@@ -8069,6 +8169,16 @@
         }
       }
     },
+    "Nothing in History matches." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada del historial coincide."
+          }
+        }
+      }
+    },
     "Nothing in your library for that. Try fewer words." : {
       "localizations" : {
         "es" : {
@@ -8125,6 +8235,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía no hay nada sobre este tema"
+          }
+        }
+      }
+    },
+    "Nothing opened yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no has abierto nada."
           }
         }
       }
@@ -9598,6 +9718,16 @@
         }
       }
     },
+    "Remove bookmark" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar marcador"
+          }
+        }
+      }
+    },
     "Remove from collection" : {
       "localizations" : {
         "es" : {
@@ -9638,6 +9768,16 @@
         }
       }
     },
+    "Remove from saved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de guardados"
+          }
+        }
+      }
+    },
     "Remove pack" : {
       "localizations" : {
         "es" : {
@@ -9674,6 +9814,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Quitar?"
+          }
+        }
+      }
+    },
+    "Removed book" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libro quitado"
+          }
+        }
+      }
+    },
+    "Removed pack" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquete quitado"
           }
         }
       }
@@ -9980,6 +10140,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar imágenes"
+          }
+        }
+      }
+    },
+    "Saved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardados"
           }
         }
       }
@@ -11638,6 +11808,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este archivo está dañado y no se puede abrir."
+          }
+        }
+      }
+    },
+    "This forgets what you've opened, searched and played." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se olvidará lo que abriste, buscaste y reprodujiste."
           }
         }
       }
