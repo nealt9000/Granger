@@ -8,6 +8,7 @@ import WidgetKit
 struct GrangerWidgets: WidgetBundle {
     var body: some Widget {
         PlayerWidget()
+        StudyWidget()
         LocalOnlyControl()
     }
 }

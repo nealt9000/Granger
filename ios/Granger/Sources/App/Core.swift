@@ -96,6 +96,9 @@ final class Core: PageSource {
         library.startBooks()
     }
 
+    /// The reading plans (GRA-209): the plan files bundled with the app, progress on this phone.
+    private(set) lazy var study = IosStudy(library: library, folder: Bundle.main.resourceURL!.appendingPathComponent("studyplans").path)
+
     private static func makePacksFolder() -> URL {
         var url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Packs", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)

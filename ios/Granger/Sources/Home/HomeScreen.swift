@@ -39,6 +39,7 @@ struct HomeScreen: View {
                 ForEach(downloads.tidy, id: \.key) { offer in TidyOfferCard(offer: offer) }
                 ForEach(arrangement.shown(feedIds: (feeds.ui?.feeds ?? []).map(\.feed.id)), id: \.self) { token in
                     switch token {
+                    case "today": TodayCard()
                     case "continue": if !recent.entries.isEmpty || !packPages.isEmpty { continueSection }
                     case "timeline": TimelineCard(holder: timeline)
                     case "readiness":
@@ -142,7 +143,7 @@ struct HomeScreen: View {
 @Observable
 final class HomeArrangement {
     /// The sections the iPhone draws today.
-    static let supported: [String] = ["continue", "readiness", "timeline", "feeds"]
+    static let supported: [String] = ["today", "continue", "readiness", "timeline", "feeds"]
     private let defaults = UserDefaults.standard
     private(set) var layout: HomeLayout
 
@@ -220,6 +221,7 @@ struct ArrangeHomeScreen: View {
 
     static func name(_ token: String) -> String {
         switch token {
+        case "today": L("Today’s reading")
         case "continue": L("Continue")
         case "timeline": L("Timeline")
         default: token

@@ -65,6 +65,9 @@ struct GrangerApp: App {
                     // The packs in Documents/Packs, opened and listed (Plan I4 Task 5).
                     try? await core.library.refreshPacks()
                 }
+                // The study widget's saved copy follows the plan being read (GRA-209).
+                .task { await StudyWidgetPublisher.follow(core) }
+                .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in core.study.refresh() }
                 .onChange(of: scenePhase) { _, phase in
                     // Packs put in or taken out of Granger's folder in the Files app while away.
                     if phase == .active {
@@ -72,6 +75,7 @@ struct GrangerApp: App {
                         crashes.refresh()
                         Task { try? await core.library.refreshPacks() }
                         voice.music.foregrounded()
+                        core.study.refresh()
                     }
                 }
                 .preferredColorScheme(settings.appearance.colorScheme)
@@ -133,6 +137,12 @@ struct RootView: View {
 
     var body: some View {
         tabs
+            // A tap on the study widget: the plan's page on Home.
+            .onOpenURL { url in
+                guard url == StudySnapshot.link else { return }
+                tab = .home
+                homePath = [.plan(id: nil)]
+            }
             .overlay(alignment: .top) {
                 if let debugNotice { Text(debugNotice).font(.caption).padding(6).background(.thinMaterial).accessibilityIdentifier("debug-import-notice")
                     .task { try? await Task.sleep(for: .seconds(8)); self.debugNotice = nil } }
@@ -399,6 +409,8 @@ struct RootView: View {
                     case let .collection(id): CollectionScreen(collectionId: id)
                     case let .search(query): SearchScreen(initial: query)
                     case let .bookAt(id, passage): BookReaderScreen(bookId: id, passage: passage)
+                    case let .plan(id): PlanScreen(planId: id)
+                    case .plans: PlansScreen()
                     case let .remoteCollection(packId): RemoteCollectionScreen(packId: packId)
                     case let .shelf(id): ShelfScreen(shelfId: id).onAppear { core?.library.keepOffers.shelfOpened(shelfId: id) } // Plan GX, G21/G22
                     case let .phoneShelf(id): PhoneShelfScreen(shelfId: id)

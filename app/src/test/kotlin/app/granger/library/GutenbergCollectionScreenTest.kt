@@ -67,7 +67,7 @@ class GutenbergCollectionScreenTest {
         )
         val shelf = GutenbergShelf(
             restore = { copiedOut += it.id; true }, indexPending = {}, dir = { File(tmp.root, "gutenberg") },
-            scope = CoroutineScope(Dispatchers.Main),
+            scope = CoroutineScope(Dispatchers.Main), io = Dispatchers.Main,
         )
         val vm = CollectionViewModel(
             "c:gutenberg-m", shelves, library, FakeReadingSessions(), FakeBookshelf(), FakeDownloads(), CoroutineScope(Dispatchers.Main),

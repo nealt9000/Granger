@@ -52,6 +52,10 @@ targets:
         excludes: ["Fonts", "ios-only-strings.json"]
       - path: Resources/Fonts
         buildPhase: resources
+      # The reading plans and their chapter tables, the same files Android bundles (GRA-209).
+      - path: ../../app/src/main/assets/studyplans
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: GrangerCore
         product: GrangerCoreKit
