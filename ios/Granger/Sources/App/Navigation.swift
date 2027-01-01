@@ -77,6 +77,9 @@ enum Route: Hashable {
     case archiveAudio(kind: String)
     /// Listen's +: Get more's audiobooks and music only (Android's GetMoreFor.LISTEN).
     case getMoreAudio
+    /// One reading plan's page (GRA-209); with nil, the plan being read, or the list of plans when none.
+    case plan(id: String?)
+    case plans
 }
 
 /// What the user has read lately (Android's Continue / history): the last 50 articles, newest first.
