@@ -1,0 +1,14 @@
+{
+ "id": "gc-st-francis-of-assisi",
+ "kind": "book",
+ "fileName": "gc-st-francis-of-assisi_2026-12-31.gvec",
+ "sizeBytes": 49234,
+ "sha256": "8b797e7c3e9142baf2525714194d3c63fe1d9953a6701980df8c0a70115a05ef",
+ "count": 167,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "72826b56b18b390dcae8d7057ebd6097bc2320a85bf5b06184d932f7ba48816b",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-st-francis-of-assisi_2026-12-31.gvec"
+}

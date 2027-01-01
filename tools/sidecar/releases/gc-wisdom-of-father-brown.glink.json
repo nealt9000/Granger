@@ -1,0 +1,13 @@
+{
+ "id": "gc-wisdom-of-father-brown",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-wisdom-of-father-brown_2026-12-31.glink",
+ "sizeBytes": 40960,
+ "sha256": "b09eb1903af7b8ec6185d2eb937f438947dde923b34add274a9b6b1214361935",
+ "schemaVersion": 1,
+ "sourceSha256": "143c5846f9d9bf3edb2c4de62ebb62c047616edcad40acebd67741b3054bad00",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-wisdom-of-father-brown_2026-12-31.glink"
+}

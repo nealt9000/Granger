@@ -1,0 +1,14 @@
+{
+ "id": "gc-eugenics-and-other-evils",
+ "kind": "book",
+ "fileName": "gc-eugenics-and-other-evils_2026-12-31.gvec",
+ "sizeBytes": 65698,
+ "sha256": "96a00c03d52d61dfb2facd71a78342deb4056a03d1a9cfe16a9c30b452fd4dd5",
+ "count": 223,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "6cb11f210308fb455c02e5c43761cc22972931b67cbde151259d893aaf95aef7",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-eugenics-and-other-evils_2026-12-31.gvec"
+}

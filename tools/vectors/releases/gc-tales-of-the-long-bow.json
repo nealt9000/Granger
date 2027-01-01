@@ -1,0 +1,14 @@
+{
+ "id": "gc-tales-of-the-long-bow",
+ "kind": "book",
+ "fileName": "gc-tales-of-the-long-bow_2026-12-31.gvec",
+ "sizeBytes": 130966,
+ "sha256": "fb85c596c2641ffe987d48ac4fc7b3d7b8b940b713ab94e5157808bc23e127d9",
+ "count": 445,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "5d65bdc0d3e41ea1931d52321d067efaabd962e298d0e9124c576107622629c5",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-tales-of-the-long-bow_2026-12-31.gvec"
+}

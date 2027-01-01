@@ -1,0 +1,13 @@
+{
+ "id": "gc-victorian-age-in-literature",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-victorian-age-in-literature_2026-12-31.glink",
+ "sizeBytes": 65536,
+ "sha256": "f4455bb7e182ab07ccdfae06c53b869497ac7dfdec038eadb2a5a2ea62d98d75",
+ "schemaVersion": 1,
+ "sourceSha256": "639288bfd219bc46e16265b9cd203b817a482ee15b7959a9c4fcecc9593763a1",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-victorian-age-in-literature_2026-12-31.glink"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "gc-superstition-of-divorce",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-superstition-of-divorce_2026-12-31.glink",
+ "sizeBytes": 36864,
+ "sha256": "44de2eace075478885dc2ee747577716df94cb567c72623c7aeac8c3ebf6f8ff",
+ "schemaVersion": 1,
+ "sourceSha256": "9302a5af2a6f0a87524208738e6b7112f8fef910bee6bfb9c792ba07ce47061d",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-superstition-of-divorce_2026-12-31.glink"
+}

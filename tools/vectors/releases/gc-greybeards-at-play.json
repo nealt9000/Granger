@@ -1,0 +1,14 @@
+{
+ "id": "gc-greybeards-at-play",
+ "kind": "book",
+ "fileName": "gc-greybeards-at-play_2026-12-31.gvec",
+ "sizeBytes": 7780,
+ "sha256": "e4b9612720d4d742f45b0fbd9ffcce8646401a764a234671e7c74038f7b98e91",
+ "count": 26,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "a836f076bbac1b4fdcd3233165b00c0387f12cb8b9f2221299f1f1c72287b575",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-greybeards-at-play_2026-12-31.gvec"
+}

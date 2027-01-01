@@ -1,0 +1,13 @@
+{
+ "id": "gc-ball-and-the-cross",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-ball-and-the-cross_2026-12-31.glink",
+ "sizeBytes": 45056,
+ "sha256": "2bbbe9b836c18ea092e8a13f9386522a591e8b7ffa7a7e7bbf6e2f68fea1a3ab",
+ "schemaVersion": 1,
+ "sourceSha256": "4dcc61bbe3ace42f9d2189b3065bc6a8a220f20f6fb386d72daec3819e5c6cc5",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-ball-and-the-cross_2026-12-31.glink"
+}

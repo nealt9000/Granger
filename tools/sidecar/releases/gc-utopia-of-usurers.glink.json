@@ -1,0 +1,13 @@
+{
+ "id": "gc-utopia-of-usurers",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-utopia-of-usurers_2026-12-31.glink",
+ "sizeBytes": 45056,
+ "sha256": "d908dd3c71c5c458af194cec1fef4e07435d181ec1bd98aec22275d28b6f75e3",
+ "schemaVersion": 1,
+ "sourceSha256": "c2507a904259358ff93224d3ec6243164c358b3e7445d34b5925f259c84bfb3f",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-utopia-of-usurers_2026-12-31.glink"
+}

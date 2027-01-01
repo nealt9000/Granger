@@ -1,0 +1,13 @@
+{
+ "id": "gc-man-who-knew-too-much",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-man-who-knew-too-much_2026-12-31.glink",
+ "sizeBytes": 40960,
+ "sha256": "bba4fe00d65f965a1ef597cfcef2887ff3a3a4cdbf119213842588aef296f97e",
+ "schemaVersion": 1,
+ "sourceSha256": "099c02286ec640d0d3367a644634f98e56225df595abd33e5b91e54f2531a817",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-man-who-knew-too-much_2026-12-31.glink"
+}

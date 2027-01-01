@@ -1,0 +1,14 @@
+{
+ "id": "gc-ballad-of-st-barbara",
+ "kind": "book",
+ "fileName": "gc-ballad-of-st-barbara_2026-12-31.gvec",
+ "sizeBytes": 31006,
+ "sha256": "960d645e44d5e8900d529245f566c607f537d78663133c5b1800b0e05d08c65b",
+ "count": 105,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "49dca24926d1e0f9cb1593347594e9bbbf711f32bffa2e6f052fd668e3b4f3be",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-ballad-of-st-barbara_2026-12-31.gvec"
+}

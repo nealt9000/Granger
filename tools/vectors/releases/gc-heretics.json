@@ -1,0 +1,14 @@
+{
+ "id": "gc-heretics",
+ "kind": "book",
+ "fileName": "gc-heretics_2026-12-31.gvec",
+ "sizeBytes": 78634,
+ "sha256": "bf166708ba80882b98110b31e7a2b270c2e66fb424ba93d63f71e9e20497738a",
+ "count": 267,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "ef68894478c543eae7227e9fee76c478a797d9f25ec2bb5864b0aa82f2fafe26",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-heretics_2026-12-31.gvec"
+}

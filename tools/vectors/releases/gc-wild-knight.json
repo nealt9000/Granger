@@ -1,0 +1,14 @@
+{
+ "id": "gc-wild-knight",
+ "kind": "book",
+ "fileName": "gc-wild-knight_2026-12-31.gvec",
+ "sizeBytes": 21598,
+ "sha256": "1e05c18e67c1d28aef32801d836e59b5d7aba774cded61de1dd85881377d837a",
+ "count": 73,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "02f3d0736f6d662fa188d989bceb5280d09778346b1fd76cc77e1bbb286c73aa",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-wild-knight_2026-12-31.gvec"
+}

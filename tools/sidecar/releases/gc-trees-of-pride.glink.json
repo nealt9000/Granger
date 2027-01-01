@@ -1,0 +1,13 @@
+{
+ "id": "gc-trees-of-pride",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-trees-of-pride_2026-12-31.glink",
+ "sizeBytes": 28672,
+ "sha256": "fe7f9477ab61875d22f6125fa710ec1063d0f57c824f8a9bc2783cee11048d1c",
+ "schemaVersion": 1,
+ "sourceSha256": "1c03432892db38c95bb9cc63d2c20ec3b590fc0500faf6f66368a7edd6a00011",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-trees-of-pride_2026-12-31.glink"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "gc-chesterton-poems",
+ "kind": "book",
+ "fileName": "gc-chesterton-poems_2026-12-31.gvec",
+ "sizeBytes": 21892,
+ "sha256": "fadffc43e3ec925f9160dfa1f4933a5036afc025d2a93dd77e43f46c8ec1f33a",
+ "count": 74,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "d6fdf1c7bb665579d0433f296e91ff48799e297f9fdb46f1bf33874eac8af17d",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-chesterton-poems_2026-12-31.gvec"
+}

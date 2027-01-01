@@ -1,0 +1,13 @@
+{
+ "id": "gc-fancies-versus-fads",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-fancies-versus-fads_2026-12-31.glink",
+ "sizeBytes": 57344,
+ "sha256": "ff7e0d41c40f94dbaf287cb67a53e7566714f83b347282d389ef1e8c075dcdc0",
+ "schemaVersion": 1,
+ "sourceSha256": "c2166f6c6bd86769ac2704fd45f3f02112434c544f79c2dc983755a6a9e465da",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-fancies-versus-fads_2026-12-31.glink"
+}

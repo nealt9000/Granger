@@ -1,0 +1,13 @@
+{
+ "id": "gc-g-f-watts",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-g-f-watts_2026-12-31.glink",
+ "sizeBytes": 36864,
+ "sha256": "b6c4c1fb3843724c986e00ec9b998a521422ed42dad9ea80523afbe231538c8c",
+ "schemaVersion": 1,
+ "sourceSha256": "b01437d60f881bdec16578751ac7f2ef44f8665bcfbe1fd0929722cff3018587",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-g-f-watts_2026-12-31.glink"
+}

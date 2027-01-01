@@ -1,0 +1,13 @@
+{
+ "id": "gc-varied-types",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-varied-types_2026-12-31.glink",
+ "sizeBytes": 49152,
+ "sha256": "70e5e7354c816722452575f879c5f2135bfb0a52a3643e36bf04c72b56080f0c",
+ "schemaVersion": 1,
+ "sourceSha256": "e7f65b46b340c73bae40982217d0776cbf41e193da1d9aa472e17e2606ec7c94",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-varied-types_2026-12-31.glink"
+}

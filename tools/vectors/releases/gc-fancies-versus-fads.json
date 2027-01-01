@@ -1,0 +1,14 @@
+{
+ "id": "gc-fancies-versus-fads",
+ "kind": "book",
+ "fileName": "gc-fancies-versus-fads_2026-12-31.gvec",
+ "sizeBytes": 76576,
+ "sha256": "c75d779efc7b4e13d3e94fbdac91ea2891ef286d262a63e85b4411054cc2f0bb",
+ "count": 260,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "c2166f6c6bd86769ac2704fd45f3f02112434c544f79c2dc983755a6a9e465da",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-fancies-versus-fads_2026-12-31.gvec"
+}

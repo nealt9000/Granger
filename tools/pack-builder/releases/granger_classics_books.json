@@ -1957,38 +1957,497 @@
       "releaseDate": "2026-12-31"
     },
     {
-      "id": "gc-only-yesterday",
-      "title": "Only Yesterday",
-      "author": "Frederick Lewis Allen",
+      "id": "gc-heretics",
+      "title": "Heretics",
+      "author": "G. K. Chesterton",
       "translator": null,
-      "published": 1931,
+      "published": 1905,
       "section": "Philosophy",
       "language": "en",
-      "sizeBytes": 406680,
-      "sha256": "e29f239c395381e2d9486f653ba21db4c30d2bb3414b8fc83b372521a24526dc",
+      "sizeBytes": 193459,
+      "sha256": "ef68894478c543eae7227e9fee76c478a797d9f25ec2bb5864b0aa82f2fafe26",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-only-yesterday_2027-01-01.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-heretics_2026-12-31.epub"
       ],
       "volume": "Philosophy",
       "volumeId": "philosophy",
-      "releaseDate": "2027-01-01"
+      "releaseDate": "2026-12-31"
     },
     {
-      "id": "gc-the-epic-of-america",
-      "title": "The Epic of America",
-      "author": "James Truslow Adams",
+      "id": "gc-whats-wrong-with-the-world",
+      "title": "What's Wrong with the World",
+      "author": "G. K. Chesterton",
       "translator": null,
-      "published": 1931,
+      "published": 1910,
       "section": "Philosophy",
       "language": "en",
-      "sizeBytes": 442154,
-      "sha256": "4e004f78c27579363b5c48a98e37fe440f9942094d37283aeffc412959224537",
+      "sizeBytes": 226618,
+      "sha256": "a72db46871883aed7e35ec2b8247740bcb916ff4f4e5e0c027517f7defc546f6",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-epic-of-america_2027-01-01.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-whats-wrong-with-the-world_2026-12-31.epub"
       ],
       "volume": "Philosophy",
       "volumeId": "philosophy",
-      "releaseDate": "2027-01-01"
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-eugenics-and-other-evils",
+      "title": "Eugenics and Other Evils",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1922,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 168191,
+      "sha256": "6cb11f210308fb455c02e5c43761cc22972931b67cbde151259d893aaf95aef7",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-eugenics-and-other-evils_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-st-francis-of-assisi",
+      "title": "St. Francis of Assisi",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1923,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 149372,
+      "sha256": "72826b56b18b390dcae8d7057ebd6097bc2320a85bf5b06184d932f7ba48816b",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-st-francis-of-assisi_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-everlasting-man",
+      "title": "The Everlasting Man",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1925,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 291875,
+      "sha256": "99f3a8055b6243c4d50c478011a1d8cc6dfebc04c1a10a4d2c7130a3b959f1f8",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-everlasting-man_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-catholic-church-and-conversion",
+      "title": "The Catholic Church and Conversion",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1926,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 111752,
+      "sha256": "a20deb1e17a480a3ca65a8a1cd1b4ed6e81bdd343865f3f1bfe612d2c931927b",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-catholic-church-and-conversion_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-superstition-of-divorce",
+      "title": "The Superstition of Divorce",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1920,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 106780,
+      "sha256": "9302a5af2a6f0a87524208738e6b7112f8fef910bee6bfb9c792ba07ce47061d",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-superstition-of-divorce_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-defendant",
+      "title": "The Defendant",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1901,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 119200,
+      "sha256": "5ee120f3f9b4598c5793bc4aa5551d85c930cffc2d7228efaa9e356b6a742dfe",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-defendant_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-varied-types",
+      "title": "Varied Types",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1903,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 150429,
+      "sha256": "e7f65b46b340c73bae40982217d0776cbf41e193da1d9aa472e17e2606ec7c94",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-varied-types_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-all-things-considered",
+      "title": "All Things Considered",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1908,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 204358,
+      "sha256": "66031430e1e5ddd90f6a4bdb08e43e5e6860c506e9b7c8f4e7d2580306a5958e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-all-things-considered_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-tremendous-trifles",
+      "title": "Tremendous Trifles",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1909,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 205170,
+      "sha256": "e3d167abda45cdce4310eb9c36281b889603179ea5170e6df4b71b7d132b74b9",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-tremendous-trifles_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-alarms-and-discursions",
+      "title": "Alarms and Discursions",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1910,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 194872,
+      "sha256": "ba83426238a793989d8af75f33b574dcdb3775f620f32d1cc49265892d0a55c3",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-alarms-and-discursions_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-miscellany-of-men",
+      "title": "A Miscellany of Men",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1912,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 197481,
+      "sha256": "23f6e83ba8137b47af8fb23e4f01abd7e5f2ed37b5d7dd3d7d6ce5352387b56f",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-miscellany-of-men_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-utopia-of-usurers",
+      "title": "Utopia of Usurers and Other Essays",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1917,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 141753,
+      "sha256": "c2507a904259358ff93224d3ec6243164c358b3e7445d34b5925f259c84bfb3f",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-utopia-of-usurers_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-uses-of-diversity",
+      "title": "The Uses of Diversity",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1920,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 190661,
+      "sha256": "1e8d51b52cfbe951b1206ebf87d010e62cf7c1aeb5c18b7263c965803d3396f3",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-uses-of-diversity_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-fancies-versus-fads",
+      "title": "Fancies Versus Fads",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1923,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 221092,
+      "sha256": "c2166f6c6bd86769ac2704fd45f3f02112434c544f79c2dc983755a6a9e465da",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-fancies-versus-fads_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-appetite-of-tyranny",
+      "title": "The Appetite of Tyranny",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1915,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 92360,
+      "sha256": "eba48d6741714a4305c067cabfccc0f93fa9f875e920d3d1e6d998c9b177b726",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-appetite-of-tyranny_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-crimes-of-england",
+      "title": "The Crimes of England",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1915,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 128292,
+      "sha256": "9e7873dcd33578225f1bd0a38920c6b2c95dad6a27d881f274d089bcd0452976",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-crimes-of-england_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-short-history-of-england",
+      "title": "A Short History of England",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1917,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 203208,
+      "sha256": "f663878d17d73d34430f93dba7ad4e40fdbdcf357bab6c8517bf96df8437889c",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-short-history-of-england_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-irish-impressions",
+      "title": "Irish Impressions",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1919,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 145256,
+      "sha256": "8eae0ecefc6dc5fdcf904cf54b409eb485f28e2a5a74b669b21e8d8c9ad73483",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-irish-impressions_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-new-jerusalem",
+      "title": "The New Jerusalem",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1920,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 260346,
+      "sha256": "90bd05baf46d1fd7346ce6f8891b5342972c9884a2b64b047e443a4ed2e9fe40",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-new-jerusalem_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-what-i-saw-in-america",
+      "title": "What I Saw in America",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1922,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 263298,
+      "sha256": "dfcdd45e45aebffbc456d4a326068d5821590c345b0ce5e65923f3b618e1df96",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-what-i-saw-in-america_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-robert-browning",
+      "title": "Robert Browning",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1903,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 188567,
+      "sha256": "c5c6745e076ba50e9ec0cc7ac10897e2ee9cd1a38d021024783979df3e284049",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-robert-browning_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-g-f-watts",
+      "title": "G. F. Watts",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1904,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 89976,
+      "sha256": "b01437d60f881bdec16578751ac7f2ef44f8665bcfbe1fd0929722cff3018587",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-g-f-watts_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-charles-dickens",
+      "title": "Charles Dickens: A Critical Study",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1906,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 216238,
+      "sha256": "51542eb487ba0736df5368f3600af5d524bbc327d2635356e1038c194885ea2d",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-charles-dickens_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-george-bernard-shaw",
+      "title": "George Bernard Shaw",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1909,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 165153,
+      "sha256": "81d17671f5a0663b0c737436c0eba82142f732b5bfd8f6bf066d167708ea9972",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-george-bernard-shaw_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-william-blake",
+      "title": "William Blake",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1910,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 111603,
+      "sha256": "5bf9071a31e7627bd6983a7ae8096ec1cab38611295bcc4356f9baeed941567b",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-william-blake_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-appreciations-of-dickens",
+      "title": "Appreciations and Criticisms of the Works of Charles Dickens",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1911,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 253855,
+      "sha256": "13fb8f8b2d0d568a503a5606d058b27161f28ec84db72fd6fb622bfd9dc4489a",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-appreciations-of-dickens_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-victorian-age-in-literature",
+      "title": "The Victorian Age in Literature",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1913,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 153884,
+      "sha256": "639288bfd219bc46e16265b9cd203b817a482ee15b7959a9c4fcecc9593763a1",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-victorian-age-in-literature_2026-12-31.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2026-12-31"
     },
     {
       "id": "gc-iliad",
@@ -2664,6 +3123,108 @@
       "volume": "Epic & poetry",
       "volumeId": "poetry",
       "releaseDate": "2026-12-28"
+    },
+    {
+      "id": "gc-greybeards-at-play",
+      "title": "Greybeards at Play",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1900,
+      "section": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 50396,
+      "sha256": "a836f076bbac1b4fdcd3233165b00c0387f12cb8b9f2221299f1f1c72287b575",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-greybeards-at-play_2026-12-31.epub"
+      ],
+      "volume": "Epic & poetry",
+      "volumeId": "poetry",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-wild-knight",
+      "title": "The Wild Knight and Other Poems",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1900,
+      "section": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 113932,
+      "sha256": "02f3d0736f6d662fa188d989bceb5280d09778346b1fd76cc77e1bbb286c73aa",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-wild-knight_2026-12-31.epub"
+      ],
+      "volume": "Epic & poetry",
+      "volumeId": "poetry",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-ballad-of-the-white-horse",
+      "title": "The Ballad of the White Horse",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1911,
+      "section": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 95691,
+      "sha256": "6a2b5a6a65450cc46c984accf1030a2c8cdd60b9053d49daf2c2f19ddd5a2b41",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-ballad-of-the-white-horse_2026-12-31.epub"
+      ],
+      "volume": "Epic & poetry",
+      "volumeId": "poetry",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-chesterton-poems",
+      "title": "Poems",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1915,
+      "section": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 112871,
+      "sha256": "d6fdf1c7bb665579d0433f296e91ff48799e297f9fdb46f1bf33874eac8af17d",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-chesterton-poems_2026-12-31.epub"
+      ],
+      "volume": "Epic & poetry",
+      "volumeId": "poetry",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-wine-water-and-song",
+      "title": "Wine, Water and Song",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1915,
+      "section": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 62439,
+      "sha256": "d27617a18fb1d8097a8c925fcff2bb6eb001bac69122a7da47698ea9fc080bdc",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-wine-water-and-song_2026-12-31.epub"
+      ],
+      "volume": "Epic & poetry",
+      "volumeId": "poetry",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-ballad-of-st-barbara",
+      "title": "The Ballad of St. Barbara and Other Verses",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1922,
+      "section": "Epic & poetry",
+      "language": "en",
+      "sizeBytes": 99131,
+      "sha256": "49dca24926d1e0f9cb1593347594e9bbbf711f32bffa2e6f052fd668e3b4f3be",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-ballad-of-st-barbara_2026-12-31.epub"
+      ],
+      "volume": "Epic & poetry",
+      "volumeId": "poetry",
+      "releaseDate": "2026-12-31"
     },
     {
       "id": "gc-all-s-well-that-ends-well",
@@ -4061,21 +4622,21 @@
       "volumeId": "drama"
     },
     {
-      "id": "gc-mourning-becomes-electra",
-      "title": "Mourning Becomes Electra",
-      "author": "Eugene O'Neill",
+      "id": "gc-magic",
+      "title": "Magic: A Fantastic Comedy",
+      "author": "G. K. Chesterton",
       "translator": null,
-      "published": 1931,
+      "published": 1913,
       "section": "Drama",
       "language": "en",
-      "sizeBytes": 187663,
-      "sha256": "8fbd97ae344e7340bccccb88a2c22282ecb84b39946e7adf28ac1c4e5001c78e",
+      "sizeBytes": 81448,
+      "sha256": "b9190fe16473576e30fd58a3ecef4953208f2850f20b17ef05f534b499bf9a39",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-mourning-becomes-electra_2027-01-01.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-magic_2026-12-31.epub"
       ],
       "volume": "Drama",
       "volumeId": "drama",
-      "releaseDate": "2027-01-01"
+      "releaseDate": "2026-12-31"
     },
     {
       "id": "gc-complete-plays-of-gilbert-and-sullivan",
@@ -5454,6 +6015,108 @@
       "volumeId": "mystery-adventure"
     },
     {
+      "id": "gc-club-of-queer-trades",
+      "title": "The Club of Queer Trades",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1905,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 153959,
+      "sha256": "69d2144756f3bce788a712c4cc13cad8725059bafc73d2b12a2446935dbb8327",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-club-of-queer-trades_2026-12-31.epub"
+      ],
+      "volume": "Mystery, adventure & the fantastic",
+      "volumeId": "mystery-adventure",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-innocence-of-father-brown",
+      "title": "The Innocence of Father Brown",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1911,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 243598,
+      "sha256": "78e6858c31c24f0f05a63530daa716ff73eeeae24cd1e631e0ff6054dbc6eb1b",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-innocence-of-father-brown_2026-12-31.epub"
+      ],
+      "volume": "Mystery, adventure & the fantastic",
+      "volumeId": "mystery-adventure",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-wisdom-of-father-brown",
+      "title": "The Wisdom of Father Brown",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1914,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 228580,
+      "sha256": "143c5846f9d9bf3edb2c4de62ebb62c047616edcad40acebd67741b3054bad00",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-wisdom-of-father-brown_2026-12-31.epub"
+      ],
+      "volume": "Mystery, adventure & the fantastic",
+      "volumeId": "mystery-adventure",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-man-who-knew-too-much",
+      "title": "The Man Who Knew Too Much",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1922,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 191661,
+      "sha256": "099c02286ec640d0d3367a644634f98e56225df595abd33e5b91e54f2531a817",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-man-who-knew-too-much_2026-12-31.epub"
+      ],
+      "volume": "Mystery, adventure & the fantastic",
+      "volumeId": "mystery-adventure",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-trees-of-pride",
+      "title": "The Trees of Pride",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1922,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 102594,
+      "sha256": "1c03432892db38c95bb9cc63d2c20ec3b590fc0500faf6f66368a7edd6a00011",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-trees-of-pride_2026-12-31.epub"
+      ],
+      "volume": "Mystery, adventure & the fantastic",
+      "volumeId": "mystery-adventure",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-secret-of-father-brown",
+      "title": "The Secret of Father Brown",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1927,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 195896,
+      "sha256": "7fca41a24c9107e14cc8d322a35854bd327b6c3c9a8a239d5c8589b8d6b2131e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-secret-of-father-brown_2026-12-31.epub"
+      ],
+      "volume": "Mystery, adventure & the fantastic",
+      "volumeId": "mystery-adventure",
+      "releaseDate": "2026-12-31"
+    },
+    {
       "id": "gc-pride-and-prejudice",
       "title": "Pride and Prejudice",
       "author": "Jane Austen",
@@ -6464,21 +7127,89 @@
       "volumeId": "novels-britain"
     },
     {
-      "id": "gc-the-waves",
-      "title": "The Waves",
-      "author": "Virginia Woolf",
+      "id": "gc-napoleon-of-notting-hill",
+      "title": "The Napoleon of Notting Hill",
+      "author": "G. K. Chesterton",
       "translator": null,
-      "published": 1931,
+      "published": 1904,
       "section": "Novels & stories",
       "language": "en",
-      "sizeBytes": 214695,
-      "sha256": "dea8844eb341af1ad7f6bcca02c60154d4dd60fea6ef85b1b953af8484bb9782",
+      "sizeBytes": 196975,
+      "sha256": "d19d903ff3db9129cd24a710a49a67f3f16e3ba5e0c97dcee42d27d008a261e3",
       "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-waves_2027-01-01.epub"
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-napoleon-of-notting-hill_2026-12-31.epub"
       ],
       "volume": "Novels: Britain & Ireland",
       "volumeId": "novels-britain",
-      "releaseDate": "2027-01-01"
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-ball-and-the-cross",
+      "title": "The Ball and the Cross",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1909,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 249902,
+      "sha256": "4dcc61bbe3ace42f9d2189b3065bc6a8a220f20f6fb386d72daec3819e5c6cc5",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-ball-and-the-cross_2026-12-31.epub"
+      ],
+      "volume": "Novels: Britain & Ireland",
+      "volumeId": "novels-britain",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-manalive",
+      "title": "Manalive",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1912,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 177700,
+      "sha256": "27e539759cbfe47ef6616c0a28dab6ff5326c4fa82f02419488cbc9faa6b9e31",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-manalive_2026-12-31.epub"
+      ],
+      "volume": "Novels: Britain & Ireland",
+      "volumeId": "novels-britain",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-flying-inn",
+      "title": "The Flying Inn",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1914,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 280912,
+      "sha256": "9f10c06dbd234fcb4b3b29471e65ddef74abecdb24dec42b21d5c9af27a83722",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-flying-inn_2026-12-31.epub"
+      ],
+      "volume": "Novels: Britain & Ireland",
+      "volumeId": "novels-britain",
+      "releaseDate": "2026-12-31"
+    },
+    {
+      "id": "gc-tales-of-the-long-bow",
+      "title": "Tales of the Long Bow",
+      "author": "G. K. Chesterton",
+      "translator": null,
+      "published": 1925,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 196631,
+      "sha256": "5d65bdc0d3e41ea1931d52321d067efaabd962e298d0e9124c576107622629c5",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2026-12-31/gc-tales-of-the-long-bow_2026-12-31.epub"
+      ],
+      "volume": "Novels: Britain & Ireland",
+      "volumeId": "novels-britain",
+      "releaseDate": "2026-12-31"
     },
     {
       "id": "gc-adventures-of-huckleberry-finn",
@@ -7041,40 +7772,6 @@
       "volumeId": "novels-america"
     },
     {
-      "id": "gc-shadows-on-the-rock",
-      "title": "Shadows on the Rock",
-      "author": "Willa Cather",
-      "translator": null,
-      "published": 1931,
-      "section": "Novels & stories",
-      "language": "en",
-      "sizeBytes": 229046,
-      "sha256": "78800c4797b017242e2be29ff4132e6dcf8f0c1532ff8ea627adad720124f155",
-      "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-shadows-on-the-rock_2027-01-01.epub"
-      ],
-      "volume": "Novels: America",
-      "volumeId": "novels-america",
-      "releaseDate": "2027-01-01"
-    },
-    {
-      "id": "gc-sanctuary",
-      "title": "Sanctuary",
-      "author": "William Faulkner",
-      "translator": null,
-      "published": 1931,
-      "section": "Novels & stories",
-      "language": "en",
-      "sizeBytes": 239816,
-      "sha256": "653df986dabdede625f423298998118d6bf0d1af39db0cd3c6af9130ff0e3a5d",
-      "urls": [
-        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-sanctuary_2027-01-01.epub"
-      ],
-      "volume": "Novels: America",
-      "volumeId": "novels-america",
-      "releaseDate": "2027-01-01"
-    },
-    {
       "id": "gc-war-and-peace",
       "title": "War and Peace",
       "author": "Leo Tolstoy",
@@ -7618,6 +8315,108 @@
       ],
       "volume": "Novels: Europe & the world",
       "volumeId": "novels-world"
+    },
+    {
+      "id": "gc-only-yesterday",
+      "title": "Only Yesterday",
+      "author": "Frederick Lewis Allen",
+      "translator": null,
+      "published": 1931,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 406680,
+      "sha256": "e29f239c395381e2d9486f653ba21db4c30d2bb3414b8fc83b372521a24526dc",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-only-yesterday_2027-01-01.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2027-01-01"
+    },
+    {
+      "id": "gc-the-epic-of-america",
+      "title": "The Epic of America",
+      "author": "James Truslow Adams",
+      "translator": null,
+      "published": 1931,
+      "section": "Philosophy",
+      "language": "en",
+      "sizeBytes": 442154,
+      "sha256": "4e004f78c27579363b5c48a98e37fe440f9942094d37283aeffc412959224537",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-epic-of-america_2027-01-01.epub"
+      ],
+      "volume": "Philosophy",
+      "volumeId": "philosophy",
+      "releaseDate": "2027-01-01"
+    },
+    {
+      "id": "gc-mourning-becomes-electra",
+      "title": "Mourning Becomes Electra",
+      "author": "Eugene O'Neill",
+      "translator": null,
+      "published": 1931,
+      "section": "Drama",
+      "language": "en",
+      "sizeBytes": 187663,
+      "sha256": "8fbd97ae344e7340bccccb88a2c22282ecb84b39946e7adf28ac1c4e5001c78e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-mourning-becomes-electra_2027-01-01.epub"
+      ],
+      "volume": "Drama",
+      "volumeId": "drama",
+      "releaseDate": "2027-01-01"
+    },
+    {
+      "id": "gc-the-waves",
+      "title": "The Waves",
+      "author": "Virginia Woolf",
+      "translator": null,
+      "published": 1931,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 214695,
+      "sha256": "dea8844eb341af1ad7f6bcca02c60154d4dd60fea6ef85b1b953af8484bb9782",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-waves_2027-01-01.epub"
+      ],
+      "volume": "Novels: Britain & Ireland",
+      "volumeId": "novels-britain",
+      "releaseDate": "2027-01-01"
+    },
+    {
+      "id": "gc-shadows-on-the-rock",
+      "title": "Shadows on the Rock",
+      "author": "Willa Cather",
+      "translator": null,
+      "published": 1931,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 229046,
+      "sha256": "78800c4797b017242e2be29ff4132e6dcf8f0c1532ff8ea627adad720124f155",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-shadows-on-the-rock_2027-01-01.epub"
+      ],
+      "volume": "Novels: America",
+      "volumeId": "novels-america",
+      "releaseDate": "2027-01-01"
+    },
+    {
+      "id": "gc-sanctuary",
+      "title": "Sanctuary",
+      "author": "William Faulkner",
+      "translator": null,
+      "published": 1931,
+      "section": "Novels & stories",
+      "language": "en",
+      "sizeBytes": 239816,
+      "sha256": "653df986dabdede625f423298998118d6bf0d1af39db0cd3c6af9130ff0e3a5d",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-sanctuary_2027-01-01.epub"
+      ],
+      "volume": "Novels: America",
+      "volumeId": "novels-america",
+      "releaseDate": "2027-01-01"
     },
     {
       "id": "gc-cities-of-the-plain",

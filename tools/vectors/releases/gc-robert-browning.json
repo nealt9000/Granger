@@ -1,0 +1,14 @@
+{
+ "id": "gc-robert-browning",
+ "kind": "book",
+ "fileName": "gc-robert-browning_2026-12-31.gvec",
+ "sizeBytes": 83338,
+ "sha256": "7bfdd2e6c44f1e966447a1ce0353a1bcc2461eff4ed7fd189cb7187906514a43",
+ "count": 283,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "c5c6745e076ba50e9ec0cc7ac10897e2ee9cd1a38d021024783979df3e284049",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-robert-browning_2026-12-31.gvec"
+}

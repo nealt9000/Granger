@@ -1,0 +1,13 @@
+{
+ "id": "gc-everlasting-man",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-everlasting-man_2026-12-31.glink",
+ "sizeBytes": 77824,
+ "sha256": "4e06847cad625049fdd3f9ebf373696e8f749fd75c97e6feaf91f0b3ad75835f",
+ "schemaVersion": 1,
+ "sourceSha256": "99f3a8055b6243c4d50c478011a1d8cc6dfebc04c1a10a4d2c7130a3b959f1f8",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-everlasting-man_2026-12-31.glink"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "gc-wild-knight",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-wild-knight_2026-12-31.glink",
+ "sizeBytes": 28672,
+ "sha256": "5d838005946d16abe91a5b298b3941351159eabf9b1396f7a96ef0475768811a",
+ "schemaVersion": 1,
+ "sourceSha256": "02f3d0736f6d662fa188d989bceb5280d09778346b1fd76cc77e1bbb286c73aa",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-wild-knight_2026-12-31.glink"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "gc-wine-water-and-song",
+ "kind": "book",
+ "fileName": "gc-wine-water-and-song_2026-12-31.gvec",
+ "sizeBytes": 16306,
+ "sha256": "7790e5cb16cc55f6e011f3ddccd4d9abf00e819bce2fd704b4fd17025817c184",
+ "count": 55,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "d27617a18fb1d8097a8c925fcff2bb6eb001bac69122a7da47698ea9fc080bdc",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-wine-water-and-song_2026-12-31.gvec"
+}

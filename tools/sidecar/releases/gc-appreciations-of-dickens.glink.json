@@ -1,0 +1,13 @@
+{
+ "id": "gc-appreciations-of-dickens",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-appreciations-of-dickens_2026-12-31.glink",
+ "sizeBytes": 65536,
+ "sha256": "fa71b3c9335303b9148ef4ab51c8cc0d45798cfe220bd24c1640bbf485667d2d",
+ "schemaVersion": 1,
+ "sourceSha256": "13fb8f8b2d0d568a503a5606d058b27161f28ec84db72fd6fb622bfd9dc4489a",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-appreciations-of-dickens_2026-12-31.glink"
+}

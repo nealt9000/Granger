@@ -92,7 +92,7 @@ def _cleaned(spec: WorkSpec, source: GutenbergSource, se: StandardEbooksSource |
         html = (ts or TranscribedSource()).html(spec.source, spec.pga or spec.fadedpage)
         return transcribed.clean(html, spec.source, spec.starts_at, spec.ends_with, spec.author, spec.heading,
                                  spec.translator)
-    cleaned = gutenberg.clean(source.html(spec.gutenberg), spec.cut_after, spec.cut_before)
+    cleaned = gutenberg.clean(source.html(spec.gutenberg), spec.cut_after, spec.cut_before, spec.drop)
     if spec.preface:
         other = gutenberg.clean(source.html(spec.preface["gutenberg"]))
         compiled.insert_preface(cleaned.body, compiled.select(other.body, spec.preface["select"]),

@@ -39,7 +39,8 @@ line numbers in the margin or drops them, and `titleOverrides` replaces contents
 `cutBefore` gives the id the work starts at, so what comes before it (a later introduction) is cut, and
 `replace` swaps the source's stand-ins for characters it couldn't type (`{"@n": "n̄"}`). `preface` adds a preface
 that the work's own transcription lacks, from another Gutenberg one (`{"gutenberg": id, "select": CSS for its
-paragraphs, "before": the id of the heading it goes in front of}`), under a "Preface" heading.
+paragraphs, "before": the id of the heading it goes in front of}`), under a "Preface" heading. `drop` is a CSS selector for blocks that are the transcriber's own and not the
+book's (a note on a Gutenberg page), for when no `cutBefore` id separates them.
 
 Structure repairs (formatting audit 2026-11-09): `drama` turns the play pass (drama.py) off with `false`, on
 outside the drama and libretti sections with `true`, or tunes it (`{"labels": "titlecase", "prose": true,
@@ -156,6 +157,7 @@ class WorkSpec:
     starts_at: str | None = None
     ends_with: str | None = None
     heading: str | None = None
+    drop: str | None = None
 
     @property
     def volume_id(self) -> str:
@@ -253,7 +255,7 @@ def load(path: Path) -> Manifest:
                       pga=w.get("pga"), fadedpage=w.get("fadedpage"), starts_at=w.get("startsAt"),
                       ends_with=w.get("endsWith"), heading=w.get("heading"),
                       rename=w.get("rename"), editor_note=w.get("editorNote", ""), volume=w.get("volume"),
-                      preface=w.get("preface"),
+                      preface=w.get("preface"), drop=w.get("drop"),
                       se=w.get("se"), wikisource=w.get("wikisource"), ws_skip=w.get("wsSkip", []), ws_deep=w.get("wsDeep", False),
                       parts=[_part(p) for p in w["parts"]] if w.get("parts") is not None else None)
              for w in data["works"]]
@@ -502,6 +504,8 @@ def _reading_errors(w: WorkSpec) -> list[str]:
         errors.append(f"packSections must be true or false, not {w.pack_sections!r}")
     if w.cut_after is not None and not (isinstance(w.cut_after, str) and w.cut_after.strip()):
         errors.append(f"cutAfter must be the work's last words, not {w.cut_after!r}")
+    if w.drop is not None and not (isinstance(w.drop, str) and w.drop.strip()):
+        errors.append(f"drop must be a CSS selector, not {w.drop!r}")
     if w.cut_before is not None and not (isinstance(w.cut_before, str) and w.cut_before.strip()):
         errors.append(f"cutBefore must be the id the work starts at, not {w.cut_before!r}")
     if w.replace is not None and not (isinstance(w.replace, dict) and all(
