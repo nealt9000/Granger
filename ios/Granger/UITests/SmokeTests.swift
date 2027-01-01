@@ -154,11 +154,11 @@ final class SmokeTests: XCTestCase {
         let read = app.buttons["read-full"]
         XCTAssertTrue(app.reveal(read), "the topic page's Read")
         read.tap()
-        let menu = app.buttons["Keep"].firstMatch
-        XCTAssertTrue(menu.waitForExistence(timeout: 20), "the reader's Keep menu")
+        let menu = app.buttons["reader-more"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 20), "the reader's ⋯ menu")
         menu.tap()
         let whole = NSPredicate(format: "label BEGINSWITH %@", "Keep the whole pack · ")
-        XCTAssertTrue(app.buttons.matching(whole).firstMatch.waitForExistence(timeout: 10), "the whole pack in the reader's Keep menu")
+        XCTAssertTrue(app.buttons.matching(whole).firstMatch.waitForExistence(timeout: 10), "the whole pack in the reader's ⋯ menu")
     }
 
     /// Scrolls [element] up until it's clear of the mini player (iOS 26's bottom accessory, which XCTest still reports

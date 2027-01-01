@@ -138,9 +138,10 @@ struct KeepButton: View {
 }
 
 /// Keep and Remove from the reader's bar.
-struct ReaderKeepMenu: View {
+struct ReaderMoreMenu: View {
     let lang: String
     let title: String
+    let find: () -> Void
     @Environment(\.core) private var core
     @Environment(LibraryModel.self) private var library
     @Environment(AppSettings.self) private var settings
@@ -149,6 +150,8 @@ struct ReaderKeepMenu: View {
 
     var body: some View {
         Menu {
+            Button(L("Find in page"), systemImage: "magnifyingglass", action: find)
+            Divider()
             if let kept {
                 Button(kept.withPictures ? "Kept · Remove" : "Kept text · Remove", systemImage: "trash") {
                     Task { @MainActor in try? await core?.library.remove(lang: lang, title: title) }
@@ -165,9 +168,10 @@ struct ReaderKeepMenu: View {
                 }
             }
         } label: {
-            Image(systemName: kept == nil ? "arrow.down.circle" : "checkmark.circle.fill")
+            Image(systemName: kept == nil ? "ellipsis.circle" : "checkmark.circle.fill")
         }
-        .accessibilityLabel(kept == nil ? "Keep" : "Kept")
+        .accessibilityLabel(kept == nil ? "More" : "More, kept")
+        .accessibilityIdentifier("reader-more")
         .task(id: "\(lang):\(title):\(library.version)") {
             kept = core?.library.keptState(lang: lang, title: title)
             pack = await WholePack.offer(core, lang: lang)

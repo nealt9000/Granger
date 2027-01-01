@@ -378,6 +378,8 @@ struct RootView: View {
             homePath = [.remoteCollection(packId: packId)]
             return
         }
+        // `-debugClearSaved YES`: Saved for now empties, so what was read online needs the internet again (GRA-239).
+        if UserDefaults.standard.bool(forKey: "debugClearSaved") { core?.library.clearSaved() }
         guard homePath.isEmpty, let spec = UserDefaults.standard.string(forKey: "debugOpen") else { return }
         let parts = spec.split(separator: ":", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { return }
@@ -423,6 +425,7 @@ struct RootView: View {
                     case let .bookAt(id, passage): BookReaderScreen(bookId: id, passage: passage)
                     case let .plan(id): PlanScreen(planId: id)
                     case .plans: PlansScreen()
+                    case .history: HistoryScreen()
                     case let .remoteCollection(packId): RemoteCollectionScreen(packId: packId)
                     case let .shelf(id): ShelfScreen(shelfId: id).onAppear { core?.library.keepOffers.shelfOpened(shelfId: id) } // Plan GX, G21/G22
                     case let .phoneShelf(id): PhoneShelfScreen(shelfId: id)
