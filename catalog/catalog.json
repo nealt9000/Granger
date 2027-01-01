@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-31T19:37:53Z",
+  "generatedAt": "2027-01-01T13:12:02Z",
   "packs": [
     {
       "id": "wikipedia_en_medicine_nopic",
@@ -46268,6 +46268,396 @@
       ]
     },
     {
+      "id": "gc-only-yesterday",
+      "title": "Only Yesterday",
+      "author": "Frederick Lewis Allen",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 406680,
+      "sha256": "e29f239c395381e2d9486f653ba21db4c30d2bb3414b8fc83b372521a24526dc",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-only-yesterday_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-only-yesterday_2027-01-01.gvec",
+        "sha256": "8d52cad57462c457dca4deb7dc5179896f110979cab31165ee07b505dccbc01c",
+        "sizeBytes": 188884,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-only-yesterday_2027-01-01.glink",
+          "sha256": "ab2923a04f217ef2b8e8968e087924fead5fcdf279db67c5a55ae1557942e5a3",
+          "sizeBytes": 167936,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-the-epic-of-america",
+      "title": "The Epic of America",
+      "author": "James Truslow Adams",
+      "description": "",
+      "category": "Philosophy",
+      "language": "en",
+      "sizeBytes": 442154,
+      "sha256": "4e004f78c27579363b5c48a98e37fe440f9942094d37283aeffc412959224537",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-epic-of-america_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "thought",
+      "subjects": [
+        "religion"
+      ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-epic-of-america_2027-01-01.gvec",
+        "sha256": "a5302663a1e76c7d967e284fd0c458ed0074852dd2a0ccc69d0c6cfd0c95248c",
+        "sizeBytes": 256210,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-epic-of-america_2027-01-01.glink",
+          "sha256": "38c9e57930811479d01a56f61615719c13f4fcf90bc2ba5f5cef1f0b574fb2df",
+          "sizeBytes": 176128,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-mourning-becomes-electra",
+      "title": "Mourning Becomes Electra",
+      "author": "Eugene O'Neill",
+      "description": "",
+      "category": "Drama",
+      "language": "en",
+      "sizeBytes": 187663,
+      "sha256": "8fbd97ae344e7340bccccb88a2c22282ecb84b39946e7adf28ac1c4e5001c78e",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-mourning-becomes-electra_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-mourning-becomes-electra_2027-01-01.gvec",
+        "sha256": "88078b5320caf5f3fdc5a0cf96fdb77b3bfb14d954264d72ee8233ae30b6cf33",
+        "sizeBytes": 155368,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-mourning-becomes-electra_2027-01-01.glink",
+          "sha256": "52d1bf39ee9a02a3e65bae78316c5fea5ef37f6639a4391abad2e07a73b29150",
+          "sizeBytes": 28672,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-the-waves",
+      "title": "The Waves",
+      "author": "Virginia Woolf",
+      "description": "",
+      "category": "Novels: Britain & Ireland",
+      "language": "en",
+      "sizeBytes": 214695,
+      "sha256": "dea8844eb341af1ad7f6bcca02c60154d4dd60fea6ef85b1b953af8484bb9782",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-waves_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-waves_2027-01-01.gvec",
+        "sha256": "2ff9206353937c5166116b6989ce1fe577f25eaf11fd54fb351a1836c62b0d04",
+        "sizeBytes": 126262,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-waves_2027-01-01.glink",
+          "sha256": "9fc4e0c2a21973973ff037042b5b455a7b48e804d0bad294f612163a64092959",
+          "sizeBytes": 40960,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-shadows-on-the-rock",
+      "title": "Shadows on the Rock",
+      "author": "Willa Cather",
+      "description": "",
+      "category": "Novels: America",
+      "language": "en",
+      "sizeBytes": 229046,
+      "sha256": "78800c4797b017242e2be29ff4132e6dcf8f0c1532ff8ea627adad720124f155",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-shadows-on-the-rock_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-shadows-on-the-rock_2027-01-01.gvec",
+        "sha256": "62630880f8e5a807fe98c334ba0965ec4cfd1af599030d9b7336edfde9b43c0c",
+        "sizeBytes": 156250,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-shadows-on-the-rock_2027-01-01.glink",
+          "sha256": "53a0455e5ddbfa648d5f05ca15b0a3fd1146ef60c4659c0a3ad386d8d3d0a984",
+          "sizeBytes": 69632,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-sanctuary",
+      "title": "Sanctuary",
+      "author": "William Faulkner",
+      "description": "",
+      "category": "Novels: America",
+      "language": "en",
+      "sizeBytes": 239816,
+      "sha256": "653df986dabdede625f423298998118d6bf0d1af39db0cd3c6af9130ff0e3a5d",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-sanctuary_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-sanctuary_2027-01-01.gvec",
+        "sha256": "eb822d1abdbc507dfde87bada9f77e2b4988973b76916eb13170472816da88c8",
+        "sizeBytes": 205348,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-sanctuary_2027-01-01.glink",
+          "sha256": "93e46740c5c10264a7353e07371adee45b21d66d419ca47bb85fbf15538e6b56",
+          "sizeBytes": 36864,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-cities-of-the-plain",
+      "title": "Cities of the Plain",
+      "author": "Marcel Proust",
+      "description": "",
+      "category": "Novels: Europe & the world",
+      "language": "en",
+      "sizeBytes": 566029,
+      "sha256": "8746547cffabfc1817a32184e36a25566d9450684c12f42ab5acc66981116303",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-cities-of-the-plain_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1927,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-cities-of-the-plain_2027-01-01.gvec",
+        "sha256": "c02f16762f7a1ed0a9d06576dae5a0b58bd6b0c55bacb9d7b28870cb8e56f27d",
+        "sizeBytes": 230338,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-cities-of-the-plain_2027-01-01.glink",
+          "sha256": "47bedd178c6e77fd3166c84c5505517e4b2e028dbdf2544e7838380c3d19428f",
+          "sizeBytes": 86016,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-the-captive",
+      "title": "The Captive",
+      "author": "Marcel Proust",
+      "description": "",
+      "category": "Novels: Europe & the world",
+      "language": "en",
+      "sizeBytes": 435633,
+      "sha256": "84289e65376f4c7ac61372e468819b66ea0e9db210fc7866ee6175b9cedda2db",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-captive_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1929,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-captive_2027-01-01.gvec",
+        "sha256": "27c9cb5aa469450f51115126fc9415fce9627b598cc87cd7a38d7fa242d0fbe4",
+        "sizeBytes": 180358,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-captive_2027-01-01.glink",
+          "sha256": "73c604bd66a686e15525f19c4acde42c1b57c0d0f0fac45a4e1597ecf24be740",
+          "sizeBytes": 57344,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-the-sweet-cheat-gone",
+      "title": "The Sweet Cheat Gone",
+      "author": "Marcel Proust",
+      "description": "",
+      "category": "Novels: Europe & the world",
+      "language": "en",
+      "sizeBytes": 304207,
+      "sha256": "c2629ede45509e0e7c841fe3582712b3653f90883cf12f06ed3674429c14962f",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-the-sweet-cheat-gone_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1930,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-sweet-cheat-gone_2027-01-01.gvec",
+        "sha256": "95645e730248875346680e5e06aeb0fc778953f6250e9ef4a8833144668f2ec6",
+        "sizeBytes": 125380,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-sweet-cheat-gone_2027-01-01.glink",
+          "sha256": "ac95b2b8bc7174252bf2a3fe0e474fd47c2dfef319b7987706ef92b85cd988d1",
+          "sizeBytes": 45056,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "id": "gc-time-regained",
+      "title": "Time Regained",
+      "author": "Marcel Proust",
+      "description": "",
+      "category": "Novels: Europe & the world",
+      "language": "en",
+      "sizeBytes": 355003,
+      "sha256": "340497a71929f351b261b02b14b3511ec9623ab2e7cd10eac00da85da64cffa8",
+      "urls": [
+        "https://github.com/nealt9000/Granger/releases/download/classics-2027-01-01/gc-time-regained_2027-01-01.epub"
+      ],
+      "releaseDate": "2027-01-01",
+      "license": "Public domain (US)",
+      "collection": "granger-classics",
+      "published": 1931,
+      "domain": "literature",
+      "subjects": [
+        "literature"
+      ],
+      "vectors": {
+        "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-time-regained_2027-01-01.gvec",
+        "sha256": "174686f79a114c3d03699272d8449a96d42d36aa1b26e401af0ff4e37023549b",
+        "sizeBytes": 139786,
+        "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+        "dims": 256,
+        "dtype": "int8",
+        "chunkerVersion": 1
+      },
+      "sidecars": [
+        {
+          "kind": "glink",
+          "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-time-regained_2027-01-01.glink",
+          "sha256": "78df6cc38395684d7453c967ad1ed36e667b24a52d5ff2fe88b07fd789256255",
+          "sizeBytes": 61440,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
       "id": "gc-es-a-first-spanish-reader",
       "title": "A First Spanish Reader",
       "author": "Erwin W. Roessler y Alfred Remy",
@@ -54005,7 +54395,17 @@
         "gc-tale-of-genji-volume-3",
         "gc-tale-of-genji-volume-4",
         "gc-hunger",
-        "gc-quo-vadis"
+        "gc-quo-vadis",
+        "gc-only-yesterday",
+        "gc-the-epic-of-america",
+        "gc-mourning-becomes-electra",
+        "gc-the-waves",
+        "gc-shadows-on-the-rock",
+        "gc-sanctuary",
+        "gc-cities-of-the-plain",
+        "gc-the-captive",
+        "gc-the-sweet-cheat-gone",
+        "gc-time-regained"
       ]
     },
     {
@@ -54525,7 +54925,17 @@
         "gc-tale-of-genji-volume-3",
         "gc-tale-of-genji-volume-4",
         "gc-hunger",
-        "gc-quo-vadis"
+        "gc-quo-vadis",
+        "gc-only-yesterday",
+        "gc-the-epic-of-america",
+        "gc-mourning-becomes-electra",
+        "gc-the-waves",
+        "gc-shadows-on-the-rock",
+        "gc-sanctuary",
+        "gc-cities-of-the-plain",
+        "gc-the-captive",
+        "gc-the-sweet-cheat-gone",
+        "gc-time-regained"
       ]
     },
     {
@@ -54692,7 +55102,9 @@
         "gc-george-bernard-shaw",
         "gc-william-blake",
         "gc-appreciations-of-dickens",
-        "gc-victorian-age-in-literature"
+        "gc-victorian-age-in-literature",
+        "gc-only-yesterday",
+        "gc-the-epic-of-america"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -54852,7 +55264,8 @@
         "gc-father-countess-julie-the-outlaw-the-stronger",
         "gc-three-plays-pirandello",
         "gc-r-u-r",
-        "gc-magic"
+        "gc-magic",
+        "gc-mourning-becomes-electra"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -55060,7 +55473,8 @@
         "gc-ball-and-the-cross",
         "gc-manalive",
         "gc-flying-inn",
-        "gc-tales-of-the-long-bow"
+        "gc-tales-of-the-long-bow",
+        "gc-the-waves"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -55107,7 +55521,9 @@
         "gc-main-street",
         "gc-babbitt",
         "gc-sister-carrie",
-        "gc-yellow-wallpaper"
+        "gc-yellow-wallpaper",
+        "gc-shadows-on-the-rock",
+        "gc-sanctuary"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -55153,7 +55569,11 @@
         "gc-tale-of-genji-volume-3",
         "gc-tale-of-genji-volume-4",
         "gc-hunger",
-        "gc-quo-vadis"
+        "gc-quo-vadis",
+        "gc-cities-of-the-plain",
+        "gc-the-captive",
+        "gc-the-sweet-cheat-gone",
+        "gc-time-regained"
       ],
       "setOf": "granger-classics",
       "i18n": {
@@ -56029,6 +56449,14 @@
         "gc-tale-of-genji-volume-4",
         "gc-hunger",
         "gc-quo-vadis",
+        "gc-mourning-becomes-electra",
+        "gc-the-waves",
+        "gc-shadows-on-the-rock",
+        "gc-sanctuary",
+        "gc-cities-of-the-plain",
+        "gc-the-captive",
+        "gc-the-sweet-cheat-gone",
+        "gc-time-regained",
         "gc-king-james-bible",
         "gc-koran-rodwell",
         "gc-koran-sale",
@@ -56177,7 +56605,9 @@
         "gc-george-bernard-shaw",
         "gc-william-blake",
         "gc-appreciations-of-dickens",
-        "gc-victorian-age-in-literature"
+        "gc-victorian-age-in-literature",
+        "gc-only-yesterday",
+        "gc-the-epic-of-america"
       ],
       "i18n": {
         "es": {
@@ -56616,6 +57046,14 @@
         "gc-tale-of-genji-volume-4",
         "gc-hunger",
         "gc-quo-vadis",
+        "gc-mourning-becomes-electra",
+        "gc-the-waves",
+        "gc-shadows-on-the-rock",
+        "gc-sanctuary",
+        "gc-cities-of-the-plain",
+        "gc-the-captive",
+        "gc-the-sweet-cheat-gone",
+        "gc-time-regained",
         "wikiquote_en_all_maxi",
         "wikisource_en_all_maxi",
         "literature.stackexchange.com_en_all",
@@ -56769,6 +57207,8 @@
         "gc-william-blake",
         "gc-appreciations-of-dickens",
         "gc-victorian-age-in-literature",
+        "gc-only-yesterday",
+        "gc-the-epic-of-america",
         "internet-encyclopedia-philosophy_en_all",
         "wikipedia_en_history_maxi",
         "philosophy.stackexchange.com_en_all",
@@ -86249,6 +86689,8 @@
           "gc-william-blake",
           "gc-appreciations-of-dickens",
           "gc-victorian-age-in-literature",
+          "gc-only-yesterday",
+          "gc-the-epic-of-america",
           "wikipedia_en_history_maxi",
           "philosophy.stackexchange.com_en_all",
           "christianity.stackexchange.com_en_all",
