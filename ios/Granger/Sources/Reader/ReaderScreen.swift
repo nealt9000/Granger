@@ -70,7 +70,12 @@ struct ReaderScreen: View {
                     },
                     // Recently open lists Wikipedia online's articles (a pack article's place there comes with the shelf, I5).
                     onLoaded: {
-                        if pack == nil { recent.add(lang: lang, path: path, title: title) } else { restorePlace() }
+                        if pack == nil {
+                            recent.add(lang: lang, path: path, title: title)
+                            // History (Android's tabs put it there); a pack page's goes in below, once it has its title.
+                            let (id, p, t) = (packId, path, title)
+                            Task { try? await core.library.pageOpened(packId: id, path: p, title: t) }
+                        } else { restorePlace() }
                         markSentence()
                     },
                     onUserScroll: { if readingThisPage { following = false } },
@@ -110,7 +115,7 @@ struct ReaderScreen: View {
             let p = path
             packTitle = await Task.detached { core.library.textbookTitle(packId: pack, path: p) ?? core.library.archive(packId: pack)?.entry(path: p)?.title }.value.flatMap { $0.isEmpty ? nil : $0 }
             // Plan LB2: a pack page goes into History, as Android's tabs put it there, for Home and Library Continue.
-            try? await core.library.packPageOpened(packId: pack, path: p, title: title)
+            try? await core.library.pageOpened(packId: pack, path: p, title: title)
         }
         .onDisappear { savePlace() }
         .navigationBarTitleDisplayMode(.inline)
@@ -123,11 +128,15 @@ struct ReaderScreen: View {
                     .accessibilityLabel("Contents")
                     .accessibilityIdentifier("reader-contents")
                     .disabled(model.headings.isEmpty && !isTextbook)
-                Button { controller.find() } label: { Image(systemName: "magnifyingglass") }
-                    .accessibilityLabel("Find in page")
+                // Online, Find in page is in the ⋯ menu with Keep (Android's ⋯): a sixth button would push the star out of the bar.
+                if pack != nil {
+                    Button { controller.find() } label: { Image(systemName: "magnifyingglass") }
+                        .accessibilityLabel("Find in page")
+                }
                 Button { showText = true } label: { Image(systemName: "textformat.size") }
                     .accessibilityLabel("Text settings")
-                if pack == nil { ReaderKeepMenu(lang: lang, title: path) }
+                SaveButton(packId: packId, path: path, title: title)
+                if pack == nil { ReaderMoreMenu(lang: lang, title: path) { controller.find() } }
             }
         }
         .sheet(isPresented: $showContents) {
