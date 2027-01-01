@@ -170,6 +170,11 @@
     <string name="keep_room_pack_summary">Un paquete entero sobre este tema, con todos sus artículos.</string>
     <string name="keep_room_articles">Sus %1$d artículos más conocidos · unos %2$s</string>
     <string name="keep_room_articles_summary">Se guardan uno a uno en segundo plano, con sus imágenes salvo que Imágenes sin conexión sea Solo texto.</string>
+    <plurals name="keep_room_on_phone">
+        <item quantity="one">El artículo más conocido de aquí ya está en este teléfono.</item>
+        <item quantity="many">Los %1$d artículos más conocidos de aquí ya están en este teléfono.</item>
+        <item quantity="other">Los %1$d artículos más conocidos de aquí ya están en este teléfono.</item>
+    </plurals>
     <string name="keep_room_progress">Guardando · %1$d de %2$d</string>
     <string name="keep_room_have">Tienes cerca del %1$d%% de esta sala</string>
     <string name="keep_room_subject_packs">Paquetes sobre este tema</string>
