@@ -8,6 +8,7 @@ final class ListenHolder {
     private(set) var ui: ListenUi?
     private var owned: OwnedViewModel<ListenModel>?
     private var watching: Task<Void, Never>?
+    var model: ListenModel? { owned?.model }
 
     @MainActor func start(_ voice: VoiceCenter?) {
         guard owned == nil, let voice else { return }
@@ -162,9 +163,14 @@ struct ListenMedia: View {
                 .accessibilityIdentifier("listen-all-audiobooks")
             }
             ForEach(kind.collections, id: \.collection.id) { c in
-                NavigationLink(value: c.isFolder ? Route.collection(id: c.collection.id)
-                               : music ? Route.music(collectionId: c.collection.id) : Route.audiobooks(collectionId: c.collection.id)) {
-                    row(c.collection.shownName().words, ShelfWords.count(c))
+                HStack(spacing: 0) {
+                    NavigationLink(value: c.isFolder ? Route.collection(id: c.collection.id)
+                                   : music ? Route.music(collectionId: c.collection.id) : Route.audiobooks(collectionId: c.collection.id)) {
+                        row(c.collection.shownName().words, ShelfWords.count(c))
+                    }
+                    if c.collection.userCreated {
+                        CollectionRowMenu(id: c.collection.id, name: c.collection.shownName().words) { shelves.model?.deleteCollection(id: c.collection.id) }
+                    }
                 }
             }
         }

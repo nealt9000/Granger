@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// Settings › Music & audiobooks (Android's MediaSettingsSection, Plan I6 Task 6), in Android's words where the iPhone
 /// works the same: Music library access in place of the audio permission, picked folders (security-scoped bookmarks in
-/// place of SAF grants), importing from Files into Granger's own Music folder, Rescan now, ReplayGain, and the skip
+/// place of SAF grants), leaving out a folder, importing from Files into Granger's own Music folder, Rescan now, ReplayGain, and the skip
 /// settings once there's an audiobook. Not here, as on Android: "Show in other apps" (Granger's Documents is always in
 /// the Files app) and "Play when headphones connect" (iOS has no such hook; call 10).
 struct MediaSettingsScreen: View {
@@ -19,7 +19,9 @@ struct MediaSettingsScreen: View {
     @State private var importing = false
     @State private var imported: Int?
 
-    private enum Pick: Identifiable { case music, audiobooks; var id: Self { self } }
+    @State private var refused = false
+
+    private enum Pick: Identifiable { case music, audiobooks, leftOut; var id: Self { self } }
 
     var body: some View {
         Form {
@@ -41,7 +43,8 @@ struct MediaSettingsScreen: View {
         }
         .fileImporter(isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } }), allowedContentTypes: [.folder]) { result in
             let wanted = picking
-            if case let .success(url) = result { voice?.music.addFolder(url, audiobooks: wanted == .audiobooks) }
+            guard case let .success(url) = result, let center = voice?.music else { return }
+            if wanted == .leftOut { refused = !center.leaveOut(url) } else { center.addFolder(url, audiobooks: wanted == .audiobooks) }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
             guard case let .success(urls) = result, let center = voice?.music else { return }
@@ -107,6 +110,29 @@ struct MediaSettingsScreen: View {
                 }
                 .padding(.leading, 16)
                 .accessibilityIdentifier("media-folder-\(f.name)")
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Leave out a folder")
+                Text("Music and audiobooks in it, and in the folders inside it, stay out of Granger. The files aren't touched.")
+                    .font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+                Button("Choose folder") { picking = .leftOut }.buttonStyle(.bordered).accessibilityIdentifier("media-leave-out")
+                if refused {
+                    Text("Choose a folder inside Granger's Music folder or one you've added.").font(.footnote).foregroundStyle(palette.error)
+                }
+            }
+            ForEach(center.excluded, id: \.place) { f in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(f.path)
+                        Text("Left out").font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+                    }
+                    Spacer()
+                    Button { center.stopLeavingOut(f) } label: { Image(systemName: "xmark") }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Stop leaving out \(f.path)")
+                }
+                .padding(.leading, 16)
+                .accessibilityIdentifier("media-left-out-\(f.path)")
             }
             VStack(alignment: .leading, spacing: 8) {
                 Button("Import from Files") { importing = true }.accessibilityIdentifier("media-import")

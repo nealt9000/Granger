@@ -180,11 +180,16 @@ final class LibraryUITests: XCTestCase {
         app.buttons["collection-view"].tap()
         XCTAssertTrue(app.buttons.matching(id("book-", label: "Alice")).firstMatch.waitForExistence(timeout: 5), "the list again")
 
-        // Delete the collection: Alice goes back to My books.
-        app.buttons["collection-more"].tap()
-        app.buttons["Delete"].tap()
-        app.alerts.buttons["Delete"].tap()
+        // Delete the collection from its row on Library (GRA-242): Alice goes back to My books.
         library(app)
+        let options = app.buttons["Options for \(name)"]
+        XCTAssertTrue(app.reveal(options, timeout: 20), "the row's menu")
+        options.tap()
+        app.buttons["Delete"].tap()
+        XCTAssertTrue(app.alerts["Delete collection?"].waitForExistence(timeout: 5), "asked first")
+        shot(app, "delete-library")
+        app.alerts.buttons["Delete"].tap()
+        XCTAssertTrue(options.waitForNonExistence(timeout: 10), "\(name) is gone")
         openStack(app, containing: "My books")
         let again = app.textFields["collection-find"]
         XCTAssertTrue(again.waitForExistence(timeout: 10))

@@ -314,11 +314,17 @@ struct PhoneShelfScreen: View {
             if !shelf.collections.isEmpty {
                 head(L("Books & collections"))
                 ForEach(shelf.collections, id: \.id) { c in
-                    NavigationLink(value: Route.collection(id: c.id)) {
-                        PhoneLine(title: ui.nameOf(row: c.row, shown: c.row.collection.shownName().words), line: PhoneWords.count(c))
+                    let name = ui.nameOf(row: c.row, shown: c.row.collection.shownName().words)
+                    HStack(spacing: 0) {
+                        NavigationLink(value: Route.collection(id: c.id)) {
+                            PhoneLine(title: name, line: PhoneWords.count(c))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("phone-collection-\(c.id)")
+                        if c.row.collection.userCreated {
+                            CollectionRowMenu(id: c.id, name: name) { holder.model?.deleteCollection(id: c.id) }
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("phone-collection-\(c.id)")
                 }
             }
             if !shelf.kept.isEmpty {

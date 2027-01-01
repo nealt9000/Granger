@@ -184,6 +184,157 @@ final class MusicUITests: XCTestCase {
         XCTAssertTrue(again.descendants(matching: .any)["mini-player"].firstMatch.waitForExistence(timeout: 10), "a tap plays the song")
     }
 
+    /// GRA-132: Artists, Genres, Folders and Playlists sort as Android's tabs do.
+    func testTheOtherTabsSort() throws {
+        let dir = try folder("Sorts")
+        for (i, name) in ["Alpha", "Beta"].enumerated() {
+            let sub = dir.appendingPathComponent(name, isDirectory: true)
+            try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+            // Each its own pitch: two files alike would count as one song.
+            for n in 0...i { try tone(sub.appendingPathComponent("\(name) \(n).m4a"), seconds: 3, hz: 330 + 110 * Double(n) + 40 * Double(i)) }
+        }
+        let app = launch(["-debugMusicFolder", dir.path])
+        allMusic(app, tab: "Folders")
+        // A folder is named from the one above it, which is this run's own.
+        func row(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'folder-' AND identifier ENDSWITH %@", "/\(name)")).firstMatch }
+        let alpha = row("Alpha"), beta = row("Beta")
+        XCTAssertTrue(beta.waitForExistence(timeout: 20), "both folders")
+        XCTAssertLessThan(alpha.frame.minY, beta.frame.minY, "by name")
+        pickSort(app, "folders-sort", "Most songs")
+        expectation(for: NSPredicate { _, _ in beta.frame.minY < alpha.frame.minY }, evaluatedWith: nil)
+        waitForExpectations(timeout: 10)
+        shot(app, "sort-folders")
+
+        let tabs = app.segmentedControls.firstMatch
+        tabs.buttons["Artists"].tap()
+        pickSort(app, "artists-sort", "Most songs")
+        shot(app, "sort-artists")
+        tabs.buttons["Genres"].tap()
+        pickSort(app, "genres-sort", "Most songs")
+        shot(app, "sort-genres")
+
+        tabs.buttons["Playlists"].tap()
+        let first = "Aaa \(UUID().uuidString.prefix(4))", second = "Zzz \(UUID().uuidString.prefix(4))"
+        for name in [first, second] {
+            app.buttons["new-playlist"].tap()
+            let field = app.alerts.textFields.firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            field.typeText(name)
+            app.alerts.buttons["Create"].tap()
+        }
+        let a = app.buttons["playlist-\(first)"], z = app.buttons["playlist-\(second)"]
+        XCTAssertTrue(z.waitForExistence(timeout: 10))
+        XCTAssertLessThan(a.frame.minY, z.frame.minY, "by name")
+        pickSort(app, "playlists-sort", "Newest")
+        expectation(for: NSPredicate { _, _ in z.frame.minY < a.frame.minY }, evaluatedWith: nil)
+        waitForExpectations(timeout: 10)
+        shot(app, "sort-playlists")
+    }
+
+    private func pickSort(_ app: XCUIApplication, _ menu: String, _ order: String) {
+        let button = app.buttons[menu]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), menu)
+        // In a list the menu reports the whole row, and only its words at the right end open it.
+        if button.frame.width > app.frame.width * 0.8 {
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
+        } else {
+            button.tap()
+        }
+        let choice = app.buttons[order]
+        XCTAssertTrue(choice.waitForExistence(timeout: 5), order)
+        choice.tap()
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        XCTAssertTrue(button.label.contains(order), "\(menu) says \(order): \(button.label)")
+    }
+
+    /// GRA-242: a Music collection you made is deleted from its row on Listen or its own screen (Library's rows are
+    /// books': LibraryUITests); its music stays.
+    func testDeletingACollectionYouMade() throws {
+        let dir = try folder("Delete")
+        for (i, name) in ["One", "Two"].enumerated() {
+            let album = dir.appendingPathComponent("\(name) Album", isDirectory: true)
+            try FileManager.default.createDirectory(at: album, withIntermediateDirectories: true)
+            try tone(album.appendingPathComponent("\(name) Song.m4a"), seconds: 3, hz: 330 + 110 * Double(i))
+        }
+        let app = launch(["-debugMusicFolder", dir.path])
+        allMusic(app)
+        var names: [String] = []
+        for title in ["One", "Two"] {
+            album(app, "\(title) Album").press(forDuration: 1.2)
+            app.buttons["Move to collection…"].tap()
+            let new = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'move-new-'")).firstMatch
+            XCTAssertTrue(new.waitForExistence(timeout: 5), "New collection…")
+            new.tap()
+            let name = "\(title) Shelf"
+            let field = app.alerts.textFields.firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 5), "its name")
+            field.typeText(name)
+            app.alerts.buttons["Move"].tap()
+            names.append(name)
+        }
+        for _ in 0..<5 where !app.navigationBars["Listen"].waitForExistence(timeout: 1) { app.navigationBars.buttons.element(boundBy: 0).tap() }
+
+        // Listen's row.
+        func menu(_ name: String) -> XCUIElement { app.buttons["Options for \(name)"] }
+        func delete(_ name: String, _ shotName: String) {
+            XCTAssertTrue(app.reveal(menu(name), timeout: 20), "the menu of \(name)")
+            menu(name).tap()
+            app.buttons["Delete"].tap()
+            XCTAssertTrue(app.alerts["Delete collection?"].waitForExistence(timeout: 5), "asked first")
+            shot(app, shotName)
+            app.alerts.buttons["Delete"].tap()
+            XCTAssertTrue(menu(name).waitForNonExistence(timeout: 10), "\(name) is gone")
+        }
+        delete(names[0], "delete-listen")
+
+        // The collection's own screen.
+        app.tabBars.buttons["Listen"].tap()
+        let shelf = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", names[1])).firstMatch
+        XCTAssertTrue(app.reveal(shelf, timeout: 20))
+        shelf.tap()
+        let more = app.buttons["collection-more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "the collection's menu")
+        more.tap()
+        app.buttons["Delete"].tap()
+        XCTAssertTrue(app.alerts["Delete collection?"].waitForExistence(timeout: 5))
+        shot(app, "delete-screen")
+        app.alerts.buttons["Delete"].tap()
+        XCTAssertTrue(app.navigationBars["Listen"].waitForExistence(timeout: 10), "back on Listen")
+        XCTAssertFalse(menu(names[1]).exists)
+
+        allMusic(app)
+        for title in ["One", "Two"] { _ = album(app, "\(title) Album") }
+        XCTAssertFalse(app.buttons["collection-more"].exists, "All music has no Delete")
+    }
+
+    /// GRA-132: a folder left out keeps its music out of Granger, and comes back from Settings.
+    func testAFolderLeftOut() throws {
+        let dir = try folder("LeaveOut")
+        for (i, name) in ["Kept", "Gone"].enumerated() {
+            let sub = dir.appendingPathComponent(name, isDirectory: true)
+            try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+            try tone(sub.appendingPathComponent("\(name) Song.m4a"), seconds: 3, hz: 330 + 110 * Double(i))
+        }
+        let app = launch(["-debugMusicFolder", dir.path, "-debugExcludeFolder", dir.appendingPathComponent("Gone").path])
+        allMusic(app)
+        _ = album(app, "Kept")
+        XCTAssertFalse(app.buttons["album-Gone"].waitForExistence(timeout: 3), "left out")
+        shot(app, "leave-out-albums")
+
+        for _ in 0..<5 where !app.navigationBars["Listen"].waitForExistence(timeout: 1) { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        app.buttons["listen-more"].tap()
+        app.buttons["Find music on this phone"].tap()
+        let stop = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Stop leaving out'")).firstMatch
+        XCTAssertTrue(app.reveal(stop, timeout: 10), "the folder left out is listed")
+        XCTAssertTrue(app.reveal(app.buttons["media-leave-out"]) || app.buttons["media-leave-out"].exists, "Choose folder")
+        shot(app, "leave-out-settings")
+        stop.tap()
+        XCTAssertTrue(stop.waitForNonExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        allMusic(app)
+        _ = album(app, "Gone")
+    }
+
     /// An artist opened from a collection shows only its albums there, and so does the artist opened from one of those.
     func testACollectionsPagesStayInIt() throws {
         // Untagged songs: an album per folder, both by the one unknown artist.
