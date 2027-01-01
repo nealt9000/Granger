@@ -208,6 +208,10 @@
     <string name="keep_room_pack_summary">A whole pack on this subject, every article in it.</string>
     <string name="keep_room_articles">Its %1$d best-known articles · about %2$s</string>
     <string name="keep_room_articles_summary">Kept one by one in the background, with their pictures unless Offline pictures is Text only.</string>
+    <plurals name="keep_room_on_phone">
+        <item quantity="one">The best-known article here is already on this phone.</item>
+        <item quantity="other">The %1$d best-known articles here are already on this phone.</item>
+    </plurals>
     <string name="keep_room_progress">Keeping · %1$d of %2$d</string>
     <string name="keep_room_have">You have about %1$d%% of this room</string>
     <string name="keep_room_subject_packs">Packs on this subject</string>

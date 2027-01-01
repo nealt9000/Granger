@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.work.CoroutineWorker
@@ -114,6 +115,8 @@ fun KeepRoomRow(subjectId: String, facetId: String?, name: String, modifier: Mod
                     supportingContent = { Text(stringResource(R.string.keep_room_articles_summary)) },
                     modifier = Modifier.testTag(RoomKeepTags.ARTICLES).clickable { source.keep(key, name, o.articles); open = false },
                 )
+                // Nothing of them left to keep: said, so the row doesn't just go missing (GRA-241).
+                else if (o.onPhone > 0) Note(pluralStringResource(R.plurals.keep_room_on_phone, o.onPhone, o.onPhone))
             }
         }
     }

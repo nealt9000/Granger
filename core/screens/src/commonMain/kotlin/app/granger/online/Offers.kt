@@ -4,6 +4,7 @@ import app.granger.core.catalog.PackEntry
 import app.granger.core.catalog.RoomCoverage
 import app.granger.core.catalog.RoomHeld
 import app.granger.core.library.KeptArticle
+import app.granger.core.library.QidArticle
 import app.granger.core.online.OnlineWikipediaArchive
 import app.granger.explore.Subject
 import app.granger.library.LibraryShelves
@@ -17,6 +18,8 @@ data class RoomOffer(
     val articles: List<Pair<String, String>>, val estimateBytes: Long, val pack: PackOffer?,
     /** A room's packs and how much of it each holds (GRA-223); null for a whole subject, or without the catalog's figures. */
     val share: RoomShare? = null,
+    /** When [articles] is empty: how many best-known articles there are, all on the phone already (GRA-241). */
+    val onPhone: Int = 0,
 )
 
 /** A Kiwix pack whose subject covers the room, offered first (builder's call 6). */
@@ -49,6 +52,18 @@ object RoomOffers {
     const val EACH_TEXT = 250_000L
 
     /**
+     * The room's [ranked] articles as [build] takes them. A "mini" pack ([openings]: its id and language) has only an
+     * article's opening, so one with no whole copy among [copies] counts as online, and is still to keep (GRA-241).
+     */
+    fun asKept(ranked: List<QidArticle>, copies: (Long) -> List<QidArticle>, openings: Map<String, String>): List<Pair<String, String>> =
+        ranked.map { a ->
+            val language = openings[a.packId]
+            val whole = language == null ||
+                copies(a.qid).any { it.packId !in openings && OnlineWikipediaArchive.languageOf(it.packId) == null }
+            (if (whole) a.packId else OnlineWikipediaArchive.packName(language!!)) to a.path
+        }
+
+    /**
      * From the room's [ranked] articles (pack id, path), best known first: the online ones not yet kept, their estimated
      * size, and the packs. For a whole subject ([facetId] null) that is the smallest of [packs] on [subjectId] in the
      * library's [languages] ([SubjectPacks]); for a room, [RoomShare] from [coverage]. [installed] are the ZIM names on
@@ -67,7 +82,8 @@ object RoomOffers {
         val pack = (onSubject.filter { it.id.startsWith("wikipedia_") }.minByOrNull { it.sizeBytes } ?: onSubject.minByOrNull { it.sizeBytes })
             ?.let { PackOffer(it.id, it.title, it.sizeBytes) }
         if (online.isEmpty() && pack == null && share == null) return null
-        return RoomOffer(online, online.size * (if (keepsPictures) EACH_WITH_PICTURES else EACH_TEXT), pack, share)
+        val onPhone = if (online.isEmpty()) ranked.distinct().size else 0
+        return RoomOffer(online, online.size * (if (keepsPictures) EACH_WITH_PICTURES else EACH_TEXT), pack, share, onPhone)
     }
 }
 
