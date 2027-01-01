@@ -182,12 +182,12 @@ object OnThisPhone {
         val counted = HashSet<String>()
         val shownPacks = HashSet<String>()
         fun bytesOf(books: List<Book>) = books.sumOf { if (counted.add(it.id)) ownBytes(it) else 0L }
-        val rows = bookCollections.filter { it.children.isEmpty() && (it.books.isNotEmpty() || it.packs.isNotEmpty()) }
+        val rows = bookCollections.filter { it.children.isEmpty() && (it.collection.userCreated || it.books.isNotEmpty() || it.packs.isNotEmpty()) }
             .distinctBy { it.collection.id }
         for (row in rows) {
             val books = row.books.filter { it.onShelf && it.status == PackStatus.OK }
             if (row.collection.userCreated || row.collection.defaultKey == null) {
-                if (books.isNotEmpty()) collectionsOn.getOrPut(null) { mutableListOf() } += PhoneCollection(row, books.size, bytesOf(books))
+                if (row.collection.userCreated || books.isNotEmpty()) collectionsOn.getOrPut(null) { mutableListOf() } += PhoneCollection(row, books.size, bytesOf(books))
                 continue
             }
             val bookPacks = row.packs.filter { it.status == PackStatus.OK }

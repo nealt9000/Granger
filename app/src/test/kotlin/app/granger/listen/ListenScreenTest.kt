@@ -1,5 +1,6 @@
 package app.granger.listen
 
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -47,6 +48,25 @@ class ListenScreenTest {
             "source:${GetMoreLink.LIBRIVOX}", "source:${GetMoreLink.ARCHIVE_ORG_AUDIOBOOKS}", "source:${GetMoreLink.ARCHIVE_ORG_MUSIC}", "phone",
         ).inOrder()
         compose.onNodeWithTag(NOW_PLAYING_TAG).assertDoesNotExist()
+    }
+
+    /** GRA-242: an emptied Music or Audiobooks collection of the user's has its row and menu under the empty message. */
+    @Test fun theUsersEmptyCollectionsCanBeDeletedFromListen() {
+        fun own(type: String) = KindRow(
+            type, app.granger.UiText.Raw(type), type,
+            listOf(CollectionRow(ShelfCollection("c:$type", "My $type", type, userCreated = true, defaultKey = null), emptyList())),
+        )
+        compose.setContent {
+            ListenContent(ListenUi(nowPlaying = null, shelves = listOf(own("music"), own("audiobooks"))), actions) { calls += "delete:$it" }
+        }
+        compose.onNodeWithText("Nothing to listen to yet").assertExists()
+        for (id in listOf("c:music", "c:audiobooks")) {
+            compose.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasTestTag(app.granger.library.collectionMenuTag(id)))
+            compose.onNodeWithTag(app.granger.library.collectionMenuTag(id)).performClick()
+            compose.onNodeWithText("Delete").performClick()
+            compose.onNodeWithText("Delete").performClick()
+        }
+        assertThat(calls).containsExactly("delete:c:music", "delete:c:audiobooks").inOrder()
     }
 
     @Test fun theShelvesHaveTheLibrarysRows() {

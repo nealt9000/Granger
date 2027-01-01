@@ -477,7 +477,7 @@ object MusicCatalog {
  * gone; nothing is deleted, and a track that returns is back everywhere.
  */
 class MusicViewModel(
-    private val collectionId: String?,
+    val collectionId: String?,
     media: MediaLibrary,
     private val shelves: Shelves,
     private val playlists: Playlists,
@@ -553,6 +553,20 @@ class MusicViewModel(
     }.flowOn(compute).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The Music shelf only: an album moves between Music collections. */
+    /** Only a collection the user made can be deleted (GRA-242). */
+    val canDeleteCollection: StateFlow<Boolean> =
+        (if (collectionId == null) flowOf(false) else shelves.collection(collectionId).map { it?.collection?.userCreated == true })
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** Its albums go back to their usual collections; no file is touched. [onDeleted] leaves the screen. */
+    fun deleteCollection(onDeleted: () -> Unit) {
+        val id = collectionId ?: return
+        viewModelScope.launch {
+            shelves.deleteCollection(id)
+            onDeleted()
+        }
+    }
+
     val moveTargets: StateFlow<List<Shelf>> = shelves.shelves
         .map { all -> all.filter { it.mediaType.id == MUSIC_TYPE_ID } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
