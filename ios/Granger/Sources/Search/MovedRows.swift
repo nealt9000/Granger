@@ -10,7 +10,14 @@ struct MovedRows {
     }
 
     /// About the time it takes to see a row move and hold back a tap already on its way.
-    static let settle: TimeInterval = 0.4
+    /// (`-debugMovedSettle <seconds>` holds it longer, so a UI test can tap inside it.)
+    static let settle: TimeInterval = {
+#if DEBUG
+        let held = UserDefaults.standard.double(forKey: "debugMovedSettle")
+        if held > 0 { return held }
+#endif
+        return 0.4
+    }()
 
     private var last: [Row] = []
     private var past: [(rows: [Row], until: TimeInterval)] = []
