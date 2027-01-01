@@ -18,6 +18,11 @@ struct SearchScreen: View {
     /// A group just folded with Show fewer: its first row, scrolled back to when the list had gone past it (Android's).
     @State private var folded: AnyHashable?
     @FocusState private var focused: Bool
+    @Environment(\.openURL) private var openURL
+    /// Rows that move as slower sections land don't take a tap meant for the row that was there (GRA-074).
+    @State private var moved = MovedRowsGuard()
+    /// The player's song is marked among the songs found (GRA-152).
+    @State private var music = MusicHolder()
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -34,6 +39,7 @@ struct SearchScreen: View {
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .background(palette.background)
+        .onScrollPhaseChange { _, phase in moved.scroll(phase != .idle) }
         .navigationTitle("Search")
         .toolbar { ToolbarItem(placement: .topBarTrailing) { RecentlyOpenMenu() } }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your library")
@@ -42,6 +48,7 @@ struct SearchScreen: View {
         .onChange(of: query) { _, q in if q != holder.model?.searchText { holder.model?.onQueryChange(text: q) } }
         .onChange(of: settings.canFetch) { _, _ in core?.library.reachChanged() }
         .onAppear {
+            music.start(voice, collectionId: nil)
             guard let core else { return }
             if holder.model == nil {
                 let start = initial ?? ""
@@ -79,6 +86,7 @@ struct SearchScreen: View {
             if ui.medical && !ui.nothingFound { medicalBanner }
             if let entry = ui.define, ui.showing(kind: .articles) { defineCard(entry, model) }
             best(ui, model)
+            booksThatMatch(ui, model)
             titles(ui, model)
             articles(ui, model)
             // Offline: the phone's results above, and a line that online ones come with a connection (Plan O3).
@@ -191,8 +199,10 @@ struct SearchScreen: View {
     /// entry opens in the reader.
     private func defineCard(_ entry: Passage, _ model: SearchViewModel) -> some View {
         Button {
-            remember(model)
-            openRoute(.read(packId: entry.sourceId, path: entry.location))
+            moved.tap("define") {
+                remember(model)
+                openRoute(.read(packId: entry.sourceId, path: entry.location))
+            }
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(SearchDefine.shared.label.words).font(.caption.weight(.medium)).foregroundStyle(palette.primary)
@@ -209,6 +219,7 @@ struct SearchScreen: View {
         .buttonStyle(.plain)
         .listRowSeparator(.hidden)
         .listRowBackground(palette.background)
+        .movedRow("define", moved)
         .accessibilityIdentifier("search-define")
     }
 
@@ -235,6 +246,54 @@ struct SearchScreen: View {
         }
     }
 
+    /// "Books that match" (GRA-226), for a query that asks for a book: the start of each book's Wikipedia introduction,
+    /// the article (CC BY-SA), and Open, or Download when it isn't on the phone.
+    @ViewBuilder private func booksThatMatch(_ ui: SearchViewModel.State, _ model: SearchViewModel) -> some View {
+        if !ui.bookCardsShown.isEmpty {
+            Section {
+                ForEach(ui.bookCardsShown, id: \.bookId) { card in bookCard(card, model) }
+            } header: {
+                header(L("Books that match"))
+            }
+        }
+    }
+
+    private func bookCard(_ card: BookCard, _ model: SearchViewModel) -> some View {
+        let key = ["card", card.bookId]
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(card.title).font(Spectral.regular(19)).foregroundStyle(palette.onBackground).lineLimit(2)
+            if !card.author.isEmpty { Text(card.author).font(.subheadline).foregroundStyle(palette.onSurfaceVariant) }
+            Text(card.excerpt).font(.subheadline).foregroundStyle(palette.onSurface).lineLimit(4)
+            if let url = URL(string: card.url) {
+                Button("From Wikipedia") { moved.tap(key) { openURL(url) } }
+                    .font(.footnote).foregroundStyle(palette.primary)
+                    .accessibilityLabel(L("Wikipedia article about \(card.title)"))
+                    .accessibilityIdentifier("search-card-source")
+            }
+            if card.shelfId != nil {
+                Button("Open") { moved.tap(key) { open(card, model) } }
+                    .buttonStyle(.bordered).accessibilityIdentifier("search-card-open")
+            } else if card.coming {
+                Text("Downloading").font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+            } else {
+                Button(L("Download · \(QueueWords.bytes(card.bytes))")) { moved.tap(key) { model.keepBook(card: card) } }
+                    .buttonStyle(.bordered).accessibilityIdentifier("search-card-download")
+            }
+        }
+        .buttonStyle(.borderless)
+        .padding(.vertical, 4)
+        .listRowBackground(palette.background)
+        .movedRow(key, moved)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("search-card")
+    }
+
+    private func open(_ card: BookCard, _ model: SearchViewModel) {
+        guard let id = card.shelfId else { return }
+        remember(model)
+        openRoute(.book(id: id))
+    }
+
     private func bestRow(_ match: BestMatches.Match, words: [String], _ model: SearchViewModel) -> some View {
         let p = match.passage
         let kind = SearchLines.shared.matchKind(p: p)
@@ -245,8 +304,10 @@ struct SearchScreen: View {
         }
         let line = SearchLines.shared.matchLine(match: match)
         return Button {
-            remember(model)
-            openRoute(SearchRows.bestRoute(match))
+            moved.tap(AnyHashable(match)) {
+                remember(model)
+                openRoute(SearchRows.bestRoute(match))
+            }
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Image(systemName: SearchRows.icon(kind)).foregroundStyle(palette.onSurfaceVariant)
@@ -262,6 +323,7 @@ struct SearchScreen: View {
             }
             .padding(.vertical, 2)
         }
+        .movedRow(AnyHashable(match), moved)
         .accessibilityIdentifier(id)
     }
 
@@ -273,7 +335,7 @@ struct SearchScreen: View {
             Section {
                 ForEach(shown(.titles, all, ui), id: \.self) { hit in
                     VStack(alignment: .leading, spacing: 4) {
-                        Button { open(hit, model) } label: {
+                        Button { moved.tap(["title", AnyHashable(hit)]) { open(hit, model) } } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 hitTitle(hit)
                                 let line = [hit.author, SearchLines.shared.hitSource(hit: hit).words].filter { !$0.isEmpty }.joined(separator: " · ")
@@ -293,6 +355,7 @@ struct SearchScreen: View {
                         if !hit.also.isEmpty { alsoIn(hit.also, model) }
                     }
                     .padding(.vertical, 2)
+                    .movedRow(["title", AnyHashable(hit)], moved)
                 }
                 moreFoot(.titles, all, ui, model)
             } header: {
@@ -331,7 +394,7 @@ struct SearchScreen: View {
         if !all.isEmpty {
             Section {
                 ForEach(shown(.fullText, all, ui), id: \.self) { hit in
-                    Button { open(hit, model) } label: {
+                    Button { moved.tap(["article", AnyHashable(hit)]) { open(hit, model) } } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             hitTitle(hit)
                             if let snippet = hit.snippet, !snippet.isEmpty {
@@ -341,6 +404,7 @@ struct SearchScreen: View {
                         }
                         .padding(.vertical, 2)
                     }
+                    .movedRow(["article", AnyHashable(hit)], moved)
                     .accessibilityIdentifier("search-hit")
                 }
                 moreFoot(.fullText, all, ui, model)
@@ -357,8 +421,10 @@ struct SearchScreen: View {
             Section {
                 ForEach(shown(.books, all, ui), id: \.self) { hit in
                     Button {
-                        remember(model)
-                        openRoute(SearchRows.bookRoute(hit))
+                        moved.tap(AnyHashable(hit)) {
+                            remember(model)
+                            openRoute(SearchRows.bookRoute(hit))
+                        }
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(hit.bookTitle).font(Spectral.regular(19)).foregroundStyle(palette.onBackground)
@@ -374,6 +440,7 @@ struct SearchScreen: View {
                         }
                         .padding(.vertical, 2)
                     }
+                    .movedRow(AnyHashable(hit), moved)
                     .accessibilityIdentifier("search-books-hit")
                 }
                 moreFoot(.books, all, ui, model)
@@ -402,7 +469,8 @@ struct SearchScreen: View {
                     }
                     moreFoot(.albums, m.albums, ui, model)
                     ForEach(shown(.songs, m.songs, ui), id: \.self) { t in
-                        mediaRow(t.title, SearchLines.shared.song(t: t).words, cover: t.coverPath, glyph: "music.note", id: "search-song", model) {
+                        mediaRow(t.title, SearchLines.shared.song(t: t).words, cover: t.coverPath, glyph: "music.note", id: "search-song",
+                                 playing: music.now?.trackId == t.id ? music.now?.playing : nil, model) {
                             guard let system = voice?.system else { return }
                             Task { try? await system.playSong(track: t) }
                         }
@@ -427,20 +495,30 @@ struct SearchScreen: View {
         }
     }
 
-    private func mediaRow(_ title: String, _ line: String, cover: String?, glyph: String, id: String, _ model: SearchViewModel,
-                          go: @escaping () -> Void) -> some View {
-        Button {
-            remember(model)
-            go()
+    /// [playing] marks the player's song as the album page does: the bars and the title in the accent.
+    private func mediaRow(_ title: String, _ line: String, cover: String?, glyph: String, id: String, playing: Bool? = nil,
+                          _ model: SearchViewModel, go: @escaping () -> Void) -> some View {
+        let key: [String] = [id, title, line]
+        return Button {
+            moved.tap(key) {
+                remember(model)
+                go()
+            }
         } label: {
             HStack(spacing: 12) {
                 AlbumCover(path: cover, title: title, glyph: glyph).frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(MusicWords.shown(title)).font(Spectral.regular(18)).foregroundStyle(palette.onBackground).lineLimit(1)
+                    Text(MusicWords.shown(title)).font(Spectral.regular(18))
+                        .foregroundStyle(playing != nil ? palette.primary : palette.onBackground).lineLimit(1)
                     Text(line).font(.subheadline).foregroundStyle(palette.onSurfaceVariant).lineLimit(1)
+                }
+                if let playing {
+                    Spacer(minLength: 8)
+                    PlayingBars(heard: playing)
                 }
             }
         }
+        .movedRow(key, moved)
         .accessibilityIdentifier(id)
     }
 

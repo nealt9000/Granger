@@ -126,6 +126,41 @@ struct ReadyOfflineCard: View {
     }
 }
 
+/// Home with online on and nothing read lately: how much is on the phone, or that nothing is kept yet, and the way to
+/// Outfitting (Android's `ready-empty`, GRA-204).
+struct ReadyEmptyLine: View {
+    @Environment(\.core) private var core
+    @Environment(\.palette) private var palette
+    @Environment(LibraryModel.self) private var library
+    @State private var held: Int64?
+
+    var body: some View {
+        NavigationLink(value: Route.outfitting) {
+            HStack {
+                if let held {
+                    Text(held > 0 ? L("> \(QueueWords.bytes(held)) here, ready offline.") : L("Everything online, nothing kept yet"))
+                        .font(.callout).foregroundStyle(held > 0 ? palette.tertiary : palette.onSurface)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(palette.onSurfaceVariant).accessibilityHidden(true)
+            }
+            .padding(16)
+            .background(palette.surfaceContainer, in: RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("ready-empty")
+        .task(id: library.version) {
+            guard let core else { return }
+            // Follows the pack list: a scan that ends after Home is up doesn't move the library's count.
+            for await _ in core.library.packs {
+                guard let report = try? await core.library.readinessReport() else { continue }
+                held = report.storage.filter { !$0.referencedOnly }.reduce(0) { $0 + $1.bytes }
+            }
+        }
+    }
+}
+
 /// Outfitting (Android's, Plan O4): Try Local only, Your use, what's on this phone (kept articles, Saved for now), the
 /// knowledge domains (Ready for anything) and storage by source.
 struct OutfittingScreen: View {
@@ -141,6 +176,8 @@ struct OutfittingScreen: View {
     @State private var savedBytes: Int64 = 0
     @State private var files: [OutfittingFile] = []
     @State private var expanded: Set<String> = []
+    /// Each open source's find field (GRA-166).
+    @State private var find: [String: String] = [:]
     @State private var showAllSignals = false
 
     var body: some View {
@@ -298,7 +335,7 @@ struct OutfittingScreen: View {
         let line = row.referencedOnly ? L("Not stored by Granger") : trouble > 0 ? L("\(counted) · \(trouble) need attention") : counted
         Button {
             guard !files.isEmpty else { return }   // nothing to open: shown as Android shows it, not dimmed
-            if open { expanded.remove(row.source.name) } else { expanded.insert(row.source.name) }
+            if open { expanded.remove(row.source.name); find[row.source.name] = nil } else { expanded.insert(row.source.name) }
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -316,9 +353,24 @@ struct OutfittingScreen: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("outfitting-source-\(row.source.name)")
         if open {
-            ForEach(files, id: \.key) { f in fileRow(f) }
+            // A long list gets a find field (Android's FILES_FILTER_FROM, GRA-166).
+            let query = (find[row.source.name] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let shown = query.isEmpty ? files : files.filter { $0.title.range(of: query, options: .caseInsensitive) != nil }
+            if files.count > Self.filesFindFrom {
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(palette.onSurfaceVariant).accessibilityHidden(true)
+                    TextField("Find a file", text: Binding(get: { find[row.source.name] ?? "" }, set: { find[row.source.name] = $0 }))
+                        .autocorrectionDisabled().textInputAutocapitalization(.never)
+                        .accessibilityIdentifier("outfitting-find-\(row.source.name)")
+                }
+                .padding(.leading, 12)
+                if shown.isEmpty { Text("Nothing matches that search.").foregroundStyle(palette.onSurfaceVariant).padding(.leading, 12) }
+            }
+            ForEach(shown, id: \.key) { f in fileRow(f) }
         }
     }
+
+    private static let filesFindFrom = 20
 
     /// A file under its source: its date and size, its check, and Check and Download again, as Android's.
     private func fileRow(_ f: OutfittingFile) -> some View {

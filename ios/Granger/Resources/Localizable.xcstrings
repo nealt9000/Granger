@@ -2275,6 +2275,16 @@
     "99+" : {
       "shouldTranslate" : false
     },
+    "> %@ here, ready offline." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "> %@ aquí, todo listo sin conexión."
+          }
+        }
+      }
+    },
     "A .zim file from Files, copied onto this iPhone" : {
       "localizations" : {
         "es" : {
@@ -3290,6 +3300,16 @@
         }
       }
     },
+    "Book descriptions" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descripciones de libros"
+          }
+        }
+      }
+    },
     "Book: %@ of %@ · %lld%%" : {
       "localizations" : {
         "es" : {
@@ -3356,6 +3376,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Libros por tipo, la lista completa de Kiwix, voces y lo demás"
+          }
+        }
+      }
+    },
+    "Books that match" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libros que coinciden"
           }
         }
       }
@@ -4292,6 +4322,26 @@
         }
       }
     },
+    "Download · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar · %@"
+          }
+        }
+      }
+    },
+    "Downloading" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando"
+          }
+        }
+      }
+    },
     "Downloading %@" : {
       "localizations" : {
         "es" : {
@@ -4548,6 +4598,16 @@
         }
       }
     },
+    "Everything online, nothing kept yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo en línea, nada guardado aún"
+          }
+        }
+      }
+    },
     "Expanded" : {
       "localizations" : {
         "es" : {
@@ -4674,6 +4734,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cine y música"
+          }
+        }
+      }
+    },
+    "Find a file" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar un archivo"
           }
         }
       }
@@ -4930,6 +5000,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De Kiwix · %@"
+          }
+        }
+      }
+    },
+    "From Wikipedia" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Wikipedia"
           }
         }
       }
@@ -5536,6 +5616,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es más grande que Guardado por ahora, así que se va al cerrarlo, salvo que lo guardes."
+          }
+        }
+      }
+    },
+    "Its audiobooks go back to their usual collections. Nothing is removed from the phone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus audiolibros vuelven a sus colecciones habituales. No se quita nada del teléfono."
           }
         }
       }
@@ -8926,6 +9016,16 @@
         }
       }
     },
+    "Remove from collection" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de la colección"
+          }
+        }
+      }
+    },
     "Remove from phone" : {
       "localizations" : {
         "es" : {
@@ -11589,6 +11689,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wikipedia y tus paquetes"
+          }
+        }
+      }
+    },
+    "Wikipedia article about %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artículo de Wikipedia sobre %@"
+          }
+        }
+      }
+    },
+    "Wikipedia contributors, CC BY-SA 4.0, shortened" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colaboradores de Wikipedia, CC BY-SA 4.0, abreviadas"
           }
         }
       }

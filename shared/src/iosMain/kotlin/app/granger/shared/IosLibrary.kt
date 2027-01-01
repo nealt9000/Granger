@@ -37,6 +37,7 @@ import kotlinx.io.buffered
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOn
 import app.granger.search.searchForGroups
 
@@ -246,6 +247,12 @@ class IosLibrary(
     fun startDownloads() {
         transfer.connect()
         scope.launch { runCatching { downloads.recover() } }
+        // GRA-226: the book cards follow the catalog, again after each successful check, on their own so that a failed or
+        // slow fetch holds nothing else up.
+        scope.launch {
+            catalogSource.state.filter { it.catalog != null }.map { it.catalog?.bookCards to it.fetchedAt }.distinctUntilChanged()
+                .collect { (entry, _) -> bookCards.update(entry) }
+        }
         scope.launch {
             combine(catalogSource.state.map { it.catalog }.distinctUntilChanged(), downloads.records) { c, r -> c to r }.collect { (c, records) ->
                 runCatching { sidecars.reconcile(c, records) }
@@ -455,6 +462,28 @@ class IosLibrary(
         )
     }
 
+    /** The query's vector, computed once for Best matches and the book cards (GRA-226). */
+    private val queryVectors by lazy { app.granger.search.SharedEmbedding { q -> meaning.embed(q) } }
+
+    /** GRA-226: the book cards the catalog names, fetched only while the gate is open. */
+    private val bookCards by lazy {
+        val fetch = app.granger.core.online.UrlSessionFetch(userAgent = GrangerCoreEntry.userAgent(appVersion))
+        app.granger.search.BookCards(
+            dir = "$dir/catalog/book-cards",
+            fetch = { url, max -> if (!canFetchOnline()) null else fetch.get(url, noCache = false)?.takeIf { it.code == 200 && it.body.size <= max }?.body },
+            io = app.granger.screens.ioDispatcher,
+        )
+    }
+
+    /** Search's "Books that match" (GRA-226), Android's. */
+    private val bookCardFinder by lazy {
+        app.granger.search.BookCardFinder(
+            cards = bookCards, catalog = catalogSource, shelf = bookshelf.books, downloads = downloads,
+            embed = { q -> queryVectors.of(q, app.granger.search.SharedEmbedding.Asker.CARDS) },
+            embedder = { meaning.bookVectorsSha() }, root = { downloadRoot }, wifiOnly = { wifiOnlyNow() },
+        )
+    }
+
     /** A new or found book: its words are indexed first, so the keyword search has it at once; its vectors follow (Android's). */
     suspend fun prepareBooks() {
         bookIndex.indexPending()
@@ -474,7 +503,7 @@ class IosLibrary(
     private val bestMatches by lazy {
         app.granger.core.research.BestMatches(
             finder = passageFinder,
-            dense = denseFinder, embed = { q -> meaning.embed(q) },
+            dense = denseFinder, embed = { q -> queryVectors.of(q, app.granger.search.SharedEmbedding.Asker.BEST) },
             sourceWeight = app.granger.core.research.FictionWeight(::literatureBooks),
             articleKey = {
                 val families = packLibrary.packs.first().filter { it.name.isNotBlank() }.associate { it.id to app.granger.core.library.TitleMatch.family(it.name) }
@@ -566,6 +595,24 @@ class IosLibrary(
     /** Tests (`-debugBestDelay <ms>`): Best matches wait this long first, so "Looking…" can be seen; 0 in use. */
     var debugBestDelayMs: Long = 0
 
+    /**
+     * UI tests (`-debugBookCard <book's title>`, GRA-226): Search shows this one book under "Books that match" for a
+     * question asking for a book, without the card files or the meaning model. On the shelf under that title it opens.
+     */
+    var debugBookCard: String? = null
+
+    private fun fixedCard(title: String): app.granger.search.BookCardSource = object : app.granger.search.BookCardSource {
+        override suspend fun cards(query: String) = listOf(
+            app.granger.search.BookCard(
+                bookId = "debug", title = title, author = "Jane Austen", excerpt = "A novel of manners, first published in 1813.",
+                url = "https://en.wikipedia.org/wiki/Pride_and_Prejudice", bytes = 1_200_000,
+                shelfId = bookshelf.books.first().firstOrNull { it.title == title }?.id,
+            ),
+        )
+
+        override suspend fun keep(card: app.granger.search.BookCard) = true
+    }
+
     /** Whether Wikipedia online can be reached now (Android's Reach): coming back online searches the query again. */
     private val reach = MutableStateFlow(true)
 
@@ -595,6 +642,7 @@ class IosLibrary(
                 online = app.granger.search.OnlineSearch { q -> searchOnline(q) },
                 reachOnline = reach,
                 pointerSource = packPointers, // Plan GX, G23
+                cardSource = debugBookCard?.let(::fixedCard) ?: bookCardFinder,
             )
         }
     }

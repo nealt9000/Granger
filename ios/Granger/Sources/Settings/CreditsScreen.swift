@@ -35,6 +35,16 @@ struct CreditsScreen: View {
                 }
             }
             Section {
+                // GRA-226: Search's book descriptions are Wikipedia's words, under its licence.
+                if let url = URL(string: "https://creativecommons.org/licenses/by-sa/4.0/") {
+                    Link(destination: url) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Book descriptions").foregroundStyle(palette.onSurface)
+                            Text("Wikipedia contributors, CC BY-SA 4.0, shortened").font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+                        }
+                    }
+                    .accessibilityIdentifier("credits-book-cards")
+                }
                 NavigationLink {
                     LicencesScreen()
                 } label: {
