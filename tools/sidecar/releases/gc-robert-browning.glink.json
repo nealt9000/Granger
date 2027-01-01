@@ -1,0 +1,13 @@
+{
+ "id": "gc-robert-browning",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-robert-browning_2026-12-31.glink",
+ "sizeBytes": 61440,
+ "sha256": "64eae1ff880b4cc35485c0268a86db3ee18debe5006f9590c86c7f237ecb47c0",
+ "schemaVersion": 1,
+ "sourceSha256": "c5c6745e076ba50e9ec0cc7ac10897e2ee9cd1a38d021024783979df3e284049",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-robert-browning_2026-12-31.glink"
+}

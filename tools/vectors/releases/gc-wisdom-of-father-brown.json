@@ -1,0 +1,14 @@
+{
+ "id": "gc-wisdom-of-father-brown",
+ "kind": "book",
+ "fileName": "gc-wisdom-of-father-brown_2026-12-31.gvec",
+ "sizeBytes": 158014,
+ "sha256": "7bced637b605fc2a8f162ba74b345141d58a52dc452041e931b631c3ca384986",
+ "count": 537,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "143c5846f9d9bf3edb2c4de62ebb62c047616edcad40acebd67741b3054bad00",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-wisdom-of-father-brown_2026-12-31.gvec"
+}

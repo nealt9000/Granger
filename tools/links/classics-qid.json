@@ -47,6 +47,12 @@
   "year": 1920,
   "how": "work"
  },
+ "gc-alarms-and-discursions": {
+  "qid": null,
+  "label": "",
+  "year": 1910,
+  "how": "published"
+ },
  "gc-alchemist": {
   "qid": 647411,
   "label": "The Alchemist",
@@ -70,6 +76,12 @@
   "label": "All's Well That Ends Well",
   "year": 1605,
   "how": "work"
+ },
+ "gc-all-things-considered": {
+  "qid": null,
+  "label": "",
+  "year": 1908,
+  "how": "published"
  },
  "gc-analects": {
   "qid": null,
@@ -112,6 +124,18 @@
   "label": "Apology",
   "year": -395,
   "how": "work"
+ },
+ "gc-appetite-of-tyranny": {
+  "qid": null,
+  "label": "",
+  "year": 1915,
+  "how": "published"
+ },
+ "gc-appreciations-of-dickens": {
+  "qid": null,
+  "label": "",
+  "year": 1911,
+  "how": "published"
  },
  "gc-arabian-nights-entertainments": {
   "qid": null,
@@ -177,6 +201,24 @@
   "qid": 934597,
   "label": "The Bacchae",
   "year": 1902,
+  "how": "work-no-date"
+ },
+ "gc-ball-and-the-cross": {
+  "qid": 3824160,
+  "label": "The Ball and the Cross",
+  "year": 1905,
+  "how": "work"
+ },
+ "gc-ballad-of-st-barbara": {
+  "qid": null,
+  "label": "",
+  "year": 1922,
+  "how": "published"
+ },
+ "gc-ballad-of-the-white-horse": {
+  "qid": 7715453,
+  "label": "The Ballad of the White Horse",
+  "year": 1911,
   "how": "work-no-date"
  },
  "gc-barchester-towers": {
@@ -311,10 +353,28 @@
   "year": 1782,
   "how": "published"
  },
+ "gc-catholic-church-and-conversion": {
+  "qid": 125888590,
+  "label": "The Catholic Church and Conversion",
+  "year": 1926,
+  "how": "work"
+ },
  "gc-cavalleria-rusticana": {
   "qid": null,
   "label": "",
   "year": 1919,
+  "how": "published"
+ },
+ "gc-charles-dickens": {
+  "qid": null,
+  "label": "",
+  "year": 1906,
+  "how": "published"
+ },
+ "gc-chesterton-poems": {
+  "qid": null,
+  "label": "",
+  "year": 1915,
   "how": "published"
  },
  "gc-christmas-carol": {
@@ -327,6 +387,12 @@
   "qid": null,
   "label": "",
   "year": 1889,
+  "how": "published"
+ },
+ "gc-cities-of-the-plain": {
+  "qid": null,
+  "label": "",
+  "year": 1927,
   "how": "published"
  },
  "gc-city-of-god-volume-1": {
@@ -358,6 +424,12 @@
   "label": "The Clouds",
   "year": 1853,
   "how": "work-no-date"
+ },
+ "gc-club-of-queer-trades": {
+  "qid": 3221512,
+  "label": "The Club of Queer Trades",
+  "year": 1905,
+  "how": "work"
  },
  "gc-comedy-of-errors": {
   "qid": 506505,
@@ -437,6 +509,12 @@
   "year": 1914,
   "how": "published"
  },
+ "gc-crimes-of-england": {
+  "qid": null,
+  "label": "",
+  "year": 1915,
+  "how": "published"
+ },
  "gc-critique-of-pure-reason": {
   "qid": 220002,
   "label": "Critique of Pure Reason",
@@ -496,6 +574,12 @@
   "label": "The Decameron",
   "year": 1351,
   "how": "work"
+ },
+ "gc-defendant": {
+  "qid": null,
+  "label": "",
+  "year": 1901,
+  "how": "published"
  },
  "gc-democracy-in-america-volume-1": {
   "qid": null,
@@ -1811,10 +1895,22 @@
   "year": 1677,
   "how": "work"
  },
+ "gc-eugenics-and-other-evils": {
+  "qid": null,
+  "label": "",
+  "year": 1922,
+  "how": "published"
+ },
  "gc-euthyphro": {
   "qid": 648889,
   "label": "Euthyphro",
   "year": -400,
+  "how": "work"
+ },
+ "gc-everlasting-man": {
+  "qid": 3820059,
+  "label": "The Everlasting Man",
+  "year": 1925,
   "how": "work"
  },
  "gc-everyman-with-other-interludes-and-miracle-plays": {
@@ -1834,6 +1930,12 @@
   "label": "Fairy Tales Told for Children. First Collection.",
   "year": 1837,
   "how": "work"
+ },
+ "gc-fancies-versus-fads": {
+  "qid": 122611120,
+  "label": "Fancies Versus Fads",
+  "year": 1923,
+  "how": "work-no-date"
  },
  "gc-far-from-the-madding-crowd": {
   "qid": 5642996,
@@ -1883,6 +1985,12 @@
   "year": 1788,
   "how": "work"
  },
+ "gc-flying-inn": {
+  "qid": 7734598,
+  "label": "The Flying Inn",
+  "year": 1914,
+  "how": "work"
+ },
  "gc-fontainbleau": {
   "qid": null,
   "label": "",
@@ -1912,6 +2020,18 @@
   "label": "",
   "year": 1804,
   "how": "author-death"
+ },
+ "gc-g-f-watts": {
+  "qid": null,
+  "label": "",
+  "year": 1904,
+  "how": "published"
+ },
+ "gc-george-bernard-shaw": {
+  "qid": null,
+  "label": "",
+  "year": 1909,
+  "how": "published"
  },
  "gc-germinal": {
   "qid": 137869,
@@ -1948,6 +2068,12 @@
   "label": "The Great Gatsby",
   "year": 1925,
   "how": "work"
+ },
+ "gc-greybeards-at-play": {
+  "qid": null,
+  "label": "",
+  "year": 1900,
+  "how": "published"
  },
  "gc-grimms-fairy-tales": {
   "qid": 163027,
@@ -2037,6 +2163,12 @@
   "qid": 672059,
   "label": "Henry VIII",
   "year": 1613,
+  "how": "work"
+ },
+ "gc-heretics": {
+  "qid": 5738287,
+  "label": "Heretics",
+  "year": 1905,
   "how": "work"
  },
  "gc-herland": {
@@ -2153,6 +2285,12 @@
   "year": 1895,
   "how": "work-no-date"
  },
+ "gc-innocence-of-father-brown": {
+  "qid": null,
+  "label": "",
+  "year": 1911,
+  "how": "published"
+ },
  "gc-institutes-of-the-christian-religion-volume-1": {
   "qid": null,
   "label": "",
@@ -2170,6 +2308,12 @@
   "label": "The Invisible Man",
   "year": 1897,
   "how": "work"
+ },
+ "gc-irish-impressions": {
+  "qid": null,
+  "label": "",
+  "year": 1919,
+  "how": "published"
  },
  "gc-island-of-doctor-moreau": {
   "qid": 718268,
@@ -2441,6 +2585,12 @@
   "year": 1856,
   "how": "work"
  },
+ "gc-magic": {
+  "qid": 19023103,
+  "label": "Magic: A Fantastic Comedy",
+  "year": 1913,
+  "how": "work"
+ },
  "gc-magic-mountain": {
   "qid": 212898,
   "label": "The Magic Mountain",
@@ -2477,10 +2627,22 @@
   "year": 1903,
   "how": "work-no-date"
  },
+ "gc-man-who-knew-too-much": {
+  "qid": 4508487,
+  "label": "The Man Who Knew Too Much",
+  "year": 1922,
+  "how": "work"
+ },
  "gc-man-who-was-thursday": {
   "qid": 959816,
   "label": "The Man Who Was Thursday",
   "year": 1908,
+  "how": "work"
+ },
+ "gc-manalive": {
+  "qid": 3828527,
+  "label": "Manalive",
+  "year": 1912,
   "how": "work"
  },
  "gc-mansfield-park": {
@@ -2597,6 +2759,12 @@
   "year": 1860,
   "how": "work"
  },
+ "gc-miscellany-of-men": {
+  "qid": null,
+  "label": "",
+  "year": 1912,
+  "how": "published"
+ },
  "gc-moby-dick": {
   "qid": 174596,
   "label": "Moby-Dick",
@@ -2620,6 +2788,12 @@
   "label": "",
   "year": 65,
   "how": "author-death"
+ },
+ "gc-mourning-becomes-electra": {
+  "qid": 2520460,
+  "label": "Mourning Becomes Electra",
+  "year": 1931,
+  "how": "work"
  },
  "gc-mrs-dalloway": {
   "qid": 752584,
@@ -2675,10 +2849,22 @@
   "year": 1930,
   "how": "published"
  },
+ "gc-napoleon-of-notting-hill": {
+  "qid": 3792823,
+  "label": "The Napoleon of Notting Hill",
+  "year": 1904,
+  "how": "work-no-date"
+ },
  "gc-narrative-of-the-life-of-frederick-douglass": {
   "qid": 2904743,
   "label": "Narrative of the Life of Frederick Douglass, an American Slave",
   "year": 1845,
+  "how": "work"
+ },
+ "gc-new-jerusalem": {
+  "qid": 7753644,
+  "label": "The New Jerusalem",
+  "year": 1920,
   "how": "work"
  },
  "gc-nicomachean-ethics": {
@@ -2777,10 +2963,22 @@
   "year": 1859,
   "how": "work"
  },
+ "gc-only-yesterday": {
+  "qid": null,
+  "label": "",
+  "year": 1931,
+  "how": "published"
+ },
  "gc-orlando": {
   "qid": 1629456,
   "label": "Orlando: A Biography",
   "year": 1928,
+  "how": "work"
+ },
+ "gc-orthodoxy": {
+  "qid": 3486423,
+  "label": "Orthodoxy",
+  "year": 1908,
   "how": "work"
  },
  "gc-othello": {
@@ -3107,6 +3305,12 @@
   "year": 1817,
   "how": "work"
  },
+ "gc-robert-browning": {
+  "qid": null,
+  "label": "",
+  "year": 1903,
+  "how": "published"
+ },
  "gc-robinson-crusoe": {
   "qid": 483034,
   "label": "Robinson Crusoe",
@@ -3147,6 +3351,12 @@
   "qid": 1149498,
   "label": "Salome",
   "year": 1891,
+  "how": "work"
+ },
+ "gc-sanctuary": {
+  "qid": 1212765,
+  "label": "Sanctuary",
+  "year": 1931,
   "how": "work"
  },
  "gc-scarlet-letter": {
@@ -3203,6 +3413,12 @@
   "year": 1910,
   "how": "work"
  },
+ "gc-secret-of-father-brown": {
+  "qid": null,
+  "label": "",
+  "year": 1927,
+  "how": "published"
+ },
  "gc-secret-of-the-old-clock": {
   "qid": null,
   "label": "",
@@ -3227,6 +3443,12 @@
   "year": 1922,
   "how": "work"
  },
+ "gc-shadows-on-the-rock": {
+  "qid": null,
+  "label": "",
+  "year": 1931,
+  "how": "published"
+ },
  "gc-she-stoops-to-conquer": {
   "qid": 2324782,
   "label": "She Stoops to Conquer",
@@ -3238,6 +3460,12 @@
   "label": "",
   "year": 1910,
   "how": "author-death"
+ },
+ "gc-short-history-of-england": {
+  "qid": null,
+  "label": "",
+  "year": 1917,
+  "how": "published"
  },
  "gc-siegfried-the-twilight-of-the-gods": {
   "qid": null,
@@ -3341,6 +3569,12 @@
   "year": 1786,
   "how": "author-death"
  },
+ "gc-st-francis-of-assisi": {
+  "qid": null,
+  "label": "",
+  "year": 1923,
+  "how": "published"
+ },
  "gc-steppenwolf": {
   "qid": 217073,
   "label": "Steppenwolf",
@@ -3395,6 +3629,12 @@
   "year": 1926,
   "how": "work"
  },
+ "gc-superstition-of-divorce": {
+  "qid": null,
+  "label": "",
+  "year": 1920,
+  "how": "published"
+ },
  "gc-swann-s-way": {
   "qid": null,
   "label": "",
@@ -3436,6 +3676,12 @@
   "label": "A Tale of Two Cities",
   "year": 1859,
   "how": "work"
+ },
+ "gc-tales-of-the-long-bow": {
+  "qid": null,
+  "label": "",
+  "year": 1925,
+  "how": "published"
  },
  "gc-tamburlaine-the-great-part-1": {
   "qid": null,
@@ -3483,6 +3729,30 @@
   "qid": 649409,
   "label": "Tess of the d'Urbervilles",
   "year": 1891,
+  "how": "work"
+ },
+ "gc-the-captive": {
+  "qid": null,
+  "label": "",
+  "year": 1929,
+  "how": "published"
+ },
+ "gc-the-epic-of-america": {
+  "qid": null,
+  "label": "",
+  "year": 1931,
+  "how": "published"
+ },
+ "gc-the-sweet-cheat-gone": {
+  "qid": 1618982,
+  "label": "The Fugitive",
+  "year": 1930,
+  "how": "work"
+ },
+ "gc-the-waves": {
+  "qid": 1217475,
+  "label": "The Waves",
+  "year": 1931,
   "how": "work"
  },
  "gc-theaetetus": {
@@ -3545,6 +3815,12 @@
   "year": 1895,
   "how": "work"
  },
+ "gc-time-regained": {
+  "qid": null,
+  "label": "",
+  "year": 1931,
+  "how": "published"
+ },
  "gc-timon-of-athens": {
   "qid": 284641,
   "label": "Timon of Athens",
@@ -3586,6 +3862,18 @@
   "label": "A Treatise of Human Nature",
   "year": 1739,
   "how": "work"
+ },
+ "gc-trees-of-pride": {
+  "qid": null,
+  "label": "",
+  "year": 1922,
+  "how": "published"
+ },
+ "gc-tremendous-trifles": {
+  "qid": null,
+  "label": "",
+  "year": 1909,
+  "how": "published"
  },
  "gc-tristan-and-isolda": {
   "qid": null,
@@ -3665,6 +3953,12 @@
   "year": 1919,
   "how": "published"
  },
+ "gc-uses-of-diversity": {
+  "qid": null,
+  "label": "",
+  "year": 1920,
+  "how": "published"
+ },
  "gc-utilitarianism": {
   "qid": 1197767,
   "label": "Utilitarianism",
@@ -3677,11 +3971,23 @@
   "year": 1516,
   "how": "work"
  },
+ "gc-utopia-of-usurers": {
+  "qid": null,
+  "label": "",
+  "year": 1917,
+  "how": "published"
+ },
  "gc-vanity-fair": {
   "qid": 612836,
   "label": "Vanity Fair",
   "year": 1848,
   "how": "work"
+ },
+ "gc-varied-types": {
+  "qid": null,
+  "label": "",
+  "year": 1903,
+  "how": "published"
  },
  "gc-varieties-of-religious-experience": {
   "qid": 2605035,
@@ -3700,6 +4006,12 @@
   "label": "Venus and Adonis",
   "year": 1592,
   "how": "work"
+ },
+ "gc-victorian-age-in-literature": {
+  "qid": null,
+  "label": "",
+  "year": 1913,
+  "how": "published"
  },
  "gc-vile-bodies": {
   "qid": 7271018,
@@ -3779,6 +4091,18 @@
   "year": 1776,
   "how": "work"
  },
+ "gc-what-i-saw-in-america": {
+  "qid": null,
+  "label": "",
+  "year": 1922,
+  "how": "published"
+ },
+ "gc-whats-wrong-with-the-world": {
+  "qid": null,
+  "label": "",
+  "year": 1910,
+  "how": "published"
+ },
  "gc-white-fang": {
   "qid": 152267,
   "label": "White Fang",
@@ -3791,11 +4115,29 @@
   "year": 1884,
   "how": "work"
  },
+ "gc-wild-knight": {
+  "qid": null,
+  "label": "",
+  "year": 1900,
+  "how": "published"
+ },
+ "gc-william-blake": {
+  "qid": null,
+  "label": "",
+  "year": 1910,
+  "how": "published"
+ },
  "gc-wind-in-the-willows": {
   "qid": 936276,
   "label": "The Wind in the Willows",
   "year": 1908,
   "how": "work"
+ },
+ "gc-wine-water-and-song": {
+  "qid": null,
+  "label": "",
+  "year": 1915,
+  "how": "published"
  },
  "gc-winnie-the-pooh": {
   "qid": 3766392,
@@ -3808,6 +4150,12 @@
   "label": "The Winter's Tale",
   "year": 1611,
   "how": "work"
+ },
+ "gc-wisdom-of-father-brown": {
+  "qid": null,
+  "label": "",
+  "year": 1914,
+  "how": "published"
  },
  "gc-within-a-budding-grove": {
   "qid": null,

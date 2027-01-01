@@ -1,0 +1,13 @@
+{
+ "id": "gc-innocence-of-father-brown",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-innocence-of-father-brown_2026-12-31.glink",
+ "sizeBytes": 45056,
+ "sha256": "202ae514974345d3e28a1f406a3807d7d8a9ec1e0c1cf9c1a34eac516af2a981",
+ "schemaVersion": 1,
+ "sourceSha256": "78e6858c31c24f0f05a63530daa716ff73eeeae24cd1e631e0ff6054dbc6eb1b",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-innocence-of-father-brown_2026-12-31.glink"
+}

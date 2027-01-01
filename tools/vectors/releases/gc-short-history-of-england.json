@@ -1,0 +1,14 @@
+{
+ "id": "gc-short-history-of-england",
+ "kind": "book",
+ "fileName": "gc-short-history-of-england_2026-12-31.gvec",
+ "sizeBytes": 67462,
+ "sha256": "a807004bed65d7719cbc9f6562517f2043657bbdf7484fa33b7c33b5fd9f60af",
+ "count": 229,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "f663878d17d73d34430f93dba7ad4e40fdbdcf357bab6c8517bf96df8437889c",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-short-history-of-england_2026-12-31.gvec"
+}

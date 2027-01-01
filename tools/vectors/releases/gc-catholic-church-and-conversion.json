@@ -1,0 +1,14 @@
+{
+ "id": "gc-catholic-church-and-conversion",
+ "kind": "book",
+ "fileName": "gc-catholic-church-and-conversion_2026-12-31.gvec",
+ "sizeBytes": 29242,
+ "sha256": "85ba6f8e35611327b81d404ed9fdfb5b8fd12c501b7727147f068a172ed07907",
+ "count": 99,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "a20deb1e17a480a3ca65a8a1cd1b4ed6e81bdd343865f3f1bfe612d2c931927b",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-catholic-church-and-conversion_2026-12-31.gvec"
+}

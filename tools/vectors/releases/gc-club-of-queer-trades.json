@@ -1,0 +1,14 @@
+{
+ "id": "gc-club-of-queer-trades",
+ "kind": "book",
+ "fileName": "gc-club-of-queer-trades_2026-12-31.gvec",
+ "sizeBytes": 110974,
+ "sha256": "a6473dc934a132a4ea3fb0613eca359dcf664b83a337c02a58ebfb7b2b92f2dc",
+ "count": 377,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "69d2144756f3bce788a712c4cc13cad8725059bafc73d2b12a2446935dbb8327",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-club-of-queer-trades_2026-12-31.gvec"
+}

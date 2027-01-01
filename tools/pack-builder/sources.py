@@ -4,6 +4,7 @@ Gutenberg asks automated tools to use mirrors rather than www.gutenberg.org. Eve
 written atomically to the cache, and read from there on every later build.
 """
 import hashlib
+import http.cookiejar
 import io
 import json
 import os
@@ -56,6 +57,53 @@ class GutenbergSource:
             data = self.fetch(url)
         except Exception as cause:
             raise FetchError(f"book {book_id}: {url}: {cause}") from cause
+        _write_atomic(path, data)
+        return data
+
+
+PGA = "https://gutenberg.net.au"
+FADED_PAGE = "https://www.fadedpage.com"
+
+
+def pga_url(ident: str) -> str:
+    return f"{PGA}/{ident}h.html"
+
+
+def faded_page_url(pid: str) -> str:
+    return f"{FADED_PAGE}/showbook.php?pid={pid}"
+
+
+def faded_page_get(url: str) -> bytes:
+    """Faded Page serves a book only to a visitor who came from its page: visit that first, with its cookie."""
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    page = faded_page_url(re.search(r"file=([0-9a-z]+)\.html", url).group(1))
+    opener.addheaders = [("User-Agent", "granger-pack-builder"), ("Referer", page)]
+    with opener.open(page, timeout=120) as response:
+        response.read()
+    with opener.open(url, timeout=180) as response:
+        return response.read()
+
+
+class TranscribedSource:
+    """A book's HTML from PGA or Faded Page, cached under ~/.cache/granger/pga/ and fadedpage/."""
+
+    def __init__(self, cache_dir: Path = Path("~/.cache/granger").expanduser(),
+                 fetch: Callable[[str], bytes] = http_get, faded_fetch: Callable[[str], bytes] = faded_page_get,
+                 delay_s: float = 1.0):
+        self.cache_dir, self.fetch, self.faded_fetch, self.delay_s = Path(cache_dir), fetch, faded_fetch, delay_s
+
+    def html(self, site: str, ident: str) -> bytes:
+        path = self.cache_dir / site / f"{ident}.html"
+        if path.exists():
+            return path.read_bytes()
+        url = pga_url(ident) if site == "pga" else f"{FADED_PAGE}/link.php?file={ident}.html"
+        time.sleep(self.delay_s)
+        try:
+            data = (self.fetch if site == "pga" else self.faded_fetch)(url)
+        except Exception as cause:
+            raise FetchError(f"{site} {ident}: {url}: {cause}") from cause
+        if b"</html>" not in data[-2000:].lower():
+            raise FetchError(f"{site} {ident}: {url}: not a whole HTML page")
         _write_atomic(path, data)
         return data
 

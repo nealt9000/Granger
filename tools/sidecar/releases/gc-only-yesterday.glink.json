@@ -1,0 +1,13 @@
+{
+ "id": "gc-only-yesterday",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-only-yesterday_2027-01-01.glink",
+ "sizeBytes": 167936,
+ "sha256": "ab2923a04f217ef2b8e8968e087924fead5fcdf279db67c5a55ae1557942e5a3",
+ "schemaVersion": 1,
+ "sourceSha256": "e29f239c395381e2d9486f653ba21db4c30d2bb3414b8fc83b372521a24526dc",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-only-yesterday_2027-01-01.glink"
+}

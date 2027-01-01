@@ -34,9 +34,9 @@ def test_valid_manifest_has_no_errors(tmp_path):
     assert validate(manifest(tmp_path), rdf_ok) == []
 
 
-def test_published_after_1930_is_an_error(tmp_path):
-    assert PD_LINE == 1930
-    assert any("1931" in e for e in validate(manifest(tmp_path, published=1931), rdf_ok))
+def test_published_after_1931_is_an_error(tmp_path):
+    assert PD_LINE == 1931
+    assert any("1931" in e for e in validate(manifest(tmp_path, published=1932), rdf_ok))
 
 
 def test_copyrighted_rights_is_an_error(tmp_path):
@@ -104,7 +104,7 @@ def test_bad_reading_settings_are_errors(tmp_path):
 
 
 def test_unknown_source_is_an_error(tmp_path):
-    assert any("source must be" in e for e in validate(manifest(tmp_path, source="fadedpage"), rdf_ok))
+    assert any("source must be" in e for e in validate(manifest(tmp_path, source="nowhere"), rdf_ok))
 
 
 def test_non_gutenberg_work_needs_a_public_domain_licence_with_its_url(tmp_path):
@@ -153,7 +153,7 @@ def test_ebible_rows_need_a_quoted_licence_with_its_url_and_a_public_domain_page
     errors = validate(ebible_manifest(tmp_path), rdf_ok, lambda i: b"All rights reserved")
     assert any("Public Domain" in e for e in errors)
     assert any("ebible id" in e for e in validate(ebible_manifest(tmp_path, ebible="../x"), rdf_ok))
-    assert any("source must be" in e for e in validate(manifest(tmp_path, source="fadedpage"), rdf_ok))
+    assert any("source must be" in e for e in validate(manifest(tmp_path, source="nowhere"), rdf_ok))
 
 
 def test_cut_after_is_read_and_must_be_text(tmp_path):
@@ -304,7 +304,7 @@ def test_standard_ebooks_rows_refuse_placeholders_late_dates_bad_rights_titles_a
 
     assert any("placeholder" in e for e in errors(SeRecord(placeholder=True)))
     assert any("1937" in e for e in errors(SeRecord(False, "The Castle", SE_RIGHTS, [1926, 1937])))
-    assert any("after the 1930" in e for e in errors(published=1931))
+    assert any("after the 1931" in e for e in errors(published=1932))
     assert any("CC0" in e for e in errors(SeRecord(False, "The Castle", "All rights reserved", [1930])))
     assert any("doesn't match" in e for e in errors(SeRecord(False, "The Trial", SE_RIGHTS, [1930])))
     assert any("se must be" in e for e in errors(se="../etc/passwd"))
@@ -328,7 +328,7 @@ def test_wikisource_rows_need_a_us_licence_and_the_year_line_unless_government(t
     assert validate(m, no_rdf, ws_licence_for=lambda t: Licence()) == []
     assert any("no US public-domain licence" in e for e in validate(m, no_rdf, ws_licence_for=lambda t: None))
     late = ws(published=1971)
-    assert any("after the 1930" in e for e in validate(late, no_rdf, ws_licence_for=lambda t: Licence()))
+    assert any("after the 1931" in e for e in validate(late, no_rdf, ws_licence_for=lambda t: Licence()))
     assert validate(late, no_rdf, ws_licence_for=lambda t: Licence(government=True)) == []
     assert any("page title" in e for e in validate(ws(wikisource=""), no_rdf))
 
@@ -418,3 +418,30 @@ def test_a_volume_without_a_volumes_list_is_an_error(tmp_path):
     from manifest import volume_errors
     m = volumed(tmp_path, None, ("alice", "novels", "children"))
     assert volume_errors(m) == ["alice: volume 'children' but the manifest lists no volumes"]
+
+
+def test_a_preface_from_another_transcription_passes_the_same_rights_check(tmp_path):
+    preface = {"gutenberg": 130, "select": "#p1", "before": "CONTENTS"}
+    assert validate(manifest(tmp_path, preface=preface), rdf_ok) == []
+
+    def rdf(book):
+        return parse_rdf(fixture("pg-copyrighted.rdf")) if book == 130 else rdf_ok(book)
+
+    assert any("preface rights" in e for e in validate(manifest(tmp_path, preface=preface), rdf))
+    assert any("preface must be" in e for e in validate(manifest(tmp_path, preface={"gutenberg": 130}), rdf_ok))
+
+
+def test_pga_and_faded_page_rows(tmp_path):
+    def row(**work):
+        base = dict(source="pga", gutenberg=None, pga="ebooks02/0000001", startsAt="CONTENTS", endsWith="THE END",
+                    published=1931, licence="Public domain in the US: published 1931.")
+        base.update(work)
+        return manifest(tmp_path, **base)
+
+    assert validate(row(), no_rdf) == []
+    assert validate(row(source="fadedpage", pga=None, startsAt=None, fadedpage="20000001"), no_rdf) == []
+    assert any("look right" in e for e in validate(row(pga="../x"), no_rdf))
+    assert any("after the 1931" in e for e in validate(row(published=1932), no_rdf))
+    assert any("public domain" in e for e in validate(row(licence=None), no_rdf))
+    assert any("endsWith" in e for e in validate(row(endsWith=None), no_rdf))
+    assert any("startsAt" in e for e in validate(row(startsAt=None), no_rdf))

@@ -1,0 +1,13 @@
+{
+ "id": "gc-manalive",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-manalive_2026-12-31.glink",
+ "sizeBytes": 36864,
+ "sha256": "493fded85196de4e7a571a3bdb8f641f7738314dcf46a6e818083f0201e56e4f",
+ "schemaVersion": 1,
+ "sourceSha256": "27e539759cbfe47ef6616c0a28dab6ff5326c4fa82f02419488cbc9faa6b9e31",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-manalive_2026-12-31.glink"
+}

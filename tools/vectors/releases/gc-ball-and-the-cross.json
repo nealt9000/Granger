@@ -1,0 +1,14 @@
+{
+ "id": "gc-ball-and-the-cross",
+ "kind": "book",
+ "fileName": "gc-ball-and-the-cross_2026-12-31.gvec",
+ "sizeBytes": 184180,
+ "sha256": "a7b3fe5bc0061731a1e14ad6361c9fd0d4b8ce3a1a131ccedf06079fb17e77fc",
+ "count": 626,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "4dcc61bbe3ace42f9d2189b3065bc6a8a220f20f6fb386d72daec3819e5c6cc5",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-ball-and-the-cross_2026-12-31.gvec"
+}

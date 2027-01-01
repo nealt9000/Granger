@@ -1,0 +1,13 @@
+{
+ "id": "gc-flying-inn",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-flying-inn_2026-12-31.glink",
+ "sizeBytes": 49152,
+ "sha256": "45dbe0c8da563e459abcb12e911981222b8d01eefef35b57bd9314adf8ae5f33",
+ "schemaVersion": 1,
+ "sourceSha256": "9f10c06dbd234fcb4b3b29471e65ddef74abecdb24dec42b21d5c9af27a83722",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-flying-inn_2026-12-31.glink"
+}

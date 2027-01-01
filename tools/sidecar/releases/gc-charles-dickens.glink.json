@@ -1,0 +1,13 @@
+{
+ "id": "gc-charles-dickens",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-charles-dickens_2026-12-31.glink",
+ "sizeBytes": 61440,
+ "sha256": "b7338d6667dc4737e373cdbb3ee323c314843f17bcb1566bbd949a8b2a0c708e",
+ "schemaVersion": 1,
+ "sourceSha256": "51542eb487ba0736df5368f3600af5d524bbc327d2635356e1038c194885ea2d",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-charles-dickens_2026-12-31.glink"
+}

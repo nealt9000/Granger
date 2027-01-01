@@ -1,0 +1,14 @@
+{
+ "id": "gc-everlasting-man",
+ "kind": "book",
+ "fileName": "gc-everlasting-man_2026-12-31.gvec",
+ "sizeBytes": 118030,
+ "sha256": "c787d7eef47fd5c4bfd1a96576eebb4301bdd8ca17119e5c1f8d12d8503e8078",
+ "count": 401,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "99f3a8055b6243c4d50c478011a1d8cc6dfebc04c1a10a4d2c7130a3b959f1f8",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-everlasting-man_2026-12-31.gvec"
+}

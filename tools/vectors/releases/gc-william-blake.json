@@ -1,0 +1,14 @@
+{
+ "id": "gc-william-blake",
+ "kind": "book",
+ "fileName": "gc-william-blake_2026-12-31.gvec",
+ "sizeBytes": 40414,
+ "sha256": "d05906ad136142bbaf76a46fdcd8acf552ca3c20e43a5be27dfcd36459040441",
+ "count": 137,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "5bf9071a31e7627bd6983a7ae8096ec1cab38611295bcc4356f9baeed941567b",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-william-blake_2026-12-31.gvec"
+}

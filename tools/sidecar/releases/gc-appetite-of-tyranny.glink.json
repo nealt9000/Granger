@@ -1,0 +1,13 @@
+{
+ "id": "gc-appetite-of-tyranny",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-appetite-of-tyranny_2026-12-31.glink",
+ "sizeBytes": 45056,
+ "sha256": "49a77698d67bbc5e5d91cb29b37c6d9dce77db944eb4484f9c75157f4f518af4",
+ "schemaVersion": 1,
+ "sourceSha256": "eba48d6741714a4305c067cabfccc0f93fa9f875e920d3d1e6d998c9b177b726",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-appetite-of-tyranny_2026-12-31.glink"
+}

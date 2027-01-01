@@ -1,0 +1,13 @@
+{
+ "id": "gc-tremendous-trifles",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-tremendous-trifles_2026-12-31.glink",
+ "sizeBytes": 61440,
+ "sha256": "8a4d7ddc7c58333a9a3d11312aaa6320d0e07e8ba3d953af0df077be90d924cb",
+ "schemaVersion": 1,
+ "sourceSha256": "e3d167abda45cdce4310eb9c36281b889603179ea5170e6df4b71b7d132b74b9",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-tremendous-trifles_2026-12-31.glink"
+}

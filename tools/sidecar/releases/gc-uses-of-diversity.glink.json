@@ -1,0 +1,13 @@
+{
+ "id": "gc-uses-of-diversity",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-uses-of-diversity_2026-12-31.glink",
+ "sizeBytes": 61440,
+ "sha256": "a0ae06526567edd0128e76a5c112da3c0d30e2e8884f0bdf207896a5b6d7bd3b",
+ "schemaVersion": 1,
+ "sourceSha256": "1e8d51b52cfbe951b1206ebf87d010e62cf7c1aeb5c18b7263c965803d3396f3",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-uses-of-diversity_2026-12-31.glink"
+}

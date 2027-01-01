@@ -1,0 +1,14 @@
+{
+ "id": "gc-cities-of-the-plain",
+ "kind": "book",
+ "fileName": "gc-cities-of-the-plain_2027-01-01.gvec",
+ "sizeBytes": 230338,
+ "sha256": "c02f16762f7a1ed0a9d06576dae5a0b58bd6b0c55bacb9d7b28870cb8e56f27d",
+ "count": 783,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "8746547cffabfc1817a32184e36a25566d9450684c12f42ab5acc66981116303",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-cities-of-the-plain_2027-01-01.gvec"
+}

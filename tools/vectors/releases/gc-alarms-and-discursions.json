@@ -1,0 +1,14 @@
+{
+ "id": "gc-alarms-and-discursions",
+ "kind": "book",
+ "fileName": "gc-alarms-and-discursions_2026-12-31.gvec",
+ "sizeBytes": 85690,
+ "sha256": "3a493f851c5ee00ea87d3cadf4765ea8b5381d1047ec2d36d87ed65bb6f91767",
+ "count": 291,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "ba83426238a793989d8af75f33b574dcdb3775f620f32d1cc49265892d0a55c3",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-alarms-and-discursions_2026-12-31.gvec"
+}

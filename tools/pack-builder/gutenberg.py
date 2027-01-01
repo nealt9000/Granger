@@ -56,7 +56,8 @@ class Cleaned:
     branding_removed: int
 
 
-def clean(html: bytes, cut_after: str | None = None, cut_before: str | None = None) -> Cleaned:
+def clean(html: bytes, cut_after: str | None = None, cut_before: str | None = None,
+          drop: str | None = None) -> Cleaned:
     """The work alone. `cut_after` (the manifest's `cutAfter`) is the work's last words: anything after them, such
     as a publisher's catalogue, goes too. They must appear exactly once, so a changed source fails the build."""
     soup = BeautifulSoup(html, "lxml")
@@ -77,6 +78,12 @@ def clean(html: bytes, cut_after: str | None = None, cut_before: str | None = No
         _cut_after(soup, root, cut_after)
     if cut_before:
         _cut_before(soup, root, cut_before)
+    if drop:
+        dropped = root.select(drop)
+        if not dropped:
+            raise CleaningError(f"drop: nothing matches {drop!r}")
+        for tag in dropped:
+            tag.decompose()
 
     for image in root.select("h1 img[alt], h2 img[alt], h3 img[alt], h4 img[alt], h5 img[alt], h6 img[alt]"):
         image.replace_with(image["alt"])

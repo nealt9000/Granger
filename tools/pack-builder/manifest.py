@@ -21,6 +21,11 @@ A Wikisource work (`"source": "wikisource"`, `"wikisource": "<page title>"`, `ws
 out; `wsDeep` following pages two levels down) must carry a US public-domain licence template on its page, and meet the year line unless that template
 says it's a US government work.
 
+A Project Gutenberg Australia work (`"source": "pga"`, `"pga": "ebooks02/0201091"`) or a Faded Page one
+(`"source": "fadedpage"`, `"fadedpage": "<pid>"`) is a typed text cut by transcribed.py. Both sites go by their own
+country's copyright law, not the US one, so the year line is the check and `licence` says why the work, and its
+translation, are free in the US. `endsWith` gives the work's last words; PGA also needs `startsAt`.
+
 A compiled work (`"source": "compiled"`) is one book made of `parts`, each with its own `title` and a source of
 its own: a Gutenberg id (`"gutenberg"`, with an optional `select`, a CSS selector for the part of the page to
 keep), a Wikisource page (`"wikisource"`), the text itself (`"html"`, for a line no source has on its own, with a
@@ -32,7 +37,10 @@ line numbers in the margin or drops them, and `titleOverrides` replaces contents
 `packSections` packs a too-big page's sections into even pages rather than one page each (a Bible's chapters).
 `cutAfter` gives a Gutenberg work's last words, so whatever follows them (a publisher's catalogue) is cut.
 `cutBefore` gives the id the work starts at, so what comes before it (a later introduction) is cut, and
-`replace` swaps the source's stand-ins for characters it couldn't type (`{"@n": "n̄"}`).
+`replace` swaps the source's stand-ins for characters it couldn't type (`{"@n": "n̄"}`). `preface` adds a preface
+that the work's own transcription lacks, from another Gutenberg one (`{"gutenberg": id, "select": CSS for its
+paragraphs, "before": the id of the heading it goes in front of}`), under a "Preface" heading. `drop` is a CSS selector for blocks that are the transcriber's own and not the
+book's (a note on a Gutenberg page), for when no `cutBefore` id separates them.
 
 Structure repairs (formatting audit 2026-11-09): `drama` turns the play pass (drama.py) off with `false`, on
 outside the drama and libretti sections with `true`, or tunes it (`{"labels": "titlecase", "prose": true,
@@ -61,7 +69,7 @@ from typing import Callable
 
 import editions
 
-PD_LINE = 1930
+PD_LINE = 1931
 PD_RIGHTS = "Public domain in the USA."
 VERSE_SECTIONS = {"poetry", "drama", "libretti", "scripture"}
 DRAMA_SECTIONS = {"drama", "libretti"}  # English only: Spanish teatro labels (JORNADA, ESCENA) are another round
@@ -74,6 +82,7 @@ EARLY_LINE = 1800  # before this, an unknown death year passes with a note
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 STOP_WORDS = {"the", "a", "an", "of", "and", "or",
               "el", "la", "los", "las", "lo", "un", "una", "de", "del", "y", "o", "e"}
+TRANSCRIBED_IDS = {"pga": r"ebooks\d\d/\d{7}", "fadedpage": r"\d{8}[a-z]?"}
 LANGUAGE_CODES = {"eng": "en", "spa": "es"}  # a manifest's ZIM language (ISO 639-3) as Gutenberg's 2-letter code
 NS = {
     "dcterms": "http://purl.org/dc/terms/",
@@ -142,6 +151,13 @@ class WorkSpec:
     verse_refs: str | None = None
     note_markers: str | None = None
     volume: str | None = None
+    preface: dict | None = None
+    pga: str | None = None
+    fadedpage: str | None = None
+    starts_at: str | None = None
+    ends_with: str | None = None
+    heading: str | None = None
+    drop: str | None = None
 
     @property
     def volume_id(self) -> str:
@@ -169,6 +185,8 @@ class WorkSpec:
             return f"{self.slug} (wikisource {self.wikisource!r})"
         if self.source == "compiled":
             return f"{self.slug} (compiled)"
+        if self.source in ("pga", "fadedpage"):
+            return f"{self.slug} ({self.source} {self.pga or self.fadedpage})"
         return f"{self.slug} (#{self.gutenberg})"
 
 
@@ -234,7 +252,10 @@ def load(path: Path) -> Manifest:
                       learner=w.get("learner", False), people=_people(w.get("people")), note=w.get("note", ""),
                       drama=w.get("drama"), labels=w.get("labels"), textfix=w.get("textfix", True),
                       verse_refs=w.get("verseRefs"), note_markers=w.get("noteMarkers"),
+                      pga=w.get("pga"), fadedpage=w.get("fadedpage"), starts_at=w.get("startsAt"),
+                      ends_with=w.get("endsWith"), heading=w.get("heading"),
                       rename=w.get("rename"), editor_note=w.get("editorNote", ""), volume=w.get("volume"),
+                      preface=w.get("preface"), drop=w.get("drop"),
                       se=w.get("se"), wikisource=w.get("wikisource"), ws_skip=w.get("wsSkip", []), ws_deep=w.get("wsDeep", False),
                       parts=[_part(p) for p in w["parts"]] if w.get("parts") is not None else None)
              for w in data["works"]]
@@ -308,6 +329,7 @@ def validate(m: Manifest, rdf_for: Callable[[int], Rdf],
     slugs = Counter(w.slug for w in m.works)
     ids = Counter(w.gutenberg for w in m.works if w.source == "gutenberg")
     ebibles = Counter(w.ebible for w in m.works if w.source == "ebible")
+    transcribed = Counter((w.source, w.pga or w.fadedpage) for w in m.works if w.source in TRANSCRIBED_IDS)
     others = {"standardebooks": Counter(w.se for w in m.works if w.source == "standardebooks"),
               "wikisource": Counter(w.wikisource for w in m.works if w.source == "wikisource")}
     for w in m.works:
@@ -322,6 +344,8 @@ def validate(m: Manifest, rdf_for: Callable[[int], Rdf],
         if w.split_at is not None and w.split_at not in ("h1", "h2", "h3", "h4"):
             errors.append(f"{where}: splitAt must be h1-h4 or null, not {w.split_at!r}")
         errors += [f"{where}: {e}" for e in _reading_errors(w)]
+        if w.preface is not None:
+            errors += [f"{where}: {e}" for e in _preface_errors(w, m, rdf_for)]
         if w.source == "ebible":
             errors += _validate_ebible(w, ebibles, ebible_page_for)
             continue
@@ -335,9 +359,12 @@ def validate(m: Manifest, rdf_for: Callable[[int], Rdf],
         if w.source == "compiled":
             errors += [f"{where}: {e}" for e in _compiled_errors(w, m, rdf_for, ws_licence_for)]
             continue
+        if w.source in TRANSCRIBED_IDS:
+            errors += [f"{where}: {e}" for e in _transcribed_errors(w, transcribed)]
+            continue
         if w.source != "gutenberg" or w.gutenberg is None:
-            errors.append(f"{where}: source must be gutenberg (with an id), ebible, standardebooks, wikisource or "
-                          f"compiled, not {w.source!r}")
+            errors.append(f"{where}: source must be gutenberg (with an id), ebible, standardebooks, wikisource, pga, "
+                          f"fadedpage or compiled, not {w.source!r}")
             continue
         if ids[w.gutenberg] > 1:
             errors.append(f"{where}: Gutenberg id used more than once")
@@ -353,6 +380,40 @@ def validate(m: Manifest, rdf_for: Callable[[int], Rdf],
             errors += _death_errors(where, w)
         if w.title_check and not _words(w.title) <= _words(rdf.title):
             errors.append(f"{where}: title {w.title!r} doesn't match Gutenberg's {rdf.title!r}")
+    return errors
+
+
+def _preface_errors(w: WorkSpec, m: Manifest, rdf_for: Callable[[int], Rdf]) -> list[str]:
+    p = w.preface
+    if (w.source != "gutenberg" or not isinstance(p, dict) or set(p) != {"gutenberg", "select", "before"}
+            or not isinstance(p["gutenberg"], int)
+            or not all(isinstance(p[k], str) and p[k].strip() for k in ("select", "before"))):
+        return ["preface must be {gutenberg, select, before} on a Gutenberg work"]
+    rdf = rdf_for(p["gutenberg"])
+    errors = []
+    if " ".join(rdf.rights.split()) != PD_RIGHTS:
+        errors.append(f"preface rights are {rdf.rights!r}")
+    if m.code not in rdf.languages:
+        errors.append(f"preface language is {rdf.languages}, not {m.code!r}")
+    return errors
+
+
+def _transcribed_errors(w: WorkSpec, ids: Counter) -> list[str]:
+    ident = w.pga if w.source == "pga" else w.fadedpage
+    if not ident or not re.fullmatch(TRANSCRIBED_IDS[w.source], ident):
+        return [f"{w.source} id {ident!r} doesn't look right"]
+    errors = []
+    if ids[(w.source, ident)] > 1:
+        errors.append(f"{w.source} id used more than once")
+        ids[(w.source, ident)] = 1
+    if w.published > PD_LINE:
+        errors.append(f"published {w.published}, after the {PD_LINE} public-domain line")
+    if not w.licence or "public domain" not in w.licence.lower():
+        errors.append("licence must say why it is public domain in the US")
+    if not (w.ends_with or "").strip():
+        errors.append("endsWith must give the work's last words")
+    if w.source == "pga" and not (w.starts_at or "").strip():
+        errors.append("startsAt must give the first words to keep")
     return errors
 
 
@@ -443,6 +504,8 @@ def _reading_errors(w: WorkSpec) -> list[str]:
         errors.append(f"packSections must be true or false, not {w.pack_sections!r}")
     if w.cut_after is not None and not (isinstance(w.cut_after, str) and w.cut_after.strip()):
         errors.append(f"cutAfter must be the work's last words, not {w.cut_after!r}")
+    if w.drop is not None and not (isinstance(w.drop, str) and w.drop.strip()):
+        errors.append(f"drop must be a CSS selector, not {w.drop!r}")
     if w.cut_before is not None and not (isinstance(w.cut_before, str) and w.cut_before.strip()):
         errors.append(f"cutBefore must be the id the work starts at, not {w.cut_before!r}")
     if w.replace is not None and not (isinstance(w.replace, dict) and all(

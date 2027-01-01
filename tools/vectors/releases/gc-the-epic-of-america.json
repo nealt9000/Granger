@@ -1,0 +1,14 @@
+{
+ "id": "gc-the-epic-of-america",
+ "kind": "book",
+ "fileName": "gc-the-epic-of-america_2027-01-01.gvec",
+ "sizeBytes": 256210,
+ "sha256": "a5302663a1e76c7d967e284fd0c458ed0074852dd2a0ccc69d0c6cfd0c95248c",
+ "count": 871,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "4e004f78c27579363b5c48a98e37fe440f9942094d37283aeffc412959224537",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-epic-of-america_2027-01-01.gvec"
+}

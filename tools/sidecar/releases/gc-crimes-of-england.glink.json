@@ -1,0 +1,13 @@
+{
+ "id": "gc-crimes-of-england",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-crimes-of-england_2026-12-31.glink",
+ "sizeBytes": 61440,
+ "sha256": "de7e42b9a61cdb1d50614d9fcb3cabdf0e04e1c332563b0f3010e0cb4847d8a9",
+ "schemaVersion": 1,
+ "sourceSha256": "9e7873dcd33578225f1bd0a38920c6b2c95dad6a27d881f274d089bcd0452976",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-crimes-of-england_2026-12-31.glink"
+}

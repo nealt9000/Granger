@@ -1,0 +1,14 @@
+{
+ "id": "gc-only-yesterday",
+ "kind": "book",
+ "fileName": "gc-only-yesterday_2027-01-01.gvec",
+ "sizeBytes": 188884,
+ "sha256": "8d52cad57462c457dca4deb7dc5179896f110979cab31165ee07b505dccbc01c",
+ "count": 642,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "e29f239c395381e2d9486f653ba21db4c30d2bb3414b8fc83b372521a24526dc",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-only-yesterday_2027-01-01.gvec"
+}

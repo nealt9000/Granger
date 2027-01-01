@@ -1,0 +1,13 @@
+{
+ "id": "gc-george-bernard-shaw",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-george-bernard-shaw_2026-12-31.glink",
+ "sizeBytes": 45056,
+ "sha256": "af51252db71fc81bc4807f64bb65210ec995aa74d980ab08da7f28bca3eae481",
+ "schemaVersion": 1,
+ "sourceSha256": "81d17671f5a0663b0c737436c0eba82142f732b5bfd8f6bf066d167708ea9972",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-george-bernard-shaw_2026-12-31.glink"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "gc-mourning-becomes-electra",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-mourning-becomes-electra_2027-01-01.glink",
+ "sizeBytes": 28672,
+ "sha256": "52d1bf39ee9a02a3e65bae78316c5fea5ef37f6639a4391abad2e07a73b29150",
+ "schemaVersion": 1,
+ "sourceSha256": "8fbd97ae344e7340bccccb88a2c22282ecb84b39946e7adf28ac1c4e5001c78e",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-mourning-becomes-electra_2027-01-01.glink"
+}

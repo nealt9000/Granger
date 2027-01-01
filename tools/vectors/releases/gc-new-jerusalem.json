@@ -1,0 +1,14 @@
+{
+ "id": "gc-new-jerusalem",
+ "kind": "book",
+ "fileName": "gc-new-jerusalem_2026-12-31.gvec",
+ "sizeBytes": 103918,
+ "sha256": "cfe008bad3c6b634f07cd09274589316dac11c52d06a50b7242291024d167d05",
+ "count": 353,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "90bd05baf46d1fd7346ce6f8891b5342972c9884a2b64b047e443a4ed2e9fe40",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-new-jerusalem_2026-12-31.gvec"
+}

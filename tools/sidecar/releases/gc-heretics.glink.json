@@ -1,0 +1,13 @@
+{
+ "id": "gc-heretics",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-heretics_2026-12-31.glink",
+ "sizeBytes": 61440,
+ "sha256": "28544679ef92d7bfd71954efe10128c3c920920541afe0f8a89a55fc13164d1a",
+ "schemaVersion": 1,
+ "sourceSha256": "ef68894478c543eae7227e9fee76c478a797d9f25ec2bb5864b0aa82f2fafe26",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-heretics_2026-12-31.glink"
+}

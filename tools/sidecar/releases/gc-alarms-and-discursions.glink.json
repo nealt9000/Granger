@@ -1,0 +1,13 @@
+{
+ "id": "gc-alarms-and-discursions",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-alarms-and-discursions_2026-12-31.glink",
+ "sizeBytes": 61440,
+ "sha256": "b65cf5f125fc222e3ca2212114cfca2d43d4be8f80d77553a1c94b6585d78c1f",
+ "schemaVersion": 1,
+ "sourceSha256": "ba83426238a793989d8af75f33b574dcdb3775f620f32d1cc49265892d0a55c3",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-alarms-and-discursions_2026-12-31.glink"
+}

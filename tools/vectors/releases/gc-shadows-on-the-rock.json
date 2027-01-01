@@ -1,0 +1,14 @@
+{
+ "id": "gc-shadows-on-the-rock",
+ "kind": "book",
+ "fileName": "gc-shadows-on-the-rock_2027-01-01.gvec",
+ "sizeBytes": 156250,
+ "sha256": "62630880f8e5a807fe98c334ba0965ec4cfd1af599030d9b7336edfde9b43c0c",
+ "count": 531,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "78800c4797b017242e2be29ff4132e6dcf8f0c1532ff8ea627adad720124f155",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-shadows-on-the-rock_2027-01-01.gvec"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "gc-shadows-on-the-rock",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-shadows-on-the-rock_2027-01-01.glink",
+ "sizeBytes": 69632,
+ "sha256": "53a0455e5ddbfa648d5f05ca15b0a3fd1146ef60c4659c0a3ad386d8d3d0a984",
+ "schemaVersion": 1,
+ "sourceSha256": "78800c4797b017242e2be29ff4132e6dcf8f0c1532ff8ea627adad720124f155",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-shadows-on-the-rock_2027-01-01.glink"
+}

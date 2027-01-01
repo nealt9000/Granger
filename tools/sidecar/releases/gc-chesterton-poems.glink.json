@@ -1,0 +1,13 @@
+{
+ "id": "gc-chesterton-poems",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-chesterton-poems_2026-12-31.glink",
+ "sizeBytes": 36864,
+ "sha256": "6da06ba0eb4715739bf645a31dbd4d5c5d12f088af2546c0eb716c6dbe001b86",
+ "schemaVersion": 1,
+ "sourceSha256": "d6fdf1c7bb665579d0433f296e91ff48799e297f9fdb46f1bf33874eac8af17d",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-chesterton-poems_2026-12-31.glink"
+}

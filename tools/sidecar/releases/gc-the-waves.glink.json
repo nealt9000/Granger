@@ -1,0 +1,13 @@
+{
+ "id": "gc-the-waves",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-the-waves_2027-01-01.glink",
+ "sizeBytes": 40960,
+ "sha256": "9fc4e0c2a21973973ff037042b5b455a7b48e804d0bad294f612163a64092959",
+ "schemaVersion": 1,
+ "sourceSha256": "dea8844eb341af1ad7f6bcca02c60154d4dd60fea6ef85b1b953af8484bb9782",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2027-01-01/gc-the-waves_2027-01-01.glink"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "gc-sanctuary",
+ "kind": "book",
+ "fileName": "gc-sanctuary_2027-01-01.gvec",
+ "sizeBytes": 205348,
+ "sha256": "eb822d1abdbc507dfde87bada9f77e2b4988973b76916eb13170472816da88c8",
+ "count": 698,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "653df986dabdede625f423298998118d6bf0d1af39db0cd3c6af9130ff0e3a5d",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-sanctuary_2027-01-01.gvec"
+}

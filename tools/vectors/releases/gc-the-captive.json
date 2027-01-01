@@ -1,0 +1,14 @@
+{
+ "id": "gc-the-captive",
+ "kind": "book",
+ "fileName": "gc-the-captive_2027-01-01.gvec",
+ "sizeBytes": 180358,
+ "sha256": "27c9cb5aa469450f51115126fc9415fce9627b598cc87cd7a38d7fa242d0fbe4",
+ "count": 613,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "84289e65376f4c7ac61372e468819b66ea0e9db210fc7866ee6175b9cedda2db",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2027-01-01/gc-the-captive_2027-01-01.gvec"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "gc-innocence-of-father-brown",
+ "kind": "book",
+ "fileName": "gc-innocence-of-father-brown_2026-12-31.gvec",
+ "sizeBytes": 180946,
+ "sha256": "a7ae200f4c4bb462cbd4e7fae0b94cf9f0a811e2529504fde0eeb9ef45133de0",
+ "count": 615,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "78e6858c31c24f0f05a63530daa716ff73eeeae24cd1e631e0ff6054dbc6eb1b",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-innocence-of-father-brown_2026-12-31.gvec"
+}

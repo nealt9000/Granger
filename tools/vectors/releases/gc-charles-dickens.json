@@ -1,0 +1,14 @@
+{
+ "id": "gc-charles-dickens",
+ "kind": "book",
+ "fileName": "gc-charles-dickens_2026-12-31.gvec",
+ "sizeBytes": 79810,
+ "sha256": "43195d844b8f2e6ce6ff6d3adbf6f0530536685a8967ef6f91ad6e53d151fa74",
+ "count": 271,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "51542eb487ba0736df5368f3600af5d524bbc327d2635356e1038c194885ea2d",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-charles-dickens_2026-12-31.gvec"
+}

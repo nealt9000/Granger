@@ -1,0 +1,14 @@
+{
+ "id": "gc-flying-inn",
+ "kind": "book",
+ "fileName": "gc-flying-inn_2026-12-31.gvec",
+ "sizeBytes": 206230,
+ "sha256": "7fe9fcb746384480ad5f404ab86f585b83eaf378535fcd9ab53fd5ce852904ac",
+ "count": 701,
+ "dims": 256,
+ "dtype": "int8",
+ "chunkerVersion": 1,
+ "embedderSha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb",
+ "sourceSha256": "9f10c06dbd234fcb4b3b29471e65ddef74abecdb24dec42b21d5c9af27a83722",
+ "url": "https://github.com/nealt9000/Granger/releases/download/vectors-2026-12-31/gc-flying-inn_2026-12-31.gvec"
+}

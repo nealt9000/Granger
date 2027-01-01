@@ -1,0 +1,13 @@
+{
+ "id": "gc-what-i-saw-in-america",
+ "kind": "book",
+ "sidecar": "glink",
+ "fileName": "gc-what-i-saw-in-america_2026-12-31.glink",
+ "sizeBytes": 81920,
+ "sha256": "14baf2103c87cf89e28c44b8960af1e6387bbddc04705bd925901475b4f12b48",
+ "schemaVersion": 1,
+ "sourceSha256": "dfcdd45e45aebffbc456d4a326068d5821590c345b0ce5e65923f3b618e1df96",
+ "builder": "tools/links/build.py",
+ "builderVersion": 3,
+ "url": "https://github.com/nealt9000/Granger/releases/download/links-2026-12-31/gc-what-i-saw-in-america_2026-12-31.glink"
+}
