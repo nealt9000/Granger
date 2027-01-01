@@ -1,5 +1,6 @@
 package app.granger.listen
 
+import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.granger.UiText
@@ -45,7 +46,8 @@ data class NowPlayingCard(
  * it holds something. With no shelf at all, [empty]: the screen offers the audio sources and the phone's own music.
  */
 data class ListenUi(val nowPlaying: NowPlayingCard?, val shelves: List<KindRow>) {
-    val empty: Boolean get() = shelves.isEmpty()
+    /** An emptied collection of the user's still has its row, under the empty message. */
+    val empty: Boolean get() = shelves.none { kind -> kind.allCollections.any { !it.isEmpty } }
 }
 
 /**
@@ -54,7 +56,7 @@ data class ListenUi(val nowPlaying: NowPlayingCard?, val shelves: List<KindRow>)
  * I5 Task 2; the player itself joins the core in Task 3.
  */
 open class ListenModel(
-    shelves: Shelves,
+    private val shelves: Shelves,
     card: Flow<NowPlayingCard?> = flowOf(null),
 ) : ViewModel() {
     // The card ignores the position, so the player's ticks don't redraw the screen.
@@ -63,4 +65,9 @@ open class ListenModel(
     /** Null until the shelves first load. */
     val ui: StateFlow<ListenUi?> = combine(shelves.shelves, distinctCard) { list, now -> ListenUi(now, listenKinds(list)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Deletes a collection the user made; what it held goes back to its usual collection, files and all. */
+    fun deleteCollection(id: String) {
+        viewModelScope.launch { shelves.deleteCollection(id) }
+    }
 }

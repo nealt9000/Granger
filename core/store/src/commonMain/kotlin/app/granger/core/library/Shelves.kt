@@ -257,7 +257,7 @@ class RoomShelves(
         val rows = nested(rows(settled.collections, settled, items)).filter(::shown)
         settled.types.mapNotNull { type ->
             val inType = rows.filter { it.collection.mediaTypeId == type.id }
-            if (inType.any { !it.isEmpty }) Shelf(type, inType) else null
+            if (inType.isNotEmpty()) Shelf(type, inType) else null
         }
     }.distinctUntilChanged()
 

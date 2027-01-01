@@ -72,6 +72,7 @@ enum class MusicTab(@StringRes val title: Int) {
 @Composable
 fun MusicScreen(vm: MusicViewModel, nav: MusicNav) {
     val loaded by vm.ui.collectAsStateWithLifecycle()
+    val canDelete by vm.canDeleteCollection.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(MusicTab.DEFAULT) }
     val dialogs = remember { MusicDialogs() }
     Scaffold(
@@ -80,6 +81,11 @@ fun MusicScreen(vm: MusicViewModel, nav: MusicNav) {
                 TopAppBar(
                     title = { Text(loaded?.title?.resolve().orEmpty()) },
                     navigationIcon = { IconButton(onClick = nav.onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) } },
+                    actions = {
+                        if (canDelete) app.granger.library.CollectionRowMenu(vm.collectionId.orEmpty(), loaded?.title?.resolve().orEmpty()) {
+                            vm.deleteCollection(nav.onBack)
+                        }
+                    },
                 )
                 PrimaryScrollableTabRow(selectedTabIndex = tab.ordinal, edgePadding = 8.dp) {
                     for (t in MusicTab.entries) Tab(selected = tab == t, onClick = { tab = t }, text = { Text(stringResource(t.title)) })

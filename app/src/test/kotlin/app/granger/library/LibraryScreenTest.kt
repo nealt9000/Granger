@@ -55,6 +55,28 @@ class LibraryScreenTest {
         )
     }
 
+    /** GRA-242: the menu is on the row itself, asks first, and doesn't open the collection. */
+    @Test fun aCollectionTheUserMadeIsDeletedFromItsRow() {
+        val mine = CollectionRow(ShelfCollection("c:mine", "Trail reads", "literature", userCreated = true, defaultKey = null), emptyList())
+        val phone = OnThisPhoneUi(yourFiles = PhoneShelf(null, collections = listOf(PhoneCollection(mine, 0, 0))))
+        val video = CollectionRow(ShelfCollection("c:v", "Talks", "video", userCreated = true, defaultKey = null), emptyList())
+        compose.setContent {
+            LibraryContent(
+                LibraryUi(listOf(KindRow("video", app.granger.UiText.Raw("Video"), "video", listOf(video))), emptyLibrary = true, onPhone = phone),
+                SnackbarHostState(), onOpenCollection = { calls += "collection:$it" }, onSearch = {}, onReadiness = {},
+                downloadsBadge = 0, onDownloads = {}, onGetMore = {}, onImport = {}, onDeleteCollection = { calls += "delete:$it" },
+            )
+        }
+        for (id in listOf("c:mine", "c:v")) {
+            compose.onNodeWithTag(OtpTags.LIST).performScrollToNode(androidx.compose.ui.test.hasTestTag(collectionMenuTag(id)))
+            compose.onNodeWithTag(collectionMenuTag(id)).performClick()
+            compose.onNodeWithText("Delete").performClick()
+            compose.onNodeWithText("Delete collection?").assertExists()
+            compose.onNodeWithText("Delete").performClick()
+        }
+        assertThat(calls).containsExactly("delete:c:mine", "delete:c:v").inOrder()
+    }
+
     private fun SemanticsNodeInteraction.left() = getBoundsInRoot().left
 
     /** Plan LB2: Get more is a side now, so the header is Search, Downloads and More. */

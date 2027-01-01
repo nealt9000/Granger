@@ -4,6 +4,7 @@ import app.granger.core.catalog.LanguageRooms
 import app.granger.core.catalog.PackEntry
 import app.granger.core.catalog.RoomCoverage
 import app.granger.core.catalog.RoomHeld
+import app.granger.core.library.QidArticle
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
@@ -57,6 +58,29 @@ class RoomOffersTest {
         assertThat(o.estimateBytes).isEqualTo(RoomOffers.EACH_WITH_PICTURES)
         assertThat(o.pack).isNull()
         assertThat(RoomOffers.build(ranked, { _, _ -> false }, keepsPictures = false, emptyList(), "places", listOf("en"))!!.estimateBytes).isEqualTo(2 * RoomOffers.EACH_TEXT)
+    }
+
+    /** GRA-241: with Best 50,000 on the phone every best-known article is there already, and the sheet has to say so. */
+    @Test fun aRoomWhoseBestKnownAreAllOnThePhoneSaysSo() {
+        val held = listOf("wikipedia_en_top_maxi" to "Nile", "wikipedia_en_top_maxi" to "Danube", "wikipedia_en_online" to "Volga")
+        val o = RoomOffers.build(held, { _, t -> t == "Volga" }, true, roomPacks, "religion", listOf("en"), "myths", coverage, setOf("wikipedia_en_top"))!!
+        assertThat(o.articles).isEmpty()
+        assertThat(o.onPhone).isEqualTo(3)
+        // Something still to keep: the row offers it, and says nothing of the rest.
+        assertThat(RoomOffers.build(ranked, { _, _ -> false }, true, emptyList(), "places", listOf("en"))!!.onPhone).isEqualTo(0)
+    }
+
+    /** GRA-241: a "mini" pack has only an article's opening, so the room's articles are still offered. */
+    @Test fun anArticleThePhoneHasOnlyTheOpeningOfIsStillToKeep() {
+        val mini = "wikipedia_en_top_mini"
+        val nile = QidArticle(1, mini, "Nile", 9)
+        val amazon = QidArticle(2, mini, "Amazon_River", 8)
+        val danube = QidArticle(3, "wikipedia_en_history_nopic", "Danube", 7)
+        val copies = mapOf(1L to listOf(nile), 2L to listOf(amazon, QidArticle(2, "wikipedia_en_geography_nopic", "Amazon_River", 8)), 3L to listOf(danube))
+        val ranked = RoomOffers.asKept(listOf(nile, amazon, danube), { copies.getValue(it) }, openings = mapOf(mini to "en"))
+        // Amazon is whole in another pack, and Danube is from a whole one.
+        assertThat(ranked).containsExactly("wikipedia_en_online" to "Nile", mini to "Amazon_River", "wikipedia_en_history_nopic" to "Danube").inOrder()
+        assertThat(RoomOffers.build(ranked, { _, _ -> false }, true, emptyList(), "places", listOf("en"))!!.articles).containsExactly("en" to "Nile")
     }
 
     @Test fun aWikipediaSubjectPackIsOfferedFirstTheSmallestOfThem() {
@@ -120,6 +144,7 @@ class RoomOffersTest {
     }
 
     @Test fun nothingToOfferIsNull() {
+        // No pack to offer either, so no button and no note.
         assertThat(RoomOffers.build(listOf("wikipedia_en_top_maxi" to "Nile"), { _, _ -> false }, true, packs, "places", listOf("en"))).isNull()
     }
 }

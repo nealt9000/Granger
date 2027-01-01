@@ -83,7 +83,8 @@ const val BOOKS_KIND = "books"
  * schema change: the media types stay as they are.
  */
 fun libraryKinds(shelves: List<Shelf>): List<KindRow> {
-    fun Shelf.bookCollections() = collections.filter { row -> row.withChildren.any { it.books.isNotEmpty() } }
+    // The user's own stay while emptied or holding only packs (GRA-242): the row is where they're deleted from.
+    fun Shelf.bookCollections() = collections.filter { row -> row.collection.userCreated || row.withChildren.any { it.books.isNotEmpty() } }
     val literature = shelves.firstOrNull { it.mediaType.id == LITERATURE }
     val rest = shelves.filter { it.mediaType.id != LITERATURE && it.mediaType.id !in AUDIO_TYPE_IDS }
     return (
@@ -101,8 +102,14 @@ fun listenKinds(shelves: List<Shelf>): List<KindRow> {
     val byId = shelves.associateBy { it.mediaType.id }
     val audio = AudioShelves.of(shelves)
     val held = mapOf(MUSIC_TYPE_ID to audio.music, AUDIOBOOKS_TYPE_ID to audio.audiobooks)
-    return AUDIO_TYPE_IDS.filter { held[it] == true }
-        .mapNotNull { id -> byId[id]?.let { KindRow(id, it.mediaType.shownName(), id, it.collections) } }
+    // With nothing that plays, the user's own collections still show (GRA-242), so they can be deleted.
+    return AUDIO_TYPE_IDS
+        .mapNotNull { id ->
+            byId[id]?.let { shelf ->
+                val rows = if (held[id] == true) shelf.collections else shelf.collections.filter { it.collection.userCreated }
+                KindRow(id, shelf.mediaType.shownName(), id, rows)
+            }
+        }
         .filter { it.collections.isNotEmpty() }
 }
 
@@ -191,7 +198,7 @@ open class LibraryModel(
     private val base = kotlinx.coroutines.flow.combine(shelves.shelves, manifests(), providers(), reading(), shelfCards()) { shelves, manifests, providers, shelf, cards ->
         // Empty means no books: packs alone fill Browse, and music alone fills Listen.
         libraryKinds(shelves).let {
-            LibraryUi(it, emptyLibrary = it.isEmpty(), manifests = manifests, providers = providers.first, shelf = shelf, titles = providers.second, shelves = cards)
+            LibraryUi(it, emptyLibrary = it.none { kind -> kind.allCollections.any { row -> row.books.isNotEmpty() } }, manifests = manifests, providers = providers.first, shelf = shelf, titles = providers.second, shelves = cards)
         }
     }
 
@@ -227,6 +234,11 @@ open class LibraryModel(
         .map { packs -> packs.mapNotNull { pack -> manifestOf(pack)?.let { Filing.defaultKey(pack) to it } }.toMap() }
         .flowOn(io)
         .onStart { emit(emptyMap()) }
+
+    /** Deletes a collection the user made; what it held goes back to its usual collection, files and all. */
+    fun deleteCollection(id: String) {
+        appScope.launch { shelves.deleteCollection(id) }
+    }
 
     /** Re-scan pack folders; called whenever the screen resumes (an SD card may have come back). */
     fun refresh() {

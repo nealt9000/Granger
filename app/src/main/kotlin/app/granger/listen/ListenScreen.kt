@@ -72,7 +72,7 @@ const val NOW_PLAYING_TAG = "listenNowPlaying"
 @Composable
 fun ListenScreen(viewModel: ListenViewModel, actions: ListenActions) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
-    ListenContent(ui, actions)
+    ListenContent(ui, actions, onDeleteCollection = viewModel::deleteCollection)
 }
 
 /**
@@ -82,7 +82,7 @@ fun ListenScreen(viewModel: ListenViewModel, actions: ListenActions) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ListenContent(ui: ListenUi?, actions: ListenActions) {
+fun ListenContent(ui: ListenUi?, actions: ListenActions, onDeleteCollection: (collectionId: String) -> Unit = {}) {
     var menuOpen by remember { mutableStateOf(false) }
     // Shelf ids the user has collapsed; all start expanded, as in the Library.
     var collapsed by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -136,6 +136,7 @@ fun ListenContent(ui: ListenUi?, actions: ListenActions) {
                     onOpenCollection = actions.onOpenCollection,
                     onOpenMusic = actions.onOpenMusic,
                     onOpenAudiobooks = actions.onOpenAudiobooks,
+                    onDeleteCollection = onDeleteCollection,
                 )
             }
         }

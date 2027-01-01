@@ -73,6 +73,8 @@
     <string name="library_collection_name">Nombre de la colección</string>
     <string name="library_delete_collection_title">¿Eliminar la colección?</string>
     <string name="library_delete_collection_body">Sus paquetes vuelven a sus colecciones habituales. No se quita nada del teléfono.</string>
+    <string name="library_delete_own_collection_body">Su contenido vuelve a sus colecciones habituales. No se quita nada del teléfono.</string>
+    <string name="library_collection_options">Opciones de %1$s</string>
     <string name="library_title_only_scan">Un escaneo: solo el título</string>
     <string name="library_titles_only">Solo el título hasta abrirlo</string>
     <string name="library_making_searchable">Haciendo buscables: %1$s de %2$s copiados</string>
