@@ -59,13 +59,13 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | Timeline card, full timeline, time scale, Show in time | Same | I3 | [x] |
 | Games (6, Games hub in Explore's Ways on, runs of 10, a subject's quiz) | Same | I3 | [x] |
 | Arrange Home | Same (SwiftUI list editing, Android's tokens) | I3 | [x] |
-| Study plans: the plan format and engine, the M'Cheyne plan and Bible reference tables (`core/screens` `study/`, assets `studyplans/`) | The shared code is ready; the plan files need bundling and a passage must open at its address | GRA-209 | [ ] |
-| Home's Today card: today's passages, mark done, missed days, getting a Bible | SwiftUI card, `today` added to the arranged sections | GRA-209 | [ ] |
-| Plan page: start today or from day 1, move missed days, stop, source | SwiftUI page | GRA-209 | [ ] |
-| Home-screen widget for today's passages, changing at midnight | WidgetKit timeline with one entry a day | GRA-209 | [ ] |
-| Own-pace plans: the list of plans, Done and Undo, the widget showing the next unit, author and credit lines | Shared plan and engine are ready; SwiftUI list, lines, buttons, widget entry | GRA-219 | [ ] |
-| City of God plan: readings by chapter in two volumes (chapter tables in `studyplans/books/`), the opening note on who wrote it, when and why, getting both books with one tap | Shared plan, `ChapterRef` and tables are ready; SwiftUI rows, the get button, opening a chapter, widget lines | GRA-219 | [ ] |
-| Plato, Aristotle and Marcus Aurelius plans: no Bible asked for, a passage's own `label` and its closing words (`until`), readings from five or more books with one tap | Shared plans, `Passage.label`/`until` and chapter tables are ready; SwiftUI rows and needs/get wording without a Bible | GRA-232 | [ ] |
+| Study plans: the plan format and engine, the M'Cheyne plan and Bible reference tables (`core/screens` `study/`, assets `studyplans/`) | The shared code is ready; the plan files need bundling and a passage must open at its address | GRA-209 | [x] (GRA-239: `studyplans/` bundled; Bible passage and City of God chapter open at their address. Simulator tests) |
+| Home's Today card: today's passages, mark done, missed days, getting a Bible | SwiftUI card, `today` added to the arranged sections | GRA-209 | [x] (GRA-239: choose, get a Bible, Done/Undo, missed days) |
+| Plan page: start today or from day 1, move missed days, stop, source | SwiftUI page | GRA-209 | [x] (GRA-239: from day 1, Done/Undo, Shift to today, stop) |
+| Home-screen widget for today's passages, changing at midnight | WidgetKit timeline with one entry a day | GRA-209 | [ ] Built (GRA-239); its drawing and midnight moments pass unit tests, but it has not been seen on a Home Screen, and the tap (`granger://plan`) is untested |
+| Own-pace plans: the list of plans, Done and Undo, the widget showing the next unit, author and credit lines | Shared plan and engine are ready; SwiftUI list, lines, buttons, widget entry | GRA-219 | [ ] List, Done/Undo and next session pass Simulator tests (GRA-239); the widget's next unit has not been seen on a Home Screen |
+| City of God plan: readings by chapter in two volumes (chapter tables in `studyplans/books/`), the opening note on who wrote it, when and why, getting both books with one tap | Shared plan, `ChapterRef` and tables are ready; SwiftUI rows, the get button, opening a chapter, widget lines | GRA-219 | [ ] Both volumes with one tap and opening a chapter pass Simulator tests (GRA-239); its widget lines have not been seen on a Home Screen |
+| Plato, Aristotle and Marcus Aurelius plans: no Bible asked for, a passage's own `label` and its closing words (`until`), readings from five or more books with one tap | Shared plans, `Passage.label`/`until` and chapter tables are ready; SwiftUI rows and needs/get wording without a Bible | GRA-232 | [x] (GRA-239: no Bible asked, five books with one tap, labels and closing words. Simulator tests) |
 
 ## Explore
 

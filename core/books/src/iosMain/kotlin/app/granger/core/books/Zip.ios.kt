@@ -300,3 +300,10 @@ fun unzipInto(zipPath: String, dir: String, accept: (String) -> Boolean): List<S
     }
     written
 }
+
+/** The names in the zip at [path], in the archive's order; empty when it can't be read. */
+fun zipNames(path: String): List<String> = try {
+    openBookZip(path).use { it.names }
+} catch (_: IOException) {
+    emptyList()
+}
