@@ -42,6 +42,7 @@ final class BookHostController: UIViewController, EPUBNavigatorDelegate, PDFNavi
     private let publication: Publication
     private var epub: EPUBNavigatorViewController?
     private var pdf: PDFNavigatorViewController?
+    private let pdfTheme = PdfThemeOverlay()
     private var shownPrefs: ReadingPrefs?
     private var shownDecorations: [Decoration] = []
     private var shownHit: Locator?
@@ -128,6 +129,12 @@ final class BookHostController: UIViewController, EPUBNavigatorDelegate, PDFNavi
         view.addSubview(child.view)
         child.didMove(toParent: self)
         child.view.accessibilityIdentifier = "book-page"
+        if pdf != nil, let shownPrefs {
+            // White behind the pages, so the theme's sheets give the space around them its colour too.
+            view.backgroundColor = .white
+            pdfTheme.add(to: view)
+            pdfTheme.show(shownPrefs)
+        }
         // A swipe across the page is a turn by hand (the edge taps come through the adapter).
         let pan = UIPanGestureRecognizer(target: self, action: #selector(panned(_:)))
         pan.cancelsTouchesInView = false
@@ -147,8 +154,12 @@ final class BookHostController: UIViewController, EPUBNavigatorDelegate, PDFNavi
         shownPrefs = prefs
         model.prefsChanged()
         if let epub { epub.submitPreferences(Self.epubPreferences(prefs, fixed: model.fixedLayout)) }
-        if let pdf { pdf.submitPreferences(Self.pdfPreferences(prefs)) }
-        view.backgroundColor = Self.pageColor(prefs)
+        if let pdf {
+            pdf.submitPreferences(Self.pdfPreferences(prefs))
+            pdfTheme.show(prefs)
+        } else {
+            view.backgroundColor = Self.pageColor(prefs)
+        }
     }
 
     func apply(decorations: [Decoration], searchHit: Locator?) {

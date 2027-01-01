@@ -8,6 +8,7 @@ final class AudiobooksHolder {
     private(set) var shelf: AudiobookShelfUi?
     private(set) var view: ShelfView = .list
     private(set) var targets: [Shelf] = []
+    private(set) var canDelete = false
     private(set) var page: AudiobookPage?
     private(set) var pageLoaded = false
     private var owned: OwnedViewModel<AudiobooksViewModel>?
@@ -24,6 +25,7 @@ final class AudiobooksHolder {
             Task { @MainActor [weak self] in for await s in m.shelf { self?.shelf = s } },
             Task { @MainActor [weak self] in for await v in m.view { self?.view = v } },
             Task { @MainActor [weak self] in for await t in m.moveTargets { self?.targets = t } },
+            Task { @MainActor [weak self] in for await d in m.canDeleteCollection { self?.canDelete = d.boolValue } },
         ]
     }
 
@@ -62,7 +64,9 @@ struct AudiobookShelfScreen: View {
     @Environment(\.voice) private var voice
     @Environment(\.palette) private var palette
     @Environment(\.openRoute) private var openRoute
+    @Environment(\.dismiss) private var dismiss
     @State private var holder = AudiobooksHolder()
+    @State private var deleting = false
     @State private var moving: ShelfBook?
     @State private var newCollection: Audiobook?
     @State private var name = ""
@@ -90,6 +94,22 @@ struct AudiobookShelfScreen: View {
                     .accessibilityLabel("Sort")
                 }
             }
+            // A collection the user made can be deleted, even when empty (Android's ⋮, GRA-225).
+            if holder.canDelete {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Delete", role: .destructive) { deleting = true }
+                    } label: { Image(systemName: "ellipsis.circle") }
+                    .accessibilityLabel("More")
+                    .accessibilityIdentifier("collection-more")
+                }
+            }
+        }
+        .alert("Delete collection?", isPresented: $deleting) {
+            Button("Delete", role: .destructive) { holder.model?.deleteCollection { dismiss() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Its audiobooks go back to their usual collections. Nothing is removed from the phone.")
         }
         .task { holder.start(voice, collectionId: collectionId) }
         .accessibilityIdentifier("audiobook-shelf")
@@ -114,8 +134,14 @@ struct AudiobookShelfScreen: View {
     }
 
     /// Touch and hold, Android's long press (Android also replaces the cover there).
+    @ViewBuilder
     private func moveButton(_ item: ShelfBook) -> some View {
         Button("Move to collection…") { moving = item }
+        // Read so the row's menu is built again after a move: the shelf under it may not change at all.
+        let _ = holder.targets
+        if holder.model?.inOwnCollection(book: item.book) == true {
+            Button("Remove from collection") { holder.model?.removeFromCollection(book: item.book) }
+        }
     }
 
     private var empty: some View {

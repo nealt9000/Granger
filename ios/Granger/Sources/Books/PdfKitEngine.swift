@@ -213,17 +213,55 @@ final class PdfKitFile: NSObject, PdfFile {
     func close() { doc = nil }
 }
 
-/// A PDF's first page as a PNG, for its cover on the shelf (Android renders it with PdfRenderer).
+/// A PDF's cover on the shelf: its first page with something on it, as a PNG (Android's `PlatformPdfCovers`, GRA-071). A
+/// scan often opens on a blank flyleaf.
 final class PdfKitCovers: NSObject, PdfCovers {
+    /// How many pages in from the front a cover is looked for.
+    static let pagesTried = 5
+
     func firstPage(path: String, heightPx: Int32) -> KotlinByteArray? {
-        guard let page = PDFDocument(url: URL(fileURLWithPath: path))?.page(at: 0) else { return nil }
-        let box = page.bounds(for: .mediaBox)
-        guard box.height > 0 else { return nil }
-        let h = CGFloat(heightPx)
-        let size = CGSize(width: (box.width * h / box.height).rounded(), height: h)
-        let image = page.thumbnail(of: size, for: .mediaBox)
-        guard let png = image.pngData() else { return nil }
+        guard let doc = PDFDocument(url: URL(fileURLWithPath: path)),
+              let png = Self.cover(doc, heightPx: CGFloat(heightPx))?.pngData() else { return nil }
         return GrangerCoreEntry.shared.byteArray(of: png)
+    }
+
+    /// The first of the first `pagesTried` pages that isn't blank, or page 1 when they all are.
+    static func cover(_ doc: PDFDocument, heightPx: CGFloat) -> UIImage? {
+        func render(_ index: Int) -> UIImage? {
+            guard let page = doc.page(at: index) else { return nil }
+            let box = page.bounds(for: .mediaBox)
+            guard box.height > 0 else { return nil }
+            return page.thumbnail(of: CGSize(width: (box.width * heightPx / box.height).rounded(), height: heightPx), for: .mediaBox)
+        }
+        let first = render(0)
+        if let first, !isBlank(first) { return first }
+        for index in 1..<max(1, min(pagesTried, doc.pageCount)) {
+            if let page = render(index), !isBlank(page) { return page }
+        }
+        return first
+    }
+
+    /// Hardly a pixel stands out from the commonest tone, white or a scan's grey. The outer tenth on each side isn't
+    /// looked at, where scans have dark edges.
+    static func isBlank(_ image: UIImage) -> Bool {
+        guard let cg = image.cgImage else { return false }
+        let width = cg.width, height = cg.height
+        var tones = [UInt8](repeating: 255, count: width * height)
+        tones.withUnsafeMutableBytes { bytes in
+            let context = CGContext(data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                                    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
+            context?.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: height))
+        }
+        let rows = height / 10..<height - height / 10
+        let columns = width / 10..<width - width / 10
+        var bins = [Int](repeating: 0, count: 16)
+        for y in rows { for x in columns { bins[Int(tones[y * width + x]) / 16] += 1 } }
+        let paper = (bins.indices.max { bins[$0] < bins[$1] } ?? 15) * 16 + 8
+        var marked = 0
+        for y in rows { for x in columns where abs(Int(tones[y * width + x]) - paper) > 40 { marked += 1 } }
+        // Less than one pixel in a thousand: over 1,900 pages of real manuals, blank ones came to 0.00002 at most and
+        // the barest title page to 0.006.
+        return Double(marked) < 0.001 * Double(rows.count * columns.count)
     }
 }
 

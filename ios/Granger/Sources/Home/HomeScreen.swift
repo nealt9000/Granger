@@ -42,7 +42,8 @@ struct HomeScreen: View {
                     case "today": TodayCard()
                     case "continue": if !recent.entries.isEmpty || !packPages.isEmpty { continueSection }
                     case "timeline": TimelineCard(holder: timeline)
-                    case "readiness": if let ui = ready.ui { ReadyOfflineCard(ui: ui) }
+                    case "readiness":
+                        if let ui = ready.ui { ReadyOfflineCard(ui: ui) } else if settings.canFetch { ReadyEmptyLine() }
                     case let t where t.hasPrefix("feed:"):
                         if let f = feeds.ui?.feeds.first(where: { "feed:\($0.feed.id)" == t }) { FeedRow(f: f, holder: feeds) }
                     default: EmptyView()

@@ -32,7 +32,8 @@ struct BookReaderScreen: View {
 
     var body: some View {
         ZStack {
-            Color(BookHostController.pageColor(model.prefs ?? Self.defaultPrefs)).ignoresSafeArea()
+            Color(model.isPdf ? PdfThemeOverlay.surround(model.prefs ?? Self.defaultPrefs) : BookHostController.pageColor(model.prefs ?? Self.defaultPrefs))
+                .ignoresSafeArea()
             if let publication = model.publication, let prefs = model.prefs {
                 BookNavigatorView(
                     model: model, publication: publication, prefs: prefs, decorations: model.decorations, links: model.linkDecorations,
@@ -57,6 +58,15 @@ struct BookReaderScreen: View {
         }
         .navigationTitle(model.title)
         .navigationBarTitleDisplayMode(.inline)
+        // A solid bar, as the bottom one is: a clear one over a Night page leaves the title dark on black.
+        .toolbarBackground(palette.surfaceContainer, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        // A bar with its own background drops the app-wide title font, so the title names it here.
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(model.title).font(Spectral.medium(18, relativeTo: .headline)).lineLimit(1)
+            }
+        }
         .toolbar(model.chrome ? .visible : .hidden, for: .navigationBar, .tabBar)
         .statusBarHidden(!model.chrome)
         .animation(.easeInOut(duration: 0.2), value: model.chrome)
@@ -350,7 +360,7 @@ struct TextSettingsSheet: View {
                         chips([(false, L("Whole page")), (true, L("Width"))], prefs.pdfFitWidth) { v in onChange(change(prefs) { $0.pdfFitWidth = v }) }
                     }
                     setting(L("Theme")) {
-                        chips([(ReadingTheme.app, L("Match app")), (.day, L("Day")), (.night, L("Night"))], prefs.theme == .sepia ? .day : prefs.theme) { v in onChange(change(prefs) { $0.theme = v }) }
+                        chips([(ReadingTheme.app, L("Match app")), (.day, L("Day")), (.sepia, L("Sepia")), (.night, L("Night"))], prefs.theme) { v in onChange(change(prefs) { $0.theme = v }) }
                     }
                 } else {
                     setting(L("Typeface")) {

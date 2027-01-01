@@ -69,6 +69,8 @@ final class Core: PageSource {
         library.debugBestDelayMs = Int64(UserDefaults.standard.integer(forKey: "debugBestDelay"))
         // `-debugListDir <folder on the Mac>`: book packs' lists read from there, not fetched (Plan LB3 round 3's UI tests).
         library.debugListDir = UserDefaults.standard.string(forKey: "debugListDir")
+        // `-debugBookCard <title>`: one card under "Books that match" (GRA-226), without the card files or the model.
+        library.debugBookCard = UserDefaults.standard.string(forKey: "debugBookCard")
         // `-debugEmbedder <model on the Mac>`: that embedder in place of an installed one (Plan I8 G4's UI test).
         if let model = UserDefaults.standard.string(forKey: "debugEmbedder"), FileManager.default.fileExists(atPath: model) {
             library.meaning.debugModelPath = model
