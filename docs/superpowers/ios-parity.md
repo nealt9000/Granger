@@ -74,7 +74,7 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | --- | --- | --- | --- |
 | Landing (editorial, doors), rooms, room screen, subject spreads, broad topic spread, plates, A–Z, quilt map, Through time, Your sources, seen rooms | Same | I3 (Your sources lists packs: I4) | [x] (Your sources: Wikipedia online, packs by area, Maps, Books. I7 Task 6: a broad topic's spread has Read in the other language, as Android's `BroadSpread`; it was missing, so a Spanish spread's topic page had no Read in English) |
 | Browse a pack's files | Same | I4 | [x] |
-| Only the library's languages, counts included, by Search's rule (GRA-066): the landing, subjects, rooms, eras, a subject's quiz, Wander from Explore, In your books, collections | Same (shared `ExploreSources`; the phone's one index set is the main language's, and In your books and collections aren't wired on iPhone) | GRA-066 | [x] |
+| Only the library's languages, counts included, by Search's rule (GRA-066): the landing, subjects, rooms, eras, a subject's quiz, Wander from Explore, In your books, collections | Same (shared `ExploreSources`; the phone's one index set is the main language's, a subject's page lists In your books and its book collections (GRA-239)) | GRA-066 | [x] |
 
 ## Search
 
@@ -111,7 +111,7 @@ Legend: **[ ]** to do · **[x]** done on the iPhone · **≈** done with the iOS
 | Book packs as collections (Gutenberg, nautilus, African Storybook), manifests | Same | I4 (packs), I5 (reading) | [x] (I5 Task 6: a book pack opens as its Library collection, with provenance, manifest sections and works in parts; its books open in the reader) |
 | Classics volumes (2026-11-21): Granger Classics in 10 volumes, Clásicos Granger in 8, each under its collection on Granger's screen with its own Get; Books lists only the collections; an onboarding line of one or two volumes named by them | Same | I7 (audit) | [x] (I7 Task 6: the shared SourceViewModel nests the volumes and OnboardingModel names the lines; the iPhone's preset row indents a volume as Android's `PresetItem`. `ClassicsUITests.testClassicsVolumesSitUnderTheirCollection` against the live catalog) |
 | Classics volumes: a tap on a volume goes to its books on Granger's screen; "10 volumes" on the collection's row under Books | Same (the shared `PresetRow.booksAt` and `volumes`) | GRA-077 | [x] (`ClassicsUITests`: the tap, and `testBooksRowSaysHowManyVolumes`) |
-| Updates for what's on the phone (GRA-243): Home card, Updates screen with Update all and a step-by-step space check, daily catalog check, a notification at most weekly, its switch in Settings | Same card and screen over the shared `PackUpdates` and `planUpdates`; ≈ a background refresh task and a local notification | not planned yet | [ ] |
+| Updates for what's on the phone (GRA-243): Home card, Updates screen with Update all and a step-by-step space check, daily catalog check, a notification at most weekly, its switch in Settings | Same card and screen over the shared `AvailableUpdates`, `UpdatesViewModel` and `UpdateCheck`; a background refresh task (iOS picks the time) and a local notification; Settings switch. Not checked on a real phone: the background task, which a Simulator never runs, and tapping the notification, which the Simulator would not open | GRA-239 | [x] |
 
 ## Books
 

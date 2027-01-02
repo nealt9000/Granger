@@ -18,6 +18,7 @@ struct HomeScreen: View {
     @State private var downloads = DownloadsHolder()
     @State private var ready = ReadyOfflineHolder()
     @State private var feeds = FeedsHolder()
+    @State private var updates = UpdatesHolder()
     @State private var addingFeed = false
     @Environment(CrashLog.self) private var crashes
     @State private var showFeedback = false
@@ -36,6 +37,7 @@ struct HomeScreen: View {
                 if !settings.privacySeen { PrivacyCard(onSettings: { showSettings = true }) }
                 if library.index == .coming { IndexCard() }
                 if let s = downloads.summary, s.isActive { DownloadsCard(summary: s) }
+                if updates.shown { UpdatesCard(holder: updates) }
                 ForEach(downloads.tidy, id: \.key) { offer in TidyOfferCard(offer: offer) }
                 ForEach(arrangement.shown(feedIds: (feeds.ui?.feeds ?? []).map(\.feed.id)), id: \.self) { token in
                     switch token {
@@ -69,6 +71,8 @@ struct HomeScreen: View {
         .sheet(isPresented: $addingFeed) { NavigationStack { AddFeedSheet(holder: feeds) } }
         .sheet(isPresented: $arranging) { NavigationStack { ArrangeHomeScreen(arrangement: arrangement) } }
         .task { if let core { downloads.watch(core); feeds.start(core) } }
+        // Watches on, and reads the card's closed marks again on each return.
+        .onAppear { if let core { updates.watch(core, library: library) } }
         .task(id: "\(recent.entries.count)|\(library.version)|\(library.index)") { if let core { await ready.load(core, recent: recent) } }
         .task(id: "\(recent.entries.count)|\(library.version)|\(pagesTick)") {
             if let core { packPages = (try? await core.library.packPages()) ?? [] }

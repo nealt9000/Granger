@@ -23,6 +23,8 @@ enum Route: Hashable {
     case games
     /// The download queue (Plan I4 Task 6).
     case downloads
+    /// What's on the phone and out of date (GRA-243).
+    case updates
     /// Get more's hub, and one source's screen (CatalogScope by name) narrowed to a domain, family or book set.
     case getMore
     /// Outfitting: Ready offline, kept articles, the knowledge domains, storage (Plan I4 Task 8).

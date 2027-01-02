@@ -260,6 +260,16 @@
         }
       }
     },
+    "%@ to download" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ por descargar"
+          }
+        }
+      }
+    },
     "%@ to go · %@ free on this iPhone" : {
       "localizations" : {
         "es" : {
@@ -703,12 +713,32 @@
         }
       }
     },
+    "%@, downloads on Wi-Fi" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, se descarga con wifi"
+          }
+        }
+      }
+    },
     "%@, in %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, en %2$@"
+          }
+        }
+      }
+    },
+    "%@, needs %@ more space" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, necesita %2$@ más de espacio"
           }
         }
       }
@@ -744,6 +774,52 @@
     },
     "%d / %d" : {
       "shouldTranslate" : false
+    },
+    "%d books" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%d book"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%d books"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%d libros"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%d libro"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%d libros"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%d chapters" : {
       "localizations" : {
@@ -1867,6 +1943,52 @@
         }
       }
     },
+    "%lld packs have updates" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pack has an update"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld packs have updates"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de paquetes tienen actualizaciones"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paquete tiene una actualización"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paquetes tienen actualizaciones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld pages" : {
       "localizations" : {
         "en" : {
@@ -2302,6 +2424,52 @@
         }
       }
     },
+    "%lld updates are ready" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld update is ready"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld updates are ready"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de actualizaciones disponibles"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld actualización disponible"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld actualizaciones disponibles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld%%" : {
       "shouldTranslate" : false
     },
@@ -2463,6 +2631,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡Nuevo récord!"
+          }
+        }
+      }
+    },
+    "A notification, at most once a week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una notificación, como mucho una vez por semana"
           }
         }
       }
@@ -3518,6 +3696,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mejor: %1$d de %2$d"
+          }
+        }
+      }
+    },
+    "Book collections" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colecciones de libros"
           }
         }
       }
@@ -4644,6 +4832,16 @@
         }
       }
     },
+    "Download" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar"
+          }
+        }
+      }
+    },
     "Download again" : {
       "localizations" : {
         "es" : {
@@ -4816,6 +5014,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descargas en pausa"
+          }
+        }
+      }
+    },
+    "Downloads wait for Wi-Fi. The old version stays until the new one is in." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las descargas esperan a tener wifi. La versión anterior se queda hasta que llegue la nueva."
           }
         }
       }
@@ -4996,6 +5204,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo por tipo"
+          }
+        }
+      }
+    },
+    "Everything is up to date." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo está al día."
           }
         }
       }
@@ -6038,6 +6256,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En tus libros"
+          }
+        }
+      }
+    },
+    "In your books (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In your books (%lld)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In your books (%lld)"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "En tus libros (%lld)"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "En tus libros (%lld)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "En tus libros (%lld)"
+                }
+              }
+            }
           }
         }
       }
@@ -8365,6 +8629,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún nada · lo esencial ocupa %@"
+          }
+        }
+      }
+    },
+    "Notify me about updates" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisarme de las actualizaciones"
           }
         }
       }
@@ -11240,6 +11514,16 @@
         }
       }
     },
+    "Tell me about updates" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisarme de las actualizaciones"
+          }
+        }
+      }
+    },
     "Ten years earlier" : {
       "localizations" : {
         "es" : {
@@ -11466,6 +11750,16 @@
         }
       }
     },
+    "The old version stays until the new one is in." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versión anterior se queda hasta que llegue la nueva."
+          }
+        }
+      }
+    },
     "The oldest dated here is %@ (%@)." : {
       "localizations" : {
         "es" : {
@@ -11678,6 +11972,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El tema anterior"
+          }
+        }
+      }
+    },
+    "The update stopped. The old version still works." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La actualización se detuvo. La versión anterior sigue funcionando."
           }
         }
       }
@@ -11944,6 +12248,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta descarga pesa %@. ¿Descargarla?"
+          }
+        }
+      }
+    },
+    "This downloads %@ over a metered connection." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se descargarán %@ con una conexión de uso medido."
           }
         }
       }
@@ -12338,12 +12652,52 @@
         }
       }
     },
+    "Update all (%@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar todo (%@)"
+          }
+        }
+      }
+    },
     "Update available" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actualización disponible"
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizaciones"
+          }
+        }
+      }
+    },
+    "Updating" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizando"
+          }
+        }
+      }
+    },
+    "Use mobile data?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Usar datos móviles?"
           }
         }
       }
