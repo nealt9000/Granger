@@ -78,8 +78,16 @@ struct GrangerApp: App {
                         core.study.refresh()
                     }
                 }
+                // Each time the app is left, the next daily look is asked for.
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .background { UpdateChecks.schedule() }
+                }
                 .preferredColorScheme(settings.appearance.colorScheme)
                 .themed()
+        }
+        .backgroundTask(.appRefresh(UpdateChecks.task)) {
+            await UpdateChecks.schedule()
+            await UpdateChecks.run(core: core, library: library, settings: settings)
         }
     }
 }
@@ -124,6 +132,8 @@ struct RootView: View {
     @Environment(AppSettings.self) private var settings
     /// The first run (Plan I4 Task 8): once, before the privacy line is seen; finished or skipped, it doesn't come back.
     @State private var debugImported = false
+    @State private var debugOldRecorded = false
+    @Environment(LibraryModel.self) private var library
     @State private var debugNotice: String?
     @State private var debugVectorsMade = false
     /// `-debugReportSheet YES`: the Report sheet over a made-up Ask reply (Ask is off on the iPhone, as in Android's release).
@@ -137,6 +147,13 @@ struct RootView: View {
 
     var body: some View {
         tabs
+            // A tap on the updates notice (GRA-243): Updates, on Home.
+            .onChange(of: UpdateNoticeTap.shared.asked, initial: true) { _, asked in
+                guard asked else { return }
+                UpdateNoticeTap.shared.asked = false
+                tab = .home
+                homePath = [.updates]
+            }
             // A tap on the study widget: the plan's page on Home.
             .onOpenURL { url in
                 guard url == StudySnapshot.link else { return }
@@ -274,6 +291,19 @@ struct RootView: View {
     /// Debug builds: `-debugOpen en:Moon` opens that topic page at launch (UI tests and checks use it).
     private func debugOpen() {
         #if DEBUG
+        // `-debugOldPack <catalog item id>` with `-debugPack`: that pack counts as an older download of the item, so the
+        // `-debugCatalog` listing offers an update. `-debugUpdateCheck YES` then runs the daily check, which the Simulator
+        // never schedules.
+        if let item = UserDefaults.standard.string(forKey: "debugOldPack"), let core, !debugOldRecorded {
+            debugOldRecorded = true
+            Task { @MainActor in
+                try? await core.library.refreshPacks()
+                guard let packs = try? await core.library.packs.first(where: { !$0.isEmpty }),
+                      let pack = packs.first(where: { $0.status == .ok }) else { return }
+                try? await core.library.debugOldDownload(itemId: item, title: pack.title, filePath: pack.filePath, sizeBytes: pack.sizeBytes)
+                if UserDefaults.standard.bool(forKey: "debugUpdateCheck") { await UpdateChecks.run(core: core, library: library, settings: settings) }
+            }
+        }
         // `-debugVectorWords soup|bread` with `-debugPack` and `-debugEmbedder`: a vector file for the pack's articles on
         // those words, made as the catalog's are, so Best matches search by meaning (Plan I8 G4). The notice says how
         // many passages it holds.
@@ -399,6 +429,7 @@ struct RootView: View {
                     case let .packReader(pack, p, fragment): ReaderScreen(lang: core?.library.languageOf(packId: pack) ?? "en", path: p, fragment: fragment, pack: pack)
                     case let .timeline(packId, p): TimelineScreen(packId: packId, path: p)
                     case .downloads: DownloadsScreen()
+                    case .updates: UpdatesScreen()
                     case .getMore: GetMoreScreen()
                     case .outfitting: OutfittingScreen().onAppear { core?.library.keepOffers.outfittingOpened() } // Plan GX, G21
                     case .yourSources: YourSourcesScreen()

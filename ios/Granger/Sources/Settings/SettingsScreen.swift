@@ -10,6 +10,7 @@ struct SettingsScreen: View {
     /// The app language row is read again on coming back from the system Settings (Plan I8 F12).
     @Environment(\.scenePhase) private var scenePhase
     @State private var clearedRead = false
+    @State private var tellUpdates = true
     @State private var clearedSearches = false
     @State private var savedBytes: Int64 = 0
     @State private var confirmClear = false
@@ -120,6 +121,19 @@ struct SettingsScreen: View {
                     .onChange(of: settings.wifiOnly) { _, on in
                         Task { try? await core?.library.downloads.setWifiOnly(wifiOnly: on) }
                     }
+                Toggle(isOn: $tellUpdates) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Tell me about updates")
+                        Text("A notification, at most once a week").font(.footnote).foregroundStyle(palette.onSurfaceVariant)
+                    }
+                }
+                .accessibilityIdentifier("settings-updates")
+                .onAppear { tellUpdates = core?.library.updatePrefs.tell ?? true }
+                .onChange(of: tellUpdates) { _, on in
+                    guard let prefs = core?.library.updatePrefs, prefs.tell != on else { return }
+                    prefs.tell = on
+                    if on { Task { await UpdateNotifications.ask() } } else { UpdateNotifications.cancel() }
+                }
             }
             Section {
                 Toggle("Keep adult topics out of suggestions", isOn: $settings.keepAdultOff)

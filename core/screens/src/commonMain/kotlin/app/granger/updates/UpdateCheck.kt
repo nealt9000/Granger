@@ -1,6 +1,7 @@
 package app.granger.updates
 
 import app.granger.core.catalog.CatalogSource
+import app.granger.screens.nowMillis
 import app.granger.sources.PackUpdate
 import app.granger.sources.PackUpdates
 
@@ -16,7 +17,7 @@ class UpdateCheck(
     private val notify: (List<PackUpdate>) -> Unit,
     /** Takes away a notice that no longer holds. */
     private val clear: () -> Unit,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = ::nowMillis,
 ) {
     suspend fun run() {
         if (!mayFetch()) return

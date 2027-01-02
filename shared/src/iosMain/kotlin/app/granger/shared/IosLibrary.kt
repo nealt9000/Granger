@@ -225,6 +225,56 @@ class IosLibrary(
             app.granger.core.downloads.DownloadQueueSummary.of(records, live, app.granger.screens.nowMillis(), mapOf(downloadRoot to app.granger.core.downloads.freeBytesAt(downloadRoot)))
         }
 
+    // ---- Updates (GRA-243): Android's card, screen and daily check, now shared (`app.granger.updates`).
+
+    val updatePrefs: app.granger.updates.UpdatePrefs = DefaultsUpdatePrefs()
+
+    private val availableUpdates by lazy {
+        app.granger.updates.AvailableUpdates(catalogSource, downloads, packLibrary, bookshelf, { listOf(downloadRoot) }, { null })
+    }
+
+    /** What's on the phone and out of date, as it changes: Home's card. */
+    val updatesWaiting: kotlinx.coroutines.flow.Flow<List<app.granger.sources.PackUpdate>> get() = availableUpdates.flow
+
+    /** The notification's "Update all", taken once by the Updates screen's model. */
+    private val updateAllAsked = MutableStateFlow(false)
+    fun askUpdateAll() { updateAllAsked.value = true }
+
+    fun updates(): OwnedViewModel<app.granger.updates.UpdatesViewModel> = OwnedViewModel {
+        app.granger.updates.UpdatesViewModel(
+            availableUpdates, downloads, downloadPrefs, { app.granger.core.downloads.freeBytesAt(it) }, { !unmetered() }, updateAllAsked,
+        )
+    }
+
+    /**
+     * The daily check's rules (Android's UpdateCheck): [notify] when there is something new to say, [clear] when nothing
+     * waits. Swift has already fetched the catalog and handed it to [catalogSource], so it isn't asked for again here.
+     */
+    suspend fun checkUpdates(mayNotify: Boolean, notify: (List<app.granger.sources.PackUpdate>) -> Unit, clear: () -> Unit) {
+        val fetched = object : app.granger.core.catalog.CatalogSource by catalogSource {
+            override suspend fun load() {}
+            override suspend fun refresh() {}
+        }
+        app.granger.updates.UpdateCheck(
+            { canFetchOnline() }, fetched, { availableUpdates.now() }, updatePrefs, { mayNotify }, notify, clear,
+        ).run()
+    }
+
+    /**
+     * UI tests (`-debugOldPack <catalog item id>`): the pack at [filePath] is recorded as an older download of [itemId],
+     * so a catalog that lists another version of it offers an update.
+     */
+    suspend fun debugOldDownload(itemId: String, title: String, filePath: String, sizeBytes: Long) {
+        val now = app.granger.screens.nowMillis()
+        downloadDao.upsert(
+            app.granger.core.downloads.DownloadRecord(
+                itemId = itemId, hash = "0".repeat(64), kind = app.granger.core.downloads.ItemKind.PACK, title = title,
+                urls = emptyList(), sizeBytes = sizeBytes, filePath = filePath, snapshotDate = "2000-01-01", wifiOnly = true,
+                state = app.granger.core.downloads.DownloadState.INSTALLED, bytesDone = sizeBytes, createdAt = now, updatedAt = now,
+            ),
+        )
+    }
+
     /** Big downloads on Wi-Fi only, as Settings has it now. */
     fun wifiOnlyNow(): Boolean = wifiOnly()
 
@@ -2121,6 +2171,14 @@ class IosLibrary(
         // Only the library's languages, as Search and Android (Neal, 2026-12-23); read afresh each time it's asked.
         languages = kotlinx.coroutines.flow.flow { emit(languages().toSet()) },
         languageOf = { langOf(it) },
+        // Book collections join subjects by the catalog's own `subjects` (Android's collections, the same rule).
+        collections = kotlinx.coroutines.flow.combine(
+            packLibrary.packs, bookshelf.books, catalogSource.state, downloads.records,
+        ) { packs, books, state, records ->
+            app.granger.explore.collectionsBySubject(
+                app.granger.explore.collectionMembers(packs, books, state?.catalog, records), languages().toSet(),
+            )
+        }.flowOn(app.granger.screens.ioDispatcher),
     )
 
     /** Explore's landing model; [close] clears it. */
@@ -2132,7 +2190,17 @@ class IosLibrary(
         val subject = app.granger.explore.Subject.of(subjectId) ?: return null
         return OwnedViewModel {
             // The rooms' descriptions and the A–Z follow the app's language, as Android's (phoneLanguage, the default).
-            app.granger.explore.SubjectViewModel(subject, exploreSources, facetId = facetId, listing = listing || facetId != null)
+            val page = !listing && facetId == null
+            app.granger.explore.SubjectViewModel(
+                subject, exploreSources, facetId = facetId, listing = !page,
+                // The page's "In your books": the Classics that hold a subject's article (Android's booksWithWorks).
+                books = {
+                    if (!page || !IosFeatures.LINKED_CLASSICS) emptyList()
+                    else referenceLinks.booksWithWorks().map { (b, work) ->
+                        app.granger.explore.ExploreBook(b.bookId, b.title, b.cover, work, bookshelf.book(b.bookId)?.language)
+                    }
+                },
+            )
         }
     }
 
@@ -2271,6 +2339,27 @@ class IosCatalogSource(
         _state.value = _state.value.copy(refreshing = true)
         fetch(true)
     }
+}
+
+/** What's remembered about telling of updates (Android's SharedPreferences "updates"). */
+class DefaultsUpdatePrefs : app.granger.updates.UpdatePrefs {
+    private val d = platform.Foundation.NSUserDefaults.standardUserDefaults
+    private fun set(key: String) = d.stringArrayForKey(key).orEmpty().mapTo(HashSet()) { it.toString() }
+    override var tell: Boolean
+        get() = d.objectForKey("updates.tell")?.let { d.boolForKey("updates.tell") } ?: true
+        set(value) = d.setBool(value, "updates.tell")
+    override var announced: Set<String>
+        get() = set("updates.announced")
+        set(value) = d.setObject(value.toList(), "updates.announced")
+    override var announcedAt: Long
+        get() = d.doubleForKey("updates.announcedAt").toLong()
+        set(value) = d.setDouble(value.toDouble(), "updates.announcedAt")
+    override var dismissed: Set<String>
+        get() = set("updates.dismissed")
+        set(value) = d.setObject(value.toList(), "updates.dismissed")
+    override var offered: Boolean
+        get() = d.boolForKey("updates.offered")
+        set(value) = d.setBool(value, "updates.offered")
 }
 
 /** One of Your sources' sections: a knowledge area, Other, or Maps. */
