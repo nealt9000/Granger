@@ -13,6 +13,8 @@ final class MusicCenter {
     let folder: URL
     private(set) var folders: [Folder] = []
     private(set) var scan: Rescan = .idle
+    /// The folders left out of Music and the audiobooks (GRA-132).
+    private(set) var excluded: [ExcludedFolder] = []
     private(set) var libraryStatus: MPMediaLibraryAuthorizationStatus = MPMediaLibrary.authorizationStatus()
     /// Music library songs left out at the last scan: protected or only in the cloud.
     private(set) var leftOut = 0
@@ -42,6 +44,7 @@ final class MusicCenter {
                          coversDir: support.appendingPathComponent("media-covers").path, guardDir: support.appendingPathComponent("media-scan").path)
         folders = (UserDefaults.standard.data(forKey: Self.foldersKey)).flatMap { try? JSONDecoder().decode([Folder].self, from: $0) } ?? []
         openFolders()
+        excluded = music.excludedFolders()
         let m = music
         tasks.append(Task { @MainActor [weak self] in for await n in m.leftOut { self?.leftOut = Int(n.int32Value) } })
         NotificationCenter.default.addObserver(forName: .MPMediaLibraryDidChange, object: nil, queue: .main) { _ in m.scanSoon() }
@@ -103,6 +106,25 @@ final class MusicCenter {
         opened.removeValue(forKey: f.id)?.stopAccessingSecurityScopedResource()
         save()
         openFolders()
+        rescan()
+    }
+
+    // MARK: Folders left out
+
+    /// Leaves out a folder from Files (GRA-132). False when Granger doesn't read it as a folder: it isn't in its Music
+    /// folder or one that was added.
+    func leaveOut(_ url: URL) -> Bool {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard music.excludeFolder(path: url.path) else { return false }
+        excluded = music.excludedFolders()
+        rescan()
+        return true
+    }
+
+    func stopLeavingOut(_ f: ExcludedFolder) {
+        music.includeFolder(place: f.place)
+        excluded = music.excludedFolders()
         rescan()
     }
 
@@ -200,6 +222,10 @@ final class MusicCenter {
         if let path = d.string(forKey: "debugLibriVoxStub"), FileManager.default.fileExists(atPath: path) {
             music.debugLibriVoxStub(dir: path)
         }
+        // `-debugExcludeFolder <folder>`: left out as a pick would (a path under Documents/Music or a debug folder);
+        // `-debugIncludeAll YES`: every folder back in, so a run leaves nothing behind for the next.
+        if d.bool(forKey: "debugIncludeAll") { excluded.forEach(stopLeavingOut) }
+        if let path = d.string(forKey: "debugExcludeFolder") { _ = leaveOut(URL(fileURLWithPath: path)) }
         if let raw = d.string(forKey: "debugImportMusic"), !raw.isEmpty {
             let urls = raw.split(separator: "|").map { URL(fileURLWithPath: String($0)) }.filter { FileManager.default.fileExists(atPath: $0.path) }
             Task { let n = await importFiles(urls); NSLog("debugImportMusic: %d", n) }

@@ -1,4 +1,5 @@
 import GrangerCoreKit
+import PhotosUI
 import SwiftUI
 
 /// The shared AudiobooksViewModel as SwiftUI sees it (Plan I6 Task 7): one per shelf or book page, as Android's routes
@@ -9,6 +10,8 @@ final class AudiobooksHolder {
     private(set) var view: ShelfView = .list
     private(set) var targets: [Shelf] = []
     private(set) var canDelete = false
+    /// A chosen cover couldn't be read as a picture.
+    private(set) var coverFailed = false
     private(set) var page: AudiobookPage?
     private(set) var pageLoaded = false
     private var owned: OwnedViewModel<AudiobooksViewModel>?
@@ -26,6 +29,7 @@ final class AudiobooksHolder {
             Task { @MainActor [weak self] in for await v in m.view { self?.view = v } },
             Task { @MainActor [weak self] in for await t in m.moveTargets { self?.targets = t } },
             Task { @MainActor [weak self] in for await d in m.canDeleteCollection { self?.canDelete = d.boolValue } },
+            Task { @MainActor [weak self] in for await f in m.coverFailed { self?.coverFailed = f.boolValue } },
         ]
     }
 
@@ -69,6 +73,10 @@ struct AudiobookShelfScreen: View {
     @State private var deleting = false
     @State private var moving: ShelfBook?
     @State private var newCollection: Audiobook?
+    /// The book whose cover is being picked (GRA-135).
+    @State private var covering: String?
+    @State private var pickingCover = false
+    @State private var pickedCover: PhotosPickerItem?
     @State private var name = ""
 
     var body: some View {
@@ -111,6 +119,20 @@ struct AudiobookShelfScreen: View {
         } message: {
             Text("Its audiobooks go back to their usual collections. Nothing is removed from the phone.")
         }
+        .photosPicker(isPresented: $pickingCover, selection: $pickedCover, matching: .images)
+        .onChange(of: pickedCover) { _, item in
+            guard let item, let book = covering else { return }
+            pickedCover = nil
+            Task {
+                // The core copies it from a file; one that can't be fetched fails there, with its own message.
+                let file = FileManager.default.temporaryDirectory.appendingPathComponent("cover-\(UUID().uuidString)")
+                try? (await item.loadTransferable(type: Data.self))?.write(to: file)
+                holder.model?.replaceCover(audiobookId: book, source: file.path)
+            }
+        }
+        .alert("Couldn’t use that image. The cover hasn’t changed.", isPresented: Binding(get: { holder.coverFailed }, set: { if !$0 { holder.model?.coverFailureShown() } })) {
+            Button("OK", role: .cancel) {}
+        }
         .task { holder.start(voice, collectionId: collectionId) }
         .accessibilityIdentifier("audiobook-shelf")
         .sheet(isPresented: Binding(get: { moving != nil }, set: { if !$0 { moving = nil } })) {
@@ -142,6 +164,22 @@ struct AudiobookShelfScreen: View {
         if holder.model?.inOwnCollection(book: item.book) == true {
             Button("Remove from collection") { holder.model?.removeFromCollection(book: item.book) }
         }
+        Button("Replace cover…") { chooseCover(item.book.id) }
+        if item.book.coverPath?.contains("/media-covers/chosen/") == true {
+            Button("Use original cover") { holder.model?.useOriginalCover(audiobookId: item.book.id) }
+        }
+    }
+
+    private func chooseCover(_ id: String) {
+        #if DEBUG
+        // UI tests can't drive the system photo picker: `-debugCoverPick <picture on the Mac>` stands in for a pick.
+        if let path = UserDefaults.standard.string(forKey: "debugCoverPick") {
+            holder.model?.replaceCover(audiobookId: id, source: path)
+            return
+        }
+        #endif
+        covering = id
+        pickingCover = true
     }
 
     private var empty: some View {

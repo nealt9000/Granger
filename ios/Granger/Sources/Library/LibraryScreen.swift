@@ -107,11 +107,18 @@ struct LibraryScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 Eyebrow(text: L("Your files")).padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
                 ForEach(phone.yourFiles.collections, id: \.id) { c in
-                    NavigationLink(value: Route.collection(id: c.id)) {
-                        PhoneLine(title: ui.nameOf(row: c.row, shown: c.row.collection.shownName().words), line: PhoneWords.count(c))
+                    let name = ui.nameOf(row: c.row, shown: c.row.collection.shownName().words)
+                    HStack(spacing: 0) {
+                        NavigationLink(value: Route.collection(id: c.id)) {
+                            // Packs alone (a collection with its books gone) count as the kind rows do.
+                            PhoneLine(title: name, line: c.books == 0 && !c.row.packs.isEmpty ? ShelfWords.count(c.row) : PhoneWords.count(c))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("files-\(c.id)")
+                        if c.row.collection.userCreated {
+                            CollectionRowMenu(id: c.id, name: name) { holder.model?.deleteCollection(id: c.id) }
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("files-\(c.id)")
                 }
                 ForEach(phone.yourFiles.packs, id: \.pack.id) { p in
                     Button { openInstalledPack(core, p.pack.id, openRoute) } label: { PhoneLine(title: p.pack.title, line: PhoneWords.pack(p)) }
@@ -150,12 +157,17 @@ struct LibraryScreen: View {
         .accessibilityValue(open ? "Expanded" : "Collapsed")
         if open {
             ForEach(kind.collections, id: \.collection.id) { row in
-                NavigationLink(value: Route.collection(id: row.collection.id)) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(row.collection.shownName().words).foregroundStyle(palette.onSurface)
-                        Text(ShelfWords.count(row)).font(.callout).foregroundStyle(palette.onSurfaceVariant)
+                HStack(spacing: 0) {
+                    NavigationLink(value: Route.collection(id: row.collection.id)) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(row.collection.shownName().words).foregroundStyle(palette.onSurface)
+                            Text(ShelfWords.count(row)).font(.callout).foregroundStyle(palette.onSurfaceVariant)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 32).padding(.vertical, 8)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 32).padding(.vertical, 8)
+                    if row.collection.userCreated {
+                        CollectionRowMenu(id: row.collection.id, name: row.collection.shownName().words) { holder.model?.deleteCollection(id: row.collection.id) }
+                    }
                 }
             }
         }
@@ -171,6 +183,31 @@ struct LibraryScreen: View {
                 .task(id: notice) { try? await Task.sleep(for: .seconds(6)); if self.notice == notice { self.notice = nil } }
                 .onTapGesture { self.notice = nil }
         }
+    }
+}
+
+/// The ⋮ on a collection the user made (Android's CollectionRowMenu, GRA-242): Delete, asked first. Files are kept.
+struct CollectionRowMenu: View {
+    let id: String
+    let name: String
+    let delete: () -> Void
+    @Environment(\.palette) private var palette
+    @State private var asking = false
+
+    var body: some View {
+        Menu {
+            Button("Delete", role: .destructive) { asking = true }
+        } label: {
+            Image(systemName: "ellipsis").foregroundStyle(palette.onSurfaceVariant)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .padding(.trailing, 8)
+        .accessibilityLabel("Options for \(name)")
+        .accessibilityIdentifier("collection-options-\(id)")
+        .alert("Delete collection?", isPresented: $asking) {
+            Button("Delete", role: .destructive, action: delete)
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("What's in it goes back to its usual collection. Nothing is removed from the phone.") }
     }
 }
 

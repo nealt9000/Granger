@@ -20,8 +20,8 @@ enum MusicTab: String, CaseIterable, Identifiable {
 
 /// One Music collection's tabs, or "All music" (Android's MusicScreen over the shared MusicViewModel, Plan I6 Task 6).
 /// Albums as a list or a cover grid, by Title, Artist or Year; Artists and Songs filed under letters when long; Genres;
-/// Playlists (New playlist; a touch and hold renames or deletes); Folders. With no music at all: "No music yet", with
-/// Music & audiobooks settings.
+/// Playlists (New playlist; a touch and hold renames or deletes); Folders. Each tab has its sort. With no music at all:
+/// "No music yet", with Music & audiobooks settings. A collection the user made can be deleted from the top bar.
 struct MusicScreen: View {
     let collectionId: String?
     @Environment(\.voice) private var voice
@@ -29,6 +29,8 @@ struct MusicScreen: View {
     @State private var holder = MusicHolder()
     @State private var tab: MusicTab = .albums
     @State private var dialog: MusicDialog?
+    @State private var deleting = false
+    @Environment(\.dismiss) private var dismiss
 
     private var tabs: some View {
         Picker("Tab", selection: $tab) {
@@ -54,11 +56,11 @@ struct MusicScreen: View {
                 } else {
                     switch tab {
                     case .albums: AlbumsTab(ui: ui, holder: holder, dialog: $dialog)
-                    case .artists: ArtistsTab(ui: ui, collectionId: collectionId)
+                    case .artists: ArtistsTab(ui: ui, holder: holder, collectionId: collectionId)
                     case .songs: SongsTab(ui: ui, holder: holder, dialog: $dialog)
-                    case .genres: GenresTab(ui: ui, collectionId: collectionId)
+                    case .genres: GenresTab(ui: ui, holder: holder, collectionId: collectionId)
                     case .playlists: PlaylistsTab(ui: ui, holder: holder)
-                    case .folders: FoldersTab(ui: ui, collectionId: collectionId)
+                    case .folders: FoldersTab(ui: ui, holder: holder, collectionId: collectionId)
                     }
                 }
             } else {
@@ -68,6 +70,21 @@ struct MusicScreen: View {
         .background(palette.background)
         .navigationTitle(holder.ui?.title.words ?? "")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if holder.canDelete {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Delete", role: .destructive) { deleting = true }
+                    } label: { Image(systemName: "ellipsis.circle") }
+                    .accessibilityLabel("More")
+                    .accessibilityIdentifier("collection-more")
+                }
+            }
+        }
+        .alert("Delete collection?", isPresented: $deleting) {
+            Button("Delete", role: .destructive) { holder.model?.deleteCollection { dismiss() } }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("What's in it goes back to its usual collection. Nothing is removed from the phone.") }
         .task { holder.start(voice, collectionId: collectionId) }
         .modifier(MusicDialogHost(holder: holder, dialog: $dialog))
         .accessibilityIdentifier("music-root")
@@ -95,6 +112,25 @@ private struct EmptyLine: View {
     let text: String
     @Environment(\.palette) private var palette
     var body: some View { Text(text).foregroundStyle(palette.onSurfaceVariant).padding(24).frame(maxWidth: .infinity, alignment: .leading) }
+}
+
+/// A tab's sort, as Songs' and Albums': the order in use, and the others to pick.
+private struct SortMenu<Order: Hashable & CaseIterable>: View where Order.AllCases: RandomAccessCollection {
+    let order: Order
+    let words: (Order) -> String
+    let identifier: String
+    let set: (Order) -> Void
+
+    var body: some View {
+        Menu {
+            Picker("Sort", selection: Binding(get: { order }, set: set)) {
+                ForEach(Order.allCases, id: \.self) { Text(words($0)).tag($0) }
+            }
+        } label: { Label(words(order), systemImage: "arrow.up.arrow.down") }
+        // In a List a menu otherwise takes the whole row, and a tap beside its words does nothing.
+        .buttonStyle(.borderless)
+        .accessibilityIdentifier(identifier)
+    }
 }
 
 /// A letter header in a long shelf.
@@ -222,6 +258,7 @@ private struct AlbumsTab: View {
 
 private struct ArtistsTab: View {
     let ui: MusicUi
+    let holder: MusicHolder
     let collectionId: String?
     @Environment(\.palette) private var palette
 
@@ -232,6 +269,11 @@ private struct ArtistsTab: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
+                        HStack {
+                            Spacer()
+                            SortMenu(order: ui.artistSort, words: { $0.label.words }, identifier: "artists-sort") { holder.model?.setArtistSort(order: $0) }
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 6)
                         ForEach(ui.artistSections.sections, id: \.letter) { section in
                             if ui.artistSections.lettered { MusicLetter(letter: section.letter) }
                             ForEach(section.items, id: \.key) { item in
@@ -264,11 +306,19 @@ private struct ArtistsTab: View {
 
 private struct GenresTab: View {
     let ui: MusicUi
+    let holder: MusicHolder
     let collectionId: String?
     @Environment(\.palette) private var palette
 
     var body: some View {
         List {
+            if !ui.genres.isEmpty {
+                HStack {
+                    Spacer()
+                    SortMenu(order: ui.genreSort, words: { $0.label.words }, identifier: "genres-sort") { holder.model?.setGenreSort(order: $0) }
+                }
+                .listRowSeparator(.hidden)
+            }
             if ui.genres.isEmpty { Text("No genres").foregroundStyle(palette.onSurfaceVariant) }
             ForEach(ui.genres, id: \.name) { g in
                 NavigationLink(value: Route.genre(name: g.name, collection: collectionId)) {
@@ -286,11 +336,19 @@ private struct GenresTab: View {
 
 private struct FoldersTab: View {
     let ui: MusicUi
+    let holder: MusicHolder
     let collectionId: String?
     @Environment(\.palette) private var palette
 
     var body: some View {
         List {
+            if !ui.folders.isEmpty {
+                HStack {
+                    Spacer()
+                    SortMenu(order: ui.folderSort, words: { $0.label.words }, identifier: "folders-sort") { holder.model?.setFolderSort(order: $0) }
+                }
+                .listRowSeparator(.hidden)
+            }
             if ui.folders.isEmpty { Text("No folders").foregroundStyle(palette.onSurfaceVariant) }
             ForEach(ui.folders, id: \.path) { f in
                 NavigationLink(value: Route.musicFolder(path: f.path, collection: collectionId)) {
@@ -319,6 +377,13 @@ private struct PlaylistsTab: View {
         List {
             Button { name = ""; naming = .new } label: { Label("New playlist", systemImage: "plus") }
                 .accessibilityIdentifier("new-playlist")
+            if ui.playlists.count > 1 {
+                HStack {
+                    Spacer()
+                    SortMenu(order: ui.playlistSort, words: { $0.label.words }, identifier: "playlists-sort") { holder.model?.setPlaylistSort(order: $0) }
+                }
+                .listRowSeparator(.hidden)
+            }
             if ui.songs.isEmpty && ui.playlists.isEmpty { NoMusicYet().padding(.vertical, 12).listRowSeparator(.hidden) }
             ForEach(ui.playlists, id: \.id) { p in
                 NavigationLink(value: Route.playlist(id: p.id)) { Text(p.name) }

@@ -3782,6 +3782,16 @@
         }
       }
     },
+    "Choose a folder inside Granger's Music folder or one you've added." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una carpeta dentro de la carpeta Música de Granger o de una que hayas añadido."
+          }
+        }
+      }
+    },
     "Choose a plan" : {
       "localizations" : {
         "es" : {
@@ -3798,6 +3808,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige un plan de lectura"
+          }
+        }
+      }
+    },
+    "Choose folder" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir carpeta"
           }
         }
       }
@@ -4360,6 +4380,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo iniciar la descarga. Busca el libro en Explorar."
+          }
+        }
+      }
+    },
+    "Couldn’t use that image. The cover hasn’t changed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo usar esa imagen. La portada no ha cambiado."
           }
         }
       }
@@ -6678,6 +6708,16 @@
         }
       }
     },
+    "Leave out a folder" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir una carpeta"
+          }
+        }
+      }
+    },
     "Leer en español" : {
       "shouldTranslate" : false
     },
@@ -6687,6 +6727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Izquierda"
+          }
+        }
+      }
+    },
+    "Left out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitida"
           }
         }
       }
@@ -7415,6 +7465,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajustes de música y audiolibros"
+          }
+        }
+      }
+    },
+    "Music and audiobooks in it, and in the folders inside it, stay out of Granger. The files aren't touched." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La música y los audiolibros que hay en ella, y en las carpetas que contiene, no aparecen en Granger. Los archivos no se tocan."
           }
         }
       }
@@ -8719,6 +8779,16 @@
         }
       }
     },
+    "Options for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de %@"
+          }
+        }
+      }
+    },
     "Original scan" : {
       "localizations" : {
         "es" : {
@@ -9898,6 +9968,16 @@
         }
       }
     },
+    "Replace cover…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar la portada…"
+          }
+        }
+      }
+    },
     "Replaced by the Granger Classics e-books" : {
       "localizations" : {
         "es" : {
@@ -11010,6 +11090,16 @@
         }
       }
     },
+    "Stop leaving out %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de omitir %@"
+          }
+        }
+      }
+    },
     "Stop this plan" : {
       "localizations" : {
         "es" : {
@@ -11196,6 +11286,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ese artículo ya no está en tu teléfono"
+          }
+        }
+      }
+    },
+    "The %lld best-known articles here are already on this phone." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The best-known article here is already on this phone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The %lld best-known articles here are already on this phone."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los %lld artículos más conocidos de aquí ya están en este teléfono."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El artículo más conocido de aquí ya está en este teléfono."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Los %lld artículos más conocidos de aquí ya están en este teléfono."
+                }
+              }
+            }
           }
         }
       }
@@ -12202,6 +12338,16 @@
         }
       }
     },
+    "Use original cover" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la portada original"
+          }
+        }
+      }
+    },
     "Verified" : {
       "localizations" : {
         "es" : {
@@ -12478,6 +12624,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo que lees en línea, guardado para que vuelva a abrirse sin internet. Pasado el límite, se va lo más antiguo. %1$lld de %2$lld MB usados."
+          }
+        }
+      }
+    },
+    "What's in it goes back to its usual collection. Nothing is removed from the phone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su contenido vuelve a sus colecciones habituales. No se quita nada del teléfono."
           }
         }
       }

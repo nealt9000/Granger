@@ -1657,10 +1657,12 @@ class IosLibrary(
         val onPhone = packLibrary.packs.first()
         val names = onPhone.mapTo(HashSet()) { it.name }
         // A "mini" file has only the articles' openings: it doesn't count as holding a room (GRA-223).
-        val whole = onPhone.filter { "_mini_" !in it.filePath.substringAfterLast('/') }.mapTo(HashSet()) { it.name }
+        val (minis, rest) = onPhone.partition { "_mini_" in it.filePath.substringAfterLast('/') }
+        val whole = rest.mapTo(HashSet()) { it.name }
+        val openings = minis.mapNotNull { m -> app.granger.online.ArticleCopies.languageOf(m.id, m)?.let { m.id to it } }.toMap()
         val packs = catalog?.packs.orEmpty()
         return app.granger.online.RoomOffers.build(
-            ranked.map { it.packId to it.path }, isKept = { l, t -> kept.get(l, t) != null },
+            app.granger.online.RoomOffers.asKept(ranked, qids::articlesOf, openings), isKept = { l, t -> kept.get(l, t) != null },
             keepsPictures = savePictures(),
             packs = if (facetId == null) packs.filter { it.zimName !in names } else packs,
             subjectId = subjectId,

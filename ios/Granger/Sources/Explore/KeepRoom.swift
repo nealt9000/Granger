@@ -76,6 +76,10 @@ private struct KeepRoomSheet: View {
                         keep()
                         dismiss()
                     }
+                } else if offer.onPhone > 0 {
+                    // Said, not left out without a word (GRA-241).
+                    note(L("The \(Int(offer.onPhone)) best-known articles here are already on this phone."))
+                        .accessibilityIdentifier("keep-room-on-phone")
                 }
             }
             .padding(.bottom, 24)

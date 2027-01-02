@@ -1,5 +1,6 @@
 import AVFoundation
 import GrangerCoreKit
+import ImageIO
 import MediaPlayer
 import UIKit
 
@@ -15,6 +16,28 @@ final class MusicNativesImpl: NSObject, MusicNatives {
     private let lock = NSLock()
     /// The Music library's items from the last listing, by persistent id, for their tags.
     private var items: [String: MPMediaItem] = [:]
+
+    // MARK: Chosen covers
+
+    func saveCover(source: String, dest: String) -> Bool {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 1200,
+        ]
+        guard let image = CGImageSourceCreateWithURL(URL(fileURLWithPath: source) as CFURL, nil),
+              let picture = CGImageSourceCreateThumbnailAtIndex(image, 0, options as CFDictionary) else { return false }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let size = CGSize(width: picture.width, height: picture.height)
+        let jpeg = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.9) { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            UIImage(cgImage: picture).draw(in: CGRect(origin: .zero, size: size))
+        }
+        return (try? jpeg.write(to: URL(fileURLWithPath: dest), options: .atomic)) != nil
+    }
 
     // MARK: Files
 

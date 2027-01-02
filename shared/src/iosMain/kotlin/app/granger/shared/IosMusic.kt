@@ -14,6 +14,7 @@ import app.granger.core.media.MediaDisk
 import app.granger.core.media.OpenedFile
 import app.granger.core.media.PhoneFiles
 import app.granger.core.media.PhoneMediaScan
+import app.granger.core.media.StoragePlace
 import app.granger.core.media.TagReadGuard
 import app.granger.core.player.PlayerSettingsKeys
 import app.granger.core.player.ReplayGainMode
@@ -22,6 +23,7 @@ import app.granger.core.text.NaturalOrder
 import app.granger.archive.ArchiveModel
 import app.granger.archive.MediaArchiveAudio
 import app.granger.audiobooks.AudiobooksViewModel
+import app.granger.audiobooks.ChosenCoverFiles
 import app.granger.audiobooks.DaoListening
 import app.granger.core.archive.ArchiveKind
 import app.granger.core.media.DownloadedMediaScan
@@ -48,6 +50,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSData
 import platform.Foundation.NSURL
+import platform.Foundation.NSUUID
 import platform.posix.O_RDONLY
 import platform.posix.close
 import platform.posix.open
@@ -94,7 +97,16 @@ interface MusicNatives {
 
     /** A Music library song's tags, from its item. */
     fun libraryTags(id: String): NativeTags?
+
+    /**
+     * Writes the picture at [source] to [dest] as a cover: a JPEG at most 1200 pixels a side, transparency on white, as
+     * Android's chosen covers. False when it isn't a picture that can be read.
+     */
+    fun saveCover(source: String, dest: String): Boolean
 }
+
+/** A folder left out of the scan: its [StoragePlace], and the path shown. */
+class ExcludedFolder(val place: String, val path: String)
 
 /** Songs and audiobooks that play, after a scan (Android's ScanSummary). */
 class ScanCounts(val songs: Int, val audiobooks: Int)
@@ -130,14 +142,66 @@ class IosMusic(
     private val librarySource = LibrarySource(natives) { _leftOut.value = it }
 
     private val scanner = PhoneMediaScan(
-        sources = listOf(FolderTree(musicDir, MUSIC_LABEL, audiobooks = false), PickedFolders { folders.value }, librarySource),
+        sources = listOf(FolderTree(musicDir, MUSIC_LABEL, audiobooks = false, volume = APP_VOLUME), PickedFolders { folders.value }, librarySource),
         files = IosPhoneFiles(natives),
         media = library.media,
         playback = library.database.playbackDao(),
         coversDir = coversDir,
         hasPermission = { natives.libraryAllowed() },
         tagGuard = FileTagGuard(guardDir),
+        excluded = { excludedPlaces() },
     )
+
+    // ---- Folders left out (GRA-132): Android's pref, each place on a line ----
+
+    private fun excludedPlaces(): Set<String> =
+        voice.playerPrefs.getString(PlayerSettingsKeys.EXCLUDED_FOLDERS).orEmpty().lines().filterTo(HashSet()) { it.isNotEmpty() }
+
+    private fun setExcludedPlaces(places: Set<String>) =
+        voice.playerPrefs.putString(PlayerSettingsKeys.EXCLUDED_FOLDERS, places.joinToString("\n").ifEmpty { null })
+
+    /** The folders left out, for Media settings, by the path shown. */
+    fun excludedFolders(): List<ExcludedFolder> =
+        excludedPlaces().map { ExcludedFolder(it, StoragePlace.path(it)) }.sortedWith(compareBy(NaturalOrder) { it.path })
+
+    /**
+     * Leaves the folder at [path] out of Music and the audiobooks. False when it isn't Documents/Music, a picked folder,
+     * or inside one: only those are walked as folders (the Music library's songs have none). A scan should follow.
+     */
+    fun excludeFolder(path: String): Boolean {
+        val chosen = resolved(path)
+        val roots = listOf(Triple(musicDir, APP_VOLUME, MUSIC_LABEL)) + folders.value.map { Triple(it.path, PICKED_VOLUME, it.name) }
+        val places = roots.mapNotNull { (root, volume, label) ->
+            val base = resolved(root)
+            when {
+                chosen == base -> StoragePlace.of(volume, label)
+                chosen.startsWith("$base/") -> StoragePlace.of(volume, "$label/${chosen.removePrefix("$base/")}")
+                else -> null
+            }
+        }
+        if (places.isEmpty()) return false
+        setExcludedPlaces(excludedPlaces() + places)
+        return true
+    }
+
+    fun includeFolder(place: String) = setExcludedPlaces(excludedPlaces() - place)
+
+    /** One form of a path, so /var and /private/var compare alike. */
+    private fun resolved(path: String): String =
+        (NSURL.fileURLWithPath(path).URLByResolvingSymlinksInPath?.path ?: path).trimEnd('/')
+
+    /** The audiobook covers chosen on the phone (GRA-135), in their own folder under [coversDir]: a scan never sweeps it. */
+    private val chosenCovers = object : ChosenCoverFiles {
+        override suspend fun save(source: String): String? = withContext(Dispatchers.IO) {
+            val dir = MediaDisk.child(coversDir, "chosen")
+            runCatching { kotlinx.io.files.SystemFileSystem.createDirectories(kotlinx.io.files.Path(dir)) }
+            // A new name each time, so no screen shows the old picture for it.
+            val dest = MediaDisk.child(dir, "${NSUUID().UUIDString.lowercase()}.jpg")
+            dest.takeIf { natives.saveCover(source, dest) }
+        }
+
+        override suspend fun delete(path: String) = withContext(Dispatchers.IO) { MediaDisk.delete(path); Unit }
+    }
 
     // ---- Downloaded audio (Plan I6 Task 7, call 5): LibriVox's books and archive.org's spoken word and music ----
 
@@ -193,6 +257,7 @@ class IosMusic(
             working = library.downloads.working,
             remover = { group -> scope.launch { runCatching { downloader.remove(group) }.onFailure { library.logLine("Couldn't remove $group: ${it.message}") } } },
             viewPrefs = library.shelfChoices,
+            coverFiles = chosenCovers,
         )
     }
 
@@ -285,6 +350,10 @@ class IosMusic(
         val SKIP_CHOICES = listOf(10, 15, 30, 60)
         const val DEFAULT_SKIP_S = 30
 
+        /** [StoragePlace] volumes: Documents/Music, and the folders picked in Files (by name, as they're filed). */
+        private const val APP_VOLUME = "app"
+        const val PICKED_VOLUME = "picked"
+
         /** The folder imported files are filed under ("Music/…"), as the Files app names it. */
         const val MUSIC_LABEL = "Music"
 
@@ -305,7 +374,12 @@ private const val MAX_DEPTH = 32
  * folder ("Music/Rock/"). A folder that isn't there lists empty (its items go MISSING); one that can't be read throws,
  * so the scan treats it as unknown.
  */
-internal class FolderTree(private val root: String, private val label: String, private val audiobooks: Boolean) : AudioSource {
+internal class FolderTree(
+    private val root: String,
+    private val label: String,
+    private val audiobooks: Boolean,
+    private val volume: String,
+) : AudioSource {
     private val prefix = MediaDisk.fileUri(root) + "/"
 
     override fun owns(uri: String): Boolean = uri.startsWith(prefix)
@@ -330,6 +404,7 @@ internal class FolderTree(private val root: String, private val label: String, p
                     uri = MediaDisk.fileUri(child), displayName = name, folder = folder,
                     sizeBytes = MediaDisk.length(child), modifiedMs = MediaDisk.lastModified(child), durationMs = 0L,
                     systemAudiobook = false, inAudiobookFolder = audiobooks, folderCoverUri = cover,
+                    place = StoragePlace.of(volume, folder),
                 ))
             }
         }
@@ -340,7 +415,7 @@ private fun MediaDisk.nameOf(path: String): String = path.trimEnd('/').substring
 
 /** The picked folders, each a [parts] piece of its own (one that can't be read leaves only its rows alone). */
 internal class PickedFolders(private val folders: () -> List<PickedFolder>) : AudioSource {
-    private fun trees() = folders().map { FolderTree(it.path, it.name, it.audiobooks) }
+    private fun trees() = folders().map { FolderTree(it.path, it.name, it.audiobooks, IosMusic.PICKED_VOLUME) }
 
     override suspend fun list(): List<FoundFile> = parts().flatMap { it.list() }
 

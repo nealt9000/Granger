@@ -11,6 +11,35 @@ final class KeepRoomUITests: XCTestCase {
         try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir + "/keep-\(name).png"))
     }
 
+    /// GRA-241: once a room's best-known articles are all kept, its sheet says so instead of leaving the row out.
+    func testAKeptRoomSaysItsArticlesAreOnThePhone() throws {
+        guard ProcessInfo.processInfo.environment["GRANGER_TEST_NETWORK"] == "1" else { throw XCTSkip("needs the network") }
+        let app = XCUIApplication()
+        app.launchArguments = CleanData.args + ["-onboarding.done", "YES", "-privacySeen", "YES", "-localOnly", "NO", "-wikiLanguage", "en"]
+        app.launch()
+        app.tabBars.buttons["Explore"].tap()
+        let door = app.buttons["door-film"]
+        XCTAssertTrue(app.reveal(door, timeout: 60), "the Film & TV door")
+        door.tap()
+        let room = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'room-' AND NOT (identifier BEGINSWITH 'room-plate-')")).firstMatch
+        _ = room.waitForExistence(timeout: 120)
+        XCTAssertTrue(app.reveal(room, timeout: 5), "the subject's rooms")
+        room.tap()
+        let keep = app.buttons["keep-room"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 60), "Keep this room")
+        keep.tap()
+        let articles = app.buttons["keep-room-articles"]
+        XCTAssertTrue(app.reveal(articles, timeout: 10), "the room's best-known articles")
+        articles.tap()
+        XCTAssertTrue(app.staticTexts["keep-room-progress"].waitForExistence(timeout: 10))
+        XCTAssertTrue(keep.waitForExistence(timeout: 420), "kept: the row is back, for the packs")
+        keep.tap()
+        let said = app.staticTexts["keep-room-on-phone"]
+        XCTAssertTrue(app.reveal(said, timeout: 20), "says they're on the phone")
+        XCTAssertFalse(app.buttons["keep-room-articles"].exists)
+        shot(app, "5-all-kept")
+    }
+
     func testARoomOffersItsArticlesAndSaysHowFarItHasGot() throws {
         guard ProcessInfo.processInfo.environment["GRANGER_TEST_NETWORK"] == "1" else { throw XCTSkip("needs the network") }
         let app = XCUIApplication()

@@ -1,4 +1,5 @@
 import AVFAudio
+import UIKit
 import XCTest
 
 /// Plan I6 Task 7: audiobooks, LibriVox and music under the voice. Books come from a folder this test fills with sine
@@ -89,6 +90,40 @@ final class AudiobookUITests: XCTestCase {
         XCTAssertTrue(mini.waitForExistence(timeout: 20), "the mini player")
         mini.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
         XCTAssertTrue(app.staticTexts["book-player-chapter"].waitForExistence(timeout: 10), "the audiobook player")
+    }
+
+    /// GRA-135: a book's cover is replaced with a picture, and the original can be had back.
+    func testReplacingABooksCover() throws {
+        let dir = try book("Cover Book")
+        let picture = try folder("Picture").appendingPathComponent("cover.png")
+        let png = UIGraphicsImageRenderer(size: CGSize(width: 800, height: 800)).pngData { ctx in
+            UIColor.systemTeal.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 800, height: 800))
+            UIColor.systemOrange.setFill(); ctx.cgContext.fillEllipse(in: CGRect(x: 150, y: 150, width: 500, height: 500))
+        }
+        try png.write(to: picture)
+        let app = launch(["-debugAudiobookFolder", dir.path, "-debugCoverPick", picture.path])
+        let row = app.buttons["audiobook-\(dir.lastPathComponent)"]
+        listen(app)
+        let all = app.buttons["listen-all-audiobooks"]
+        XCTAssertTrue(app.reveal(all, timeout: 20))
+        all.tap()
+        XCTAssertTrue(app.reveal(row, timeout: 20), "the book on the shelf")
+        shot(app, "cover-before")
+        row.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Replace cover…"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Use original cover"].exists, "nothing chosen yet")
+        app.buttons["Replace cover…"].tap()
+        sleep(3)
+        shot(app, "cover-chosen")
+        row.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Use original cover"].waitForExistence(timeout: 5), "a chosen cover can be undone")
+        shot(app, "cover-menu")
+        app.buttons["Use original cover"].tap()
+        sleep(3)
+        shot(app, "cover-original")
+        row.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Replace cover…"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Use original cover"].exists, "back to the original")
     }
 
     /// A book played into its second chapter and paused opens there after the app is closed: the shelf's card, the

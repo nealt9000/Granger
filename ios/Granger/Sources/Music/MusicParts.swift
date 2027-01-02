@@ -10,6 +10,8 @@ final class MusicHolder {
     private(set) var now: MusicNow?
     private(set) var playlists: [Playlist] = []
     private(set) var targets: [Shelf] = []
+    /// The collection is one the user made, so it can be deleted (GRA-242).
+    private(set) var canDelete = false
     private var owned: OwnedViewModel<MusicViewModel>?
     private var watching: [Task<Void, Never>] = []
     var model: MusicViewModel? { owned?.model }
@@ -31,6 +33,7 @@ final class MusicHolder {
             Task { @MainActor [weak self] in for await n in m.musicNow { self?.now = n } },
             Task { @MainActor [weak self] in for await p in m.allPlaylists { self?.playlists = p } },
             Task { @MainActor [weak self] in for await t in m.moveTargets { self?.targets = t } },
+            Task { @MainActor [weak self] in for await d in m.canDeleteCollection { self?.canDelete = d.boolValue } },
         ]
     }
 

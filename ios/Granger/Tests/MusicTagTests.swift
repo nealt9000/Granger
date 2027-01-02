@@ -1,4 +1,5 @@
 import GrangerCoreKit
+import UIKit
 import XCTest
 @testable import Granger
 
@@ -30,6 +31,25 @@ final class MusicTagTests: XCTestCase {
         XCTAssertNotNil(tags, name)
         if cover { XCTAssertNotNil(tags?.cover, "\(name): the cover") }
         return TagParser.shared.parse(raw: tags?.raw(), fileName: name, durationMsFallback: 0)
+    }
+
+    /// GRA-135: a chosen cover is written as a JPEG no bigger than 1200 px; something that isn't a picture is refused.
+    func testAChosenCoverIsShrunkAndABadOneRefused() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1
+        let big = dir.appendingPathComponent("big.png"), out = dir.appendingPathComponent("out.jpg"), text = dir.appendingPathComponent("no.jpg")
+        try UIGraphicsImageRenderer(size: CGSize(width: 2400, height: 1200), format: format).pngData { ctx in
+            UIColor.red.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 2400, height: 1200))
+        }.write(to: big)
+        try Data("not a picture".utf8).write(to: text)
+        let natives = MusicNativesImpl()
+        XCTAssertTrue(natives.saveCover(source: big.path, dest: out.path))
+        let saved = try XCTUnwrap(UIImage(contentsOfFile: out.path))
+        XCTAssertEqual(saved.size.width * saved.scale, 1200)
+        XCTAssertEqual(saved.size.height * saved.scale, 600)
+        XCTAssertFalse(natives.saveCover(source: text.path, dest: dir.appendingPathComponent("bad.jpg").path))
     }
 
     func testEveryFormatGivesAndroidsFields() async throws {
