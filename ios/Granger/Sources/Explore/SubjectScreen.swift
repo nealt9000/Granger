@@ -65,8 +65,34 @@ struct SubjectScreen: View {
         } else if !ui.articles.isEmpty {
             Eyebrow(text: L("Articles")).padding(.horizontal, 16).padding(.top, 28)
             ForEach(ui.articles.prefix(12), id: \.path) { a in ArticleLine(article: a) }
-        } else if !ui.loading && !ui.roomsPending {
+        } else if !ui.loading && !ui.roomsPending && ui.collections.isEmpty {
             Text("Nothing on this subject yet").padding(16)
+        }
+        if !ui.books.isEmpty {
+            Eyebrow(text: L("In your books (\(ui.books.count))")).padding(.horizontal, 16).padding(.top, 24).padding(.bottom, 10)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 12) {
+                    ForEach(ui.books.prefix(24), id: \.bookId) { SubjectBookCover(book: $0) }
+                }
+                .padding(.horizontal, 16)
+            }
+        }
+        if !ui.collections.isEmpty {
+            Eyebrow(text: L("Book collections")).padding(.horizontal, 16).padding(.top, 24).padding(.bottom, 8)
+            ForEach(ui.collections, id: \.id) { c in
+                NavigationLink(value: Route.collection(id: c.id)) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Divider()
+                        Text(c.title).font(Spectral.medium(17)).foregroundStyle(palette.onSurface).padding(.top, 8)
+                        if c.books > 0 { Text("\(c.books) books").font(.caption).foregroundStyle(palette.onSurfaceVariant) }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("subject-collection-\(c.id)")
+                .padding(.horizontal, 16)
+            }
         }
         if let seen = ui.seen, !cards.isEmpty {
             RoomsSeenLine(seen: Int32(cards.filter { seen.contains($0.facet.key) }.count), total: Int32(cards.count), label: L("Rooms seen in \(name)"))
@@ -78,6 +104,29 @@ struct SubjectScreen: View {
                   middle: L("Subject \(doors.position) of \(doors.total)"), beforeLabel: L("The subject before"), afterLabel: L("The subject after"))
                 .padding(.top, 24)
         }
+    }
+}
+
+/// One of the reader's books on a subject (Android's BookCover): its cover and title.
+private struct SubjectBookCover: View {
+    let book: ExploreBook
+    @Environment(\.core) private var core
+    @Environment(\.palette) private var palette
+    @State private var found: Book?
+
+    var body: some View {
+        NavigationLink(value: Route.book(id: book.bookId)) {
+            VStack(alignment: .leading, spacing: 4) {
+                Group {
+                    if let found { BookCoverView(book: found) } else { CoverTile(title: book.title, width: 84) }
+                }
+                .frame(width: 84, height: 126)
+                Text(book.title).font(.caption).foregroundStyle(palette.onSurface).lineLimit(2).frame(width: 84, alignment: .leading)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("subject-book-\(book.bookId)")
+        .task(id: book.bookId) { found = try? await core?.library.book(id: book.bookId) }
     }
 }
 

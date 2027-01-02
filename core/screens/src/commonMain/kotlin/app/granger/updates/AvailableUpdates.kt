@@ -4,10 +4,10 @@ import app.granger.core.catalog.CatalogSource
 import app.granger.core.downloads.Downloads
 import app.granger.core.library.Bookshelf
 import app.granger.core.library.Library
+import app.granger.screens.ioDispatcher
 import app.granger.sources.PackUpdate
 import app.granger.sources.PackUpdates
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -23,7 +23,7 @@ class AvailableUpdates(
     /** The app's folder on each mounted volume, internal first. Blocking. */
     private val roots: () -> List<String>,
     private val preferredRoot: () -> String?,
-    io: CoroutineDispatcher = Dispatchers.IO,
+    io: CoroutineDispatcher = ioDispatcher,
 ) {
     val flow: Flow<List<PackUpdate>> = combine(catalog.state, downloads.records, library.packs, bookshelf.books) { c, records, packs, books ->
         PackUpdates.of(c.catalog, records, packs, books, roots(), preferredRoot())

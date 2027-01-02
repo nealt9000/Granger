@@ -99,7 +99,9 @@ targets:
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         # Read aloud goes on with the screen locked (Plan I5 call 4).
-        UIBackgroundModes: [audio]
+        # `fetch`: the daily look for newer versions of what's on the phone (GRA-243).
+        UIBackgroundModes: [audio, fetch]
+        BGTaskSchedulerPermittedIdentifiers: [app.granger.updates]
         # The app group the widget extension shares (Plan I6 call 7), read by both targets' code.
         GrangerAppGroup: group.$(GRANGER_BUNDLE_PREFIX)
         # CarPlay audio (Plan I6 call 6): the scene CarPlay connects. SwiftUI makes the phone's own window scene.

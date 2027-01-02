@@ -6,11 +6,11 @@ import app.granger.core.downloads.Companions
 import app.granger.core.downloads.DownloadRecord
 import app.granger.core.downloads.DownloadState
 import app.granger.core.downloads.Downloads
+import app.granger.screens.ioDispatcher
 import app.granger.sources.DownloadPrefs
 import app.granger.sources.PackUpdate
 import app.granger.sources.PackUpdates
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -50,7 +50,7 @@ class UpdatesViewModel(
     private val metered: () -> Boolean,
     /** Set by the notice's Update all; taken once. */
     private val updateAllAsked: MutableStateFlow<Boolean> = MutableStateFlow(false),
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val io: CoroutineDispatcher = ioDispatcher,
 ) : ViewModel() {
     private val confirm = MutableStateFlow<List<PackUpdate>?>(null)
 

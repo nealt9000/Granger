@@ -849,22 +849,7 @@ fun GrangerNavHost(container: AppContainer, start: StartScreen, openPlayerReques
             collections = kotlinx.coroutines.flow.combine(
                 container.library.packs, container.bookshelf.books, container.catalog.state, container.downloads.records, languages,
             ) { packs, books, state, records, allowed ->
-                val catalog = state?.catalog
-                val bookSubjects = HashMap<String, List<String>>()
-                catalog?.books?.forEach { bookSubjects[it.id] = it.subjects }
-                catalog?.bookSets?.forEach { set -> set.books.forEach { bookSubjects[it.id] = it.subjects.ifEmpty { set.subjects } } }
-                val members = packs.filter { it.isBookPack }.mapNotNull { pack ->
-                    app.granger.browse.installedEntry(pack, catalog, records)?.subjects?.takeIf { it.isNotEmpty() }?.let {
-                        val key = app.granger.core.library.Filing.defaultKey(pack)
-                        app.granger.explore.CollectionMember("c:$key", app.granger.core.library.Filing.defaultName(key, pack), it, pack = true, language = pack.language)
-                    }
-                } + books.filter { it.origin == app.granger.core.library.BookOrigin.GRANGER }.mapNotNull { book ->
-                    bookSubjects[book.sourceRef]?.takeIf { it.isNotEmpty() }?.let {
-                        val key = app.granger.core.library.Filing.defaultKey(book)
-                        app.granger.explore.CollectionMember("c:$key", app.granger.core.library.Filing.defaultName(key, book, packs), it, language = book.language)
-                    }
-                }
-                app.granger.explore.collectionsBySubject(members, allowed)
+                app.granger.explore.collectionsBySubject(app.granger.explore.collectionMembers(packs, books, state?.catalog, records), allowed)
             }.flowOn(kotlinx.coroutines.Dispatchers.Default),
             look = { packId, path ->
                 container.library.archive(packId)?.let { archive ->
