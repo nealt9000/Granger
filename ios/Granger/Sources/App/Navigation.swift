@@ -218,6 +218,37 @@ extension Route {
     }
 }
 
+/// The page the voice is reading (GRA-244): where the mini player's button goes.
+enum SpokenPage {
+    /// The reader for a read-aloud source key; nil for text with no page of its own (a Research answer).
+    static func route(sourceKey: String) -> Route? {
+        guard let key = ReadSourceKeyCompanion.shared.parse(key: sourceKey) else { return nil }
+        switch onEnum(of: key) {
+        case let .article(a): return .read(packId: a.packId, path: a.path)
+        case let .book(b): return .book(id: b.bookId)
+        case .text: return nil
+        }
+    }
+
+    /// The tab's stack with [page] on top: back down to it where the stack already holds it, else pushed.
+    static func path(_ path: [Route], opening page: Route) -> [Route] {
+        if let i = path.lastIndex(where: { $0.page == page.page }) { return Array(path.prefix(i + 1)) }
+        return path + [page]
+    }
+}
+
+extension Route {
+    /// This route without the place within its book or article.
+    fileprivate var page: Route {
+        switch self {
+        case let .bookAt(id, _): .book(id: id)
+        case let .reader(lang, path, _): .reader(lang: lang, path: path, fragment: nil)
+        case let .packReader(pack, path, _): .packReader(pack: pack, path: path, fragment: nil)
+        default: self
+        }
+    }
+}
+
 /// A trail's step (Android's TrailStep): Explore's start, a subject, or one of its rooms (Plan I8 F6).
 enum TrailPlace: Hashable {
     case explore

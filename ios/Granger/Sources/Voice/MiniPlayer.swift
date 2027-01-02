@@ -4,12 +4,14 @@ import SwiftUI
 /// The mini player above the tab bar (the spec's §5; Android's MiniPlayer above the content), one for everything (Plan
 /// I6 Task 7): the voice (what it reads and its state, with the music under it on a third line), a song (its cover,
 /// title and artist) or a book (its cover, the chapter and the book). Play/pause, and one more button: back a sentence
-/// for the voice, next track for music, back the skip interval for a book. A tap opens Listen, at the music or
+/// for the voice (with the book or article being read before them), next track for music, back the skip interval for a book. A tap opens Listen, at the music or
 /// audiobook player. With nothing loaded it shows the last song or book from the saved state, paused, as Android's
 /// restore() brings it back; a control then makes that the player's mode.
 struct MiniPlayer: View {
     let voice: VoiceCenter
     let onOpen: (Route?) -> Void
+    /// The page being read aloud: the book's reader or the article's, one tap from any tab (GRA-244).
+    let onRead: (Route) -> Void
     @Environment(\.palette) private var palette
     @State private var holder = PlayerHolder()
 
@@ -68,6 +70,14 @@ struct MiniPlayer: View {
                 lines(PlayerViewModelKt.chapterName(book: b).words, b.book.title, third: nil)
             }
             Spacer(minLength: 4)
+            if case let .voice(now, _) = item, let page = SpokenPage.route(sourceKey: now.sourceKey) {
+                let isBook = if case .book = page { true } else { false }
+                Button { onRead(page) } label: {
+                    Image(systemName: isBook ? "book" : "doc.text").font(.title3).frame(width: 36, height: 36)
+                }
+                .accessibilityLabel(isBook ? "Open book" : "Open article")
+                .accessibilityIdentifier("mini-open-page")
+            }
             Button { playPause(item) } label: {
                 Image(systemName: playing ? "pause.fill" : "play.fill").font(.title3).frame(width: 36, height: 36)
             }

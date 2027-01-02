@@ -82,6 +82,13 @@ struct BookReaderScreen: View {
         .onChange(of: scheme) { _, s in core?.library.readingPrefs.setAppNight(night: s == .dark) }
         // The voice's sentence decorated and followed while it reads this book (Plan I5 Task 8).
         .task(id: readingThisBook ? voice?.progress : nil) { if readingThisBook, let voice { await model.voiceMoved(voice) } }
+        // Opened on the book being read (paused, no new sentence comes): to the spoken one once the page is up.
+        .task(id: model.locator != nil) { if model.locator != nil, readingThisBook, let voice { await model.voiceMoved(voice) } }
+        .onChange(of: voice?.spotAsks) {
+            guard readingThisBook, let voice else { return }
+            model.following = true
+            Task { await model.voiceMoved(voice) }
+        }
         .onChange(of: scenePhase) { _, phase in if phase != .active { model.flush() } }
         .onDisappear { model.flush() }
         .sheet(item: $onlineDefinition) { d in OnlineDefineSheet(definition: d) }

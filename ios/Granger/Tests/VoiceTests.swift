@@ -92,3 +92,24 @@ final class VoiceTests: XCTestCase {
         XCTAssertEqual(VoiceForText.shared.pick(chosen: owl, language: "en", voices: [owl, jorge], picked: nil)?.voice.title, "Owl")
     }
 }
+
+/// GRA-244: the mini player's way back to the page being read aloud.
+final class SpokenPageTests: XCTestCase {
+    func testTheSourceKeyGivesTheReader() {
+        XCTAssertEqual(SpokenPage.route(sourceKey: "book:abc"), .book(id: "abc"))
+        XCTAssertEqual(SpokenPage.route(sourceKey: "pack:survival/A/Water"), .packReader(pack: "survival", path: "A/Water", fragment: nil))
+        XCTAssertNil(SpokenPage.route(sourceKey: "text:answer"))
+    }
+
+    func testThePageIsPushedOnceOnTheTabsStack() {
+        let book = Route.book(id: "abc")
+        XCTAssertEqual(SpokenPage.path([], opening: book), [book])
+        XCTAssertEqual(SpokenPage.path([.games], opening: book), [.games, book])
+        XCTAssertEqual(SpokenPage.path([.games, book, .downloads], opening: book), [.games, book])
+        let passage = Route.bookAt(id: "abc", passage: BookPassage(href: "c.xhtml", quote: "q", before: ""))
+        XCTAssertEqual(SpokenPage.path([passage], opening: book), [passage])
+        let article = Route.packReader(pack: "p", path: "A/Water", fragment: nil)
+        let atSection = Route.packReader(pack: "p", path: "A/Water", fragment: "boiling")
+        XCTAssertEqual(SpokenPage.path([atSection], opening: article), [atSection])
+    }
+}
